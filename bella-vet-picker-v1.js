@@ -3,7 +3,7 @@ import clinics,{matchClinicContact} from './bella-vet-catalogue-v1.js';
 const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const index=clinics.map(c=>normalize([c.name,c.alias,c.address].join(' ')));
 
-export function openVet({contact,tr,passportPhoneControl,current,opener,save,onClose}){
+export function openVet({contact,tr,passportPhoneControl,current,opener,save,onClose,canSuggestHours,onSuggestHours}){
   const dialog=document.createElement('dialog');
   dialog.id='bellaVetDialog';
   dialog.setAttribute('role','dialog');
@@ -40,8 +40,9 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
         <div id="vetCount" aria-live="polite" aria-atomic="true"></div>
         <div class="vet-results" id="vetResults" role="listbox" aria-label="${tr('Ambulancie','Clinics')}"></div>
         <section class="vet-choice" hidden>
-          <strong id="vetChosen"></strong><span id="vetStreet"></span><span id="vetTel"></span><small id="vetContactVerification" hidden></small>
+          <strong id="vetChosen"></strong><span id="vetStreet"></span><span id="vetTel"></span><small id="vetContactVerification" hidden></small><div class="vet-choice-hours-v591" hidden></div>
           <button type="button" class="vet-primary" aria-describedby="vetChosen vetStreet vetTel vetContactVerification">${tr('Pridať ako môjho veterinára','Add as my vet')}</button>
+          <button type="button" class="vet-hours-suggest-v1" data-vet-hours-suggestion hidden>${tr('Doplniť ordinačné hodiny','Suggest opening hours')}</button>
         </section>
       </div>
       <div role="status"></div>
@@ -51,7 +52,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
   const el=sel=>dialog.querySelector(sel);
   const close=el('#bellaVetClose'),search=el('#vetSearch'),manual=el('.vet-manual');
   const results=el('.vet-results'),choice=el('.vet-choice'),browse=el('.vet-browse');
-  const count=el('#vetCount');
+  const count=el('#vetCount'),suggestHours=el('[data-vet-hours-suggestion]');let closeSuggestion=null;
   const status=el('.vet-panel [role=status]'),form=el('form'),address=el('#vetAddress'),number=el('#vetNumber');
   const phone=passportPhoneControl(number,tr),mapBox=el('.vet-map'),panel=el('.vet-panel'),handle=el('.vet-panel-handle');
   // A manually saved contact is never placed by name alone.
@@ -60,6 +61,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
   const saved=initial||(contact&&{name:contact.name,address:contact.address,phone:contact.phone});
   let selected,items=clinics,busy=false,map,focusAfter=opener,active=-1;
   const alive=()=>dialog.open&&current();
+  suggestHours.onclick=async()=>{if(!alive()||busy||!selected||selected.hours||!canSuggestHours?.(selected)||!onSuggestHours||closeSuggestion)return;const picked=selected;try{const opened=await onSuggestHours(picked,suggestHours,()=>alive()&&selected===picked,()=>{closeSuggestion=null;});if(opened)closeSuggestion=opened;}catch{if(alive())status.textContent=tr('Návrh sa nepodarilo otvoriť. Skúste znova.','Could not open the suggestion. Try again.');}};
   let dragged=false,dragStart=null,mapWasVisible=true;
   const setExpanded=value=>{
     panel.dataset.expanded=String(value);
@@ -102,21 +104,38 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
     search.setAttribute('aria-expanded',String(open));
     if(!open)highlight(-1);
   }
+  function renderWeekly(clinic){
+    const box=el('.vet-choice-hours-v591');box.replaceChildren();box.hidden=!clinic;if(!clinic)return;
+    const add=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;box.append(e);return e;};
+    add('strong',tr('Ordina\u010dn\u00e9 hodiny','Opening hours'));
+    const info=clinic.hours;
+    if(!info?.source||!info.checked){add('small',tr('Ordina\u010dn\u00e9 hodiny nie s\u00fa overen\u00e9. Overte ich telefonicky.','Opening hours are not verified. Confirm by phone.'));return;}
+    const table=add('div','','vet-hours-table');table.setAttribute('role','table');table.setAttribute('aria-label',tr('Cel\u00fd rozpis ordina\u010dn\u00fdch hod\u00edn','Full opening hours'));
+    for(const [sk,en,time,englishTime] of info.rows||[]){const row=document.createElement('div'),day=document.createElement('span'),value=document.createElement('span');row.className='vet-hours-row';row.setAttribute('role','row');day.setAttribute('role','cell');value.setAttribute('role','cell');day.textContent=tr(sk,en);value.textContent=tr(time,englishTime||time);row.append(day,value);table.append(row);}
+    if(info.notice)add('small',tr(...info.notice));
+    const emergency=info.emergency;
+    if(emergency?.source&&emergency.checked&&/^\+[1-9]\d{7,14}$/.test(emergency.phone||'')){
+      if(emergency.daytimeHours&&/^\+[1-9]\d{7,14}$/.test(emergency.daytimePhone||''))add('small',tr('Pohotovos\u0165 '+emergency.daytimeHours+': '+emergency.daytimePhone,'Emergency '+emergency.daytimeHours+': '+emergency.daytimePhone));
+      add('small',tr('Pohotovos\u0165 '+emergency.hours+': '+emergency.phone,'Emergency '+(emergency.hoursEn||emergency.hours)+': '+emergency.phone));
+    }
+    add('small',tr('Overen\u00e9 '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'));
+  }
   function choose(clinic,focus=false){
     selected=clinic;
     const viewing=!!clinic&&clinic===saved;
-    choice.hidden=!clinic;
+    choice.hidden=!clinic;renderWeekly(clinic);
+    suggestHours.hidden=!(clinic&&!clinic.hours&&canSuggestHours?.(clinic)===true);
     manual.hidden=!!clinic;
     el('.vet-query').hidden=viewing;handle.hidden=!!clinic;
     if(viewing)items=initial?[initial]:[];
-    el('.vet-choice button').textContent=viewing?tr('Zmeniť veterinára','Change vet'):
+    el('.vet-choice .vet-primary').textContent=viewing?tr('Zmeniť veterinára','Change vet'):
       contact?tr('Uložiť','Save'):tr('Pridať ako môjho veterinára','Add as my vet');
     expand(!clinic);
     if(clinic){
       [clinic.name,clinic.address,clinic.phone].forEach((value,i)=>choice.children[i].textContent=value);
       const verification=el('#vetContactVerification');verification.hidden=!clinic.unverified;verification.textContent=clinic.unverified?tr('Kontakt a prevádzku si overte telefonicky. Poloha na mape nie je overená.','Confirm contact and operation by phone. Map location is not verified.'):'';
       if(focus){
-        el('.vet-choice button').focus({preventScroll:true});
+        el('.vet-choice .vet-primary').focus({preventScroll:true});
         el('.vet-body').scrollTop=0;
       }
     }
@@ -230,7 +249,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
     el('#bellaVetTitle').focus({preventScroll:true});
     if(form.hidden){if(map)map.resume();else if(!mapBox.hasAttribute('data-map-error'))startMap();}
   };
-  el('.vet-choice button').onclick=()=>{
+  el('.vet-choice .vet-primary').onclick=()=>{
     if(saved&&selected===saved){
       search.value='';filter();
       el('#bellaVetTitle').focus({preventScroll:true});
@@ -239,7 +258,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
   close.onclick=()=>dialog.close();
   dialog.oncancel=event=>{if(busy)event.preventDefault();};
   dialog.onclose=()=>{
-    stopMap();document.removeEventListener('visibilitychange',visibility);dialog.remove();
+    closeSuggestion?.();closeSuggestion=null;stopMap();document.removeEventListener('visibilitychange',visibility);dialog.remove();
     if(current()){focusAfter?.focus({preventScroll:true});onClose?.();}
   };
   document.body.append(dialog);

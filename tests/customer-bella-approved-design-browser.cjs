@@ -241,7 +241,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    },delta);
    assert.equal((await overviewTypes())[0],'infectious');
    assert.equal(await tr('#overviewVaccine-infectious .passport-vaccine-cta').textContent(),status);
-   await checkCareOutline(tr('#overviewVaccine-infectious'),delta>14,delta<7);
+   await checkCareOutline(tr('#overviewVaccine-infectious'),delta>14,delta<=7);
  }
  await page.evaluate(()=>{state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='infectious').valid_until='2099-12-31';renderAll();});
  const boundaries=await page.evaluate(()=>{
@@ -303,7 +303,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    await page.waitForFunction(([n,d])=>$('bookingDogProfile').dataset.bellinProfileLayout===(d>1?'multi':n?'pass':'single')&&$('bookingDogProfile').querySelectorAll('#designTicket .design-paws span').length===n,[count,dogs]);
    const p=await layoutState();
    assert(p.first&&p.actions.every(r=>r.height===0),JSON.stringify(p));
-   assert.equal(await tr('#bookingDogProfile').evaluate(el=>getComputedStyle(el).backgroundColor),dogs===1&&!count?'rgb(255, 255, 255)':'rgba(255, 255, 255, 0.7)');
+   assert.equal(await tr('#bookingDogProfile').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 255, 255, 0.7)');
    assert.equal(await tr('meta[name=theme-color]').getAttribute('content'),'#e1c9e6');
    assert.equal(await tr('meta[name=apple-mobile-web-app-status-bar-style]').getAttribute('content'),'black-translucent');
    if(count===10){
@@ -401,7 +401,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        &&Math.abs(p.portrait.top+p.portrait.bottom-p.pass.top-p.pass.bottom)<=2,JSON.stringify(p));
    }else{assert(!p.pass,JSON.stringify(p));passPortraits.set(0,p.portrait);}
    if(dogs===1&&count)assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));
-   if(dogs===1&&!count){assert.equal(p.caption.width,0,'no duplicate name over photo in single-visit card');const single=await tr('#bellaOverviewSingleV589').evaluate(e=>{const r=e.getBoundingClientRect(),name=e.querySelector('strong'),cta=e.querySelector('button');return {x:r.x,height:r.height,name:name?.textContent,ctaHeight:cta?.getBoundingClientRect().height||0};});assert(single.x>=p.portrait.right-1&&single.height<=p.portrait.height+3&&single.name==='Bella'&&single.ctaHeight>=44,JSON.stringify({single,p}));}
+   if(dogs===1&&!count){assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));const single=await tr('#bellaOverviewSingleV589').evaluate(e=>{const r=e.getBoundingClientRect(),name=e.querySelector('strong'),cta=e.querySelector('button');return {x:r.x,height:r.height,name:name?.textContent,ctaHeight:cta?.getBoundingClientRect().height||0};});assert(single.x>=p.portrait.right-1&&single.height<=p.portrait.height+3&&single.name==='Jednorazov\u00fd vstup'&&single.ctaHeight>=44,JSON.stringify({single,p}));}
  }
  if(dogs===1){
    const ten=passPortraits.get(10),twenty=passPortraits.get(20),single=passPortraits.get(0);
@@ -441,8 +441,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await sendArrow.isHidden());
  await composer.fill('R');
  assert(await sendArrow.evaluate(el=>{
-   const form=el.closest('form'),bounds=form.getBoundingClientRect(),arrow=el.getBoundingClientRect();
-   return getComputedStyle(form).boxShadow.includes('inset')&&getComputedStyle(el).backgroundColor==='rgb(215, 83, 11)'&&getComputedStyle(el).color==='rgb(255, 255, 255)'&&el.querySelector('path').getAttribute('d')==='M12 19V5m-6 6 6-6 6 6'&&arrow.left>=bounds.left&&arrow.right<=bounds.right&&arrow.bottom<=bounds.bottom+1&&arrow.width>=44&&arrow.height>=44&&arrow.width===arrow.height&&getComputedStyle(el).borderTopLeftRadius==='50%';
+   const form=el.closest('form'),bounds=form.getBoundingClientRect(),arrow=el.getBoundingClientRect(),icon=el.querySelector('svg'),svg=icon.getBoundingClientRect(),style=getComputedStyle(el),pill=getComputedStyle(el,'::before'),shell=getComputedStyle(form);
+   return shell.boxShadow.includes('inset')&&!shell.boxShadow.includes('195, 74, 128')&&style.backgroundColor==='rgba(0, 0, 0, 0)'&&pill.backgroundColor==='rgb(215, 83, 11)'&&pill.borderRadius==='999px'&&pill.top==='5px'&&pill.bottom==='5px'&&pill.left==='4px'&&pill.right==='4px'&&getComputedStyle(icon).strokeWidth==='3px'&&style.color==='rgb(255, 255, 255)'&&el.querySelector('path').getAttribute('d')==='M12 19V5m-6 6 6-6 6 6'&&arrow.left>=bounds.left&&arrow.right<=bounds.right&&arrow.bottom<=bounds.bottom+1&&arrow.width===58&&arrow.height===44&&Math.abs(svg.left+svg.width/2-arrow.left-arrow.width/2)<1&&Math.abs(svg.top+svg.height/2-arrow.top-arrow.height/2)<1&&Math.abs(bounds.right-arrow.right)<1&&Math.abs(bounds.bottom-arrow.bottom)<1;
  }));
  await composer.fill('Rozpísaná správa');
  assert(await sendArrow.isVisible());
@@ -454,13 +454,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    try{
      await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:innerHeight-270});visualViewport.dispatchEvent(new Event('resize'));});
      await page.waitForFunction(()=>{
-       const modal=$('supportChatModalV52'),bottom=modal.firstElementChild.getBoundingClientRect().bottom;
+       const modal=$('supportChatModalV52'),input=$('supportMessageBodyV52'),bottom=input.getBoundingClientRect().bottom;
        const gap=visualViewport.offsetTop+visualViewport.height-bottom;
-       return modal.dataset.chatKeyboard==='true'&&gap>=0&&gap<=12;
+       return modal.dataset.chatKeyboard==='true'&&gap>=-1&&gap<=2;
      });
      assert(await tr('.bottom-nav').isHidden());
+     await composer.fill('Prvý riadok\nDruhý riadok\nTretí riadok');
+     await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:innerHeight-324});Object.defineProperty(visualViewport,'offsetTop',{configurable:true,value:25});visualViewport.dispatchEvent(new Event('resize'));visualViewport.dispatchEvent(new Event('scroll'));});
+     await page.waitForFunction(()=>{const f=$('supportMessageBodyV52').getBoundingClientRect();return Math.abs(f.bottom-(visualViewport.offsetTop+visualViewport.height))<=2&&f.height>=66&&f.height<=88;});
+     await composer.fill('Jeden riadok');await page.waitForFunction(()=>{const f=$('supportMessageBodyV52').getBoundingClientRect();return Math.abs(f.bottom-(visualViewport.offsetTop+visualViewport.height))<=2&&f.height>=44&&f.height<=46;});await composer.fill('');
    }finally{
-     await page.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'));});
+     await page.evaluate(()=>{delete visualViewport.height;delete visualViewport.offsetTop;visualViewport.dispatchEvent(new Event('resize'));});
    }
    await page.waitForFunction(()=>$('supportChatModalV52').dataset.chatKeyboard==='false');
    assert(await tr('.bottom-nav').isHidden());
@@ -484,6 +488,18 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    return Math.abs(el.clientHeight-parseFloat(style.lineHeight)-2*parseFloat(style.paddingTop))<=2;
  }),'single-line composer centers typed text');
  await chatInput.fill('');
+ await page.evaluate(()=>{const at=new Date().toISOString();state.data.messages=[{id:9121,sender_role:'staff',body:'Syntetická odpoveď',created_at:at,read_at:at},{id:9122,sender_role:'customer',body:'Syntetická správa',created_at:at,read_at:at}];renderAll()});
+ await tr('#supportMessageThreadV52 .message-bubble.mine').waitFor();
+ assert(await tr('#supportMessageThreadV52 .message-bubble').evaluateAll(rows=>rows.length===2&&rows.every(e=>{const c=getComputedStyle(e);return [c.borderTopLeftRadius,c.borderTopRightRadius,c.borderBottomLeftRadius,c.borderBottomRightRadius].every(r=>r==='20px')&&getComputedStyle(e,'::before').content==='none'&&getComputedStyle(e,'::after').content==='none'})),'ordinary chat messages are oval without tails');
+ assert.equal(await tr('#supportMessageThreadV52 .bellin-chat-welcome p').evaluate(e=>getComputedStyle(e,'::before').content),'none','chat welcome also has no speech tail');
+ assert(await tr('#supportMessageThreadV52 .bellin-chat-welcome img').evaluate(i=>{const c=getComputedStyle(i);return c.borderRadius==='0px'&&c.backgroundColor==='rgba(0, 0, 0, 0)'&&c.overflow==='visible'}),'greeting cutout Aria head has transparent square-free presentation');
+ assert.equal(await tr('#supportMessageThreadV52 .message-bubble.mine img').count(),0,'own message has no avatar');
+ assert.equal(await tr('#supportMessageThreadV52 .message-bubble:not(.mine) .bellin-chat-avatar-v591').count(),1,'incoming shows only Aria');
+ assert(await tr('#supportMessageThreadV52 .message-bubble:not(.mine)').evaluate(el=>{const i=el.querySelector('img'),r=i.getBoundingClientRect(),b=el.getBoundingClientRect(),root=el.parentElement.getBoundingClientRect();return i.src.endsWith('/customer-aria-welcome-v478.webp')&&getComputedStyle(i).borderRadius==='0px'&&getComputedStyle(i).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(i).overflow==='visible'&&r.width===32&&r.height===32&&r.right+4<=b.left&&r.left>=root.left&&b.right<=root.right}),'incoming cutout Aria head without a circle outside bubble');
+ if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-chat-avatars.png'});
+
+ await page.evaluate(()=>{state.data.messages=[];renderAll()});
+ await tr('#supportMessageThreadV52 .message-bubble').first().waitFor({state:'detached'});
  const geometry=await tr('#supportChatModalV52').evaluate(modal=>{
    const box=q=>modal.querySelector(q).getBoundingClientRect();
    const avatar=modal.querySelector('#supportChatStaffAvatarV180'),welcome=modal.querySelector('.bellin-chat-welcome');
@@ -1858,7 +1874,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    }),'date and heading centered within card');
    if(status==='soon')await verifyCardLip(tr('#passportVaccine-rabies'),'rgb(179, 82, 11)');
    const passportCard=tr('#passportVaccine-rabies');
-   await checkCareOutline(passportCard,delta>14,delta<7);
+   await checkCareOutline(passportCard,delta>14,delta<=7);
    const palette={valid:['rgb(24, 91, 62)','rgba(24, 91, 62, 0.19)'],soon:['rgb(155, 75, 23)','rgb(229, 190, 162)'],expired:['rgb(149, 47, 69)','rgb(228, 183, 193)']}[status];
    for(const card of [passportCard,tr('#overviewVaccine-rabies')]){
      const meter=await card.evaluate(el=>{

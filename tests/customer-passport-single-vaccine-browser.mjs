@@ -262,6 +262,7 @@ try{
       }});
     });
     await page.route('**/customer-design.js?*',route=>route.fulfill({body:design,contentType:'text/javascript'}));
+     await page.route('**/bella-vet-overview-call-v1.mjs?*',route=>route.fulfill({body:fs.readFileSync('bella-vet-overview-call-v1.mjs'),contentType:'text/javascript'}));
     await page.route('**/storage/approved.png?*',route=>{
       const bytes=uploadedImages.get(new URL(route.request().url()).searchParams.get('fixture'));
       assert(bytes?.length,'the approved proof must match the bytes uploaded by the user');
@@ -378,7 +379,7 @@ try{
       const detail=picker.locator('.vet-choice');
       assert.match(await detail.innerText(),/Geča/);
       assert.equal(await combo.getAttribute('aria-expanded'),'false');
-      assert(await detail.locator('button').evaluate(button=>button===document.activeElement));
+      assert(await detail.locator('.vet-primary').evaluate(button=>button===document.activeElement));assert.equal(await detail.locator('[data-vet-hours-suggestion]').isVisible(),false,'disabled hours suggestion does not replace the primary action');
       assert.equal((await db.query('select * from private.passport_vet_contact')).rows.length,0);
       await combo.fill('GEČA');
       assert.equal(await count.innerText(),'1 výsledok');
@@ -556,7 +557,7 @@ try{
       await vet.locator('a[href="tel:+421556710785"]').waitFor();
       assert.equal(await vet.locator('.vet-catalogue-call a[href="tel:+421556710785"]').innerText(),'Zavolať na recepciu');
       if(webgl){
-        const mini=vet.locator('.vet-mini-map[data-loaded]');
+        await vet.locator('.vet-mini-map').scrollIntoViewIfNeeded();const mini=vet.locator('.vet-mini-map[data-loaded]');
         await mini.waitFor({timeout:14000});
         assert.equal(await mini.locator('.vet-pin[aria-pressed=true]').count(),1);
         assert(await mini.evaluate(box=>box.getBoundingClientRect().bottom<=box.nextElementSibling.getBoundingClientRect().top+1));
@@ -580,14 +581,11 @@ try{
       await change.click();
       await search.fill('SiVet');
       await picker.locator('.vet-results button').click();
-      assert.equal(await picker.locator('.vet-results .vet-opening-hours').count(),0,'search results contain no hours');
+      assert.equal(await picker.locator('.vet-results .vet-opening-hours').count(),0,'search results contain no hours');const detailHours=picker.locator('.vet-choice-hours-v591');await detailHours.locator('.vet-hours-row').first().waitFor();assert.equal(await detailHours.locator('.vet-hours-row').count(),4);assert.match(await detailHours.innerText(),/13:00\u201319:00/);assert.match(await detailHours.innerText(),/23\.12\.2026/);
       await picker.locator('.vet-choice .vet-primary').click();
       await vet.locator('a[href="tel:+421949253323"]').waitFor();
       const verified=vet.locator('.vet-opening-hours');
-      await verified.locator('.vet-hours-row').first().waitFor();
-      assert.equal(await verified.locator('.vet-hours-row').count(),4);
-      assert.match(await verified.innerText(),/13:00\u201319:00/);
-      assert.match(await verified.innerText(),/23\.12\.2026/);
+      await verified.locator('[data-vet-today]').waitFor();assert.equal(await verified.locator('.vet-hours-row').count(),0);assert.equal(await verified.locator('.vet-hours-detail-v591').count(),1);assert.match(await verified.innerText(),/23\.12\.2026/);
       await edit.click();await change.waitFor();await change.click();
       await picker.locator('.vet-manual').click();
       assert.equal(await search.getAttribute('role'),null);

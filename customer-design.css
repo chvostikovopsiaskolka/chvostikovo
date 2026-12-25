@@ -7613,7 +7613,7 @@ html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV
 
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-catalogue-details>div:has(.passport-vet-contact){display:none!important}
 html[data-bella-redesign] #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-opening-hours>strong{text-align:center;font-size:17px;font-weight:750;line-height:1.3}
-html[data-bella-redesign] #customerPassportV500 [data-chip-allergies-row] [data-chip-summary]>span{white-space:nowrap;letter-spacing:-.25px;font-size:clamp(10px,2.7vw,12px)}
+html[data-bella-redesign] #customerPassportV500 [data-chip-allergies-row] [data-chip-summary]>span{white-space:nowrap;letter-spacing:clamp(-.1px,calc((100vw - 350px) / 400),.15px);font-size:clamp(10px,3vw,12px)}
 
 /* Bella menu is the active sheet, not a second layer above the dock. */
 html[data-bella-redesign]:has(#bookingDockMenuV485[data-bella-menu][open]) .bottom-nav{visibility:hidden!important;pointer-events:none!important}
@@ -7687,6 +7687,36 @@ html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble p{color:#
  html[data-bella-redesign] #bellaOverviewScrollV454{--care-width:min(208px,calc((var(--bella-desktop-canvas,400px) - 72px)/2))}
  html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454{--care-width:clamp(172px,calc((var(--bella-desktop-canvas,400px) - 72px)/2),188px)}
 }
+/* The fixed desktop portrait has its own narrower, scrollbar-consuming scrollport.
+   Size both Passport care grids from their actual available tracks, not 100vw. */
+@media(min-width:720px) and (hover:hover) and (pointer:fine){
+ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 :is(#customerPassportVaccinesV501 .bellin-vaccine-carousel,.passport-prevention-cards){
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;min-width:0!important;box-sizing:border-box;padding-inline:3px!important;
+ }
+ /* The prevention section has an extra 14px inset and 1px edge; retain the
+    mobile alignment with the vaccination cards inside the common outer panel. */
+ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 .passport-prevention-cards{
+  margin-inline:-15px!important;gap:8px!important;
+ }
+ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 :is(.bellin-vaccine-carousel,.passport-prevention-cards)>.care-card{
+  inline-size:100%!important;max-inline-size:100%!important;min-inline-size:0!important;
+ }
+}
+/* The native notice host is mounted before its deferred decoration. Its outer
+   surface stays transparent from that first paint, independent of the marker. */
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#customerNoticeOverviewV376:not([data-bellin-archive]){
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#customerNoticeOverviewV376:not([data-bellin-archive]) > :is(.bellin-state-icon,.bellin-cutout-shape,.lg-v3-material){
+ display:none!important;
+}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#customerNoticeOverviewV376:not([data-bellin-archive])::before,
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#customerNoticeOverviewV376:not([data-bellin-archive])::after{
+ content:none!important;display:none!important;
+}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#customerNoticeOverviewV376:not([data-bellin-archive]) .customer-notice-title-v381{
+ padding-inline-start:0!important;inset-block-start:auto!important;
+}
 /* The actual native canvas and safe inset belong to the branded launch until
    it ends; signed-in Overview can already exist underneath the loading art. */
 html.customer-design[data-bellin-launch-chrome]:has(#loading){--bellin-launch-safe-top:env(safe-area-inset-top,0px);--bellin-safe-top-paint:#773762;background:#773762!important}
@@ -7698,3 +7728,143 @@ html.customer-design[data-bellin-launch-chrome]:has(#appView:not(.hidden))::afte
 html[data-bella-redesign] #gradebookTab .gradebook-view-v1{padding-top:max(0px,calc(max(16px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-top))))}
 html[data-bella-redesign] #gradebookTab .gradebook-view-v1 h1{display:grid;align-content:center;min-height:44px;margin-inline:4px;font-family:"Bella Jakarta",system-ui,sans-serif;font-weight:800}
 html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-bellin-profile-layout=pass][data-passport-overview] #bellaOverviewPortrait #bookingDogName{box-sizing:border-box;width:100%!important;max-width:100%!important;text-align:center!important}
+
+/* Private vet-hours suggestion flow: scoped native sheet, no global field or dock override. */
+html[data-bella-redesign] .vet-hours-suggest-v1{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 0;color:var(--chv-brand-action,#b82e7f);font:inherit;font-weight:800;font-size:13px;text-decoration:none;cursor:pointer}
+html[data-bella-redesign] .vet-hours-suggest-v1[hidden]{display:none!important}
+#bellaVetHoursSuggestionV1{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,420px);max-width:100%;max-height:min(94dvh,820px);padding:0;border:1px solid var(--chv-edge,#ead9e0);border-radius:24px 24px 0 0;background:var(--chv-card,#fff);color:var(--chv-text,#332631);box-shadow:0 -6px 25px #42233928;overflow:hidden;box-sizing:border-box}
+#bellaVetHoursSuggestionV1[open]{display:flex;flex-direction:column}
+#bellaVetHoursSuggestionV1::backdrop{background:#27162680}
+#bellaVetHoursSuggestionV1>header{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:4px;padding:12px 12px 8px 18px;border-bottom:1px solid var(--chv-edge,#ead9e0)}
+#bellaVetHoursSuggestionV1 h2{margin:0;font:inherit;font-size:19px;font-weight:800;line-height:1.2;color:inherit;min-width:0}
+#bellaVetHoursSuggestionV1 .vet-hours-close-v1{border:0!important;background:transparent!important;color:inherit;box-shadow:none!important;font-size:26px;line-height:1;min-width:44px;min-height:44px;cursor:pointer}
+#bellaVetHoursSuggestionV1 .vet-hours-body-v1{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#bellaVetHoursSuggestionV1 p{margin:0 0 8px;line-height:1.35;font-size:13px}
+#bellaVetHoursSuggestionV1 .vet-hours-clinic-v1{font-size:15px;font-weight:800;margin-bottom:3px}#bellaVetHoursSuggestionV1 .vet-hours-address-v1,#bellaVetHoursSuggestionV1 .vet-hours-help-v1{color:var(--chv-muted,#705b6f)}
+#bellaVetHoursSuggestionV1 .vet-hours-status-v1:empty{display:none}#bellaVetHoursSuggestionV1 .vet-hours-status-v1[data-error]{color:#a9354c;font-weight:700;overflow-wrap:anywhere}
+#bellaVetHoursSuggestionV1 .vet-hours-receipt-v1{background:color-mix(in srgb,var(--chv-brand-action,#b82e7f) 9%,transparent);padding:14px;border:1px solid var(--chv-edge,#ead9e0);border-radius:14px;font-weight:700}
+#bellaVetHoursSuggestionV1 form{display:grid;gap:8px;min-width:0}
+#bellaVetHoursSuggestionV1 .vet-hours-days-v1{display:grid;gap:5px;margin:6px 0 10px}
+#bellaVetHoursSuggestionV1 .vet-hours-day-v1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;min-width:0;margin:0;padding:8px;border:1px solid var(--chv-edge,#ead9e0);border-radius:13px;background:transparent}
+#bellaVetHoursSuggestionV1 .vet-hours-day-v1 legend{float:left;grid-column:1;min-width:0;max-width:100%;padding:0;font-size:13px;font-weight:760;color:inherit;align-self:center;line-height:1.25}
+#bellaVetHoursSuggestionV1 .vet-hours-day-v1>select{grid-column:2;min-width:0;width:100%;margin:0}
+#bellaVetHoursSuggestionV1 .vet-hours-ranges-v1{grid-column:1/-1;min-width:0;display:grid;gap:6px;margin-top:8px}
+#bellaVetHoursSuggestionV1 [hidden]{display:none!important}
+#bellaVetHoursSuggestionV1 .vet-hours-range-v1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:5px;align-items:center;min-width:0}
+#bellaVetHoursSuggestionV1 .vet-hours-range-v1 input[type=time]{width:100%;min-width:0;max-width:100%;padding:5px;font-size:14px;text-align:center;appearance:none;-webkit-appearance:none}
+#bellaVetHoursSuggestionV1 .vet-hours-range-v1 input[type=time]::-webkit-date-and-time-value{text-align:center;margin:0;min-width:0}
+#bellaVetHoursSuggestionV1 .vet-hours-remove-v1,#bellaVetHoursSuggestionV1 .vet-hours-add-v1{min-height:44px;min-width:44px;background:transparent;border:0;box-shadow:none;color:var(--chv-brand-action,#b82e7f);font:inherit;font-weight:800;cursor:pointer}
+#bellaVetHoursSuggestionV1 .vet-hours-remove-v1{font-size:22px}#bellaVetHoursSuggestionV1 .vet-hours-add-v1{justify-self:start;font-size:12px;padding:0 4px}#bellaVetHoursSuggestionV1 button:disabled{opacity:.55;cursor:default}
+#bellaVetHoursSuggestionV1 .vet-hours-midnight-v1{grid-column:1/-1;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:5px;min-height:44px;margin:0}
+#bellaVetHoursSuggestionV1 .vet-hours-midnight-v1 input[type=checkbox]{width:20px;height:20px;justify-self:center;accent-color:var(--chv-brand-action,#b82e7f);min-height:0;min-width:0;margin:0}
+#bellaVetHoursSuggestionV1 label{display:block;color:inherit;font:inherit;font-weight:650;font-size:13px;line-height:1.25}
+#bellaVetHoursSuggestionV1 :is(input:not([type=checkbox]),select,textarea){min-height:44px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0;border:1px solid var(--chv-edge,#ead9e0);border-radius:10px;padding:7px 8px;color:inherit;background:var(--chv-card,#fff);font:inherit;font-size:14px;outline-offset:1px}
+#bellaVetHoursSuggestionV1 textarea{min-height:70px;resize:vertical}
+#bellaVetHoursSuggestionV1 :is(button,input,select,textarea):focus-visible{outline:2px solid var(--chv-focus,#945a82);outline-offset:1px}
+#bellaVetHoursSuggestionV1 .vet-hours-primary-v1,#bellaVetHoursSuggestionV1 .vet-hours-secondary-v1{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border-radius:20px;font:inherit;font-size:14px;font-weight:800;line-height:1.2;text-align:center;box-sizing:border-box;padding:8px 14px;margin-top:7px;cursor:pointer}
+#bellaVetHoursSuggestionV1 .vet-hours-primary-v1{background:var(--chv-brand-action,#b82e7f);color:var(--chv-brand-action-text,#fff);border:0;box-shadow:none}
+#bellaVetHoursSuggestionV1 .vet-hours-secondary-v1{background:transparent;color:inherit;border:1px solid var(--chv-edge,#ead9e0);box-shadow:none}
+#bellaVetHoursSuggestionV1 .vet-hours-spinner-v1{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:vet-hours-spin-v1 .7s linear infinite}
+@keyframes vet-hours-spin-v1{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#bellaVetHoursSuggestionV1 .vet-hours-spinner-v1{animation:none}}
+@media(min-width:720px){#bellaVetHoursSuggestionV1{inset:0;margin:auto;max-height:min(88dvh,820px);border-radius:24px}}
+
+/* Bellin overview: shared liquid portrait frame and graphic pass offer. */
+html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bellaOverviewScrollV454>[data-bellin-inline])>#bookingDogProfile[data-bellin-profile-layout=single]:has(>#bellaOverviewSingleV589){inset-inline-end:0!important;padding:7px!important;background:rgb(255 255 255 / .70)!important;--bellin-photo-size:clamp(78px,24.7vw,103px)}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-bellin-profile-layout=single][data-passport-overview]:has(>#bellaOverviewSingleV589) #bellaOverviewPortrait .bella-overview-caption{display:block!important}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-bellin-profile-layout=single][data-passport-overview] #bellaOverviewPortrait #bookingDogName{box-sizing:border-box;width:100%!important;max-width:100%!important;text-align:center!important}
+#bellaOverviewSingleV589{align-self:stretch;align-content:center;gap:0;padding:5px 7px;border-radius:12px;background:radial-gradient(ellipse at 108% -15%,#ffdbbd 0,transparent 71%),linear-gradient(150deg,#fffdfa,#fff4eb);box-shadow:inset 0 0 0 1px rgb(88 36 68 / .10);text-align:left}
+#bellaOverviewSingleV589>strong{font-size:13px;font-weight:800;line-height:1.15;color:#763654}#bellaOverviewSingleV589>span{font-size:14px;font-weight:800;line-height:1.17;color:#763654}#bellaOverviewSingleV589 button{min-height:44px;font-size:12px;font-weight:750;color:#9e316f;line-height:1.1;text-align:left;background:transparent}
+
+html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bellaOverviewScrollV454>[data-bellin-inline])>#bookingDogProfile[data-bellin-profile-layout=single]:has(>#bellaOverviewSingleV589[data-offer]){--bellin-photo-size:clamp(78px,24.7vw,103px)}
+@media(min-width:720px) and (hover:hover) and (pointer:fine){html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bellaOverviewScrollV454>[data-bellin-inline])>#bookingDogProfile[data-bellin-profile-layout=single]:has(>#bellaOverviewSingleV589){--bellin-photo-size:98.8px}}
+html[data-bella-redesign] #bellaOverviewGradeV589{background:transparent!important;box-shadow:none;border:0;padding:13px 15px}
+html[data-bella-redesign] #bellaOverviewVetV589{background:linear-gradient(155deg,#f9e9f4ad,#fff2e4bb)!important;box-shadow:0 6px 21px rgb(64 39 59 / .12),inset 0 1px 0 rgb(255 255 255 / .52)!important}
+#bellaOverviewVetV589 .overview-care-action.secondary{border:0;color:#9e316f;background:none}#bellaOverviewVetV589 .overview-care-action.primary{border:1px solid #b82e7f;color:#9e316f;background:none}
+
+#bellaOverviewSingleV589[data-offer]{position:relative;isolation:isolate;padding:4px 8px;align-content:center;gap:0;overflow:visible}
+#bellaOverviewSingleV589[data-offer] > strong{font-size:12px;line-height:1.15;font-weight:750;color:#763654;position:relative;z-index:1}
+#bellaOverviewSingleV589[data-offer] .banner-amount{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 6px;min-width:0;position:relative;z-index:1}
+#bellaOverviewSingleV589[data-offer] .banner-amount b{font-family:"Bella Jakarta",system-ui,sans-serif;font-size:27px;font-weight:800;line-height:1;color:#9e316f;letter-spacing:-.7px}
+#bellaOverviewSingleV589[data-offer] .banner-amount small{font-size:11px;font-weight:750;color:#763654;line-height:1.15}
+#bellaOverviewSingleV589[data-offer] .banner-paw{position:absolute;right:9px;top:8px;width:50px;height:50px;color:#b82e7f;opacity:.13;transform:rotate(15deg);pointer-events:none;z-index:0}
+#bellaOverviewSingleV589[data-offer] .banner-paw svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor}
+#bellaOverviewSingleV589[data-offer] button{position:relative;z-index:1;min-height:44px;font-size:12px;line-height:1.1}
+
+
+html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewVetV589{background:linear-gradient(145deg,#ffffff91,#ffffff70)!important;border:1px solid #75466124!important;box-shadow:0 5px 13px rgb(92 45 70 / .19),0 1px 3px rgb(92 45 70 / .10),inset 0 1px #fffc!important;-webkit-backdrop-filter:blur(2px) saturate(112%);backdrop-filter:blur(2px) saturate(112%)}
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewVetV589{background:color-mix(in srgb,var(--chv-card,#3c2938) 74%,transparent)!important;border:1px solid var(--chv-edge,#6d4f67);box-shadow:none!important}
+html[data-bella-redesign][data-customer-theme=dark].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bellaOverviewScrollV454>[data-bellin-inline])>#bookingDogProfile[data-bellin-profile-layout=single]:has(>#bellaOverviewSingleV589){background:var(--chv-card,#3c2938)!important}
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589{background:linear-gradient(150deg,#66424e,#472c42);color:#fff}
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589 :is(strong,b,small,button),html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewVetV589 .overview-care-action{color:#fadedf}
+#bellaOverviewVetV589 .overview-care-schedule{font-size:12px;font-weight:700;line-height:1.35;margin-top:8px}
+#bellaOverviewVetV589 .overview-care-action:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+#bellaOverviewSingleV589[data-offer] .banner-amount b{font-size:clamp(23px,6.9vw,27px);overflow-wrap:anywhere}
+#bellaOverviewSingleV589[data-offer] .banner-amount small{min-width:0;overflow-wrap:anywhere}
+/* Bella-only chat composition. Native viewport bottom is the composer edge, not the floating card edge. */
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52 #supportMessageBodyV52,
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52:has(#supportMessageSend:enabled) #supportMessageBodyV52{min-height:44px!important;padding-block:11px!important;line-height:22px!important;text-align:left!important;overflow-wrap:anywhere;max-height:88px!important}
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52{background:linear-gradient(180deg,rgba(244,244,246,.96),rgba(255,255,255,.98) 72%)!important;box-shadow:inset 0 0 0 1px rgba(83,78,87,.24),0 2px 6px rgba(36,29,39,.07)!important;backdrop-filter:blur(8px)}
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52:focus-within{box-shadow:inset 0 0 0 1px rgba(72,66,79,.46),0 2px 6px rgba(36,29,39,.10)!important}
+html[data-bella-redesign][data-customer-theme=dark] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.045) 56%,rgba(255,255,255,.07))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.20),inset 0 1px 3px rgba(255,255,255,.07),0 0 5px rgba(255,255,255,.08)!important}
+html[data-bella-redesign][data-customer-theme=dark] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52:focus-within{box-shadow:inset 0 0 0 1px rgba(255,255,255,.36),inset 0 1px 3px rgba(255,255,255,.09),0 0 5px rgba(255,255,255,.12)!important}
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageBodyV52::placeholder{color:#77747c!important;opacity:1}
+html[data-bella-redesign][data-customer-theme=dark] #supportChatModalV52[data-bellin-aria-chat] #supportMessageBodyV52::placeholder{color:#c1b9c3!important}
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52 #supportMessageSend{position:relative!important;isolation:isolate;flex:0 0 58px;width:58px!important;min-width:58px!important;margin:0 0 0 2px!important;background:transparent!important;border-radius:22px!important;display:grid!important;place-items:center!important;padding:0!important}
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52 #supportMessageSend:disabled{display:none!important}
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52 #supportMessageSend::before{content:"";position:absolute;inset:5px 4px;background:#d7530b;border-radius:999px;pointer-events:none;z-index:0}
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageFormV52 #supportMessageSend svg{position:relative;z-index:1;width:23px;height:23px;stroke-width:3}
+html[data-bella-redesign].customer-design.booking-dock-v485[data-dock-screen=messages] #supportChatModalV52[data-bellin-aria-chat][data-chat-keyboard=true] .support-chat-card-v52{padding-bottom:0!important;border-bottom:0!important;border-end-start-radius:0!important;border-end-end-radius:0!important}
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageThreadV52 .message-bubble{border-radius:20px!important}
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageThreadV52 .message-bubble::before,html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageThreadV52 .message-bubble::after{content:none!important;display:none!important}
+
+/* Keep the existing pale outgoing bubble readable in dark mode as well. */
+html[data-customer-theme=dark][data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageThreadV52 .message-bubble.mine :is(p,small){color:#412037!important}
+
+/* Bellin explicit overview vaccination choice, not a second proof/form flow. */
+html[data-bella-redesign]:has(#bellaVaccineVisitChoiceV591[open]) .bottom-nav{visibility:hidden!important;pointer-events:none!important}
+#bellaVaccineVisitChoiceV591{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,400px);max-width:100%;max-height:min(85dvh,620px);border:1px solid var(--chv-edge,#ead9e0);padding:0;border-radius:24px 24px 0 0;box-sizing:border-box;background:var(--chv-card,#fff);color:var(--chv-ink,#332631);box-shadow:0 -6px 25px #42233928;overflow:auto}
+#bellaVaccineVisitChoiceV591::backdrop{background:#27162680}
+#bellaVaccineVisitChoiceV591 header{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;padding:9px 12px 8px 18px;border-bottom:1px solid var(--chv-edge,#ead9e0)}
+#bellaVaccineVisitChoiceV591 h2{font-size:19px;font-weight:800;margin:0;line-height:1.2;color:inherit}
+#bellaVaccineVisitChoiceV591 .vaccine-choice-close{border:0;background:transparent;color:inherit;min-width:44px;min-height:44px;font-size:26px;box-shadow:none}
+#bellaVaccineVisitChoiceV591 .vaccine-choice-body{padding:16px 18px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:8px;min-width:0}
+#bellaVaccineVisitChoiceV591 h3{margin:0;font:inherit;font-weight:750;font-size:15px;line-height:1.3}
+#bellaVaccineVisitChoiceV591 h3:not(:first-child){margin-top:7px}
+#bellaVaccineVisitChoiceV591 .vaccine-choice-option{min-height:44px;box-sizing:border-box;display:grid;place-items:center;min-width:0;width:100%;padding:8px 12px;border:1px solid #b82e7f;border-radius:20px;text-align:center;background:none;color:var(--chv-brand-action,#9e316f);font:inherit;font-weight:750;line-height:1.2;text-decoration:none}
+#bellaVaccineVisitChoiceV591 .vaccine-choice-option.primary{background:#b82e7f;color:#fff}
+#bellaVaccineVisitChoiceV591 [hidden],#bellaVaccineVisitChoiceV591 .vaccine-choice-status:empty{display:none!important}
+#bellaVaccineVisitChoiceV591 .vaccine-choice-option:disabled{opacity:.55}
+#bellaVaccineVisitChoiceV591 :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:2px}
+html[data-customer-theme=dark] #bellaVaccineVisitChoiceV591 .vaccine-choice-option:not(.primary){color:#fadedf}
+
+/* Today's hours stay compact in Passport; the existing picker is the full schedule detail. */
+#customerPassportV500 #passportVet .vet-today-v591{text-align:center;font-size:14px;font-weight:750;margin:0}
+#customerPassportV500 #passportVet .vet-hours-detail-v591{min-height:44px;background:transparent!important;color:var(--chv-brand-action,#9e316f);border:0!important;box-shadow:none!important;font:inherit;font-weight:750;padding:4px 8px;cursor:pointer}
+#bellaVetDialog .vet-choice-hours-v591{display:grid;gap:7px;min-width:0;width:100%;margin:8px 0 4px;color:inherit;text-align:left}
+#bellaVetDialog .vet-choice-hours-v591[hidden]{display:none!important}
+#bellaVetDialog .vet-choice-hours-v591>strong{font-size:15px;line-height:1.3;text-align:center}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-table{display:grid;gap:5px;min-width:0;border-top:1px solid var(--chv-edge,#ead9e0);padding-top:7px}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px;align-items:baseline;font-size:12px}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-row span{min-width:0;overflow-wrap:anywhere;white-space:normal}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#bellaVetDialog .vet-choice-hours-v591 small{display:block;font-size:11px;line-height:1.35;overflow-wrap:anywhere;text-align:left}
+/* Bellin chat only: incoming Aria avatar sits outside the oval message;
+ * outgoing messages intentionally contain no portrait. */
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageThreadV52 .message-bubble:not(.mine){position:relative;margin-inline-start:40px!important;max-width:calc(100% - 40px);min-height:32px}
+html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMessageThreadV52 .message-bubble.mine{padding-inline-end:10px!important}
+#supportChatModalV52[data-bellin-aria-chat] #supportMessageThreadV52 .bellin-chat-avatar-v591{position:absolute;inset-inline-start:-40px;bottom:0;width:32px;height:32px;object-fit:contain;display:block;border-radius:0;background:transparent;overflow:visible}
+#supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome img{border-radius:0;background:transparent;overflow:visible}
+#supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome p{border-radius:20px}
+#supportChatModalV52[data-bellin-aria-chat] .bellin-chat-welcome p::before{content:none!important;display:none!important}
+/* January art asset: fixed aspect and an independent 44px action beneath. */
+#bellaOverviewSingleV589[data-offer]{position:relative;isolation:isolate;overflow:visible;align-content:center;gap:0;padding:3px 4px;background:transparent;box-shadow:none}
+#bellaOverviewSingleV589[data-offer] .banner-offer-art{display:block;width:100%;height:auto;aspect-ratio:800/160;max-height:48px;object-fit:contain;min-width:0;border-radius:8px}
+#bellaOverviewSingleV589[data-offer] [hidden]{display:none!important}
+#bellaOverviewSingleV589[data-offer] > strong{font-family:"Bella Jakarta",system-ui,sans-serif;font-size:13px;font-weight:800;line-height:1.16;color:#49223d}
+#bellaOverviewSingleV589[data-offer] .banner-amount{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 4px;font-size:12px;line-height:1.16}
+#bellaOverviewSingleV589[data-offer] .banner-amount small{font-size:1em;font-weight:750;color:#49223d}
+#bellaOverviewSingleV589[data-offer] .banner-amount b{font-size:1.5em;color:#9e316f;line-height:1.1}
+#bellaOverviewSingleV589[data-offer] button{min-height:44px;font-size:12px;font-weight:750;color:#9e316f;text-decoration:none;text-align:center;padding:0 2px}
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589[data-offer]{background:transparent}
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589[data-offer] :is(strong,b,small,button){color:#ffe5ef}
+@media(max-width:340px){#bellaOverviewSingleV589[data-offer]{padding:0 4px}#bellaOverviewSingleV589[data-offer] .banner-offer-art{max-height:35px}}

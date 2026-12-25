@@ -21,14 +21,14 @@ function createCompactChatLayout(modal,card,thread,input){
   baselineHeight=Math.max(baselineHeight,h);
   const keyboardOpen=baselineHeight-h>80;
   modal.dataset.chatKeyboard=String(keyboardOpen);
-  const topGap=keyboardOpen?8:12,bottomGap=keyboardOpen?18:12;
+  const bellinTyping=keyboardOpen&&modal.hasAttribute('data-bellin-aria-chat');
+  const topGap=keyboardOpen?8:12,bottomGap=bellinTyping?0:keyboardOpen?18:12;
   if(!preferred){
     const full=Math.max(document.documentElement.clientHeight||0,innerHeight||0,baselineHeight,h);
     preferred=Math.min(560,Math.max(320,full*.56));
   }
   const cardHeight=Math.min(preferred,Math.max(180,h-topGap-bottomGap));
-  const bellinTyping=keyboardOpen&&modal.hasAttribute('data-bellin-aria-chat');
-  const cardTop=top+(bellinTyping?Math.max(topGap,h-cardHeight-8):Math.max(topGap,Math.round((h-cardHeight)/2)));
+  const cardTop=top+(bellinTyping?Math.max(topGap,h-cardHeight):Math.max(topGap,Math.round((h-cardHeight)/2)));
   modal.style.setProperty('--chat-card-top',cardTop+'px');
   modal.style.setProperty('--chat-card-height',cardHeight+'px');
   if(stickToBottom||document.activeElement===input)latest();
@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v590';
-const APP_VERSION='2.0.263';
+const APP_BUILD='v591';
+const APP_VERSION='2.0.264';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -4799,12 +4799,12 @@ async function togglePushDirect(btn){
         if(!bubble){bubble=document.createElement('div');bubble.dataset.messageId=key;bubble.innerHTML='<p></p><small></small>';}
         const cls='message-bubble '+(m.sender_role==='customer'?'mine':'');if(bubble.className!==cls)bubble.className=cls;
         const body=String(m.body||''),time=skTime(m.created_at);if(bubble.firstChild.textContent!==body)bubble.firstChild.textContent=body;if(bubble.lastChild.textContent!==time)bubble.lastChild.textContent=time;
-        if(aria&&m.sender_role==='customer'){
-          let badge=bubble.querySelector('.bellin-sender');
-          if(!badge){badge=document.createElement('span');badge.className='bellin-sender';badge.setAttribute('aria-hidden','true');bubble.firstChild.after(badge);}
-          const dog=state.data.dogs?.find(d=>Number(d.id)===Number(state.selectedDogId))||state.data.dogs?.[0];
-          if(dog&&badge.dataset.dog!==String(dog.id)){badge.dataset.dog=String(dog.id);updateDogPhotoV260(badge,dog,'');}
-        }else bubble.querySelector('.bellin-sender')?.remove();
+        bubble.querySelector('.bellin-sender')?.remove();
+        if(aria&&m.sender_role==='staff'){
+          if(!bubble.querySelector('.bellin-chat-avatar-v591')){
+            const avatar=document.createElement('img');avatar.className='bellin-chat-avatar-v591';avatar.src='/customer-aria-welcome-v478.webp';avatar.alt='';avatar.setAttribute('aria-hidden','true');avatar.width=32;avatar.height=32;bubble.firstChild.after(avatar);
+          }
+        }else bubble.querySelector('.bellin-chat-avatar-v591')?.remove();
         if(root.children[i]!==bubble)root.insertBefore(bubble,root.children[i]||null);
       });
       for(const bubble of existing.values())bubble.remove();
