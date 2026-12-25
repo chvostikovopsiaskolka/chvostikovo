@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "ed8f5128300a01b97df0b9198ac7b23b7542e286",
-  "fingerprint": "0710aeafc2004d7f6738faed427d90d2bdb6574b17b38762291a1d93173a0ed9",
+  "fingerprint": "4a4f72d68d13fd674eeb3c4dbde1fab40491a0633ffdf0f148790c61247a5a3f",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved Bella-only passport iOS native chrome correction: actual fixed overlay inherited competing Overview/Gradebook body gradient. Explicit route state controls root/body canvas light/dark; launch and other routes preserved; simulated 59px safe-area checks only, no claim of native iPhone verification. Allergy left/chip right; full 15 digits, adjacent 15px icon and 44px target. Vet catalogue visual adjustments and official V-kit Furca name with exact backward alias; CURA contact per public directory marked unverified, no fabricated point/hours/emergency/registry. Menu bottom sheet with hidden dock, 12px footer space, X underline removed with keyboard focus ring retained. Existing booking, healthcare, data writes, analytics consent and auth behavior unchanged. Shared styles and relevant existing historical assertions require original full CI.",
+  "scopeEvidence": "Approved Bella-only passport iOS native chrome correction: actual fixed overlay inherited competing Overview/Gradebook body gradient. Explicit route state controls root/body canvas light/dark; launch and other routes preserved; simulated 59px safe-area checks only, no claim of native iPhone verification. Allergy left/chip right; full 15 digits, adjacent 15px icon and 44px target. Vet catalogue visual adjustments and official V-kit Furca name with exact backward alias; CURA contact per public directory marked unverified, no fabricated point/hours/emergency/registry. Menu bottom sheet with hidden dock, 12px footer space, X underline removed with keyboard focus ring retained. Existing booking, healthcare, data writes, analytics consent and auth behavior unchanged. Shared styles and relevant existing historical assertions require original full CI. #904 follow-up: exact historical native animated close focus regression reproduced, fixed by restoring after close; preserve original scroll/inert, close/rapid-reopen semantics. CI detected stale exact 33 catalogue assertion; corrected to approved 34 with explicit no invented metadata and unique exact identity. Full required CI remains.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -182,16 +182,21 @@
     },
     {
       "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "b130c90940dc2e869ea4f1670e294ece31638fba177ac3e09d978038c4f28fbe",
+      "digest": "f4a64188762af453d96f5ddd0d726d3d1a01a7fff4360f6a5bcf639ed26c13a1",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Bella menu extends to bottom and hides dock, 12px footer breathing room, no X underline, keyboard focus preserved.",
-      "evidence": "Actual focused portrait fixture WebKit/Chromium 320/390/1280, menu settles to bottom after true entry animation, dock visibility restoration.",
+      "evidence": "Actual focused portrait fixture WebKit/Chromium 320/390/1280, menu settles to bottom after true entry animation, dock visibility restoration. Exact #904 historical 390 WebKit repro showed native animated close left focus on BODY while dock hidden; patched identical real fixture now returns focus to original setting button, same passport scroll/inert. Added focused actual passport→menu→close test retaining underlying passport; no existing assertions removed.",
       "assertions": [
         {
           "scenario": "Menu visual and accessible close",
           "before": "Menu projected above persistent dock, footer crowded and X could underline.",
           "after": "Check menu bottom=viewport bottom after actual animation, hidden dock, gap>=12 and 44px close without underline, close restores dock."
+        },
+        {
+          "scenario": "Animated native menu focus return",
+          "before": "resetDock(true) attempted focus before native dialog.close while dock hidden, active BODY after actual WebKit close.",
+          "after": "Release inert/aria/background early; restore captured original trigger after native close and visibility restoration; assert trigger focused and passport still visible."
         }
       ],
       "retained": [
@@ -446,9 +451,25 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "08b01e5f6bdf832d6e92c0870ab17bca465a647e12ea81dd6411bae9eb695f76",
-      "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "digest": "04a0c5aafa69d5f64e447ab9c49daff6074b7b2685cd6a95073486ea24e1ac31",
+      "status": "updated",
+      "evidence": "CI 51785893534 both engines stopped at exact hardcoded inventory 33 vs actual 34. Only stale inventory assertion updated; positive exact unique CURA contact and unverified flag and negative missing point/hours/emergency/registry. Every historical vaccine, access, upload, SQL, map, picker, keyboard, staff review and notification rule retained.",
+      "securityPreserved": true,
+      "approvedContract": "Explicit approved one-entry CURA catalogue addition; no invented metadata or location.",
+      "assertions": [
+        {
+          "scenario": "Vet catalogue count and integrity",
+          "before": "Hardcoded 33 contradicted approved single addition.",
+          "after": "Exactly 34 unique name/address/phone triples; CURA exactly once with public contact, unverified=true and no point, hours, emergency or registry."
+        }
+      ],
+      "retained": [
+        "All existing real PGlite role/gate, vaccine private upload, proof retry and actual map picker/fallback/keyboard/staff/push checks retained."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing per-profile browser context and isolated PGlite fixtures; no production requests or writes."
+      }
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
