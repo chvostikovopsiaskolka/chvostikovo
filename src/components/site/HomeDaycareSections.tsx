@@ -91,6 +91,9 @@ const copy = {
   },
 } as const;
 
+/** Shared exact introductory steps for the campaign and main website. */
+export function introductoryVisitSteps(language: Language = "sk") { return copy[language].visitSteps; }
+
 const dayPhotos = [
   { src: arrival, width: 1200, height: 1600, position: "50% 40%" },
   { src: play, width: 720, height: 720, position: "50% 46%" },
