@@ -89,11 +89,12 @@ const choose=page.locator('#overviewVaccine-kennel_cough [data-overview-vaccine]
 await choose.evaluate(e=>e.click());const choiceSheet=page.locator('#bellaVaccineVisitChoiceV591[open]');await choiceSheet.waitFor();
 assert.equal(await page.locator('.bottom-nav').evaluate(e=>getComputedStyle(e).visibility),'hidden');
 assert.equal(await choiceSheet.locator('a[href^="tel:"]').getAttribute('href'),'tel:+421915991474');
-await choiceSheet.locator('.vaccine-choice-close').click();await choiceSheet.waitFor({state:'detached'});
+// Native dialog.close() clears [open] before the queued close handler removes the node. Wait for actual teardown before opening it again.
+ await choiceSheet.locator('.vaccine-choice-close').click();await page.locator('#bellaVaccineVisitChoiceV591').waitFor({state:'detached'});
 await choose.evaluate(e=>e.click());await choiceSheet.waitFor();await choiceSheet.locator('.vaccine-choice-option.primary').click();await page.locator('#passportVaccineDialogV503[open]').waitFor();await page.locator('#passportVaccineDialogV503 header button').click();
 await page.locator('#passportVaccineDialogV503[open]').waitFor({state:'detached'});
 await choose.evaluate(e=>e.click());await choiceSheet.waitFor();await choiceSheet.locator('a[href^="tel:"]').waitFor();await page.evaluate(()=>{document.addEventListener('click',e=>{if(e.target.closest('#bellaVaccineVisitChoiceV591 a'))e.preventDefault();},{capture:true,once:true});});
-const actionsBeforeCall=await page.evaluate(()=>window.__actions.length);await choiceSheet.locator('a[href^="tel:"]').click();await choiceSheet.waitFor({state:'detached'});await page.evaluate(()=>{window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('focus'));});await page.waitForTimeout(200);
+const actionsBeforeCall=await page.evaluate(()=>window.__actions.length);await choiceSheet.locator('a[href^="tel:"]').click();await page.locator('#bellaVaccineVisitChoiceV591').waitFor({state:'detached'});await page.evaluate(()=>{window.dispatchEvent(new Event('blur'));window.dispatchEvent(new Event('focus'));});await page.waitForTimeout(200);
 assert.equal(await page.evaluate(start=>window.__actions.slice(start).some(x=>/^submit_|^save_|^create_|^send_/.test(x.action)),actionsBeforeCall),false);
 await page.locator('#bellaAriaDock[open] .bella-aria-vet-actions[data-returning]').waitFor({timeout:5000});await page.locator('#bellaAriaDock[open] .bella-aria-vet-actions button').last().click();
 await page.evaluate(()=>{state.session.user.id='synthetic-browser';renderAll();});await page.waitForTimeout(200);assert.equal(await page.locator('#bellaOverviewVetV589').count(),0);assert.equal(await page.locator('#bellaOverviewGradeV589').count(),0);assert.equal(await page.locator('#prototypeOldNotice').count(),0);
