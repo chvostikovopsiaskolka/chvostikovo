@@ -2199,7 +2199,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#bellaReservationsDock').count(),0);
  assert.equal(await tr('#bellaAriaDock').count(),0);
  if(dogs===1)await verifyBellinStartup(page,engine,width);
- if(dogs===1&&width===390)await verifySignedOutBellinEntry(page);
+ if(dogs===1&&width===390){await verifyRememberedBellinFirstPaint(page,engine);await verifySignedOutBellinEntry(page);}
  assert(!errors.length,errors.join('\n'));
  console.log(engine.name(), dogs+' dog(s)', width+'px', 'confirmed');
  await context.close();
@@ -2372,6 +2372,67 @@ async function verifyBellinStartup(page,engine,width){
 }
 
 
+
+async function verifyRememberedBellinFirstPaint(page,engine){
+ const id='synthetic-overview-owner',hintKey='chvo.customer.boot-art.v1',sessionKey='chvostikovo_customer_session';
+ await page.addInitScript(({id,hintKey,sessionKey})=>{
+  const mode=new URLSearchParams(location.search).get('launchHintTest');if(!mode)return;
+  Object.defineProperty(navigator,'standalone',{value:true});
+  if(['seed','inline-css','logout-seed'].includes(mode)){localStorage.removeItem(hintKey);localStorage.setItem(sessionKey,JSON.stringify({user:{id},access_token:'fixture',refresh_token:'session',expires_at:4102444800}));}
+  if(mode==='mismatch')localStorage.setItem(sessionKey,JSON.stringify({user:{id:'synthetic-browser'},access_token:'fixture',refresh_token:'session',expires_at:4102444800}));
+  localStorage.setItem('chvo.customer.theme.v1',mode==='remembered-dark'?'dark':'light');
+  let done;const pending=new Promise(resolve=>{done=resolve;});window.__releaseLaunch=done;
+  const original=window.fetch;window.__launchWrites=0;
+  window.fetch=async(url,opts={})=>{
+   if(!String(url).includes('/customer-portal-api'))return original(url,opts);
+   if(opts.method==='POST'){window.__launchWrites++;return original(url,opts);}
+   await pending;return new Response(JSON.stringify({profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:[{id:1,name:'Bella',owner_id:1}],messages:[],passes:[],requests:[],reservations:[],notifications:[],vaccinations:[],vaccination_proofs:[],visits:[],monthly_totals:[],availability:{days:[]}}),{status:200});
+  };
+ },{id,hintKey,sessionKey});
+ const measure=()=>{
+  const root=document.documentElement,el=document.getElementById('loading'),paw=el.querySelector('.bellin-first-mark');
+  root.style.setProperty('--bellin-launch-safe-top','59px');
+  const css=getComputedStyle(el),mask=getComputedStyle(root,'::after'),pc=getComputedStyle(paw);
+  window.__firstRememberedPaint={gradient:css.backgroundImage,root:getComputedStyle(root).backgroundColor,body:getComputedStyle(document.body).backgroundColor,meta:document.querySelector('meta[name=theme-color]').content,status:document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content,mask:mask.backgroundColor,maskHeight:mask.height,paw:pc.fill,pawWidth:paw.getBoundingClientRect().width,center:pc.display,aria:getComputedStyle(el.querySelector('.customer-boot-aria-v482')).display,pilot:root.hasAttribute('data-bella-redesign'),hint:localStorage.getItem('chvo.customer.boot-art.v1')};
+  root.style.removeProperty('--bellin-launch-safe-top');
+ };
+ for(const mode of ['seed','remembered','remembered-dark','mismatch','inline-css','logout-seed','logout']){
+  const explicit=['seed','inline-css','logout-seed'].includes(mode),dark=mode==='remembered-dark',brand=!['mismatch','logout'].includes(mode);
+  if(mode==='inline-css')await page.route('**/loading-design.css*',r=>r.abort(),{times:1});
+  await page.route('**/app.js*',r=>r.fulfill({contentType:'text/javascript',body:'('+measure.toString()+')();\n'+fs.readFileSync('app.js','utf8')}),{times:1});
+  await page.goto('https://inbox.fixture/?launchHintTest='+mode+(explicit?'&bellin-start=1':''),{waitUntil:'domcontentloaded'});
+  const first=await page.evaluate(()=>window.__firstRememberedPaint);
+  assert(!first.pilot,'launch art is never a presentation entitlement');
+  if(brand){
+   assert(first.gradient.includes('rgb(119, 55, 98)')&&first.root==='rgb(119, 55, 98)'&&first.body==='rgb(119, 55, 98)'&&first.meta==='#773762'&&first.mask==='rgb(119, 55, 98)'&&first.maskHeight==='59px'&&first.status==='black-translucent'&&first.paw==='rgb(255, 255, 255)'&&first.pawWidth>=48&&first.center==='block'&&first.aria==='none',JSON.stringify({mode,first}));
+   await page.locator('#loading .bellin-intro').waitFor({timeout:3800});
+   assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#773762');
+   assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(119, 55, 98)');
+   if(process.env.BELLA_LAUNCH_SHOTS&&mode==='remembered')await page.screenshot({path:process.env.BELLA_LAUNCH_SHOTS+'/'+engine.name()+'-remembered-brand.png'});
+  }else{
+   assert.equal(first.meta,'#e1c9e6');assert.equal(first.hint,null,'different account or logout cannot reuse the old hint');
+  }
+  await page.evaluate(()=>window.__releaseLaunch());
+  await page.locator('#loading').waitFor({state:'hidden',timeout:6500});
+  assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),dark?'#17131c':'#e1c9e6',mode+' route palette after real loading');
+  await page.evaluate(()=>{window.dispatchEvent(new Event('pageshow'));document.dispatchEvent(new Event('visibilitychange'));});
+  assert.equal(await page.locator('#loading .bellin-intro').count(),0,'resume never replays launch');
+  assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),dark?'#17131c':'#e1c9e6');
+  if(brand){
+   await page.waitForFunction(()=>window.customerBellinBookingPreview?.()===true);
+   const hint=await page.evaluate(k=>localStorage.getItem(k),hintKey);assert.match(hint,/^[a-f0-9]{16}$/);assert(!hint.includes(id)&&!hint.includes('fixture'),'no raw account or credential persisted in artwork hint');
+  }else assert.equal(await page.locator('html').getAttribute('data-bella-redesign'),null);
+  if(mode==='logout-seed'){
+   await page.evaluate(()=>{const original=state.session;saveSession({...original,user:{id:'synthetic-other-owner'}},true);});
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),hintKey),null,'actual account change clears artwork hint');
+   await page.evaluate(()=>clearSession());
+   assert.equal(await page.evaluate(k=>localStorage.getItem(k),hintKey),null,'actual logout clears artwork hint');
+  }
+  assert.equal(await page.evaluate(()=>window.__launchWrites),0,'no write required to remember artwork');
+  console.log('PASS actual remembered first paint',engine.name(),mode,JSON.stringify({first,route:dark?'dark':'light'}));
+ }
+}
+
 async function verifySignedOutBellinEntry(page){
  const csp=JSON.parse(fs.readFileSync('vercel.json','utf8')).headers.find(rule=>rule.source==='/').headers.find(item=>item.key==='Content-Security-Policy').value;
  await page.route('**/?entryTest=*',r=>r.fulfill({body:fs.readFileSync('index.html'),contentType:'text/html',headers:{'Content-Security-Policy':csp}}));
@@ -2390,7 +2451,7 @@ async function verifySignedOutBellinEntry(page){
    if(mode==='standalone'){
      const measure=()=>{
        const el=document.querySelector('#loading');
-       window.__firstLoader=[getComputedStyle(el).backgroundImage.includes('linear-gradient'),getComputedStyle(el.querySelector('.customer-boot-v474')).visibility,document.querySelector('meta[name=theme-color]').content,getComputedStyle(document.documentElement).backgroundColor];
+       window.__firstLoader=[getComputedStyle(el).backgroundImage.includes('rgb(119, 55, 98)'),getComputedStyle(el.querySelector('.customer-boot-aria-v482')).display,getComputedStyle(el.querySelector('.bellin-first-mark')).display,getComputedStyle(el.querySelector('.bellin-first-mark')).fill,document.querySelector('meta[name=theme-color]').content,getComputedStyle(document.documentElement).backgroundColor];
      };
      await page.route('**/app.js*',r=>r.fulfill({contentType:'text/javascript',body:'('+measure.toString()+')();\n'+fs.readFileSync('app.js','utf8')}),{times:1});
    }
@@ -2417,7 +2478,7 @@ async function verifySignedOutBellinEntry(page){
    assert(await page.locator('#loginForm').isVisible(),mode);
    assert(!await page.locator('#signupForm').isVisible(),mode);
    if(mode==='standalone'){
-     assert.deepEqual(await page.evaluate(()=>window.__firstLoader),[true,'hidden','#773762','rgb(119, 55, 98)'],'gradient and native canvas before the app script starts');
+     assert.deepEqual(await page.evaluate(()=>window.__firstLoader),[true,'none','block','rgb(255, 255, 255)','#773762','rgb(119, 55, 98)'],'gradient, centered paw and native canvas before the app script starts');
      await page.locator('#showSignup').click();
      assert(await page.locator('#signupForm').isVisible());
      assert.equal(await auth.getAttribute('data-auth-mode'),'signup');

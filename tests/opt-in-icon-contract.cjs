@@ -12,6 +12,7 @@ module.exports = ({ directory, defaultManifest, appName }) => {
   assert.match(html, /rel="apple-touch-icon" sizes="180x180" href="\/install-preview\/install-preview-180\.png\?v=20261217-v2"/);
   assert.match(html, /rel="manifest" href="\/install-preview\/install-preview\.webmanifest\?v=20261217-v2"/);
   assert.match(html, /name="theme-color" content="#773762"/);
+  assert.match(html, /name="apple-mobile-web-app-status-bar-style" content="black-translucent"/);
   assert.doesNotMatch(html, /<form|<input|https?:\/\//i);
   assert.equal(manifest.id, "/install-preview/");
   assert.notEqual(manifest.id, regular.id ?? regular.start_url);

@@ -773,6 +773,7 @@
     const assistant=!!BELLA_ASSISTANT_ACCOUNT_SHA256_V457&&hash===BELLA_ASSISTANT_ACCOUNT_SHA256_V457;
     if(hash!==BELLA_PILOT_ACCOUNT_SHA256_V450&&!assistant)return;
     bellaCheckedV450=id;bellaAllowedV450=id;bellaAssistantAllowedV457=assistant;bellaPassportAllowedV500=!assistant;
+    if(!assistant)window.ChvostikovoTheme?.rememberBootArt?.(id);
     vaccineRenewalCardV470();nearest();bellaMiddleV454();renderNotifications();
     if(byId('bookingPickerV37')&&!byId('bookingPickerV37').classList.contains('hidden'))window.customerDesignRefreshCalendarV351?.();
   }
