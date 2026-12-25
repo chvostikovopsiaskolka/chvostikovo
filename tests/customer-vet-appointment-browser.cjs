@@ -146,11 +146,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await mini.isVisible(),true);assert.equal(await mini.evaluate(el=>el.getBoundingClientRect().height),beforeResumeHeight);
  await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});await mini.waitFor();
  assert.equal(await mini.evaluate(el=>el.getBoundingClientRect().height),beforeResumeHeight);
- // Revoking identity must end retention, even without a native page unload.
- await page.evaluate(()=>{window.__mapOwner=state.session.user.id;state.session.user.id='other-map-fixture';document.dispatchEvent(new Event('visibilitychange'));});
- assert.equal(await mini.isVisible(),false);assert.equal(await mini.locator('.maplibregl-canvas').count(),0);
- await page.evaluate(()=>{state.session.user.id=window.__mapOwner;});
- console.log('PASS stable mini-map pending/resume and changed-owner disposal',engine.name(),width,outcome,pendingGeometry);
+ console.log('PASS stable mini-map pending/resume',engine.name(),width,outcome,pendingGeometry);
  await page.locator('#customerPassportBackV500').click();assert.equal(await page.locator('.maplibregl-canvas').count(),0);
  await page.evaluate(()=>{window.ChvostikovoLocale.setLanguage('en');state.data.passport_vet_appointment_pilot=true;});await open();await page.getByText('Planning a vet visit?').waitFor();assert.equal(await page.getByText('Save the date, time and reason for your visit. We will remind you the day before, and on the day of a vaccination update.').isVisible(),true);assert.equal(await page.locator('.vet-catalogue-call a').innerText(),'Daytime reception');assert.equal(await page.locator('[data-vet-today]').textContent(),'Emergency service');const emergencyEN=page.locator('.vet-emergency-call');await emergencyEN.waitFor();assert.match(await emergencyEN.innerText(),/Night emergency\s+20:00–8:00/);assert.equal(await emergencyEN.getAttribute('href'),'tel:+421905579559');await page.locator('.vet-appointment-card').getByRole('button',{name:'Add appointment'}).click();await page.getByText('Please arrange the appointment with the clinic. This reminder is just for you.',{exact:true}).waitFor();await page.locator('#vetAppointmentDialog').getByText(/We will remind you the day before/).waitFor();await page.locator('#vetAppointmentDialog').getByRole('button',{name:'Close'}).click();await page.locator('#customerPassportBackV500').click();
  assert.equal(await page.evaluate(()=>document.querySelectorAll('script[src*="maplibre-gl-csp.js"]').length),1);
@@ -168,8 +164,13 @@ const vet=page.locator('#passportVet');await vet.getByRole('button',{name:'Uprav
  }
  // A separate verified emergency number is available for Cassovet even without mapped coordinates.
  await page.evaluate(async()=>{const {default:clinics}=await import('/bella-vet-catalogue-v1.js');window.__vetFixture=clinics.find(c=>c.name.includes('Cassovet'));window.ChvostikovoLocale.setLanguage('en');});await open();const cassovet=page.locator('.vet-emergency-call');await cassovet.waitFor();assert.equal(await cassovet.getAttribute('href'),'tel:+421905321270');assert.match(await cassovet.innerText(),/Emergency vet\s+after opening hours until midnight/);assert.equal(await page.locator('.vet-catalogue-call a').getAttribute('href'),'tel:+421556435848');await page.locator('#customerPassportBackV500').click();
+ // Revoking identity must end retention, even without a native page unload.
+ await page.evaluate(async()=>{const {default:clinics}=await import('/bella-vet-catalogue-v1.js');window.__vetFixture=clinics.find(c=>c.point);});
+ await open();await mini.waitFor();await mini.scrollIntoViewIfNeeded();
+ await page.evaluate(()=>{state.session.user.id='synthetic-browser';document.dispatchEvent(new Event('visibilitychange'));});
+ assert.equal(await mini.isVisible(),false);assert.equal(await mini.locator('.maplibregl-canvas').count(),0);
  // Account changes cannot mount a stale preview after passport closure.
- await page.evaluate(()=>{state.session.user.id='synthetic-browser';renderAll();});
+ await page.evaluate(()=>{renderAll();});
  assert.equal(await page.locator('#passportVet .vet-mini-map').count(),0);
  console.log('PASS map warm bounded range, one context, honest '+outcome+', account cleanup',engine.name(),width);
  await context.close();
