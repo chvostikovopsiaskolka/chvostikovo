@@ -2445,7 +2445,9 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 }
 
 /* One rhythm for public marketing headings. Hero and form/dialog UI keep their own scale. */
-[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-monty-visit-title], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2, [data-pricing-dante-heading] h2) {
+[data-marketing-section-rhythm] > section:not(.hero-safe-top, #top) h2:not(.sr-only, [data-lead-form-intro], [data-monty-visit-title], [data-lead-form-shell] h2, [data-puppy-checker-callout] h2, [role="dialog"] h2, [data-pricing-dante-heading] h2),
+[data-marketing-section-rhythm] > section[data-paid-enrollment] [data-paid-visit-process] > h3,
+[data-marketing-section-rhythm] > [data-paid-hero-reviews] #recenzie [data-lead-review-heading] h2 {
   font-family: var(--marketing-heading-face, var(--font-display));
   font-size: clamp(1.625rem, 3.5vw, 2.25rem);
   font-weight: 700;
@@ -3115,6 +3117,12 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
 [data-home-visit-details] [data-home-visit-stage] h3 { border-block-end:1px solid rgb(255 255 255 / 27%); padding-block-end:.55rem; }
 .home-section-cta { display:inline-flex; align-items:center; justify-content:center; gap:.65rem; min-block-size:46px; inline-size:min(100%,308px); position:relative; padding:.75rem 2.4rem; background:var(--coral,#ffa414); color:#26322b; border:1px solid transparent; border-radius:999px; font:750 .95rem/1.25 var(--font-display); text-align:center; cursor:pointer; }
 .home-section-cta svg { position:absolute; inset-inline-end:1rem; }
+/* Reserve room for the label on both platforms even before local fonts settle.
+   Keep natural wrapping for larger accessibility text sizes. */
+.home-section-cta:is([data-home-visit-interest-cta],[data-paid-visit-inline-trigger]) { font-size:.875rem; padding-inline:.5rem 2.4rem; }
+@media (max-width:359px) { .home-section-cta:is([data-home-visit-interest-cta],[data-paid-visit-inline-trigger]) { font-size:.875rem; padding-inline:.4rem 2.5rem; } }
+[data-home-enrollment][data-home-sk] [data-home-visit-details] { margin-block-start:2.5rem; }
+@media(min-width:640px) { [data-home-enrollment][data-home-sk] [data-home-visit-details] { margin-block-start:3rem; } }
 @media (min-width:768px) { [data-home-visit-details] .home-enrollment-visit > [data-home-visit-safety] { grid-column:1 / -1; grid-row:2; } }
 .home-section-cta:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 @media (hover:hover) and (pointer:fine) { .home-section-cta:hover { filter:brightness(.96); } }

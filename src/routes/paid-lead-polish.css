@@ -21,7 +21,7 @@
 }
 .lead-brand-live [data-daycare-intro-in-hero] {
   margin-block-start: 4px;
-  padding-block: 12px 18px;
+  padding-block: 12px 8px;
   background: transparent;
   border-color: transparent;
 }
@@ -173,6 +173,7 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead] [data-aria-chat-requirem
   [data-paid-enrollment-steps] > li { border-block-end:0; }
 }
 @media (min-width:1024px) {
+  [data-paid-campaign-v2].lead-brand-live [data-paid-intro-hero].hero-safe-top { padding-block-end:1.5rem; }
   [data-paid-campaign-v2].lead-brand-live [data-lead-hero-grid] { --paid-photo-width:var(--lead-desktop-row-width); }
   [data-paid-campaign-v2].lead-brand-live [data-marketing-hero-title] { font-size:clamp(34px,5.2svh,51px); }
 }
@@ -284,4 +285,7 @@ body:has([data-paid-campaign-v2]) [data-aria-chat-lead][data-aria-refined-bubble
 }
 
 [data-paid-campaign-v2].lead-brand-live [data-lead-hero-pill] strong { font-size:clamp(14px,4vw,20px); line-height:1.15; }
-[data-paid-campaign-v2].lead-brand-live [data-lead-hero-proof] { grid-area:proof; margin-block-start:12px; }
+[data-paid-campaign-v2].lead-brand-live [data-lead-hero-proof] { grid-area:proof; margin-block-start:12px; inline-size:100%; min-inline-size:0; }
+[data-paid-campaign-v2].lead-brand-live [data-lead-hero-proof] [data-hero-review-lane] { font-family:var(--marketing-heading-face,var(--font-display)); }
+@media(max-width:359px){[data-paid-campaign-v2].lead-brand-live [data-lead-hero-proof] [data-hero-review-summary] { font-size:.6875rem; letter-spacing:-.025em; }}
+@media(min-width:640px){[data-paid-campaign-v2].lead-brand-live [data-paid-hero-reviews] > #recenzie { padding-block-start:1.75rem; }}
