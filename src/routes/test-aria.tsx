@@ -1,7 +1,8 @@
 import { VISIT_SAFETY } from "@/content/visit-safety";
 import { DaycareIntro, DAYCARE_TAGLINE_FIRST } from "@/components/site/DaycareIntro";
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { introductoryVisitSteps } from "@/components/site/HomeDaycareSections";
 import leadAriaHead from "@/assets/aria-fluffy-head.webp";
 import plushAriaHead from "@/assets/aria-plush.webp";
 import leadHeroPhotoOne from "@/assets/lead-hero-user-1.jpg";
@@ -12,6 +13,8 @@ import leadHeroPhotoTwo478 from "@/assets/lead-hero-user-2-478w.jpg";
 import leadHeroPhotoTwo720 from "@/assets/lead-hero-user-2-720w.jpg";
 import type { PuppyCheckInput } from "@/lib/inquiry";
 import {
+  ArrowRight,
+  X,
   Car,
   CheckCircle2,
   PawPrint,
@@ -146,7 +149,7 @@ const LEAD_HERO_PHOTOS = [
   { src: leadHeroPhotoTwo, srcSet: `${leadHeroPhotoTwo478} 478w, ${leadHeroPhotoTwo720} 720w, ${leadHeroPhotoTwo} 959w`, alt: "Psí kamaráti oddychujú v priestoroch Chvostíkova", width: 959, height: 1280 },
 ];
 
-const PAID_VISIT_TITLE = "Dohodnite si bezplatnú návštevu";
+const PAID_VISIT_TITLE = "Dohodnite si úvodnú návštevu";
 const PAID_VISIT_INLINE_SOURCE = "lead_landing_aria_first_visit_modal";
 const PAID_ENROLLMENT_STEPS = [
   ["Ozvite sa nám", "Vyplňte formulár alebo nám zavolajte."],
@@ -172,6 +175,8 @@ export function AriaPreviewPage() {
   );
   const [leadModalOpen, setLeadModalOpen] = useState(false);
   const [paidFormSource, setPaidFormSource] = useState("lead_landing_friendship_20261028");
+  const [paidHeroExpanded, setPaidHeroExpanded] = useState(false);
+  const paidHeroTrigger = useRef<HTMLAnchorElement>(null);
   const ariaChatRef = useRef<{ open: () => void }>(null);
   const adChatOpened = useRef(false);
   const [standaloneIOSSafari, setStandaloneIOSSafari] = useState(false);
@@ -262,6 +267,7 @@ export function AriaPreviewPage() {
     trackMarketingInteraction("inquiry_cta", source, label);
     void trackCookielessInteraction("inquiry_cta", source, "sk");
     setPaidFormSource(formSource);
+    setPaidHeroExpanded(source === "lead_landing_hero_form_jump");
     if (window.location.hash !== "#aria-hero-form") window.history.pushState(window.history.state, "", "#aria-hero-form");
     window.requestAnimationFrame(() => {
       const target = document.getElementById("aria-hero-form");
@@ -270,6 +276,12 @@ export function AriaPreviewPage() {
       const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     });
+  }
+
+  function closePaidHeroForm() {
+    setPaidHeroExpanded(false);
+    if (window.location.hash === "#aria-hero-form") window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    window.requestAnimationFrame(() => { paidHeroTrigger.current?.focus({ preventScroll: true }); paidHeroTrigger.current?.scrollIntoView({ block: "center" }); });
   }
 
   function openAriaForm(infoOnly: boolean) {
@@ -326,9 +338,6 @@ export function AriaPreviewPage() {
                   </article>;
                 })}
               </div>
-              <p data-lead-care-rest className="mx-auto mt-6 max-w-2xl px-4 text-center text-sm leading-relaxed text-forest sm:text-base">
-                <strong>Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.</strong>{" "}Psíkom dávame priestor oddýchnuť si na svojom mieste, aj keď sú okolo ďalšie psy. Zíde sa vám to aj mimo škôlky, keď si napríklad chcete v pokoji dopiť kávu alebo posedieť na lavičke v parku a psík si pri vás ľahne.
-              </p>
             </> : <>            {/* Mobile: one real photo paired with each benefit, with no overlapping rows. */}
             <div className="mt-7 space-y-5 sm:hidden">
               {BENEFITS.map(({ title: benefitTitle, content }, i) => {
@@ -560,9 +569,10 @@ export function AriaPreviewPage() {
           </div>
         </section>);
   const puppyChecker = <AriaPuppyChecker compactFrame={isLiveLead} intro={isLiveLead ? <PuppyCheckerCallout /> : undefined} onInterest={(details) => openPuppyContact(details)} onInfo={(details) => openPuppyContact(details, true)} />;
-  const paidVisitForm = <div id="lead-friendship-form" data-paid-single-visit className="scroll-mt-24 bg-[#fff4df] pb-10 pt-5 sm:pb-14">
+  const paidVisitForm = <div key="paid-visit" id="lead-friendship-form" data-paid-single-visit data-paid-hero-relocated={paidHeroExpanded || undefined} className="scroll-mt-24 bg-[#fff4df] pb-10 pt-5 sm:pb-14">
     <div id="aria-first-visit-form" className="scroll-mt-24">
       <section id="aria-hero-form" tabIndex={-1} data-paid-hero-inline className="relative z-10 scroll-mt-24 px-4 focus:outline-none">
+        {paidHeroExpanded && <div className="mx-auto flex w-full max-w-2xl justify-end"><button type="button" className="inline-flex min-h-11 items-center gap-1 px-2 font-display text-sm font-bold text-forest" data-paid-hero-form-close onClick={closePaidHeroForm}><X size={19} aria-hidden="true" />Zavrieť</button></div>}
         <MontyContact placement="paid-hero" />
         <div data-lead-form-shell data-lead-inline-card data-compact-hero-form className="form-liquid-surface relative mx-auto w-full max-w-2xl rounded-3xl border border-forest/10 bg-white px-3 py-3 shadow-card sm:px-5 sm:py-4">
           <LeadStepForm montyIntro questionInHeading compact trackingSource={paidFormSource} />
@@ -583,21 +593,21 @@ export function AriaPreviewPage() {
       </ol>
       <div data-paid-visit-process className="mt-6 pt-5 sm:mt-8 sm:pt-6">
         <h3 className="text-center font-display text-xl font-extrabold sm:text-2xl">Ako prebieha úvodná návšteva?</h3>
-        <div data-paid-visit-stages className="mt-4 grid gap-2 sm:grid-cols-3 sm:gap-3">
-          <div className="rounded-2xl border border-white/25 bg-white/10 p-3"><h4 className="font-display font-extrabold">Zoznámime sa</h4><p className="mt-1 text-sm leading-relaxed">Ukážeme vám priestory a psíka postupne zoznámime s kolektívom.</p></div>
-          <div className="rounded-2xl border border-white/25 bg-white/10 p-3"><h4 className="font-display font-extrabold">Dáme mu čas</h4><p className="mt-1 text-sm leading-relaxed">Ak je neistý, <strong>môžeme skúsiť ďalšiu návštevu</strong>. Prispôsobíme tempo tomu, ako si zvyká na kolektív a na krátky čas bez vás.</p></div>
-          <div className="rounded-2xl border border-white/25 bg-white/10 p-3"><h4 className="font-display font-extrabold">Dohodneme ďalší postup</h4><p className="mt-1 text-sm leading-relaxed">Ak mu škôlka sadne, ukážeme vám, ako si rezervovať prvý deň.</p></div>
-        </div>
+        <ol data-paid-visit-stages className="home-enrollment-grid mt-4">
+          {introductoryVisitSteps("sk").map(([heading, body], i) => <li key={heading} data-paid-visit-stage={i + 1}>
+            <h4>{heading}</h4><p>{body}</p>
+          </li>)}
+        </ol>
           <p data-paid-visit-safety className="visit-safety-note">
           <strong>Bezpečnosť v škôlke.</strong>{" "}{VISIT_SAFETY.sk}
         </p>
 
         <div data-paid-visit-actions className="mx-auto mt-4 flex max-w-xl items-stretch justify-center gap-2">
-          <a href="#aria-first-visit-form" className="hero-cta-primary font-display font-bold" data-paid-visit-inline-trigger onClick={(event) => {
+          <a href="#aria-first-visit-form" className="home-section-cta" data-paid-visit-inline-trigger onClick={(event) => {
             if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             goToPaidForm(PAID_VISIT_INLINE_SOURCE, PAID_VISIT_TITLE, PAID_VISIT_INLINE_SOURCE);
-          }}>{PAID_VISIT_TITLE}</a>
+          }}>{PAID_VISIT_TITLE}<ArrowRight size={19} aria-hidden="true" /></a>
         </div>
       </div>
     </div>
@@ -681,11 +691,11 @@ export function AriaPreviewPage() {
               </p>
               )}
               {isLiveLead && <div data-lead-hero-pills className="mx-auto mt-2 flex max-w-md flex-wrap justify-center gap-1">
-                {[["2+", "opatrovatelia celý deň"], ["≈ 80 m²", "vlastný výbeh"], ["20 € / deň", "s permanentkou"]].map(([value,label],i) => <span key={value} data-lead-hero-pill={i+1} className="grid content-center gap-1 font-display text-[10px] font-semibold leading-tight text-forest"><strong>{value}</strong><span>{label}</span></span>)}
+                {[["2", "opatrovatelia celý deň"], ["≈ 80 m²", "vlastný výbeh"], ["20 € / deň", "s permanentkou"]].map(([value,label],i) => <span key={value} data-lead-hero-pill={i+1} className="grid content-center gap-1 font-display text-[10px] font-semibold leading-tight text-forest"><strong>{value}</strong><span>{label}</span></span>)}
               </div>}
               {isLiveLead && <div data-lead-hero-proof><SchoolmatesProof /></div>}
               {isLiveLead && <div data-lead-hero-action className="mx-auto w-full max-w-[320px]">
-                <a className="hero-cta-primary flex w-full items-center justify-center font-display font-bold" data-paid-hero-form-jump
+                <a ref={paidHeroTrigger} aria-expanded={paidHeroExpanded} className="hero-cta-primary flex w-full items-center justify-center font-display font-bold" data-paid-hero-form-jump
                   href="#aria-hero-form" aria-controls="aria-hero-form" onClick={(event) => {
                     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                     event.preventDefault();
@@ -719,18 +729,20 @@ export function AriaPreviewPage() {
           )}
         </section>
 
-        {isLiveLead ? <>
-          <div data-paid-hero-reviews>{upperLeadReviews}</div>
-          {pricingSection}
-          <Reviews variant="after-pricing" reviewGroup="lower" />
-          {paidEnrollment}
-          {paidVisitForm}
-          {caretakersSection}
-          {benefitsSection}
-          {conditionsSection}
-          <AriaMosaicGallery paidLead>{leadPhotoGallery}</AriaMosaicGallery>
-          {campaignFaqSection}
-        </> : <>
+        {isLiveLead ? [
+          // One keyed form moves within this sibling list. React preserves its draft and state.
+          ...(paidHeroExpanded ? [paidVisitForm] : []),
+          <div key="paid-reviews" data-paid-hero-reviews>{upperLeadReviews}</div>,
+          <Fragment key="paid-pricing">{pricingSection}</Fragment>,
+          <Reviews key="paid-lower-reviews" variant="after-pricing" reviewGroup="lower" />,
+          <Fragment key="paid-enrollment">{paidEnrollment}</Fragment>,
+          ...(!paidHeroExpanded ? [paidVisitForm] : []),
+          <Fragment key="paid-caretakers">{caretakersSection}</Fragment>,
+          <Fragment key="paid-benefits">{benefitsSection}</Fragment>,
+          <Fragment key="paid-conditions">{conditionsSection}</Fragment>,
+          <AriaMosaicGallery key="paid-gallery" paidLead>{leadPhotoGallery}</AriaMosaicGallery>,
+          <Fragment key="paid-faq">{campaignFaqSection}</Fragment>,
+        ] : <>
           {heroFormSection}
           {caretakersSection}
           {!isLiveLead && <section id="aria-about" className="relative bg-card pb-9 pt-5 sm:pb-12 sm:pt-6">

@@ -351,11 +351,11 @@ assert(crownIndex >= 0 && visitCardIndex > crownIndex && visitIntroIndex > visit
 // the original eight GALLERY Wix asset IDs and matching 1600px/92Q CDN
 // variants; never duplicate the moving carousel or alter preview's order.
 const ariaMosaicCurrent = read("src/components/site/AriaMosaicGallery.tsx");
-const campaignStart = paidLeadCurrent.indexOf('{isLiveLead ? <>\n          <div data-paid-hero-reviews>{upperLeadReviews}</div>\n          {pricingSection}');
+const campaignStart = paidLeadCurrent.indexOf("{isLiveLead ? [\n          // One keyed form moves within this sibling list. React preserves its draft and state.\n          ...(paidHeroExpanded ? [paidVisitForm] : []),");
 assert(campaignStart >= 0, 'Paid LEAD moved upper reviews must immediately precede pricing');
 const campaignOrder = paidLeadCurrent.slice(campaignStart);
-assert(campaignOrder.includes('<AriaMosaicGallery paidLead>{leadPhotoGallery}</AriaMosaicGallery>') &&
-       campaignOrder.indexOf('{benefitsSection}') < campaignOrder.indexOf('<AriaMosaicGallery paidLead>{leadPhotoGallery}</AriaMosaicGallery>') &&
+assert(campaignOrder.includes('<AriaMosaicGallery key="paid-gallery" paidLead>{leadPhotoGallery}</AriaMosaicGallery>') &&
+       campaignOrder.indexOf('{benefitsSection}') < campaignOrder.indexOf('<AriaMosaicGallery key="paid-gallery" paidLead>{leadPhotoGallery}</AriaMosaicGallery>') &&
        ariaMosaicCurrent.includes('GALLERY.slice(0, 8)') &&
        ariaMosaicCurrent.includes('w_1600,h_1600,al_c,q_92,enc_auto') &&
        ariaMosaicCurrent.includes('w_900,h_900,al_c,q_85,enc_auto') &&
@@ -390,10 +390,10 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        paid.includes('<MontyContact placement="paid-hero" />') && !paid.includes('data-lead-form-intro className="sr-only"') &&
        paid.includes('data-paid-hero-inline') && paid.includes('data-paid-single-visit') && paid.includes('target.focus({ preventScroll: true })') &&
        paidLeadCurrent.includes('<DaycareIntro campaign inHero />') && !paidLeadCurrent.includes('data-aria-lead-form-spacing') &&
-       paidLeadCurrent.includes('</section>\n\n        {isLiveLead ? <>\n          <div data-paid-hero-reviews>{upperLeadReviews}</div>\n          {pricingSection}') &&
-       campaignOrder.indexOf('{pricingSection}') < campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') &&
-       campaignOrder.includes('{paidEnrollment}\n          {paidVisitForm}\n          {caretakersSection}\n          {benefitsSection}') &&
-       campaignOrder.indexOf('<Reviews variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{leadPhotoGallery}</AriaMosaicGallery>') &&
+       paidLeadCurrent.includes('</section>\n\n        {isLiveLead ? [') && paidLeadCurrent.includes('...(paidHeroExpanded ? [paidVisitForm] : []),') &&
+       campaignOrder.indexOf('{pricingSection}') < campaignOrder.indexOf('<Reviews key="paid-lower-reviews" variant="after-pricing" reviewGroup="lower" />') &&
+       campaignOrder.includes('<Fragment key="paid-enrollment">{paidEnrollment}</Fragment>,\n          ...(!paidHeroExpanded ? [paidVisitForm] : []),\n          <Fragment key="paid-caretakers">{caretakersSection}</Fragment>,\n          <Fragment key="paid-benefits">{benefitsSection}</Fragment>,') &&
+       campaignOrder.indexOf('<Reviews key="paid-lower-reviews" variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{leadPhotoGallery}</AriaMosaicGallery>') &&
        paidLeadCurrent.includes('<Reviews variant="lead" reviewGroup="upper" ratingOnly />') &&
        english.includes('<HomeEnrollment language="en" />\n      <Pricing interestMode homeLayout language="en" />\n      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />') &&
        paid.includes('data-paid-visit-inline-trigger') &&

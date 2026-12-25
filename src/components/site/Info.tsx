@@ -287,7 +287,7 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
         <div data-home-pricing-columns className="mx-auto mt-6 max-w-3xl sm:mt-8">
           <DaycarePricingCards language={language} />
           <DaycareTaxiNote language={language} />
-          <div className="mt-5 text-center"><button ref={applicationTrigger} type="button" className="home-section-cta" data-home-pricing-application-cta onClick={openApplication}>{language === "en" ? "Enrol your dog" : "Prihlásiť psíka"}<ArrowRight size={19} aria-hidden="true" /></button></div>
+          <div className="mt-5 flex w-full justify-center text-center"><button ref={applicationTrigger} type="button" className="home-section-cta" data-home-pricing-application-cta onClick={openApplication}>{language === "en" ? "Enrol your dog" : "Prihlásiť psíka"}<ArrowRight size={19} aria-hidden="true" /></button></div>
         </div>
       </div>
       <FormDialog open={open} onOpenChange={setOpen} returnFocusRef={applicationTrigger} hideHeader={applicationSent}

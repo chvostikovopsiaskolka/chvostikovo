@@ -279,9 +279,18 @@ function OwnerTrustMark() {
 }
 
 export function OwnerTrustNote({ language = "sk", campaign = false }: { language?: "sk" | "en"; campaign?: boolean }) {
-  return <p data-home-owner-trust={!campaign || undefined} data-lead-owner-trust={campaign || undefined} className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] px-4 py-4 text-forest sm:px-6"><OwnerTrustMark />
-    {language === "en" ? <><strong className="font-extrabold">We know it isn’t easy to leave your dog with someone else.</strong> We want you to head to work knowing your dog is in good hands.</> :
-      <><strong className="font-extrabold">Vieme, že zveriť svojho psíka niekomu inému nie je len tak.</strong><br />Chceme, aby ste od nás <strong className="font-extrabold">odchádzali do práce</strong> s <strong className="font-extrabold">pokojom</strong> a vedeli, že je oňho <strong className="font-extrabold">dobre postarané</strong>.</>}
+  const en = language === "en";
+  return <p data-home-owner-trust={!campaign || undefined} data-lead-owner-trust={campaign || undefined} className="rounded-2xl border border-[#e7c8da] bg-[#fff4f8] text-center text-forest"
+    style={{ padding: "clamp(24px, 4vw, 36px) clamp(18px, 4vw, 42px)" }}>
+    <OwnerTrustMark />
+    <strong data-owner-quote className="mx-auto block max-w-[660px] font-[750] leading-[1.45] tracking-[-0.025em]"
+      style={{ marginTop: 12, marginBottom: 16, fontSize: "clamp(1.0625rem, 2.1vw, 1.5625rem)", textWrap: "pretty" }}>
+      {en ? "“We know it isn’t easy to leave your dog with someone else. We want you to leave us with peace of mind, knowing your dog is in good hands.”" :
+        "„Vieme, že zveriť svojho psíka niekomu inému nie je len tak. Chceme, aby ste od nás odchádzali s pokojom a vedeli, že váš psík je v dobrých rukách.“"}
+    </strong>
+    <span data-owner-signature className="block font-[750] leading-[1.4] text-[#934369]" style={{ fontSize: "clamp(.8125rem, 1.2vw, .9375rem)" }}>
+      {en ? "Adriana, Marek and our four-legged companions" : "Adriana, Marek a naši štvornohí parťáci"}
+    </span>
   </p>;
 }
 
