@@ -732,5 +732,6 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await context.close();
  }
  await require('./customer-bella-desktop-browser.cjs')(browser,engine);
+ await require('./customer-app-usage-browser.cjs')(browser,engine);
  }finally{await browser?.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -1,5 +1,5 @@
 
-const CACHE='chvostikovo-portal-shell-v586';
+const CACHE='chvostikovo-portal-shell-v587';
 const APP_ICON='/icon-192.png';
 const NOTIFICATION_BADGE='/notification-badge-v64.png?v=20260918-v64';
 const BADGE_STATE_CACHE='chvostikovo-customer-badge-state-v1';
@@ -43,7 +43,7 @@ function writeCustomerBadgeCountV186(count,updatedAt=Date.now()){
 }
 
 const PORTAL_CSP="default-src 'self'; img-src 'self' data: https://tlhcqwsluyqpywymjoxn.supabase.co; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://tlhcqwsluyqpywymjoxn.supabase.co wss://tlhcqwsluyqpywymjoxn.supabase.co; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
-const SHELL=['/portal-auth-plus-jakarta.woff2?v=v586','/email-logo-800-v1.png','/customer-auth-v554.css?v=v586','/customer-theme.js?v=v586','/vendor/liquidlens/reels-noise-v385.png','/customer-liquid-optics.js?v=v586','/vendor/liquidlens/liquid-glass.js','/vendor/simple-liquid-glass/webgl.js','/vendor/liquidlens/chvostikovo-paws.png','/vendor/liquidlens/chvostikovo-paws-soft-v383.png','/customer-guide-v358.js?v=v586','/customer-guide-v358.css?v=v586','/telemetry-v345.js?v=v586','/loading-motion.js?v=v586','/loading-design.css?v=v586','/loading-brand.png','/android-install-choice-v308.js?v=20261019-android-choice-v308','/customer-design.js?v=v586','/customer-polls-pilot-v432.js?v=v586','/customer-polls-pilot-v432.css?v=v586','/customer-design.css?v=v586','/bella-vet-appointment-v1.css?v=v586','/bella-gradebook-v1.mjs?v=v586','/bella-gradebook-pig-v1.svg?v=v586','/bella-gradebook-bee-v1.svg?v=v586','/dog-choice-fab-v276.css?v=v586','/dual-dog-overview-v246.js?v=v586','/dual-dog-overview-v246.css?v=v586','/','/terms-pdf.js?v=v586','/terms-pdf-font.js?v=v586','/styles.css?v=v586','/bulletin-photo-v243.css?v=v586','/customer-own-thumbs-v474.js?v=v586','/app.js?v=v586','/back-swipe.js?v=v586'];
+const SHELL=['/app-usage-v1.mjs','/app-usage-ui-v1.mjs','/app-usage-adapter-v1.mjs','/app-usage-v1.css?v=v587','/portal-auth-plus-jakarta.woff2?v=v587','/email-logo-800-v1.png','/customer-auth-v554.css?v=v587','/customer-theme.js?v=v587','/vendor/liquidlens/reels-noise-v385.png','/customer-liquid-optics.js?v=v587','/vendor/liquidlens/liquid-glass.js','/vendor/simple-liquid-glass/webgl.js','/vendor/liquidlens/chvostikovo-paws.png','/vendor/liquidlens/chvostikovo-paws-soft-v383.png','/customer-guide-v358.js?v=v587','/customer-guide-v358.css?v=v587','/telemetry-v345.js?v=v587','/loading-motion.js?v=v587','/loading-design.css?v=v587','/loading-brand.png','/android-install-choice-v308.js?v=20261019-android-choice-v308','/customer-design.js?v=v587','/customer-polls-pilot-v432.js?v=v587','/customer-polls-pilot-v432.css?v=v587','/customer-design.css?v=v587','/bella-vet-appointment-v1.css?v=v587','/bella-gradebook-v1.mjs?v=v587','/bella-gradebook-pig-v1.svg?v=v587','/bella-gradebook-bee-v1.svg?v=v587','/dog-choice-fab-v276.css?v=v587','/dual-dog-overview-v246.js?v=v587','/dual-dog-overview-v246.css?v=v587','/','/terms-pdf.js?v=v587','/terms-pdf-font.js?v=v587','/styles.css?v=v587','/bulletin-photo-v243.css?v=v587','/customer-own-thumbs-v474.js?v=v587','/app.js?v=v587','/back-swipe.js?v=v587'];
 
 function withPortalCsp(response){
   if(!response)return response;
@@ -94,7 +94,7 @@ self.addEventListener('fetch',event=>{
     );
     return;
   }
-  if(['/portal-auth-plus-jakarta.woff2','/customer-auth-v554.css','/customer-theme.js','/customer-design.css','/bella-vet-appointment-v1.css','/bella-gradebook-v1.mjs','/loading-design.css','/dual-dog-overview-v246.js','/dual-dog-overview-v246.css','/app.js','/styles.css','/bulletin-photo-v243.css','/back-swipe.js','/terms-pdf.js','/terms-pdf-font.js','/customer-polls-pilot-v432.js','/customer-polls-pilot-v432.css'].includes(url.pathname)){
+  if(['/portal-auth-plus-jakarta.woff2','/app-usage-v1.mjs','/app-usage-ui-v1.mjs','/app-usage-adapter-v1.mjs','/app-usage-v1.css','/customer-auth-v554.css','/customer-theme.js','/customer-design.css','/bella-vet-appointment-v1.css','/bella-gradebook-v1.mjs','/loading-design.css','/dual-dog-overview-v246.js','/dual-dog-overview-v246.css','/app.js','/styles.css','/bulletin-photo-v243.css','/back-swipe.js','/terms-pdf.js','/terms-pdf-font.js','/customer-polls-pilot-v432.js','/customer-polls-pilot-v432.css'].includes(url.pathname)){
     event.respondWith((async()=>{
       // Build-stamped assets are immutable: reuse only this release's cache.
       const cache=await caches.open(CACHE);

@@ -85,11 +85,13 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v586';
-const APP_VERSION='2.0.259';
+const APP_BUILD='v587';
+const APP_VERSION='2.0.260';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
+// Only optional analytics RPCs use this captured transport; ordinary app diagnostics remain unchanged.
+const appUsageFetchV1=typeof window.fetch==='function'?window.fetch.bind(window):null;
 const APP_TELEMETRY_BUILD='20261023-customer-'+APP_BUILD;
 const CUSTOMER_IOS_V171=(()=>{
   const ua=navigator.userAgent||'';
@@ -230,8 +232,8 @@ function loading(on,finishColdBootstrap=false,skipBellinHold=false){const el=$('
 function box(type,msg){return `<div class="${type}-box">${esc(msg)}</div>`}
 function authMessage(type,msg){$('authMessage').innerHTML=box(type,msg)}
 function currentSession(){for(const s of [localStorage,sessionStorage]){try{const x=JSON.parse(s.getItem(SESSION_KEY)||'null');if(x?.access_token){state.storage=s;return x}}catch(_){}}return null}
-function saveSession(s,remember=true){if(state.session?.user?.id!==s?.user?.id){window.clearGradebookPilotV1?.();window.ChvoCustomerOwnMediaV474?.release();window.customerBellaPilotClearV450?.();}state.storage=remember?localStorage:sessionStorage;state.storage.setItem(SESSION_KEY,JSON.stringify(s));(remember?sessionStorage:localStorage).removeItem(SESSION_KEY);state.session=s}
-function clearSession(){window.clearGradebookPilotV1?.();window.ChvoCustomerOwnMediaV474?.release();document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false}
+function saveSession(s,remember=true){if(state.session?.user?.id!==s?.user?.id){window.customerUsageReadyIdV1=null;window.customerUsageAdapterV1?.clear();window.clearGradebookPilotV1?.();window.ChvoCustomerOwnMediaV474?.release();window.customerBellaPilotClearV450?.();}state.storage=remember?localStorage:sessionStorage;state.storage.setItem(SESSION_KEY,JSON.stringify(s));(remember?sessionStorage:localStorage).removeItem(SESSION_KEY);state.session=s}
+function clearSession(){window.clearGradebookPilotV1?.();window.ChvoCustomerOwnMediaV474?.release();document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;window.customerUsageReadyIdV1=null;window.customerUsageAdapterV1?.clear();vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false}
 async function authFetch(path,opts={}){const r=await fetch(SUPABASE_URL+path,{...opts,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...(opts.headers||{})}});const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(_){data=txt}if(!r.ok){const error=new Error(data?.msg||data?.error_description||data?.message||'Požiadavka sa nepodarila.');error.status=r.status;error.code=data?.code||data?.error_code||'';if(error.code==='user_banned'||/user is banned/i.test(error.message))error.message='Prístup k účtu je zablokovaný. Kontaktujte Chvostíkovo.';throw error}return data}
 let sessionRefreshInFlight=null,sessionRefreshOwnerV357=null;
 // A suspended tab must adopt the token another tab rotated before using its copy.
@@ -517,7 +519,7 @@ function bootstrapCore(showSpinner=true){
       ?{width:document.documentElement.clientWidth,height:document.documentElement.clientHeight}:null;
     photosReadyV424=await settleCustomerFirstPhotosV291(850,firstPhotoViewportV581);photosReadyAtV424=performance.now();
     if(state.session?.user?.id!==account)throw Object.assign(new Error('Účet sa zmenil. Skúste znova.'),{code:'session_changed'});
-    bootCompletedV423=true;
+    bootCompletedV423=true;window.customerUsageReadyIdV1=account;
     startCustomerLive();
     // v421: Friends' future-day photos are optional warmup, not part of the first-screen
     // dog-photo + announcements stability gate. Launch after the visible shell.
@@ -2134,6 +2136,28 @@ function customerAttachNativePushV426(){
 window.customerAttachNativePushV426=customerAttachNativePushV426;
 document.addEventListener('customer-onboarding-ready-v358',openNativeNotificationV426);
 addCustomerHook('afterBootstrap',()=>setTimeout(openNativeNotificationV426,0));
+// Analytics is independent of technical diagnostics and never blocks bootstrap.
+
+addCustomerHook('afterBootstrap',()=>{
+ if(!state.data||$('appView')?.classList.contains('hidden'))return;
+ if(window.customerUsageAdapterV1){window.customerUsageAdapterV1.notify();return;}
+ if(window.customerUsageLoadingV1)return;
+ window.customerUsageLoadingV1=true;
+ void import('./app-usage-adapter-v1.mjs').then(({installCustomerUsage})=>{
+  window.customerUsageAdapterV1=installCustomerUsage({
+   session:()=>state.session?.user?.id?{userId:state.session.user.id,token:state.session.access_token}:null,
+   ready:()=>!!state.data&&!$('appView')?.classList.contains('hidden'),
+   pilot:()=>state.data?.passport_classmates_and_name===true,
+   language:()=>document.documentElement.lang==='en'?'en':'sk',
+   rpc:async(name,body,token)=>{
+    if(!appUsageFetchV1||!['portal_app_usage_status_v1','portal_app_usage_consent_v1','portal_app_usage_record_v1'].includes(name))throw Error('Unsupported analytics operation');
+    const abort=new AbortController(),timeout=setTimeout(()=>abort.abort(),8000);
+    try{const res=await appUsageFetchV1(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:abort.signal});
+    if(!res.ok)throw Error('Analytics unavailable');return await res.json();}finally{clearTimeout(timeout);}
+   }
+  });
+ }).catch(()=>{}).finally(()=>{window.customerUsageLoadingV1=false});
+});
 
 async function ensurePushState(force=false){
   if(window.ChvoNative?.active){

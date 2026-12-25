@@ -3320,7 +3320,7 @@
           if(!pilot)card.append(deletion);
         }
         if(!pilot)addRow('menuGuideV358','ci-book','Sprievodca appkou','App guide');
-        const prefs=document.createElement('details');prefs.className='booking-dock-app-settings';prefs.open=prefsOpen;
+        const prefs=document.createElement('details');prefs.className='booking-dock-app-settings';prefs.open=prefsOpen;prefs.dataset.appUsageTarget='';
         const summary=document.createElement('summary');summary.className='booking-dock-row';summary.dataset.dockAction='appSettings';
         summary.innerHTML='<svg aria-hidden="true"><use href="#ci-settings"/></svg><span></span><b aria-hidden="true">⌄</b>';
         summary.querySelector('span').textContent=bookingDockLabelV485('Nastavenia aplikácie','App settings');
@@ -3374,6 +3374,7 @@
             button.innerHTML=button.dataset.customerThemeChoice==='light'?sun:glyph('M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z');
           });
         }
+        window.customerUsageAdapterV1?.mountSettings(prefs);
         addRow('menuLogout','ci-logout','Odhlásiť sa','Sign out');
         if(pilot){
           const social=document.createElement('div');social.className='bella-menu-social';const scoped=customerMenuWordmarkAllowedV582();if(scoped)social.dataset.pilotBrand='';
