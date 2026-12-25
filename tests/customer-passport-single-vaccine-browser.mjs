@@ -581,14 +581,11 @@ try{
       await change.click();
       await search.fill('SiVet');
       await picker.locator('.vet-results button').click();
-      assert.equal(await picker.locator('.vet-results .vet-opening-hours').count(),0,'search results contain no hours');
+      assert.equal(await picker.locator('.vet-results .vet-opening-hours').count(),0,'search results contain no hours');const detailHours=picker.locator('.vet-choice-hours-v591');await detailHours.locator('.vet-hours-row').first().waitFor();assert.equal(await detailHours.locator('.vet-hours-row').count(),4);assert.match(await detailHours.innerText(),/13:00\u201319:00/);assert.match(await detailHours.innerText(),/23\.12\.2026/);
       await picker.locator('.vet-choice .vet-primary').click();
       await vet.locator('a[href="tel:+421949253323"]').waitFor();
       const verified=vet.locator('.vet-opening-hours');
-      await verified.locator('.vet-hours-row').first().waitFor();
-      assert.equal(await verified.locator('.vet-hours-row').count(),4);
-      assert.match(await verified.innerText(),/13:00\u201319:00/);
-      assert.match(await verified.innerText(),/23\.12\.2026/);
+      await verified.locator('[data-vet-today]').waitFor();assert.equal(await verified.locator('.vet-hours-row').count(),0);assert.equal(await verified.locator('.vet-hours-detail-v591').count(),1);assert.match(await verified.innerText(),/23\.12\.2026/);
       await edit.click();await change.waitFor();await change.click();
       await picker.locator('.vet-manual').click();
       assert.equal(await search.getAttribute('role'),null);
