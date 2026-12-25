@@ -1,69 +1,60 @@
 {
   "version": 2,
-  "base": "044ebd25d18e7ca2be327df418e53dcbd3ab1549",
-  "fingerprint": "3ffa7f4c93a558375907b3638e1428852b4187f3a564c640944c60e5149b85b1",
+  "base": "e778a883ab5021f4c4961f29c27e5c30bf193201",
+  "fingerprint": "af78c8c1f3889abec322759cb28980f1c434cb520bdd9b8164ab0241f120e051",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared review component, surfaces and CSS together with existing home care image placement; keep the project selector fail-closed and all required CI runtime and critical form checks. Non-mutating exact browser assertions supplement the existing review and home geometry contracts.",
+  "scopeEvidence": "Shared review component only: public HOME SK/EN hero branch changes approved copy and responsive star margin. Other summary placements, review data/order, CTA, form/navigation and analytics unchanged. Keep exact required CI and fail-closed selector; bounded browser and static checks before push.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "route": "CHV-WEB-REVIEWS",
-    "snapshotSha": "5680195c8a7be117f86836cef7c9e61bdcdbd600",
+    "snapshotSha": "d1ce5f81d1bf44b99612e60c415679e7eada299c",
     "applied": [
       {
-        "reference": "01-Chvostikovo/04-Web-stranky-a-UX#Recenzie na verejnom webe",
-        "decision": "Retain authentic review gallery, scope approved rating copy only to current public summaries and preserve existing Aria experiment."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX#Recenzie na verejnom webe — rozsah a kontrola pred pushom",
+        "decision": "Use existing ReviewRating scoped to main public hero, retain gallery and all non-hero variants."
       },
       {
-        "reference": "QA-SCOPE-01 and Modern Web Guidance fluid scaling",
-        "decision": "Do not bypass required gates; responsive rem/viewport clamp without preventing accessible reflow."
-      },
-      {
-        "reference": "Codebase Memory exact base preflight",
-        "decision": "Six tracked source symbols and paths confirmed against origin/main; CSS checked directly."
+        "reference": "QA-SCOPE-01 and Modern Web Guidance typography/respect-os-text-scale",
+        "decision": "Use existing fluid rem/vw text, em star margin and natural wrapping without fixed heights; preserve mandatory CI and tested responsive geometry."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "91b6576ff004e7d151dbdd8d1ccfd9f732b9ba44df6174622268e8d68ff259fd",
+      "digest": "67526b0f813561ad3768b57f950e56a0eceb082a979e6d068088e252450bd163",
       "status": "updated",
-      "evidence": "Exact public summary copy, one gold star, viewport line fit, mobile hero gap and authentic transparent rest photo geometry; historical visual expectations updated only for the approved contract.",
-      "approvedContract": "Marek approved public rating summary with 52 combined reviews at 5/5, mobile hero spacing and user-supplied genuine three resting dogs photo above the care paragraph; retain prior interactions and analytics.",
+      "evidence": "Hero-only exact approved localized copy and star margin >=5px desktop; one line and no overflow; existing lower, lead, sitting, puppy and Test Aria summary counts, star, colors, mobile gap and existing carousel assertions retained.",
+      "approvedContract": "Marek requested only hero text 52 recenzií s hodnotením 5 z 5 and more air around gold star on desktop. Other review summaries unchanged.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Public rating summaries across SK/EN existing surfaces",
-          "before": "Existing 5/5 Google-only proof with one star",
-          "after": "Exact 52 reviews and 5/5 Google/Facebook proof, one gold star, mobile fit and no new puppy summaries"
-        },
-        {
-          "scenario": "Home spacing and rest section",
-          "before": "Hero CTA/proof tighter; rest paragraph had no photo",
-          "after": "Minimum mobile spacing and decoded authentic transparent lazy rest image above existing paragraph with reserved aspect ratio"
+          "scenario": "Only public HOME SK/EN hero proof",
+          "before": "52 reviews / recenzií separated by centered dot from 5/5, star has no separate margin",
+          "after": "Approved rated/s hodnotením hero wording only, explicit 0.35em desktop star margin, preserve natural wrapping and original mobile geometry"
         }
       ],
       "retained": [
-        "Original review cards and order, 3D gallery, individual five-star proof, Test Aria experiment copy, form and consent behavior, desktop CTA/nav contracts"
+        "Original review gallery/card order and individual stars, other review summaries and counts, Test Aria, all CTA, navigation, attribution and forms; 320/390 bounds and mobile photo/CTA/proof gaps"
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Summary geometry reads do not change app state. Rest photo lazy decode temporarily scrolls then restores original scroll; no form submissions, no extra external requests."
+        "strategy": "not-stateful",
+        "evidence": "Read-only measurements of existing hydrated page and star computed style; no clicks, scrolling, submissions or app state mutations."
       }
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "58ef8db0f49368761e96a225323f90997d0ef370801b215098d64fd07c6b4859",
       "status": "current",
-      "evidence": "Navigation/dock unchanged and original contract passes."
+      "evidence": "Original dock structural guards pass without modifications."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "397ef16da3ffd1c27a536f179ba13255b062565acdc8860e375bcfff3bd47225",
       "status": "current",
-      "evidence": "Original 20 selector tests pass; scope remains fail-closed for shared source changes."
+      "evidence": "All 20 original selector tests pass on canonical LF source; shared source remains fail-closed."
     }
   ]
 }
