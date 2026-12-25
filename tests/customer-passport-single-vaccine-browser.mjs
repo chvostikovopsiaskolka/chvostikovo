@@ -378,7 +378,7 @@ try{
       const detail=picker.locator('.vet-choice');
       assert.match(await detail.innerText(),/Geča/);
       assert.equal(await combo.getAttribute('aria-expanded'),'false');
-      assert(await detail.locator('button').evaluate(button=>button===document.activeElement));
+      assert(await detail.locator('.vet-primary').evaluate(button=>button===document.activeElement));assert.equal(await detail.locator('[data-vet-hours-suggestion]').isVisible(),false,'disabled hours suggestion does not replace the primary action');
       assert.equal((await db.query('select * from private.passport_vet_contact')).rows.length,0);
       await combo.fill('GEČA');
       assert.equal(await count.innerText(),'1 výsledok');

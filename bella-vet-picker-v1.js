@@ -40,7 +40,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
         <div id="vetCount" aria-live="polite" aria-atomic="true"></div>
         <div class="vet-results" id="vetResults" role="listbox" aria-label="${tr('Ambulancie','Clinics')}"></div>
         <section class="vet-choice" hidden>
-          <strong id="vetChosen"></strong><span id="vetStreet"></span><span id="vetTel"></span><small id="vetContactVerification" hidden></small>
+          <strong id="vetChosen"></strong><span id="vetStreet"></span><span id="vetTel"></span><small id="vetContactVerification" hidden></small><div class="vet-choice-hours-v591" hidden></div>
           <button type="button" class="vet-primary" aria-describedby="vetChosen vetStreet vetTel vetContactVerification">${tr('Pridať ako môjho veterinára','Add as my vet')}</button>
           <button type="button" class="vet-hours-suggest-v1" data-vet-hours-suggestion hidden>${tr('Doplniť ordinačné hodiny','Suggest opening hours')}</button>
         </section>
@@ -104,10 +104,26 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
     search.setAttribute('aria-expanded',String(open));
     if(!open)highlight(-1);
   }
+  function renderWeekly(clinic){
+    const box=el('.vet-choice-hours-v591');box.replaceChildren();box.hidden=!clinic;if(!clinic)return;
+    const add=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;box.append(e);return e;};
+    add('strong',tr('Ordina\u010dn\u00e9 hodiny','Opening hours'));
+    const info=clinic.hours;
+    if(!info?.source||!info.checked){add('small',tr('Ordina\u010dn\u00e9 hodiny nie s\u00fa overen\u00e9. Overte ich telefonicky.','Opening hours are not verified. Confirm by phone.'));return;}
+    const table=add('div','','vet-hours-table');table.setAttribute('role','table');table.setAttribute('aria-label',tr('Cel\u00fd rozpis ordina\u010dn\u00fdch hod\u00edn','Full opening hours'));
+    for(const [sk,en,time,englishTime] of info.rows||[]){const row=document.createElement('div'),day=document.createElement('span'),value=document.createElement('span');row.className='vet-hours-row';row.setAttribute('role','row');day.setAttribute('role','cell');value.setAttribute('role','cell');day.textContent=tr(sk,en);value.textContent=tr(time,englishTime||time);row.append(day,value);table.append(row);}
+    if(info.notice)add('small',tr(...info.notice));
+    const emergency=info.emergency;
+    if(emergency?.source&&emergency.checked&&/^\+[1-9]\d{7,14}$/.test(emergency.phone||'')){
+      if(emergency.daytimeHours&&/^\+[1-9]\d{7,14}$/.test(emergency.daytimePhone||''))add('small',tr('Pohotovos\u0165 '+emergency.daytimeHours+': '+emergency.daytimePhone,'Emergency '+emergency.daytimeHours+': '+emergency.daytimePhone));
+      add('small',tr('Pohotovos\u0165 '+emergency.hours+': '+emergency.phone,'Emergency '+(emergency.hoursEn||emergency.hours)+': '+emergency.phone));
+    }
+    add('small',tr('Overen\u00e9 '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'));
+  }
   function choose(clinic,focus=false){
     selected=clinic;
     const viewing=!!clinic&&clinic===saved;
-    choice.hidden=!clinic;
+    choice.hidden=!clinic;renderWeekly(clinic);
     suggestHours.hidden=!(clinic&&!clinic.hours&&canSuggestHours?.(clinic)===true);
     manual.hidden=!!clinic;
     el('.vet-query').hidden=viewing;handle.hidden=!!clinic;
