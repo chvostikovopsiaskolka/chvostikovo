@@ -21,14 +21,14 @@ function createCompactChatLayout(modal,card,thread,input){
   baselineHeight=Math.max(baselineHeight,h);
   const keyboardOpen=baselineHeight-h>80;
   modal.dataset.chatKeyboard=String(keyboardOpen);
-  const topGap=keyboardOpen?8:12,bottomGap=keyboardOpen?18:12;
+  const bellinTyping=keyboardOpen&&modal.hasAttribute('data-bellin-aria-chat');
+  const topGap=keyboardOpen?8:12,bottomGap=bellinTyping?0:keyboardOpen?18:12;
   if(!preferred){
     const full=Math.max(document.documentElement.clientHeight||0,innerHeight||0,baselineHeight,h);
     preferred=Math.min(560,Math.max(320,full*.56));
   }
   const cardHeight=Math.min(preferred,Math.max(180,h-topGap-bottomGap));
-  const bellinTyping=keyboardOpen&&modal.hasAttribute('data-bellin-aria-chat');
-  const cardTop=top+(bellinTyping?Math.max(topGap,h-cardHeight-8):Math.max(topGap,Math.round((h-cardHeight)/2)));
+  const cardTop=top+(bellinTyping?Math.max(topGap,h-cardHeight):Math.max(topGap,Math.round((h-cardHeight)/2)));
   modal.style.setProperty('--chat-card-top',cardTop+'px');
   modal.style.setProperty('--chat-card-height',cardHeight+'px');
   if(stickToBottom||document.activeElement===input)latest();

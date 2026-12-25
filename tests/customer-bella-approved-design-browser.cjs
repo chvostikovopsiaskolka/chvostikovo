@@ -454,13 +454,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    try{
      await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:innerHeight-270});visualViewport.dispatchEvent(new Event('resize'));});
      await page.waitForFunction(()=>{
-       const modal=$('supportChatModalV52'),bottom=modal.firstElementChild.getBoundingClientRect().bottom;
+       const modal=$('supportChatModalV52'),input=$('supportMessageBodyV52'),bottom=input.getBoundingClientRect().bottom;
        const gap=visualViewport.offsetTop+visualViewport.height-bottom;
-       return modal.dataset.chatKeyboard==='true'&&gap>=0&&gap<=12;
+       return modal.dataset.chatKeyboard==='true'&&gap>=-1&&gap<=2;
      });
      assert(await tr('.bottom-nav').isHidden());
+     await composer.fill('Prvý riadok\nDruhý riadok\nTretí riadok');
+     await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:innerHeight-324});Object.defineProperty(visualViewport,'offsetTop',{configurable:true,value:25});visualViewport.dispatchEvent(new Event('resize'));visualViewport.dispatchEvent(new Event('scroll'));});
+     await page.waitForFunction(()=>{const f=$('supportMessageBodyV52').getBoundingClientRect();return Math.abs(f.bottom-(visualViewport.offsetTop+visualViewport.height))<=2&&f.height>=66&&f.height<=88;});
+     await composer.fill('Jeden riadok');await page.waitForFunction(()=>{const f=$('supportMessageBodyV52').getBoundingClientRect();return Math.abs(f.bottom-(visualViewport.offsetTop+visualViewport.height))<=2&&f.height>=44&&f.height<=46;});await composer.fill('');
    }finally{
-     await page.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'));});
+     await page.evaluate(()=>{delete visualViewport.height;delete visualViewport.offsetTop;visualViewport.dispatchEvent(new Event('resize'));});
    }
    await page.waitForFunction(()=>$('supportChatModalV52').dataset.chatKeyboard==='false');
    assert(await tr('.bottom-nav').isHidden());
@@ -484,6 +488,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    return Math.abs(el.clientHeight-parseFloat(style.lineHeight)-2*parseFloat(style.paddingTop))<=2;
  }),'single-line composer centers typed text');
  await chatInput.fill('');
+ await page.evaluate(()=>{const at=new Date().toISOString();state.data.messages=[{id:9121,sender_role:'staff',body:'Syntetická odpoveď',created_at:at,read_at:at},{id:9122,sender_role:'customer',body:'Syntetická správa',created_at:at,read_at:at}];renderAll()});
+ await tr('#supportMessageThreadV52 .message-bubble.mine').waitFor();
+ assert(await tr('#supportMessageThreadV52 .message-bubble').evaluateAll(rows=>rows.length===2&&rows.every(e=>{const c=getComputedStyle(e);return [c.borderTopLeftRadius,c.borderTopRightRadius,c.borderBottomLeftRadius,c.borderBottomRightRadius].every(r=>r==='20px')&&getComputedStyle(e,'::before').content==='none'&&getComputedStyle(e,'::after').content==='none'})),'ordinary chat messages are oval without tails');
+ assert.notEqual(await tr('#supportMessageThreadV52 .bellin-chat-welcome p').evaluate(e=>getComputedStyle(e,'::before').content),'none','Aria welcome retains existing speech tail');
+ await page.evaluate(()=>{state.data.messages=[];renderAll()});
+ await tr('#supportMessageThreadV52 .message-bubble').first().waitFor({state:'detached'});
  const geometry=await tr('#supportChatModalV52').evaluate(modal=>{
    const box=q=>modal.querySelector(q).getBoundingClientRect();
    const avatar=modal.querySelector('#supportChatStaffAvatarV180'),welcome=modal.querySelector('.bellin-chat-welcome');
