@@ -1458,7 +1458,7 @@ async function assertFirstVisitJourney(browser, engine) {
         const restShape=await restPhoto.evaluate(el=>{
           const img=el.querySelector('img'),r=el.getBoundingClientRect(),p=el.nextElementSibling?.getBoundingClientRect();
           return el.nextElementSibling?.hasAttribute('data-home-care-rest')&&r.width>100&&r.height>50&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=p.top&&
-            Math.abs(r.width/r.height-847/480)<.03&&img.naturalWidth===1000&&img.naturalHeight===1334&&img.currentSrc.includes('daycare-carousel-15-')&&img.loading==='lazy'&&getComputedStyle(img).clipPath.startsWith('polygon(');
+            Math.abs(r.width/r.height-847/480)<.03&&img.naturalWidth===1000&&img.naturalHeight===1334&&img.currentSrc.includes('home-care-rest-derived-')&&img.loading==='lazy'&&getComputedStyle(img).clipPath.startsWith('polygon(');
         });
         await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),beforeRestScroll);
         await page.waitForFunction(y=>Math.abs(window.scrollY-y)<2,beforeRestScroll);

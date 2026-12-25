@@ -17,7 +17,7 @@ import careGroup from "@/assets/home-care-group-cutout.webp";
 import careIndividual from "@/assets/home-care-individual-cutout.webp";
 import careContact from "@/assets/home-care-contact-cutout.webp";
 import careHealth from "@/assets/daycare-intro-campaign.webp";
-import careRestBed from "@/assets/daycare-carousel-15.avif";
+import careRestBed from "@/assets/home-care-rest-derived.webp";
 import "./home-daycare-sections.css";
 
 type Language = "sk" | "en";
