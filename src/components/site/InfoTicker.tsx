@@ -8,7 +8,7 @@ interface InfoTickerProps {
 
 const ITEMS = {
   sk: [
-    { icon: "★", text: "5 z 5 na Google", accent: true },
+    { icon: "★", text: "52 recenzií · 5 z 5", afterIcon: "na Google a Facebooku", accent: true },
     { text: "Viac ako 100 spokojných psíkov" },
     { icon: "🚕", text: "Vyzdvihnutie / dovoz psíka" },
     { icon: "📍", text: "Poľská 6" },
@@ -18,7 +18,7 @@ const ITEMS = {
     { text: "Vlastný výbeh" },
   ],
   en: [
-    { icon: "★", text: "5/5 on Google", accent: true },
+    { icon: "★", text: "52 reviews · 5 out of 5", afterIcon: "on Google and Facebook", accent: true },
     { text: "More than 100 happy dogs" },
     { icon: "🚕", text: "Dog pick-up / drop-off" },
     { icon: "📍", text: "Poľská 6" },
@@ -34,7 +34,7 @@ function TickerItems({
   hidden = false,
   compact = false,
 }: {
-  items: readonly { icon?: string; text: string; accent?: boolean }[];
+  items: readonly { icon?: string; text: string; afterIcon?: string; accent?: boolean }[];
   hidden?: boolean;
   compact?: boolean;
 }) {
@@ -48,6 +48,7 @@ function TickerItems({
           <span
             className={`flex items-center gap-2 whitespace-nowrap font-display font-bold leading-none ${compact ? "text-[10px]" : "text-xs sm:text-sm"} ${item.accent ? "text-[#26322b]" : "text-forest"}`}
           >
+            {item.afterIcon ? item.text + " " : null}
             {item.icon ? (
               <span
                 className={`leading-none ${item.accent ? "text-sm text-[#F5B301] sm:text-base" : "text-sm sm:text-base"}`}
@@ -56,7 +57,7 @@ function TickerItems({
                 {item.icon}
               </span>
             ) : null}
-            {item.text}
+            {item.afterIcon ? " " + item.afterIcon : item.text}
           </span>
         </div>
       ))}

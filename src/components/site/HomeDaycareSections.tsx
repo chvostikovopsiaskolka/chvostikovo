@@ -17,6 +17,7 @@ import careGroup from "@/assets/home-care-group-cutout.webp";
 import careIndividual from "@/assets/home-care-individual-cutout.webp";
 import careContact from "@/assets/home-care-contact-cutout.webp";
 import careHealth from "@/assets/daycare-intro-campaign.webp";
+import careRestBed from "@/assets/daycare-carousel-15.avif";
 import "./home-daycare-sections.css";
 
 type Language = "sk" | "en";
@@ -169,7 +170,10 @@ export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
           </li>;
         })}
       </ul>
-      <p data-home-care-rest className="mx-auto mt-6 max-w-2xl text-center text-sm leading-relaxed text-forest sm:text-base">
+      <figure data-home-care-rest-photo>
+        <img src={careRestBed} width={1000} height={1334} alt={language === "en" ? "A dog sleeping on the daycare sofa" : "Psík oddychuje na gauči v škôlke"} loading="lazy" decoding="async" />
+      </figure>
+      <p data-home-care-rest className="mx-auto mt-2 max-w-2xl text-center text-sm leading-relaxed text-forest sm:text-base">
         {language === "en"
           ? <><strong>Learning to settle is just as important as learning to play.</strong>{" "}We give dogs space to rest in their own spot, even with other dogs nearby. It comes in handy outside daycare, too, when you’d like to finish your coffee or sit on a park bench while your dog lies down beside you.</>
           : <><strong>Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.</strong>{" "}Psíkom dávame priestor oddýchnuť si na svojom mieste, aj keď sú okolo ďalšie psy. Zíde sa vám to aj mimo škôlky, keď si napríklad chcete v pokoji dopiť kávu alebo posedieť na lavičke v parku a psík si pri vás ľahne.</>}

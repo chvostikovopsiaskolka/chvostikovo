@@ -232,7 +232,7 @@ async function assertHomeHeroDesktop(page,en=false) {
       p.left>=box(sidebar).right&&Math.abs((h.left+h.right-heroBox.left-heroBox.right)/2)<3&&
       Math.abs((p.left+p.right-heroBox.left-heroBox.right)/2)<3&&
       proof.querySelectorAll('img').length===3&&proof.textContent.trim()===(en?'100+ happy dogs':'100+ spokojných psíkov')&&
-      rating.textContent.includes(en?'5/5 on Google':'5 z 5 na Google')&&rating.querySelector('span:last-child').textContent.trim()==='★'&&getComputedStyle(proof).color==='rgb(38, 50, 43)'&&getComputedStyle(rating).color==='rgb(38, 50, 43)'&&hero.querySelector('.home-hero-column > p').textContent.trim()===(en?'Professional dog daycare':'Profesionálna denná starostlivosť o psíkov')&&rating.closest('section').querySelector('[data-review-stars]')?.textContent.trim()==='★★★★★'&&
+      rating.textContent.trim()===(en?'52 reviews · 5 out of 5 ★ on Google and Facebook':'52 recenzií · 5 z 5 ★ na Google a Facebooku')&&rating.querySelector('[data-review-summary-star]').textContent.trim()==='★'&&getComputedStyle(proof).color==='rgb(38, 50, 43)'&&getComputedStyle(rating).color==='rgb(38, 50, 43)'&&hero.querySelector('.home-hero-column > p').textContent.trim()===(en?'Professional dog daycare':'Profesionálna denná starostlivosť o psíkov')&&rating.closest('section').querySelector('[data-review-stars]')?.textContent.trim()==='★★★★★'&&
       !hero.querySelector('.home-hero-desktop-cta')&&![...hero.querySelectorAll('[data-home-hero-photo]')].some(el=>el.getClientRects().length)&&
       visit.getAttribute('aria-expanded')==='false'&&!hero.querySelector('#home-hero-inline-form');
   },en);
@@ -1451,6 +1451,18 @@ async function assertFirstVisitJourney(browser, engine) {
         const restCopy=en?'Learning to settle is just as important as learning to play.':'Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.';
         if(await homeRest.locator('strong').textContent()!==restCopy||!await homeRest.isVisible())
           throw Error('HOME care must emphasize rest in the active language');
+        const restPhoto=page.locator('[data-home-care-rest-photo]');
+        const beforeRestScroll=await page.evaluate(()=>window.scrollY);
+        await restPhoto.scrollIntoViewIfNeeded();
+        await restPhoto.locator('img').evaluate(img=>img.decode());
+        const restShape=await restPhoto.evaluate(el=>{
+          const img=el.querySelector('img'),r=el.getBoundingClientRect(),p=el.nextElementSibling?.getBoundingClientRect();
+          return el.nextElementSibling?.hasAttribute('data-home-care-rest')&&r.width>100&&r.height>50&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=p.top&&
+            Math.abs(r.width/r.height-847/480)<.03&&img.naturalWidth===1000&&img.naturalHeight===1334&&img.currentSrc.includes('daycare-carousel-15-')&&img.loading==='lazy'&&getComputedStyle(img).clipPath.startsWith('polygon(');
+        });
+        await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),beforeRestScroll);
+        await page.waitForFunction(y=>Math.abs(window.scrollY-y)<2,beforeRestScroll);
+        if(!restShape)throw Error('HOME care must use the authentic lazy daycare rest photo with a stable cutout above the existing copy');
 
         const content=await page.evaluate(({en})=>{
           const enrollment=document.querySelector('[data-home-enrollment]');
@@ -4243,10 +4255,10 @@ async function assertLeadAcceptance(browser, engine) {
       const reviews=page.locator('#recenzie');
       await reviews.locator('[data-lead-review-heading]').waitFor({state:'visible'});
       const reviewState=await reviews.evaluate(el=>{
-        const h=el.querySelector('h2'),p=h.querySelector('span:last-child'),a=h.querySelector('span:first-child').getBoundingClientRect(),b=p.getBoundingClientRect();
-        return {white:getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)',padding:parseFloat(getComputedStyle(el).paddingTop),order:document.querySelector('[data-paid-hero-reviews] > #recenzie')===el&&document.getElementById('lead-pricing')?.nextElementSibling?.id==='recenzie-dalsie'&&document.getElementById('recenzie-dalsie')?.nextElementSibling?.id==='lead-first-visit'&&document.querySelector('[data-paid-enrollment]')?.nextElementSibling?.id==='lead-friendship-form',title:h.querySelector('span:first-child').textContent.trim(),stars:p.textContent.trim()==='★'&&getComputedStyle(h).color==='rgb(38, 50, 43)'&&el.querySelector('[data-review-stars]')?.textContent.trim()==='★★★★★',stack:Math.abs((b.top+b.bottom-a.top-a.bottom)/2)<3,card:!!el.querySelector('[data-review-card]'),paws:!!el.querySelector('[aria-hidden="true"] svg')};
+        const h=el.querySelector('h2'),summary=h.querySelector('[data-review-summary]'),p=h.querySelector('[data-review-summary-star]'),a=summary.getBoundingClientRect(),b=p.getBoundingClientRect();
+        return {white:getComputedStyle(el).backgroundColor==='rgb(255, 255, 255)',padding:parseFloat(getComputedStyle(el).paddingTop),order:document.querySelector('[data-paid-hero-reviews] > #recenzie')===el&&document.getElementById('lead-pricing')?.nextElementSibling?.id==='recenzie-dalsie'&&document.getElementById('recenzie-dalsie')?.nextElementSibling?.id==='lead-first-visit'&&document.querySelector('[data-paid-enrollment]')?.nextElementSibling?.id==='lead-friendship-form',title:summary.textContent.trim(),stars:p.textContent.trim()==='★'&&getComputedStyle(h).color==='rgb(38, 50, 43)'&&el.querySelector('[data-review-stars]')?.textContent.trim()==='★★★★★',stack:Math.abs((b.top+b.bottom-a.top-a.bottom)/2)<3,card:!!el.querySelector('[data-review-card]'),paws:!!el.querySelector('[aria-hidden="true"] svg')};
       });
-      if(!reviewState.white||reviewState.padding<12||!reviewState.order||reviewState.title!=='5 z 5 na Google'||!reviewState.stars||!reviewState.stack||!reviewState.card||!reviewState.paws)throw Error('LEAD reviews '+JSON.stringify(reviewState));
+      if(!reviewState.white||reviewState.padding<12||!reviewState.order||reviewState.title!=='52 recenzií · 5 z 5 ★ na Google a Facebooku'||!reviewState.stars||!reviewState.stack||!reviewState.card||!reviewState.paws)throw Error('LEAD reviews '+JSON.stringify(reviewState));
       // Center the stationary review heading without changing manual scroll state.
       await centerFixtureControl(reviews.locator('[data-lead-review-heading]'));
       await page.waitForFunction(()=>getComputedStyle(document.querySelector('[data-aria-guide]')).visibility!=='hidden');
@@ -4633,8 +4645,38 @@ async function assertSidebarHeadingType(page) {
     throw new Error('Sidebar headings must use the same local display face on every route '+page.url()+' '+JSON.stringify(styles));
 }
 
+async function assertReviewSummary(page,url) {
+  const route=url.pathname.replace(/\/$/,'')||'/';
+  const en=route==='/en/dog-daycare-kosice';
+  const home=en||route==='/';
+  const split=home||route==='/psia-skolka-kosice';
+  const sitting=route==='/strazenie-psov-kosice';
+  const expected=split?2:sitting?1:0;
+  // Read only: no clicks and no mutation of the stateful review carousel.
+  const actual=await page.evaluate(({en,home,sitting})=>{
+    const summaries=[...document.querySelectorAll('[data-review-summary]')];
+    const expectedText=en?'52 reviews · 5 out of 5 ★ on Google and Facebook':'52 recenzií · 5 z 5 ★ na Google a Facebooku';
+    const measurements=summaries.map(summary=>{
+      const r=summary.getBoundingClientRect(),s=getComputedStyle(summary),star=summary.querySelector('[data-review-summary-star]');
+      return {text:summary.textContent.trim(),single:r.height<=parseFloat(s.lineHeight)+2,within:r.left>=0&&r.right<=innerWidth+1&&summary.scrollWidth<=summary.clientWidth+1,visible:r.height>0,star:star?.textContent==='★'&&star?.getAttribute('aria-hidden')==='true'&&getComputedStyle(star).color==='rgb(245, 179, 1)'&&summary.querySelectorAll('[data-review-summary-star]').length===1};
+    });
+    let homeGaps=null;
+    if(home&&innerWidth<1024){
+      const photos=document.querySelector('[data-home-hero-photos]')?.getBoundingClientRect();
+      const cta=document.querySelector('[data-home-hero-interest-cta]')?.getBoundingClientRect();
+      const proof=document.querySelector('#top [data-schoolmates-proof]')?.getBoundingClientRect();
+      if(photos&&cta&&proof)homeGaps={photoCta:cta.top-photos.bottom,ctaProof:proof.top-cta.bottom};
+    }
+    const ticker=sitting?[...document.querySelectorAll('.info-ticker-track > div')].some(track=>track.textContent.includes(expectedText)):true;
+    return {measurements,homeGaps,ticker,width:innerWidth,expectedText};
+  },{en,home,sitting});
+  if(actual.measurements.length!==expected||actual.measurements.some(m=>m.text!==actual.expectedText||!m.single||!m.within||!m.visible||!m.star)||!actual.ticker||
+      home&&actual.width<1024&&(!actual.homeGaps||actual.homeGaps.photoCta<14||actual.homeGaps.ctaProof<18))
+    throw Error('Public review summary, single line, star and mobile Hero spacing '+route+' '+JSON.stringify(actual));
+}
 async function assertPublicReviews(page,url) {
   await assertSidebarHeadingType(page);
+  await assertReviewSummary(page,url);
   // The compact guide intentionally omits review sections in both locales.
   if (['/psia-skolka-pre-steniatka/','/en/puppy-daycare-kosice/'].includes(url.pathname)) {
     if (await page.locator('#recenzie, #recenzie-dalsie, #reviews, [data-review-card], [data-review-schoolmate]').count())
@@ -4685,6 +4727,7 @@ async function assertPublicReviews(page,url) {
     for (const reviewWidth of [320, 390, 1280]) {
       await page.setViewportSize({ width: reviewWidth, height: 900 });
       await page.waitForFunction(width => innerWidth===width && matchMedia('(min-width: 1024px)').matches===(width>=1024),reviewWidth);
+      await assertReviewSummary(page,url);
 
       if(url.pathname==='/psia-skolka-kosice/') {
         await page.waitForFunction(w=>innerWidth===w&&!!document.querySelector('.lead-brand-live [data-paid-hero-reviews] > #recenzie'),reviewWidth);
