@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "188cb7cbc06b489bd4ce9ee37bc4c16e1d6a9669",
-  "fingerprint": "1b9f20d0a05bb0747d05839b4d2d5f59d2827581ada23d2db340139f970fa47d",
+  "fingerprint": "d009604119afadb7af9abe08b5ee258ea06b5b093bff004c17b1b3e7b7f57d9d",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Existing Aria calendar and notice bubble connector reuses website silhouette; no notice behavior changed.",
@@ -243,7 +243,7 @@
     },
     {
       "path": "tests/customer-gradebook-browser-candidate.cjs",
-      "digest": "f05845a257c0cfc5085de2c4990a4a0e66506e1e596f85b17505444f92700c0d",
+      "digest": "e7007f8443de613d4ad3ee1fd5e6eb7e6407803edb3c32e570dddde22b39331e",
       "status": "updated",
       "evidence": "Existing gradebook scope and UI fixture adds exact launch/overview/passport chrome paint, gradebook gradient and active/inactive glyph colors; preload read dedup, no receipt before expansion, nonpilot, stale context, retries and skeleton assertions.",
       "assertions": [
@@ -263,7 +263,7 @@
       ],
       "isolation": {
         "strategy": "reset",
-        "evidence": "Synthetic per-viewport fresh browser contexts; ephemeral fixture flags restored, separate mock request log, visibility and account/dog transitions clear private views."
+        "evidence": "Synthetic per-viewport fresh browser contexts; ephemeral fixture flags restored, separate mock request log, visibility and account/dog transitions clear private views. A held mock response is explicitly released after observing skeleton; avoids machine-speed-dependent elapsed-delay race."
       },
       "approvedContract": "Marek explicitly requested Bellin pilot chrome, gradebook, no duplicate expiry, vaccination bottom sheet, and tray safe-area/gesture fixes on 25.12.2026.",
       "securityPreserved": true
