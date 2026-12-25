@@ -1454,11 +1454,12 @@ async function assertFirstVisitJourney(browser, engine) {
         const restPhoto=page.locator('[data-home-care-rest-photo]');
         const beforeRestScroll=await page.evaluate(()=>window.scrollY);
         await restPhoto.scrollIntoViewIfNeeded();
+        await page.waitForFunction(()=>{const img=document.querySelector('[data-home-care-rest-photo] img');return img?.complete&&img.naturalWidth>0;});
         await restPhoto.locator('img').evaluate(img=>img.decode());
         const restShape=await restPhoto.evaluate(el=>{
           const img=el.querySelector('img'),r=el.getBoundingClientRect(),p=el.nextElementSibling?.getBoundingClientRect();
           return el.nextElementSibling?.hasAttribute('data-home-care-rest')&&r.width>100&&r.height>50&&r.left>=0&&r.right<=innerWidth+1&&r.bottom<=p.top&&
-            Math.abs(r.width/r.height-847/480)<.03&&img.naturalWidth===1000&&img.naturalHeight===1334&&img.currentSrc.includes('home-care-rest-derived-')&&img.loading==='lazy'&&getComputedStyle(img).clipPath.startsWith('polygon(');
+            Math.abs(r.width/r.height-2)<.03&&img.naturalWidth===1000&&img.naturalHeight===500&&img.currentSrc.includes('home-care-rest-derived-')&&img.loading==='lazy'&&getComputedStyle(img).objectFit==='contain'&&Math.abs(img.getBoundingClientRect().width-r.width)<1;
         });
         await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),beforeRestScroll);
         await page.waitForFunction(y=>Math.abs(window.scrollY-y)<2,beforeRestScroll);

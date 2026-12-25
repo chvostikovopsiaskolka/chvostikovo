@@ -17,6 +17,7 @@ import careGroup from "@/assets/home-care-group-cutout.webp";
 import careIndividual from "@/assets/home-care-individual-cutout.webp";
 import careContact from "@/assets/home-care-contact-cutout.webp";
 import careHealth from "@/assets/daycare-intro-campaign.webp";
+// Marek-supplied real daycare photo: AI-assisted background removal; alpha WebP delivery derivative.
 import careRestBed from "@/assets/home-care-rest-derived.webp";
 import "./home-daycare-sections.css";
 
@@ -171,7 +172,7 @@ export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
         })}
       </ul>
       <figure data-home-care-rest-photo>
-        <img src={careRestBed} width={1000} height={1334} alt={language === "en" ? "A dog sleeping on the daycare sofa" : "Psík oddychuje na gauči v škôlke"} loading="lazy" decoding="async" />
+        <img src={careRestBed} width={1000} height={500} alt={language === "en" ? "Three dogs resting together on the daycare sofa" : "Tri psíky spolu oddychujú na gauči v škôlke"} loading="lazy" decoding="async" />
       </figure>
       <p data-home-care-rest className="mx-auto mt-2 max-w-2xl text-center text-sm leading-relaxed text-forest sm:text-base">
         {language === "en"
