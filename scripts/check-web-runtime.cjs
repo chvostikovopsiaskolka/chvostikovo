@@ -1739,23 +1739,42 @@ async function assertFirstVisitJourney(browser, engine) {
           const controls=[priceCta];
           for (const selector of controls) {
             const cta=page.locator(selector).first();
-            await cta.scrollIntoViewIfNeeded();
-            await cta.hover();
-            if(await cta.evaluate(el=>getComputedStyle(el).transform!=='none'))throw Error('Reduced motion must keep CTA still '+route+' '+selector);
-            await page.emulateMedia({reducedMotion:'no-preference'});
+            // Media emulation can re-enable smooth scrolling or retain a stale
+            // hovered style (WebKit). Isolate native scrolling as in the other
+            // fixture controls and issue a real new hover after the media change.
+            const priorScroll=await page.evaluate(()=>{
+              const root=document.documentElement;
+              const prior=[root.style.getPropertyValue('scroll-behavior'),root.style.getPropertyPriority('scroll-behavior')];
+              root.style.setProperty('scroll-behavior','auto','important');
+              return prior;
+            });
             try{
+              await centerFixtureControl(cta);
+              await cta.hover();
+              if(await cta.evaluate(el=>!el.matches(':hover')||getComputedStyle(el).transform!=='none'))throw Error('Reduced motion must keep the actual hovered CTA still '+route+' '+selector);
+              await page.mouse.move(0,0);
+              await page.emulateMedia({reducedMotion:'no-preference'});
+              await centerFixtureControl(cta);
+              await cta.hover();
               await waitForFixtureSample(()=>cta.evaluate(el=>{
                 const t=getComputedStyle(el).transform;
-                return t!=='none'&&new DOMMatrixReadOnly(t).a>1.009;
+                return el.matches(':hover')&&t!=='none'&&new DOMMatrixReadOnly(t).a>1.009;
               }),3000,`Desktop pricing CTA did not animate on hover: ${route} ${selector}`);
               await page.mouse.down();
               try{
                 await waitForFixtureSample(()=>cta.evaluate(el=>{
                   const t=getComputedStyle(el).transform;
-                  return t!=='none'&&new DOMMatrixReadOnly(t).a<.985;
+                  return el.matches(':active')&&t!=='none'&&new DOMMatrixReadOnly(t).a<.985;
                 }),3000,`Desktop pricing CTA did not animate on press: ${route} ${selector}`);
               }finally{await page.mouse.move(0,0);await page.mouse.up();}
-            }finally{await page.emulateMedia({reducedMotion:'reduce'});}
+            }finally{
+              await page.emulateMedia({reducedMotion:'reduce'});
+              await page.evaluate(prior=>{
+                const root=document.documentElement;
+                if(prior[0])root.style.setProperty('scroll-behavior',prior[0],prior[1]);
+                else root.style.removeProperty('scroll-behavior');
+              },priorScroll);
+            }
           }
           if(await page.locator('[data-form-dialog]').count())throw Error('Testing CTA press must not leave the enquiry open '+route);
         }
