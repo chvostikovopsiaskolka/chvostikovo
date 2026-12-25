@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "188cb7cbc06b489bd4ce9ee37bc4c16e1d6a9669",
-  "fingerprint": "88304eae82fd7b14dca0ef9ff1734be8fbe7966a1009ab865faf9065966f671d",
+  "fingerprint": "71663ea0edc4c1338d0a93fcc2fc9ad40e0e889ce90d25105700a33661121485",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic. Final speech positions raised, outlined tail adapted with continuous SVG path. Allowed informational notices dismiss via existing X; only recognized canonical cancellation with valid date is localized, no added side effects. Preserve standard acknowledgement and booking/appointment actions. Bella chip and allergies paired row, hidden temperament requires fresh scoped existing GET before existing save, no backend patch; existing account-only extras read memory warm, in-flight scope validated, no persisted chip. Gradebook true outline + 2-line locale label; owner/vet confirmed-contact modal and native country focus retained. Full required original QA. Existing authorized mapped clinic warm reads public local map assets, one bounded header, no hidden map render; spinner/reserved area, real retry and account disposal, compact selected clinic and unchanged native action. Date/time controls real native geometry at 320/390, title focus and visible hint fixed; no reason enum migration. Emergency action and note are existing pilot surface only; no new API or schema. Relevant 320/390 SK/EN actual-browser assertions and official public contact metadata; keep required CI. Test-only CI correction after exact f647e7f: historical single-vaccine fixture expected hidden map and generic one anchor before approved UI changes. Concrete fallback and exact reception/emergency assertions replaced without changing production code or security. Full original required CI retained. Follow-up exact CI defects: async media theme fixture waits for actual painted theme before fixed clock; native emergency pair scoped geometry corrected for dark wrapper inherited padding. Original assertions retained and both themes tested. Full CI remains required.",
+  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic. Final speech positions raised, outlined tail adapted with continuous SVG path. Allowed informational notices dismiss via existing X; only recognized canonical cancellation with valid date is localized, no added side effects. Preserve standard acknowledgement and booking/appointment actions. Bella chip and allergies paired row, hidden temperament requires fresh scoped existing GET before existing save, no backend patch; existing account-only extras read memory warm, in-flight scope validated, no persisted chip. Gradebook true outline + 2-line locale label; owner/vet confirmed-contact modal and native country focus retained. Full required original QA. Existing authorized mapped clinic warm reads public local map assets, one bounded header, no hidden map render; spinner/reserved area, real retry and account disposal, compact selected clinic and unchanged native action. Date/time controls real native geometry at 320/390, title focus and visible hint fixed; no reason enum migration. Emergency action and note are existing pilot surface only; no new API or schema. Relevant 320/390 SK/EN actual-browser assertions and official public contact metadata; keep required CI. Test-only CI correction after exact f647e7f: historical single-vaccine fixture expected hidden map and generic one anchor before approved UI changes. Concrete fallback and exact reception/emergency assertions replaced without changing production code or security. Full original required CI retained. Follow-up exact CI defects: async media theme fixture waits for actual painted theme before fixed clock; native emergency pair scoped geometry corrected for dark wrapper inherited padding. Original assertions retained and both themes tested. Full CI remains required. Exact follow-up CI gradebook race: await finite actual shared dock SVG animation before unchanged strict settled geometry measurement; 4/4 full gradebook fixtures Chromium/WebKit at 320/390 passed. Full required original CI retained.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -284,9 +284,9 @@
     },
     {
       "path": "tests/customer-gradebook-browser-candidate.cjs",
-      "digest": "2b8c54b16e6e454bc774a2f38e377b85a25f79cc485708e7e5300d568540898a",
+      "digest": "9fd0cf1bcb2052c7c21958fe3aaf69e7506dae36e4ff3eeac996ba5c04b7ad73",
       "status": "updated",
-      "evidence": "Existing gradebook scope and UI fixture adds exact launch/overview/passport chrome paint, gradebook gradient and active/inactive glyph colors; preload read dedup, no receipt before expansion, nonpilot, stale context, retries and skeleton assertions. New direct outline path and full two-line Slovak/English label verified in overview, gradebook and passport active/inactive states.",
+      "evidence": "Existing gradebook scope and UI fixture adds exact launch/overview/passport chrome paint, gradebook gradient and active/inactive glyph colors; preload read dedup, no receipt before expansion, nonpilot, stale context, retries and skeleton assertions. New direct outline path and full two-line Slovak/English label verified in overview, gradebook and passport active/inactive states. Exact CI Chromium 320 measured transient 26.3px SVG during shared finite 360ms tap feedback (nominal 21px) and failed top containment; await actual finite SVG animations before strict settled geometry. Full unchanged fixture passed Chromium and WebKit at 320/390.",
       "assertions": [
         {
           "scenario": "Chrome and nav",
@@ -302,17 +302,23 @@
           "scenario": "Gradebook dock icon and label",
           "before": "Shared filled book symbol and short Knižka caption could render dark/filled under existing <use> styles.",
           "after": "Explicit outline SVG path with fill none and currentColor, active white/inactive dark, full two-line Žiacka knižka / Report card within existing five-tab geometry at 320/390."
+        },
+        {
+          "scenario": "Settled gradebook dock geometry after finite tap feedback",
+          "before": "CI captured intermediate scaled SVG (26.3px versus nominal 21px), before the existing 360ms tap animation finished.",
+          "after": "Wait for actual finite SVG animation finished promises, then run all unchanged strict original geometry, color and text assertions."
         }
       ],
       "retained": [
         "Existing server gate, private account/dog scope, read receipt only on expansion, native navigation, badge and deep link behavior, no page errors, retry and private state disposal.",
-        "Existing gradebook gate, warmup no receipt, badge, locale and dock geometry remain."
+        "Existing gradebook gate, warmup no receipt, badge, locale and dock geometry remain.",
+        "No animation, CSS, product, security, access, API or layout criteria change; original exact SK/EN active/inactive icon and text bounds remain."
       ],
       "isolation": {
         "strategy": "reset",
-        "evidence": "Synthetic per-viewport fresh browser contexts; ephemeral fixture flags restored, separate mock request log, visibility and account/dog transitions clear private views. A held mock response is explicitly released after observing skeleton; avoids machine-speed-dependent elapsed-delay race."
+        "evidence": "Synthetic per-viewport fresh browser contexts; ephemeral fixture flags restored, separate mock request log, visibility and account/dog transitions clear private views. A held mock response is explicitly released after observing skeleton; avoids machine-speed-dependent elapsed-delay race. Wait for finite actual SVG animation rather than sampling an arbitrary browser frame; no arbitrary delay or disabling motion."
       },
-      "approvedContract": "Marek explicitly requested Bellin pilot chrome, gradebook, no duplicate expiry, vaccination bottom sheet, and tray safe-area/gesture fixes on 25.12.2026.",
+      "approvedContract": "Marek explicitly requested Bellin pilot chrome, gradebook, no duplicate expiry, vaccination bottom sheet, and tray safe-area/gesture fixes on 25.12.2026. Preserve existing dock tap feedback and the approved strict two-line gradebook icon/label geometry.",
       "securityPreserved": true
     },
     {
