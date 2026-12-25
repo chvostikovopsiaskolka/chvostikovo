@@ -196,12 +196,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      lip:style('.bellin-flat-edge').fill,symbol:row.querySelector('.bellin-state-icon svg').innerHTML,
      ink:action.color,outline:action.borderColor,shape:action.borderStyle,background:action.backgroundColor};
  });
- const checkCareOutline=async(card,view)=>{
+ const checkCareOutline=async(card,view,urgent=false)=>{
    const face=await careSurface(card);
    assert.equal(face.face,'rgb(255, 255, 255)');
    assert.equal(face.shape,'solid');
-   assert.equal(face.ink,view?'rgb(31, 107, 70)':'rgb(152, 61, 11)');
-   assert.equal(face.outline,view?'rgb(50, 127, 88)':'rgb(177, 91, 37)');
+   assert.equal(face.ink,urgent?'rgb(161, 40, 68)':view?'rgb(31, 107, 70)':'rgb(152, 61, 11)');
+   assert.equal(await card.locator('.passport-vaccine-cta[data-urgent-action]').count(),urgent?1:0);
+   assert.equal(face.outline,urgent?'rgb(161, 40, 68)':view?'rgb(50, 127, 88)':'rgb(177, 91, 37)');
    assert.notEqual(face.background,face.outline);
  };
 
@@ -240,7 +241,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    },delta);
    assert.equal((await overviewTypes())[0],'infectious');
    assert.equal(await tr('#overviewVaccine-infectious .passport-vaccine-cta').textContent(),status);
-   await checkCareOutline(tr('#overviewVaccine-infectious'),delta>14);
+   await checkCareOutline(tr('#overviewVaccine-infectious'),delta>14,delta<7);
  }
  await page.evaluate(()=>{state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='infectious').valid_until='2099-12-31';renderAll();});
  const boundaries=await page.evaluate(()=>{
@@ -398,12 +399,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      passPortraits.set(count,p.portrait);
      assert(p.portrait.width>=78&&p.portrait.width<=103&&p.portrait.right<=p.pass.left+1
        &&Math.abs(p.portrait.top+p.portrait.bottom-p.pass.top-p.pass.bottom)<=2,JSON.stringify(p));
-   }else assert(!p.pass,JSON.stringify(p));
+   }else{assert(!p.pass,JSON.stringify(p));passPortraits.set(0,p.portrait);}
    if(dogs===1)assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));
  }
  if(dogs===1){
-   const ten=passPortraits.get(10),twenty=passPortraits.get(20);
-   assert(Math.abs(ten.width-twenty.width)<=1&&Math.abs(ten.height-twenty.height)<=1,JSON.stringify({ten,twenty}));
+   const ten=passPortraits.get(10),twenty=passPortraits.get(20),single=passPortraits.get(0);
+   assert(Math.abs(ten.width-twenty.width)<=1&&Math.abs(ten.height-twenty.height)<=1&&Math.abs(single.width-ten.width)<=1&&Math.abs(single.height-ten.height)<=1,JSON.stringify({ten,twenty,single}));
  }
  const dogPhoto=dogs===1?tr('#bellaOverviewPortrait #bookingDogAvatar'):tr('#bookingDogProfile .dual-dog-photo-v254').first();
  await dogPhoto.tap();
@@ -505,8 +506,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('#supportChatCloseV52').tap();
  await tr('#supportChatModalV52').waitFor({state:'hidden',timeout:4500});
  await page.evaluate(()=>{
-   const original=api;window.__ariaNotificationReads=[];api=body=>body.action==='mark_notifications_read'
-     ?(window.__ariaNotificationReads.push(body.notification_ids),Promise.resolve({data:true})):original(body);
+   const original=api;window.__ariaNotificationReads=[];api=(body,...rest)=>body?.action==='mark_notifications_read'
+     ?(window.__ariaNotificationReads.push(body.notification_ids),Promise.resolve({data:true})):original(body,...rest);
    state.data.notifications=[{id:790,entity_id:81,notification_type:'pass_expiry',event_key:'pass_expiry:81:2026-12-23:14',title:'Permanentka končí',body:'Permanentku využite do 23.12.'}];
    renderNotifications();
  });
@@ -1834,7 +1835,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      getComputedStyle(portrait).borderTopWidth==='0px'&&getComputedStyle(portrait,'::before').content==='none'&&
      title.querySelector('button').getBoundingClientRect().width>=44&&original.filter==='none'&&original.maskImage==='none'&&original.objectFit==='cover';
  }), 'sharp portrait with overlapping information card; the scattered brand paw is on the surrounding surface');
- for(const [delta,status] of [[31,'valid'],[30,'soon'],[15,'soon'],[14,'soon'],[13,'soon'],[8,'soon'],[7,'expired'],[-1,'expired'],[90,'valid']]){
+ for(const [delta,status] of [[31,'valid'],[30,'soon'],[15,'soon'],[14,'soon'],[13,'soon'],[8,'soon'],[7,'expired'],[6,'expired'],[-1,'expired'],[90,'valid']]){
    await tr('#customerPassportBackV500').click();
    await page.evaluate(delta=>{state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='rabies').valid_until=vaccineDateAddV470(bratislavaToday(),delta);renderAll();},delta);
    await tr('#bookingDockDogV485').click();
@@ -1846,7 +1847,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    }),'date and heading centered within card');
    if(status==='soon')await verifyCardLip(tr('#passportVaccine-rabies'),'rgb(179, 82, 11)');
    const passportCard=tr('#passportVaccine-rabies');
-   await checkCareOutline(passportCard,delta>14);
+   await checkCareOutline(passportCard,delta>14,delta<7);
    const palette={valid:['rgb(24, 91, 62)','rgba(24, 91, 62, 0.19)'],soon:['rgb(155, 75, 23)','rgb(229, 190, 162)'],expired:['rgb(149, 47, 69)','rgb(228, 183, 193)']}[status];
    for(const card of [passportCard,tr('#overviewVaccine-rabies')]){
      const meter=await card.evaluate(el=>{

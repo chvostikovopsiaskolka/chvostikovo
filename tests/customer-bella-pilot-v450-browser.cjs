@@ -731,5 +731,6 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  console.log('PASS isolated Bella, occupancy, ordinary account, switch/logout',engine.name(),dogs,width);
  await context.close();
  }
+ await require('./customer-bella-desktop-browser.cjs')(browser,engine);
  }finally{await browser?.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

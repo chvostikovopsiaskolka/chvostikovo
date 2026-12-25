@@ -1,51 +1,27 @@
 {
   "version": 2,
-  "base": "188cb7cbc06b489bd4ce9ee37bc4c16e1d6a9669",
-  "fingerprint": "8d6d25fc5d6b7edba0eb15b95394ff87fa4096586dee2e74efb094a18023459d",
+  "base": "d41dc65e5d0671dcc9b5ca9fd03b38097a164e76",
+  "fingerprint": "11855526e2ec651b7fc0eea2952aaca688b65d836a9fdc235c2be3048b6593d2",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic. Final speech positions raised, outlined tail adapted with continuous SVG path. Allowed informational notices dismiss via existing X; only recognized canonical cancellation with valid date is localized, no added side effects. Preserve standard acknowledgement and booking/appointment actions. Bella chip and allergies paired row, hidden temperament requires fresh scoped existing GET before existing save, no backend patch; existing account-only extras read memory warm, in-flight scope validated, no persisted chip. Gradebook true outline + 2-line locale label; owner/vet confirmed-contact modal and native country focus retained. Full required original QA. Existing authorized mapped clinic warm reads public local map assets, one bounded header, no hidden map render; spinner/reserved area, real retry and account disposal, compact selected clinic and unchanged native action. Date/time controls real native geometry at 320/390, title focus and visible hint fixed; no reason enum migration. Emergency action and note are existing pilot surface only; no new API or schema. Relevant 320/390 SK/EN actual-browser assertions and official public contact metadata; keep required CI. Test-only CI correction after exact f647e7f: historical single-vaccine fixture expected hidden map and generic one anchor before approved UI changes. Concrete fallback and exact reception/emergency assertions replaced without changing production code or security. Full original required CI retained. Follow-up exact CI defects: async media theme fixture waits for actual painted theme before fixed clock; native emergency pair scoped geometry corrected for dark wrapper inherited padding. Original assertions retained and both themes tested. Full CI remains required. Exact follow-up CI gradebook race: await finite actual shared dock SVG animation before unchanged strict settled geometry measurement; 4/4 full gradebook fixtures Chromium/WebKit at 320/390 passed. Full required original CI retained. Follow-up exact CI proof-anchor failure could not be reproduced locally; align finite-motion readiness with same fixture existing sheet bounds and emit exact geometry diagnostics without changing strict predicate or product. Final 320 native/DB fixture PASS in both engines; full original CI retained.",
+  "scopeEvidence": "v586/2.0.259; approved Bellin pilot desktop portrait presentation, user opt-in pre-auth URL attribute only and exact previous server/account/dog gate retained. No analytics, backend, writes, auth, billing or reservation rule changes. Urgent Update CTA fewer than seven days and existing token, previous card status/labels unchanged. Stable portrait no-pass and pass with no artificial blank ticket. Historical relevant visual assertion updated with independent date deltas and geometry. Shared CSS/theme and build references require full original customer CI. Actual focused Chromium/WebKit 6/6 and release contract PASS; physical phone/installed PWA not claimed. New targeted test appended to existing required Bella runner after existing isolated contexts, no workflow changes.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "5680195c8a7be117f86836cef7c9e61bdcdbd600",
-    "route": "CHV-PWA",
+    "snapshotSha": "da77c23d2a0a7b3bc4fe5e44261d0aabe81454f8",
+    "route": "CHV-PASSES",
     "applied": [
       {
-        "reference": "CHV-PWA / APP-01 / QA-SCOPE-01 / project AGENTS/STABILITY",
-        "decision": "Reuse exact existing theme tokens, fixed viewport safe-area mask, native bottom sheets, actual gradebook pilot server gate, ephemeral owner/dog/auth-scoped cache and existing read/write endpoints; preserve full required QA since shared runtime changes."
+        "reference": "CHV-PASSES / Platnosť a zobrazenie",
+        "decision": "Use existing summary and same data, preserve billing/validity and no-expiry. Adjust only portrait geometry; no invented ticket."
       },
       {
-        "reference": "CHV-BOOKING / current reservation UI contract",
-        "decision": "Keep native selected day/taxi/submit and one-layer return, redirect existing iOS rubber visual translation to internal calendar so fixed bottom tray does not move with transformed ancestor; evaluate actual hit testing and viewport bounds."
+        "reference": "APP-01 / PERF-UX-01 + project AGENTS/STABILITY",
+        "decision": "Measure the actual prior geometry and verify same synthetic scenarios and real selectors; retain server authorization, existing native controls and all relevant browser/security/release gates. Narrow query flag does not imply pilot access; exact old gate remains authoritative."
       },
       {
-        "reference": "Existing published Chvostikovo website Aria bubble shape",
-        "decision": "Adapt existing published silhouette to the approved connected bottom-left corner; floating notices use white semantic card and outline, preserve all notice behavior."
-      },
-      {
-        "reference": "Existing calendar gesture hint bubble and published website Aria connector",
-        "decision": "Apply the approved matching curved bottom-left corner to the actual calendar hint, preserving plum surface and independently tested swipe behavior."
-      },
-      {
-        "reference": "CHV-PWA native pilot notices and current app.js notification allowlist",
-        "decision": "Use already-scoped allowlist booking_cancelled_by_staff, booking_rejected, day_closed, pass_expiry; hide redundant CTA only for informational items. Preserve X callback and grouped acknowledgement; rephrase canonical cancellation using validated original date only, preserve unrecognized notes and pass/appointment actions."
-      },
-      {
-        "reference": "CHV-PWA private passport extras and existing save_dog v2 contract",
-        "decision": "Use existing server-approved extras read after authorized boot, no storage; dedup and discard across session/account/dog/snapshot, stable chip slot. Do not remove hidden temperament from v2 payload: existing backend writes both fields, fresh authorized read immediately before save or no write; strict concurrent admin atomicity still requires future sparse server update, not authorized here."
-      },
-      {
-        "reference": "APP-01 / existing native contact controls and dock tokens",
-        "decision": "Keep actual native country select and one wrapper ring; confirmed owner view persists until server success; explicit outline SVG and two-line locale dock label, no additional account access."
-      },
-      {
-        "reference": "CHV-PWA native app map contract / APP-01 / Perceived Performance guidance",
-        "decision": "Only warm public same-origin map dependencies and bounded PMTiles header after authorized mapped contact resolves. Keep map disabled for no/manual contact, render one actual context only, honest recovery, no location/credentials. Preserve existing appointment native date/time semantics and server-side validation; verify empty and filled controls both browser engines, retain keyboard focus on controls, no programmatic title rectangle."
-      },
-      {
-        "reference": "QA-SCOPE-01 / current historical integrated map/clinic and proof fixture",
-        "decision": "Use actual approved map error/retry and exact reception/emergency contract, not obsolete hidden map/single anchor. Review all downstream historical selectors when shared UI has changed; preserve positive and negative archive/layer/phone/permission/DB assertions; no product changes needed."
+        "reference": "QA-SCOPE-01 / candidate-bound assertion review",
+        "decision": "Focused fixture appended to existing runner, full CI retained for shared CSS/theme/runtime; unchanged historical checks reviewed."
       }
     ]
   },
@@ -54,868 +30,706 @@
       "path": "tests/admin-access-v336.cjs",
       "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
       "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
       "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
       "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
       "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
       "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-existing-v275.cjs",
       "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
       "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
       "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
       "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
       "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
       "digest": "5f1fcdef00b4b6807307e5cb3a09b29d0d7a885b3d5707f1da33fb60ac9311f8",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
       "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-push-v275.cjs",
       "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
       "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
       "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
       "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
       "digest": "d82571f6ebd61c43ede07ac570f97fa84b62674e86d98920edb3e4c4cf362787",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
       "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
       "digest": "fad15c3239017263695c8f842ae81ee723b083ceb0b4349eca11d3df8f254605",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "digest": "dc05549dd36f38a1bd623e0bef6b568a4f32c2c23b204d07051975144406d369",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "0d19d5aae895de257c58d08da492e6db78237cc705ca34db3e3e75cf1270407e",
+      "digest": "1fec26413299d2daaee59361b1750169e0d81501eabd5ad6611cfc8f6eb2a06e",
       "status": "updated",
-      "approvedContract": "Marek explicitly requested Bellin pilot chrome, gradebook, no duplicate expiry, vaccination bottom sheet, and tray safe-area/gesture fixes on 25.12.2026.",
       "securityPreserved": true,
-      "evidence": "Approved real expiry duplicate removed while actionable card retained; native vaccine read/sample editor geometry and actual tray hit testing after iOS rubber gesture added. Prior sample interactions, booking state and writes preserved. Existing Aria connector style and both bubble geometry cases reviewed. Separate in-calendar plum gesture instruction and floating notices have the approved bottom-left tail with connected corner; white outlined notice surface and retained plum calendar color verified. Final user-requested raised mouth alignment, continuous SVG outline, localized exact cancellation date and X-only informational acknowledgement validated; original actionable pass/appointment controls untouched. Existing save_dog fixture serves authorized current dog snapshot; exact pilot read-only bootstrap/extras classification retained; only intended save mutation.",
+      "approvedContract": "Marek-approved Bella CTA red only for fewer than seven days and unchanged portrait size across pass availability.",
+      "evidence": "Explicit meter offset drives red/green/orange expectations and negative urgent attribute at day 7. Captures no-pass, 10 and 20-entry geometry; no booking/rules/security assertions removed. Historical full Chromium diagnostic passed preceding visuals but failed final save because a legacy test-only mark-notification API interception dereferenced undefined during existing v585 fresh bootstrap. Optional chaining and passthrough preserve actual GET and mark-read interception.",
       "assertions": [
         {
-          "scenario": "Vaccine expiry",
-          "before": "Real due/expired vaccination always appears in floating Aria expiry dock.",
-          "after": "No duplicate expiry dock; real accessible overview vaccine card remains with correct expiry tone/day/action; retain demo and other notifications."
+          "scenario": "Vaccine CTA urgency",
+          "before": "Non-valid Update used same orange even after expiry.",
+          "after": "Known delta below 7 expects red CTA and urgent attribute; day 7 stays orange while card status unchanged."
         },
         {
-          "scenario": "Vaccine modal",
-          "before": "Full viewport native page.",
-          "after": "Mobile bottom sheet with full width, nonzero top inset, aligned viewport bottom and hidden dock; separate proof zoom remains fullscreen."
+          "scenario": "Pass/no-pass portrait",
+          "before": "Only 10/20 pass dimensions compared, observed synthetic 74.09px no pass vs 96.33px with pass at 390.",
+          "after": "No-pass is compared with 10/20 and same width/height within 1px; no empty pass card."
         },
         {
-          "scenario": "Booking rubber return",
-          "before": "Static tray geometry checked without rubber gesture and rendered row hit-testing.",
-          "after": "Actual WebKit rubber gesture and return with three visible rows and native CTA hit testing, separate calendar viewport and hidden dock."
-        },
-        {
-          "scenario": "Aria bubble connector",
-          "before": "Wide triangular connector protrusion.",
-          "after": "Raised, narrow curved continuous SVG stroke joins the white outlined card at lower-left corner and aligns with Aria mouth. Original actionable pass and appointment CTA retained."
-        },
-        {
-          "scenario": "Separate calendar plum gesture hint",
-          "before": "Calendar swipe instruction uses its own wide CSS triangle despite updated notification connector.",
-          "after": "Raised calendar hint with narrow corner-connected curved speech path on original plum background, avatar, text, placement and actual swipe gesture retained."
-        },
-        {
-          "scenario": "Informational vacation/cancel/reject/day-closed notice controls and date",
-          "before": "Floating informational notices have both Got it and dismiss X, cancellation text uses existing awkward canonical Slovak sentence.",
-          "after": "Only existing X acknowledges allowed informational cancel/reject/day-closed, preserving exact same acknowledgement ID group. Canonical dated cancellation localized in SK/EN using the validated original date only, staff-specific or unrecognized bodies unchanged; actionable pass/appointment controls retained."
-        },
-        {
-          "scenario": "Hidden temperament save and private extras reads",
-          "before": "Visible temperament control sent directly with details; no fresh read before pilot save.",
-          "after": "Pilot hides temperament, obtains authorized current field before existing complete save; bootstrap and exact scoped extras reads are read-only and no additional write allowed."
+          "scenario": "Historical fresh authorized profile GET",
+          "before": "Test-only mark-notification wrapper dereferenced undefined payload while existing v585 hidden-temperament save prerequisite called api(); diagnostic status Cannot read properties of undefined (reading action), bootstrap recorded and valid profile scope.",
+          "after": "Wrapper matches body?.action and forwards undefined/remaining arguments verbatim to original API; mark-notification interception and all actual save/GET/account assertions retained."
         }
       ],
       "retained": [
-        "Native reservation eligibility/selection, authorized scopes, capacity/deadlines, taxi and requests; proof trial never writes; account changes and logout dispose private data; existing focus, map and one-layer back preservation.",
-        "No new acknowledgement endpoint, exact current owner/id and rejected-group guards, original X callback, booking selection only on pass CTA and distinct appointment prompt unchanged.",
-        "Preview no writes, exact name update and native field/save keyboard/dirty/busy protection; bootstrap/extras scope is verified to dog and account."
+        "Original vaccine expiry status, title, labels, proof validation, read/write/account protection, 10/20/dual layout and booking tests unchanged."
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Existing synthetic pilot and ordinary account contexts. Rubber gesture released before assertions and selection remains native, vaccine dialogs closed; no production writes. Synthetic standard cancellation body and locale restored after display-only assertions; exact existing acknowledgement via X, no live write."
+        "strategy": "reset",
+        "evidence": "Existing per-scenario synthetic setPass and explicit vaccine date update, original account and fixture lifecycle preserved."
+      }
+    },
+    {
+      "path": "tests/customer-bella-desktop-browser.cjs",
+      "digest": "59c5de8fe466fae523ba1f1a030d0e8b0736386ffc7c914dc597d25de6f68c52",
+      "status": "updated",
+      "securityPreserved": true,
+      "approvedContract": "Reproducible opt-in public desktop login/signup layout and real gated Bella desktop canvas, urgent CTA and photo dimensions; no entitlement change.",
+      "evidence": "Focused exact v586 Chromium/WebKit 320/390/1280 6/6 PASS: normal auth vs opt-in, ordinary app unchanged, Bella 400px canvas/366 dock, photo stable, red 5/6 and orange 7, actual passport/gradebook/chat and desktop native vaccine sheet; account switch restores ordinary layout.",
+      "assertions": [
+        {
+          "scenario": "Desktop pre-auth and authorized screen",
+          "before": "Entire desktop auth width 1280, customer app 820, passport viewport 1280; no safe pre-auth local flag.",
+          "after": "Only explicit portrait URL narrows public pre-auth; actual gated Bella app/record 400, stable dock 366; mobile and ordinary account remain existing layout."
+        },
+        {
+          "scenario": "Urgency and stable photograph",
+          "before": "Update CTA all orange, photo 74.09 no pass vs 96.33 with pass on 390.",
+          "after": "Actual computed colors assert red 5/6 vs orange 7; exact view/photo dimensions remain stable with pass then without."
+        }
+      ],
+      "retained": [
+        "Synthetic fixture requests only, no production data/write; original auth/owner/dog gate, actual controls, existing reservation/pass and health rules untouched."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Separate isolated context and synthetic account per viewport; same-origin fixture route serves real scripts, no real identity or external API."
       }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "a569958d6d63d4295a07dd6cffe13e54be773d442dc5a0d78b1197f21fa4f106",
+      "digest": "b44f94b187193ec8ed28e8304dfa44155425507a03322ee4c6c51522653e18ad",
       "status": "updated",
-      "evidence": "Existing full actual browser scope test uses overview vaccine card instead of duplicate floating Aria; ordinary users and separate pilot account gates are still tested.",
+      "securityPreserved": true,
+      "approvedContract": "Retain normal isolated pilot/occupancy and account switch/logout; run new focused portrait fixture after existing cases in fresh browser contexts.",
+      "evidence": "One existing required runner now calls the new narrow desktop/phone fixture after the existing cases, without new workflow lane or replacing any historical assertion.",
       "assertions": [
         {
-          "scenario": "Actionable real expiry",
-          "before": "Authorized expiry launches duplicated floating Aria overlay.",
-          "after": "Authorized expiry stays in native overview card and opens scoped vaccination detail; floating expiry overlay absent."
+          "scenario": "Required coverage",
+          "before": "Existing pilot runner only verified prior mobile occupancy and account isolation scenarios.",
+          "after": "Existing cases retained; invoke portrait fixture in 3 fresh contexts, verifying auth and account isolation."
         }
       ],
       "retained": [
-        "Dual-dog editor not accidentally activated, actual vaccine dialog, booking eligibility and independent L4, account scope, ordinary UI, push state, pass and notification behavior."
+        "Existing complete pilot, occupancy, ordinary account and switch/logout assertions unchanged."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Existing mock account and dog contexts, close actual card dialog before the next vaccination scenario. No additional mutations."
-      },
-      "approvedContract": "Marek explicitly requested Bellin pilot chrome, gradebook, no duplicate expiry, vaccination bottom sheet, and tray safe-area/gesture fixes on 25.12.2026.",
-      "securityPreserved": true
+        "evidence": "Existing contexts close first; invoked helper creates fresh context per viewport and uses synthetic routes."
+      }
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
       "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-design.cjs",
       "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "digest": "c425d1bea0bce87076a0f18a4fabb55be4ed3ed9fdd8aef4915f9ab36fbb5c7f",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
       "digest": "da06fbb7d8e47d3f270d68a36d244d7b8d9353e05627cee5ea197f902b59938b",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
       "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-gradebook-browser-candidate.cjs",
       "digest": "9fd0cf1bcb2052c7c21958fe3aaf69e7506dae36e4ff3eeac996ba5c04b7ad73",
-      "status": "updated",
-      "evidence": "Existing gradebook scope and UI fixture adds exact launch/overview/passport chrome paint, gradebook gradient and active/inactive glyph colors; preload read dedup, no receipt before expansion, nonpilot, stale context, retries and skeleton assertions. New direct outline path and full two-line Slovak/English label verified in overview, gradebook and passport active/inactive states. Exact CI Chromium 320 measured transient 26.3px SVG during shared finite 360ms tap feedback (nominal 21px) and failed top containment; await actual finite SVG animations before strict settled geometry. Full unchanged fixture passed Chromium and WebKit at 320/390.",
-      "assertions": [
-        {
-          "scenario": "Chrome and nav",
-          "before": "Only selected gradebook background differs; no per-surface color assertion.",
-          "after": "Exact existing design tokens for launch/overview/passport dark and gradebook same overview gradient; gradebook active white outline, inactive home dark with no shadow."
-        },
-        {
-          "scenario": "Gradebook loading",
-          "before": "One fetch initiated on tab selection, text status; no background cache scope assertion.",
-          "after": "One eligible read during authorized warmup consumed by tab, skeleton if pending, no read receipt before user expansion; stale snapshot triggers fresh fetch and dog switch discards response."
-        },
-        {
-          "scenario": "Gradebook dock icon and label",
-          "before": "Shared filled book symbol and short Knižka caption could render dark/filled under existing <use> styles.",
-          "after": "Explicit outline SVG path with fill none and currentColor, active white/inactive dark, full two-line Žiacka knižka / Report card within existing five-tab geometry at 320/390."
-        },
-        {
-          "scenario": "Settled gradebook dock geometry after finite tap feedback",
-          "before": "CI captured intermediate scaled SVG (26.3px versus nominal 21px), before the existing 360ms tap animation finished.",
-          "after": "Wait for actual finite SVG animation finished promises, then run all unchanged strict original geometry, color and text assertions."
-        }
-      ],
-      "retained": [
-        "Existing server gate, private account/dog scope, read receipt only on expansion, native navigation, badge and deep link behavior, no page errors, retry and private state disposal.",
-        "Existing gradebook gate, warmup no receipt, badge, locale and dock geometry remain.",
-        "No animation, CSS, product, security, access, API or layout criteria change; original exact SK/EN active/inactive icon and text bounds remain."
-      ],
-      "isolation": {
-        "strategy": "reset",
-        "evidence": "Synthetic per-viewport fresh browser contexts; ephemeral fixture flags restored, separate mock request log, visibility and account/dog transitions clear private views. A held mock response is explicitly released after observing skeleton; avoids machine-speed-dependent elapsed-delay race. Wait for finite actual SVG animation rather than sampling an arbitrary browser frame; no arbitrary delay or disabling motion."
-      },
-      "approvedContract": "Marek explicitly requested Bellin pilot chrome, gradebook, no duplicate expiry, vaccination bottom sheet, and tray safe-area/gesture fixes on 25.12.2026. Preserve existing dock tap feedback and the approved strict two-line gradebook icon/label geometry.",
-      "securityPreserved": true
+      "status": "current",
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-gradebook-catalog-correction-db-candidate.mjs",
       "digest": "5c6ef6ba46dfed5fe26dab4ee9a621581da4d96d53f80a1263eb29b4b660b2ad",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-gradebook-db-candidate.mjs",
       "digest": "9dcf5a3864072b8daf8e902438b8cb9ed49654d9bb274cf7c010bebd34a6ed86",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-gradebook-edge-candidate.mjs",
       "digest": "21acf2006f9cae62a4fabbc94154890619b50244baa711ff526b5e9fe8113455",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-gradebook-push-candidate.cjs",
       "digest": "00896256a886dab9a9e98a8af810a695309736f7f6d4da96270f556351767997",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-gradebook-ui-candidate.mjs",
       "digest": "3f881104a1a5da0a468c8819b798d1f3d595ad54237f649f5baa0b0564be17ab",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
       "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
       "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
       "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
       "digest": "cf77e947133b56ab65703b67b4d5edbc03be6b86fa378f00908ddfa56867b9f6",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
       "digest": "6ee6ff0a7ecbb0643a90fa2ebe3a1e361026be3158c7b4337b29ec0360deb5d6",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
       "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
       "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
       "digest": "f5f2badec5865d962bb89786c3dc6dc7516c5028a647a4a192dfc21e0d54864f",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "digest": "2d99f3ff66d52de100912bce6b071cca30d27d8e524d181d84f371e81639924e",
-      "status": "updated",
-      "evidence": "Reproduced exact CI theme race: matchMedia dark and theme service dark while html data-customer-theme remains light before event paint. Wait for actual requested html theme before frozen clock, same synchronization as existing theme assertions. Original exact muted plum/rose expectation unchanged; isolated booking tray scenario passed Chromium/WebKit at 320 dark EN, 320 light SK, 390 light SK, 430 dark SK. No product change.",
-      "approvedContract": "Preserve existing approved reservation tray, dark selected dates and booking business rules; stable synthetic asynchronous theme readiness only.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Requested theme applied before simulated booking interactions",
-          "before": "Theme media preference changed, test clock froze and CSS sometimes still painted light theme.",
-          "after": "Wait for actual html data-customer-theme matching requested theme before freezing; exact legacy selected-date color assertion and all booking interactions remain."
-        }
-      ],
-      "retained": [
-        "All previous month-end, selected date, accessibility, taxi, scroll/swipe, native keyboard, incomplete submit and exact dark palette assertions remain. No app runtime or backend change."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Existing isolated synthetic fixture with local mocked data; only wait on actual DOM theme before clock freeze, no new requests or production state."
-      }
+      "status": "current",
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
       "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
       "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
       "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-locale-v409.cjs",
       "digest": "afca364d2439e11c3d09d018dd27e913290f48d85b00047018c26d1433242cf5",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-login-cutout-preview.cjs",
       "digest": "9f6fb90f7485dd61250140df8079dfa944f4ed29f7be9fcdd1fa198e5b2acf9b",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
       "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
       "digest": "1fc1b20e2cae8383776c74ed9c380ccca2923022e41610e02bf04283c6378c61",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
       "digest": "76b42a33591fafd728e43cafb5a7894be27395450085015770669db98c24d845",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
       "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-native-push-v426-browser.cjs",
       "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
       "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
       "digest": "c8f44c39c8a4f9606fc7db86043e3506ad0de98818aadc00ef872ea8b14698a9",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
       "digest": "4d8d1885cffb322010a4cdb49dd933a4415ad12361b2371729780c2e1d004d22",
-      "status": "updated",
-      "evidence": "Real assembled app fixture checks authorized read warm dedup, stable reserved slot, denied/no trial/nonpilot read, dog/account switch disposal, 15-digit one-line number and 44px copy hit, owner-scoped fresh complete save preserving authoritative temperament, empty/null and missing/error blocking. Full earlier runtime all 8 Chromium/WebKit 320/360/390/430 and focused final adjacency all 4.",
-      "approvedContract": "Marek explicitly requested hide temperament in Bella customer passport, paired chip/allergies row with smaller adjacent copy icon and background warmup on 25.12.2026.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Private chip load",
-          "before": "Module and authenticated extras request started only on passport opening; placeholder swapped after fetch.",
-          "after": "Read-only scoped 15-second memory warm during authorized startup, one request consumed by same dog/account/snapshot and stable chip slot; no persistent private value; errors use unavailable fallback."
-        },
-        {
-          "scenario": "Identity read/edit layout",
-          "before": "Chip separate row and icon above baseline; allergies and temperament form two notes.",
-          "after": "Read view paired chip/allergies titles, complete 15 digits on one line adjacent 15px icon/44 target; edit keeps full-width native scan input and only allergies visible."
-        },
-        {
-          "scenario": "Existing complete dog save",
-          "before": "Visible editable temperament inevitably included, can overwrite prior snapshot.",
-          "after": "Hidden field obtained from fresh authorized GET immediately before existing v2 save; exact normalized value carried unchanged, null empty preserved, missing/error/other account blocks request. No server API or schema change; existing GET→write concurrent admin race remains not atomic."
-        },
-        {
-          "scenario": "Assigned dog vaccine dialog",
-          "before": "Historical centered modal assertion.",
-          "after": "Mobile bottom sheet aligned with viewport per earlier approved v585; existing onboarding/photo/booking protection unchanged."
-        }
-      ],
-      "retained": [
-        "Authorized extras JWT scope, camera/scan no auto save, chip exactly 15 digits and clipboard actual value, prevention records, owner/country fields, single existing dog write, no trial/private data leakage, exact vaccination booking gate."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Each viewport fresh isolated synthetic context. Explicit held read release after loading slot assertion, reset mock snapshot, null/missing/error saves verify no writes; private warm switched to other dog/account and restored before assigned-guide fixture. No live mutation."
-      }
+      "status": "current",
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
       "digest": "08b01e5f6bdf832d6e92c0870ab17bca465a647e12ea81dd6411bae9eb695f76",
-      "status": "updated",
-      "evidence": "Existing real portal + synthetic private storage/backend upload and staff review test has additional actual vaccination read/edit bottom-sheet viewport and full-screen proof zoom checks, including stable expiry location across photo decode. Exact CI 51756598570 revealed obsolete historical map failure/clinic selectors; runtime already matches approved visible retry and verified reception/emergency contract. Replaced only outdated expectations with positive visible reserved fallback/retry/search, negative canvas/data-loaded, exact reception href and approved displayed number, negative unverified emergency href/visibility. Actual map/archive/render/permission and private vaccine DB assertions unchanged. Exact CI 51765468898 failed existing proof remove-control anchor assertion in Chromium; logs omitted numeric geometry. Instrumented unchanged full local 320 fixture passed exact 44x44 and 1.98/2px edge deltas, no active animation. Isolated actual CSS/DOM 165-frame motion probes also passed Chromium/WebKit, including headless shell launch. CI cause remains unproven. Match existing bottom-sheet geometry contract by awaiting real finite sheet motion and preserve identical strict predicate; include diagnostic rects, viewport, decoded image dimensions, CSS sizes and motion details if failure recurs. Full final Chromium/WebKit 320 fixture passed.",
-      "assertions": [
-        {
-          "scenario": "Real vaccine editor",
-          "before": "Only in-viewport bounds and existing upload; no bottom sheet check.",
-          "after": "Bottom sheet nonzero top, aligned bottom, full width, rounded corners and hidden dock after motion."
-        },
-        {
-          "scenario": "Proof load/zoom",
-          "before": "Stable expiry geometry before/after image decode and proof zoom interactions without explicit screen bounds.",
-          "after": "Preserve stable expiry geometry and check the bottom-sheet both before and after actual photo decode; full viewport native zoom retains keyboard/pinch/pan/tap behavior."
-        },
-        {
-          "scenario": "Actual archive map transport failure and list fallback",
-          "before": "Older fixture required map hidden on failed PMTiles request.",
-          "after": "Map remains visibly reserved with honest data-map-error and retry, no canvas or loaded marker, search still usable. Existing subsequent actual map load, geometry, controls and archive layers retained."
-        },
-        {
-          "scenario": "Verified clinic phone and emergency action",
-          "before": "Generic single anchor selector and assertion raw phone was never visible.",
-          "after": "Exact reception action and displayed verified phone number; unverified M-VET emergency action remains hidden with no href. Actual manual phone edit/save/permission and existing hours checks retained."
-        },
-        {
-          "scenario": "Settled proof image and remove control",
-          "before": "The CI failed existing exact >=44px and <=4px edge-anchor criterion, with no numeric measurement or animation state; visibility alone was the readiness check.",
-          "after": "Await actual finite sheet motion, then apply identical >=44px and <=4px edge-anchor criterion. Failure now reports full rects, image dimensions, viewport and motion details for diagnosis."
-        }
-      ],
-      "retained": [
-        "Private scoped proof read, authorized upload, approved vs staged date, selected vaccination only, rejected/pending review states and server gate; exact DB mutation/approval checks, retry and actual staff integration.",
-        "No behavior weakened or product changed: genuine failed transport, independent list search, real map loaded and rendered from archived PMTiles, no external glyphs/location, accurate phone/verified hours, validated manual edit and unauthorized dog/account denied.",
-        "No relaxation of 44px accessibility or 4px anchor geometry, upload/review, private storage, authorization, write idempotency, map or original staff assertions. No product modifications."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Existing isolated PGlite roles and synthetic uploads with real native modal interactions. Wait presentation animation before geometry measurements only; no new write actions. Map transport already held/released by existing fixture; fallback then independent search, close/reopen real map, verified and manual contact flows preserve existing synthetic PGlite role scope. Existing full synthetic PGlite/native browser fixture; condition-bound finite motion readiness reuses same sheet bounds strategy. Local probes reproduced healthy geometry; no unproven CI cause asserted."
-      },
-      "approvedContract": "Marek explicitly requested Bellin pilot chrome, gradebook, no duplicate expiry, vaccination bottom sheet, and tray safe-area/gesture fixes on 25.12.2026. Preserve existing strict proof remove control accessibility and anchored geometry, including approved light-pilot sheet motion.",
-      "securityPreserved": true
+      "status": "current",
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
       "digest": "25442666f64ad720555ec6e3d9f1d99ddd86b20c27b270de7e378e5631e0d29b",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
       "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
       "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
       "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
       "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-proof-delete-v392-browser.cjs",
       "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
       "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
       "digest": "a16ff3fe60ad26ea0d36c58aed37a83f975c8ce0bdff3f86c4c5d00706dbd0f0",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
       "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
       "digest": "2d1f1ec143fdf9a2cd8fe386fae9ef6449bbdebb6e34ec37f45fa20a57d93b2a",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
       "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
       "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-release-contract.cjs",
       "digest": "897aeda41acd0878992e475288c816c42ec148ce51e211a856ac95d0498f9132",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
       "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
       "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
       "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
       "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
       "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
       "digest": "1cdbea7162285a9510ed0db1a5ef843c2927df54bde6e8b9418dc0ebfcf52473",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
       "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
       "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
       "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
       "digest": "117966ad733bdaaa5139d25ca395c95f426530d2676589ab02c0cab028c307d5",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
       "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
       "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-upload-image-guard-v574.mjs",
       "digest": "a1f3e8e6fc05e03ee8076b3756be4f5919bbdd17817e94302d0e25ea5d8469b4",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
       "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
       "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-vaccine-photo-picker-v573.cjs",
       "digest": "0c02094cccde9d896a55738a4f667a0285ab30c790c310daaaeb5e85f0b60366",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
       "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
       "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
       "digest": "f426ba2f374be2b26f5c737d1fbb66a5eec01b13ca243ab6683e878227bfa374",
-      "status": "updated",
-      "evidence": "Existing appointment fixture checks actual owner confirmed name/phone visible behind editor, cancel no write, failed save keeps committed view/draft, retry success updates once confirmed; native country select occupies exact 44px target and keyboard focus one 2px wrapper ring for owner/vet. Existing actual archived map fixture now serves only public same-origin range, checks authorized mapped-contact warm before visible map, dedup header, honest load/failure/retry, one context, hidden/logout disposal, SK/EN clinic/appointment content; native date/time controls bounded and explicit hints, title no focus rectangle. Also verifies only separately official-verified UVLF/Cassovet emergency tel links and correct contextual hours, SK/EN labels, two symmetric contained >=44px actions on 320/390, compact centered phone and transparent hours table; unverified/manual clinic no emergency action, truthful notes split and plum reminder color. Time subtitles inherit CTA foreground contrast, asserted by computed color. Exact CI geometry failure reproduced on dark WebKit: reception wrapper legacy 5px 8px padding yielded 109×44 anchor in 125×54 equal grid. Scoped reset/stretched wrapper fixes actual rendering; retain original pair assertion and repeat in light/dark at both widths.",
-      "approvedContract": "Marek explicitly requested preserving owner confirmed contact behind modal and single country-prefix focus/hit target on owner/vet on 25.12.2026. Marek specifically approved verified independent emergency/Daytime reception pair, compact transparent hours and appointment notes for Bellin pilot only. Preserve user approved equal adjacent emergency/reception CTAs in light and dark.",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Owner contact editor",
-          "before": "Confirmed read viewer hidden opening dialog; no explicit cancel/error/commit viewer checks.",
-          "after": "Confirmed read-only viewer remains visible in modal backdrop through draft/cancel/pending/error; only server-confirmed save updates visible name/phone."
-        },
-        {
-          "scenario": "Native country selector",
-          "before": "Arrow/prefix selection could have nested outlines or inaccurate native hit box.",
-          "after": "44px native select anchored to visible arrow segment; exactly one 2px focus ring on whole phone control; country choice still changes prefix."
-        },
-        {
-          "scenario": "Mapped clinic mini map readiness",
-          "before": "Mini map only loads after viewport intersection, loading text and map wrapper lacks bounded warm state.",
-          "after": "After authorized mapped contact resolves, warm public same-origin dependencies/one PMTiles header before intersection; no hidden map context, spinner only in reserved area, honest unavailable/retry; close/hidden/account changes abort disposal, map shadow."
-        },
-        {
-          "scenario": "Clinic presentation and appointment native fields",
-          "before": "Selected clinic details use labeled rows, handle appears unnecessarily; appointment title may show magenta focus outline and date/time controls overlap.",
-          "after": "Selected clinic details compact content, office hours then native phone link; no handle in selected view, search handle retained. Date/time actual native inputs have equal 44px geometry, no overlap/overflow, explicit accessible empty hints, no heading focus rectangle; SK/EN copy and existing appointment reason enum untouched."
-        },
-        {
-          "scenario": "Verified separate emergency contact and reception",
-          "before": "UVLF weekend note mixed night emergency number with continuous service; reception action and emergency contact not separated.",
-          "after": "Official source metadata checked 25.12 distinguishes UVLF night 20:00–8:00 and reception emergency 15:30–20:00, verified weekend break and Cassovet outside-hours until midnight. Separate equal 44px-minimum actions only for verified independent number with correct tel and SK/EN labels; manual/unverified has no emergency action."
-        },
-        {
-          "scenario": "Clinic compact hours and appointment note",
-          "before": "Phone had inherited vertical gap, hours appeared boxed and weekend emergency was in a notice rather than distinct row.",
-          "after": "Centered phone follows address within bounded gap, transparent two-column weekly schedule with emergency distinct, no horizontal overflow, note second sentence new line and truthful reminder in plum."
-        },
-        {
-          "scenario": "Veterinarian pair in dark and light",
-          "before": "Legacy dark contact padding displaced and narrowed reception anchor; CI equal and side-by-side assertions false.",
-          "after": "Scoped catalogue wrapper normalization removes legacy padding/border/background and stretches child; unchanged existing geometry assertion exercised in both themes for 320 and 390."
-        }
-      ],
-      "retained": [
-        "Original save_profile server confirmation and validation, existing owner and vet auth, vet appointment 30/7-day prompt, save retry/edit/cancel/access, no new data or writes.",
-        "No external map service/precise user location or extra account API writes; actual map request has no auth/cookie, bundled local PMTiles. Existing appointment validation, idempotency, exact date/time and server confirmation remain.",
-        "No open-now claim, no inferred separate number, no provider contact calls, no changed map/appointment backend. Public primary source and verified date remain explicit.",
-        "No emergency contact, hours, action, contrast threshold, authorization, write behavior or data change."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Existing synthetic passport route; temporary fixture API mock restored before original appointment test, controlled pending/rejected/successful responses, no production data. Map warm proof starts in cold synthetic context with explicit picker contact interaction only after cold-cache assertions; bounded public Range fixture, force slow/failure/restore, visibility and account disposal. Map source is actual local bundled archive; graphics hardware may take honest error fallback."
-      }
+      "status": "current",
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-vet-appointment-db.mjs",
       "digest": "3b3daafd8d91c2f71dd286cd4de6d8524c5b46ad19609bac52e251f6aaae828c",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-vet-appointment-edge.mjs",
       "digest": "559c3fd4a2d9823ea1e95ac8b30b0f102cda95b5751690ffcd440e58c93b3c0a",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-vet-prompt-policy.mjs",
       "digest": "f8e49c8bdafadbdff4c53fb62881171dd57d280abd06b616ef0b5eef977fb35e",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",
       "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
       "digest": "8d577bdf5b01e9ba9fd652bb92f179e073911f37feb041a27d2f476660126bd9",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
       "digest": "09b3d5ad76d9a2ca7420c5cfcd794a18fb0475544cff2642130bd7a8c61483c5",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
       "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/security-access-v336.mjs",
       "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
       "digest": "a04909047fc8f38b43216094c12d7fc75b7ba5eb4ee68a87f453d0f46cd35dfa",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
       "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
       "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
       "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/telemetry-browser-v345.cjs",
       "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
       "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
       "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
       "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
       "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
     }
   ]
 }
