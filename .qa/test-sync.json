@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "188cb7cbc06b489bd4ce9ee37bc4c16e1d6a9669",
-  "fingerprint": "d009604119afadb7af9abe08b5ee258ea06b5b093bff004c17b1b3e7b7f57d9d",
+  "fingerprint": "63201bc85e38386e95b30e7ca817cfc314aeecf038a150a11d366fea0918a106",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Existing Aria calendar and notice bubble connector reuses website silhouette; no notice behavior changed.",
+  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Existing Aria calendar and notice bubble connector reuses website silhouette; no notice behavior changed. Separate calendar plum swipe instruction receives the same narrow connector as notices; no changes to gesture logic.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -22,6 +22,10 @@
       {
         "reference": "Existing published Chvostikovo website Aria bubble shape",
         "decision": "Reuse published connector path in both Bellin bubble variants, preserve text/controls, position and all notice logic."
+      },
+      {
+        "reference": "Existing calendar gesture hint bubble and published website Aria connector",
+        "decision": "Use the identical published narrow Bezier shape on the separate calendar hint pseudoelement, preserve its own color and independent swipe behavior."
       }
     ]
   },
@@ -154,11 +158,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "403c7147e5bf93ed0ec723cea1d5585aa2c4ba3fdbc7fdd670bb9f39be7bd8de",
+      "digest": "804a2f28ae48f9d0b95c7a16b4c3e183bbf42dcba6d865c0767e4e55fc85f95e",
       "status": "updated",
       "approvedContract": "Marek explicitly requested Bellin pilot chrome, gradebook, no duplicate expiry, vaccination bottom sheet, and tray safe-area/gesture fixes on 25.12.2026.",
       "securityPreserved": true,
-      "evidence": "Approved real expiry duplicate removed while actionable card retained; native vaccine read/sample editor geometry and actual tray hit testing after iOS rubber gesture added. Prior sample interactions, booking state and writes preserved. Existing Aria connector style and both bubble geometry cases reviewed.",
+      "evidence": "Approved real expiry duplicate removed while actionable card retained; native vaccine read/sample editor geometry and actual tray hit testing after iOS rubber gesture added. Prior sample interactions, booking state and writes preserved. Existing Aria connector style and both bubble geometry cases reviewed. Separate in-calendar plum gesture instruction connector also uses the exact existing website path, with accessibility and visual geometry checks.",
       "assertions": [
         {
           "scenario": "Vaccine expiry",
@@ -179,6 +183,11 @@
           "scenario": "Aria bubble connector",
           "before": "Wide triangular connector protrusion.",
           "after": "Narrow tapered web-matched connector in calendar and notice contexts, no behavior change."
+        },
+        {
+          "scenario": "Separate calendar plum gesture hint",
+          "before": "Calendar swipe instruction uses its own wide CSS triangle despite updated notification connector.",
+          "after": "Calendar swipe instruction reuses narrow curved web speech path while retaining plum background, avatar, text, placement and gesture."
         }
       ],
       "retained": [
