@@ -1399,7 +1399,7 @@ async function assertVisitVisualGeometry(page,{paid=false,home=false,en=false}={
     const card=q('[data-home-friendship-cta]'),col=card?.closest('[data-aria-friendship-card] > div'),cr=card?.getBoundingClientRect(),tr=col?.getBoundingClientRect();
     const matched=(paid||home)&&style.fontFamily.includes('Plus Jakarta Sans')&&Number(style.fontWeight)===700&&Math.abs(parseFloat(style.fontSize)-Math.max(26,Math.min(innerWidth*.035,36)))<.5&&(!en&&accent?getComputedStyle(accent).color==='rgb(255, 198, 108)':en);
     const titleCorrect=en||heading.textContent.trim()==='Ako prebieha úvodná návšteva v psej škôlke?';
-    return {lines:lines.length,fit:lines.length===1&&lines[0].left>=r.left+5&&lines[0].right<=icon.left-4&&lines[0].top>=r.top&&lines[0].bottom<=r.bottom&&r.height>=44&&r.right<=innerWidth+1,matched,titleCorrect,gap:intro.top-steps.bottom,center:!card||!!tr&&Math.abs((cr.left+cr.right-tr.left-tr.right)/2)<2,overflow:document.documentElement.scrollWidth>innerWidth+1};
+    return {lines:lines.length,fit:lines.length===1&&lines[0].left>=r.left+5&&lines[0].right<=icon.left-4&&lines[0].top>=r.top&&lines[0].bottom<=r.bottom&&r.height>=44&&r.right<=innerWidth+1,matched,titleCorrect,gap:intro.top-steps.bottom,center:!card||!!tr&&Math.abs((cr.left+cr.right-tr.left-tr.right)/2)<2,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,rect:r.toJSON(),icon:icon.toJSON(),textRect:lines[0]?.toJSON()};
   },{paid,home,en});
   if(!result.fit||!result.matched||!result.titleCorrect||result.gap<(paid?32:en?40:40)||!result.center||result.overflow)throw Error('Intro visit single-line CTA / shared heading / column-center '+JSON.stringify(result));
 }
@@ -4733,7 +4733,7 @@ async function assertReviewSummary(page,url) {
       const r=summary.getBoundingClientRect(),s=getComputedStyle(summary),star=summary.querySelector('[data-review-summary-star]');
       const hero=summary.hasAttribute('data-hero-review-summary'),starStyle=star&&getComputedStyle(star);
       const spacing=!hero||innerWidth<640||Math.min(parseFloat(starStyle.marginLeft),parseFloat(starStyle.marginRight))>=5;
-      const lane=hero?summary.closest('[data-hero-review-lane]')?.getBoundingClientRect():null; const reserve=!hero||innerWidth>339||!!lane&&lane.width>=innerWidth-17&&lane.left>=7&&lane.right<=innerWidth-7;
+      const lane=hero?summary.closest('[data-hero-review-lane]')?.getBoundingClientRect():null; const availableViewport=document.documentElement.clientWidth; const reserve=!hero||availableViewport>339||!!lane&&lane.width>=availableViewport-17&&lane.left>=7&&lane.right<=availableViewport-7;
       return {hero,expected:hero?expectedHeroText:expectedText,spacing,reserve,text:summary.textContent.trim(),single:r.height<=parseFloat(s.lineHeight)+2,within:r.left>=0&&r.right<=innerWidth+1&&summary.scrollWidth<=summary.clientWidth+1,visible:r.height>0,star:star?.textContent==='★'&&star?.getAttribute('aria-hidden')==='true'&&getComputedStyle(star).color==='rgb(245, 179, 1)'&&summary.querySelectorAll('[data-review-summary-star]').length===1};
     });
     let homeGaps=null;
