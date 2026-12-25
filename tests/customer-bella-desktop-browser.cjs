@@ -33,7 +33,42 @@ if(width===1280){
  await page.evaluate(()=>{document.querySelector('#customerLocaleInMenuV409 button[data-customer-locale="sk"]').click();});await page.waitForFunction(()=>document.documentElement.lang==='sk'&&document.querySelector('#bellaOverviewSingleV589 .banner-offer-art')?.getAttribute('src')==='./bella-pass-offer-sk.png');await artwork.evaluate(img=>img.decode());await verify();await page.evaluate(()=>{window.__portraitFixtureNow='2026-12-25T09:00:00Z';renderAll();});await page.locator('#bellaOverviewSingleV589:not([data-offer])').waitFor();
 }
 
-await page.locator('#bookingDockDogV485').click();await page.locator('#customerPassportPageV500').waitFor();const passport=await rect('#customerPassportPageV500');assert.equal(passport[2],width===1280?400:width);assert.equal(passport[0],(width-passport[2])/2);assert.equal(await page.locator('#passportVaccine-kennel_cough button').evaluate(e=>getComputedStyle(e).color),'rgb(161, 40, 68)');assert.equal(await page.locator('#passportVaccine-rabies button').evaluate(e=>getComputedStyle(e).color),'rgb(161, 40, 68)');const passportH1=await page.locator('#customerPassportTitleV500').evaluate(e=>{const r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return {x:b.x,y:b.y,h:b.height,font:getComputedStyle(e).fontFamily}});await shot('passport');
+
+// Actual notice fetch, before the next deferred section-decoration frame. Keep
+// its real content/card but never flash a second white/liquid outer surface.
+await page.evaluate(async()=>{
+ const original=window.fetch;window.__portraitNoticeFetch=original;window.__portraitNoticeWrites=0;
+ window.fetch=async(url,opts={})=>{
+  if(String(url).includes('portal_announcements?'))return new Response(JSON.stringify([{id:771,active:true,title:'Synthetic notice',body:'Fixture for first paint.',overview_text:'Two short sentences.',valid_from:'2026-12-01',show_in_overview:true}]),{status:200,headers:{'Content-Type':'application/json'}});
+  if(String(url).includes('portal_announcement_dismissals?')){if(opts.method==='POST')window.__portraitNoticeWrites++;return new Response('[]',{status:200,headers:{'Content-Type':'application/json'}});}
+  return original(url,opts);
+ };
+ const nativeRAF=requestAnimationFrame;window.__portraitNoticeRAF=nativeRAF;window.__portraitNoticeHeld=0;
+ window.requestAnimationFrame=function(fn){if(String(fn).includes('bellaInlineQueued=false')){window.__portraitNoticeHeld++;return setTimeout(()=>nativeRAF(fn),650)}return nativeRAF(fn)};
+ await loadAnnouncements(true);
+});
+const noticePaint=()=>page.locator('#customerNoticeOverviewV376').evaluate(e=>{
+ const c=getComputedStyle(e),inner=getComputedStyle(e.querySelector('.customer-notice-panel-v383'));
+ return {marker:e.getAttribute('data-bellin-section'),bg:c.backgroundColor,image:c.backgroundImage,border:c.borderTopColor,shadow:c.boxShadow,pseudo:getComputedStyle(e,'::before').content,inner:inner.backgroundColor,innerShadow:inner.boxShadow,material:[...e.querySelectorAll(':scope>.lg-v3-material')].map(n=>getComputedStyle(n).display),held:window.__portraitNoticeHeld,writes:window.__portraitNoticeWrites};
+});
+const noOuter=p=>p.bg==='rgba(0, 0, 0, 0)'&&p.image==='none'&&p.border==='rgba(0, 0, 0, 0)'&&p.shadow==='none'&&p.pseudo==='none'&&p.material.every(d=>d==='none')&&p.writes===0;
+await page.locator('#customerNoticeOverviewV376 .customer-notice-panel-v383').waitFor();
+const firstNotice=await noticePaint();assert.equal(firstNotice.marker,null,'actual pre-decoration host');assert.ok(noOuter(firstNotice),JSON.stringify(firstNotice));
+await page.evaluate(()=>renderAll());await page.waitForFunction(()=>document.querySelector('#customerNoticeOverviewV376')?.dataset.bellinSection==='notices',{},{timeout:5000});
+const finalNotice=await noticePaint();assert.ok(noOuter(finalNotice)&&finalNotice.held>=1&&finalNotice.inner===firstNotice.inner&&finalNotice.innerShadow===firstNotice.innerShadow&&finalNotice.inner!=='rgba(0, 0, 0, 0)',JSON.stringify({firstNotice,finalNotice}));
+await page.evaluate(async()=>{window.requestAnimationFrame=window.__portraitNoticeRAF;window.fetch=window.__portraitNoticeFetch;await loadAnnouncements(true);});
+await page.locator('#bookingDockDogV485').click();await page.locator('#customerPassportPageV500').waitFor();const passport=await rect('#customerPassportPageV500');assert.equal(passport[2],width===1280?400:width);assert.equal(passport[0],(width-passport[2])/2);assert.equal(await page.locator('#passportVaccine-kennel_cough button').evaluate(e=>getComputedStyle(e).color),'rgb(161, 40, 68)');assert.equal(await page.locator('#passportVaccine-rabies button').evaluate(e=>getComputedStyle(e).color),'rgb(161, 40, 68)');
+const passportGeometry=()=>page.locator('#customerPassportPageV500').evaluate(p=>{
+ const dims=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,client:e.clientWidth,scroll:e.scrollWidth}};
+ const body=p.querySelector('#customerPassportV500'),grids=[...p.querySelectorAll('.bellin-vaccine-carousel,.passport-prevention-cards')];
+ return {page:dims(p),body:dims(body),top:p.scrollTop,left:p.scrollLeft,vertical:p.scrollHeight>p.clientHeight,grids:grids.map(g=>({rect:dims(g),boundary:dims(g.classList.contains('passport-prevention-cards')?g.parentElement:g),cards:[...g.querySelectorAll(':scope>.care-card')].map(dims)}))};
+});
+const verifyPassport=g=>{assert.ok(g.vertical&&g.left===0&&g.page.scroll<=g.page.client+1&&g.body.scroll<=g.body.client+1&&g.grids.length>=2,JSON.stringify(g));for(const grid of g.grids){assert.ok(grid.cards.length>=2&&(width!==1280||grid.rect.scroll<=grid.rect.client+1),JSON.stringify(grid));for(const c of grid.cards){assert.ok(c.left>=grid.boundary.left-1&&c.right<=grid.boundary.right+1&&c.scroll<=c.client+1&&c.width>100,JSON.stringify({grid,c}));if(width<500)assert.ok(Math.abs(c.width-(width-72)/2)<=1,'mobile original care width '+JSON.stringify(c));}}const [v,p]=g.grids;for(let i=0;i<2;i++)assert.ok(Math.abs(v.cards[i].left-p.cards[i].left)<=2&&Math.abs(v.cards[i].width-p.cards[i].width)<=1,JSON.stringify({v,p}));};
+const passportBefore=await passportGeometry();verifyPassport(passportBefore);
+await page.locator('#customerPassportPageV500').evaluate(e=>{e.scrollTop=500;e.scrollLeft=999});const passportScrolled=await passportGeometry();verifyPassport(passportScrolled);assert.ok(passportScrolled.top>0);assert.deepEqual(passportScrolled.grids,passportBefore.grids);
+await page.locator('#customerPassportPageV500').evaluate(e=>e.scrollTop=0);
+console.log('PASS actual passport scrollport',engine.name(),width,JSON.stringify({viewport:passportBefore.page,card:passportBefore.grids[0].cards[0].width,noticeFirst:firstNotice,noticeFinal:finalNotice}));
+const passportH1=await page.locator('#customerPassportTitleV500').evaluate(e=>{const r=document.createRange();r.selectNodeContents(e);const b=r.getBoundingClientRect();return {x:b.x,y:b.y,h:b.height,font:getComputedStyle(e).fontFamily}});await shot('passport');
 await page.locator('#bookingDockSettingsV485').click();const passportMenu=page.locator('#bookingDockMenuV485[open]');await passportMenu.waitFor();assert.equal(await page.locator('.bottom-nav').evaluate(e=>getComputedStyle(e).visibility),'hidden');await passportMenu.locator('.booking-dock-close').click();await passportMenu.waitFor({state:'hidden',timeout:4500});assert.equal(await page.evaluate(()=>document.activeElement?.id),'bookingDockSettingsV485','animated native menu close restores visible trigger focus over the existing passport');assert.equal(await page.locator('#customerPassportPageV500').isVisible(),true);
 if(width===1280){await page.locator('#passportVaccine-kennel_cough button').click();await page.locator('#passportVaccineDialogV503[open]').waitFor();const proof=await rect('#passportVaccineDialogV503');assert.ok(proof[2]<=400&&Math.abs(proof[0]-(width-proof[2])/2)<=1);assert.equal(await page.locator('.bottom-nav').evaluate(e=>getComputedStyle(e).visibility),'hidden');await page.locator('#passportVaccineDialogV503').evaluate(e=>e.close());}
 await page.locator('#customerPassportBackV500').click();
@@ -41,4 +76,4 @@ await page.evaluate(subjects=>{state.data.gradebook_pilot=true;const original=wi
 assert.deepEqual(errors,[]);
 console.log('PASS Bella portrait, actual photo/pass and 7/8-day CTA, no ordinary account gate',engine.name(),width);await context.close();}}
 module.exports=runPortrait;
-if(require.main===module)(async()=>{const b=await engine.launch({headless:true,executablePath:engine===webkit?process.env.WEBKIT_PATH:process.env.CHROMIUM_PATH});try{await runPortrait(b,engine)}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});
+if(require.main===module)(async()=>{const b=await engine.launch({headless:true,executablePath:engine===webkit?process.env.WEBKIT_PATH:process.env.CHROMIUM_PATH,...(engine===chromium?{ignoreDefaultArgs:['--hide-scrollbars'],args:['--disable-features=OverlayScrollbar']}: {})});try{await runPortrait(b,engine)}finally{await b.close()}})().catch(e=>{console.error(e);process.exitCode=1});

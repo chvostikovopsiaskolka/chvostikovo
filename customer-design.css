@@ -7687,6 +7687,36 @@ html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble p{color:#
  html[data-bella-redesign] #bellaOverviewScrollV454{--care-width:min(208px,calc((var(--bella-desktop-canvas,400px) - 72px)/2))}
  html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454{--care-width:clamp(172px,calc((var(--bella-desktop-canvas,400px) - 72px)/2),188px)}
 }
+/* The fixed desktop portrait has its own narrower, scrollbar-consuming scrollport.
+   Size both Passport care grids from their actual available tracks, not 100vw. */
+@media(min-width:720px) and (hover:hover) and (pointer:fine){
+ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 :is(#customerPassportVaccinesV501 .bellin-vaccine-carousel,.passport-prevention-cards){
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;min-width:0!important;box-sizing:border-box;padding-inline:3px!important;
+ }
+ /* The prevention section has an extra 14px inset and 1px edge; retain the
+    mobile alignment with the vaccination cards inside the common outer panel. */
+ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 .passport-prevention-cards{
+  margin-inline:-15px!important;gap:8px!important;
+ }
+ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 :is(.bellin-vaccine-carousel,.passport-prevention-cards)>.care-card{
+  inline-size:100%!important;max-inline-size:100%!important;min-inline-size:0!important;
+ }
+}
+/* The native notice host is mounted before its deferred decoration. Its outer
+   surface stays transparent from that first paint, independent of the marker. */
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#customerNoticeOverviewV376:not([data-bellin-archive]){
+ background:transparent!important;border-color:transparent!important;box-shadow:none!important;
+}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#customerNoticeOverviewV376:not([data-bellin-archive]) > :is(.bellin-state-icon,.bellin-cutout-shape,.lg-v3-material){
+ display:none!important;
+}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#customerNoticeOverviewV376:not([data-bellin-archive])::before,
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#customerNoticeOverviewV376:not([data-bellin-archive])::after{
+ content:none!important;display:none!important;
+}
+html[data-bella-redesign]:not([data-bella-screen=reservations]) #bellaOverviewScrollV454>#customerNoticeOverviewV376:not([data-bellin-archive]) .customer-notice-title-v381{
+ padding-inline-start:0!important;inset-block-start:auto!important;
+}
 /* The actual native canvas and safe inset belong to the branded launch until
    it ends; signed-in Overview can already exist underneath the loading art. */
 html.customer-design[data-bellin-launch-chrome]:has(#loading){--bellin-launch-safe-top:env(safe-area-inset-top,0px);--bellin-safe-top-paint:#773762;background:#773762!important}
