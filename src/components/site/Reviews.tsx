@@ -807,10 +807,10 @@ export function SchoolmatesProof({ language = "sk" }: { language?: "sk" | "en" }
 }
 
 /** Public rating proof: retain natural wrapping for larger text settings. */
-function ReviewRating({ language }: { language: "sk" | "en" }) {
+function ReviewRating({ language, hero = false }: { language: "sk" | "en"; hero?: boolean }) {
   const en = language === "en";
-  return <span data-review-summary className="inline-block max-w-full text-center text-[clamp(0.6875rem,calc(0.45rem+1.25vw),0.875rem)] leading-tight sm:text-base">
-    {en ? "52 reviews · 5 out of 5" : "52 recenzií · 5 z 5"}{" "}<span data-review-summary-star className="text-[#F5B301]" aria-hidden="true">★</span>{" "}{en ? "on Google and Facebook" : "na Google a Facebooku"}
+  return <span data-review-summary data-hero-review-summary={hero || undefined} className="inline-block max-w-full text-center text-[clamp(0.6875rem,calc(0.45rem+1.25vw),0.875rem)] leading-tight sm:text-base">
+    {hero ? (en ? "52 reviews rated 5 out of 5" : "52 recenzií s hodnotením 5 z 5") : (en ? "52 reviews · 5 out of 5" : "52 recenzií · 5 z 5")}{" "}<span data-review-summary-star className={hero ? "mx-[0.12em] text-[#F5B301] sm:mx-[0.35em]" : "text-[#F5B301]"} aria-hidden="true">★</span>{" "}{en ? "on Google and Facebook" : "na Google a Facebooku"}
   </span>;
 }
 
@@ -846,7 +846,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
         {ratingOnly ? (
-          <div data-lead-review-heading={variant === "lead" || undefined}><h2 data-aria-review-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-2 font-display text-sm font-bold text-[#26322b] sm:text-base">{editorialUpdates ? <ReviewRating language={language} /> : <><span>{t("5 z 5 na Google", "5/5 on Google")}</span><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span></>}</h2></div>
+          <div data-lead-review-heading={variant === "lead" || undefined}><h2 data-aria-review-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-2 font-display text-sm font-bold text-[#26322b] sm:text-base">{editorialUpdates ? <ReviewRating language={language} hero={variant === "hero" && publicHero} /> : <><span>{t("5 z 5 na Google", "5/5 on Google")}</span><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span></>}</h2></div>
         ) : afterPricing ? (
           <div className="space-y-2">
             <h2 className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">{t("Čo hovoria ďalší majitelia psíkov", "What other dog owners say")}</h2>

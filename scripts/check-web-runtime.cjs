@@ -232,7 +232,7 @@ async function assertHomeHeroDesktop(page,en=false) {
       p.left>=box(sidebar).right&&Math.abs((h.left+h.right-heroBox.left-heroBox.right)/2)<3&&
       Math.abs((p.left+p.right-heroBox.left-heroBox.right)/2)<3&&
       proof.querySelectorAll('img').length===3&&proof.textContent.trim()===(en?'100+ happy dogs':'100+ spokojných psíkov')&&
-      rating.textContent.trim()===(en?'52 reviews · 5 out of 5 ★ on Google and Facebook':'52 recenzií · 5 z 5 ★ na Google a Facebooku')&&rating.querySelector('[data-review-summary-star]').textContent.trim()==='★'&&getComputedStyle(proof).color==='rgb(38, 50, 43)'&&getComputedStyle(rating).color==='rgb(38, 50, 43)'&&hero.querySelector('.home-hero-column > p').textContent.trim()===(en?'Professional dog daycare':'Profesionálna denná starostlivosť o psíkov')&&rating.closest('section').querySelector('[data-review-stars]')?.textContent.trim()==='★★★★★'&&
+      rating.textContent.trim()===(en?'52 reviews rated 5 out of 5 ★ on Google and Facebook':'52 recenzií s hodnotením 5 z 5 ★ na Google a Facebooku')&&rating.querySelector('[data-review-summary-star]').textContent.trim()==='★'&&getComputedStyle(proof).color==='rgb(38, 50, 43)'&&getComputedStyle(rating).color==='rgb(38, 50, 43)'&&hero.querySelector('.home-hero-column > p').textContent.trim()===(en?'Professional dog daycare':'Profesionálna denná starostlivosť o psíkov')&&rating.closest('section').querySelector('[data-review-stars]')?.textContent.trim()==='★★★★★'&&
       !hero.querySelector('.home-hero-desktop-cta')&&![...hero.querySelectorAll('[data-home-hero-photo]')].some(el=>el.getClientRects().length)&&
       visit.getAttribute('aria-expanded')==='false'&&!hero.querySelector('#home-hero-inline-form');
   },en);
@@ -4657,9 +4657,12 @@ async function assertReviewSummary(page,url) {
   const actual=await page.evaluate(({en,home,sitting})=>{
     const summaries=[...document.querySelectorAll('[data-review-summary]')];
     const expectedText=en?'52 reviews · 5 out of 5 ★ on Google and Facebook':'52 recenzií · 5 z 5 ★ na Google a Facebooku';
+    const expectedHeroText=en?'52 reviews rated 5 out of 5 ★ on Google and Facebook':'52 recenzií s hodnotením 5 z 5 ★ na Google a Facebooku';
     const measurements=summaries.map(summary=>{
       const r=summary.getBoundingClientRect(),s=getComputedStyle(summary),star=summary.querySelector('[data-review-summary-star]');
-      return {text:summary.textContent.trim(),single:r.height<=parseFloat(s.lineHeight)+2,within:r.left>=0&&r.right<=innerWidth+1&&summary.scrollWidth<=summary.clientWidth+1,visible:r.height>0,star:star?.textContent==='★'&&star?.getAttribute('aria-hidden')==='true'&&getComputedStyle(star).color==='rgb(245, 179, 1)'&&summary.querySelectorAll('[data-review-summary-star]').length===1};
+      const hero=summary.hasAttribute('data-hero-review-summary'),starStyle=star&&getComputedStyle(star);
+      const spacing=!hero||innerWidth<640||Math.min(parseFloat(starStyle.marginLeft),parseFloat(starStyle.marginRight))>=5;
+      return {hero,expected:hero?expectedHeroText:expectedText,spacing,text:summary.textContent.trim(),single:r.height<=parseFloat(s.lineHeight)+2,within:r.left>=0&&r.right<=innerWidth+1&&summary.scrollWidth<=summary.clientWidth+1,visible:r.height>0,star:star?.textContent==='★'&&star?.getAttribute('aria-hidden')==='true'&&getComputedStyle(star).color==='rgb(245, 179, 1)'&&summary.querySelectorAll('[data-review-summary-star]').length===1};
     });
     let homeGaps=null;
     if(home&&innerWidth<1024){
@@ -4671,7 +4674,7 @@ async function assertReviewSummary(page,url) {
     const ticker=sitting?[...document.querySelectorAll('.info-ticker-track > div')].some(track=>track.textContent.includes(expectedText)):true;
     return {measurements,homeGaps,ticker,width:innerWidth,expectedText};
   },{en,home,sitting});
-  if(actual.measurements.length!==expected||actual.measurements.some(m=>m.text!==actual.expectedText||!m.single||!m.within||!m.visible||!m.star)||!actual.ticker||
+  if(actual.measurements.length!==expected||actual.measurements.filter(m=>m.hero).length!==(home?1:0)||actual.measurements.some(m=>m.text!==m.expected||!m.single||!m.within||!m.visible||!m.star||!m.spacing)||!actual.ticker||
       home&&actual.width<1024&&(!actual.homeGaps||actual.homeGaps.photoCta<14||actual.homeGaps.ctaProof<18))
     throw Error('Public review summary, single line, star and mobile Hero spacing '+route+' '+JSON.stringify(actual));
 }
