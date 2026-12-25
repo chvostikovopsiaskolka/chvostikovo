@@ -400,7 +400,12 @@ try{
         await picker.locator('.vet-canvas canvas').waitFor({state:'attached',timeout:5000});
         await Promise.race([firstRange,page.waitForTimeout(3000)]);assert(ranges>0);
         mapMode='failed';release();
-        await picker.locator('.vet-map[hidden]').waitFor({state:'attached',timeout:4500});
+        const fallbackMap=picker.locator('.vet-map[data-map-error]');
+        await fallbackMap.waitFor({state:'visible',timeout:10000});
+        assert.equal(await fallbackMap.locator('.vet-map-retry').isVisible(),true,'failed map offers honest retry in its reserved visible area');
+        assert.equal(await fallbackMap.locator('.vet-canvas canvas').count(),0,'failed map destroys its canvas; never presents blank content as loaded');
+        assert.equal(await fallbackMap.getAttribute('data-loaded'),null);
+        assert.equal(await search.isVisible(),true,'search remains usable independently of map failure');
       }
       await search.fill('cassovet');
       await picker.locator('.vet-results button').click();
@@ -545,7 +550,7 @@ try{
       await shot('choice');
       await picker.getByRole('button',{name:'Pridať ako môjho veterinára'}).click();
       await vet.locator('a[href="tel:+421556710785"]').waitFor();
-      assert.equal(await vet.locator('a').innerText(),'Zavolať na recepciu');
+      assert.equal(await vet.locator('.vet-catalogue-call a[href="tel:+421556710785"]').innerText(),'Zavolať na recepciu');
       if(webgl){
         const mini=vet.locator('.vet-mini-map[data-loaded]');
         await mini.waitFor({timeout:14000});
@@ -556,7 +561,9 @@ try{
         await shot('selected-mini-map');
       }
 
-      assert.equal(await vet.innerText().then(s=>s.includes('+421')),false);
+      assert.equal(await vet.locator('.vet-catalogue-details .passport-vet-contact').innerText(),'+421556710785','selected clinic displays its verified reception number');
+      assert.equal(await vet.locator('.vet-emergency-call').isVisible(),false,'unverified emergency contact must not be presented');
+      assert.equal(await vet.locator('.vet-emergency-call').getAttribute('href'),null);
       await shot('saved');
       const edit=vet.getByRole('button',{name:'Upraviť veterinára'});
       assert.equal(await edit.innerText(),'Upraviť');
@@ -612,7 +619,7 @@ try{
       assert.equal(await number.inputValue(),'2079460958');
       await confirm.click();
       await picker.waitFor({state:'detached'});
-      assert.equal(await vet.locator('a').getAttribute('href'),'tel:+442079460958');
+      assert.equal(await vet.locator('.vet-catalogue-call a[href^="tel:"]').getAttribute('href'),'tel:+442079460958');
       await editManual();
       await search.fill('Neuložené');
       await page.keyboard.press('Escape');
@@ -636,7 +643,7 @@ try{
       await picker.waitFor({state:'detached'});
       assert.equal((await db.query('select dog_id::int from private.passport_vet_contact')).rows.map(r=>r.dog_id).join(','),'1');
       await vet.getByText('Údaje ambulancie sú uložené.').waitFor();
-      assert.equal(await vet.locator('a').getAttribute('href'),'tel:+421905000000');
+      assert.equal(await vet.locator('.vet-catalogue-call a[href^="tel:"]').getAttribute('href'),'tel:+421905000000');
       assert.equal((await db.query('select clinic_name from private.passport_vet_contact where dog_id=1')).rows[0].clinic_name,'Izolovaná skúšobná ambulancia');
     }
     for(const [actor,dog] of [['fixture-other',1],['fixture-owner',2]]){
