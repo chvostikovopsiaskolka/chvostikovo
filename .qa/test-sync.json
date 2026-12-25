@@ -1,10 +1,10 @@
 {
   "version": 2,
-  "base": "ed8f5128300a01b97df0b9198ac7b23b7542e286",
-  "fingerprint": "4a4f72d68d13fd674eeb3c4dbde1fab40491a0633ffdf0f148790c61247a5a3f",
+  "base": "b4a4179766815c71e6db7733ba9bdfd40ea3f026",
+  "fingerprint": "50080eed4c120cddcb217dccf8a02da80acae6d2b3289c247fe7cb4dcd0a33a6",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved Bella-only passport iOS native chrome correction: actual fixed overlay inherited competing Overview/Gradebook body gradient. Explicit route state controls root/body canvas light/dark; launch and other routes preserved; simulated 59px safe-area checks only, no claim of native iPhone verification. Allergy left/chip right; full 15 digits, adjacent 15px icon and 44px target. Vet catalogue visual adjustments and official V-kit Furca name with exact backward alias; CURA contact per public directory marked unverified, no fabricated point/hours/emergency/registry. Menu bottom sheet with hidden dock, 12px footer space, X underline removed with keyboard focus ring retained. Existing booking, healthcare, data writes, analytics consent and auth behavior unchanged. Shared styles and relevant existing historical assertions require original full CI. #904 follow-up: exact historical native animated close focus regression reproduced, fixed by restoring after close; preserve original scroll/inert, close/rapid-reopen semantics. CI detected stale exact 33 catalogue assertion; corrected to approved 34 with explicit no invented metadata and unique exact identity. Full required CI remains.",
+  "scopeEvidence": "Approved Bella-only overview, verified call target, and critical Aria modal. Existing reservation quote/mutation, account gates, analytics hard-off/consent, and map data preserved. New interest uses existing read-only eligibility and explicit request only when eligible; first-time fallback contact, no false sale. January savings shown only effective date. Verified public phone target re-evaluates synchronously on focus, pointerdown and click; no network or live availability claim. New actual unit/browser fixtures in required inventory; shared functional app.js/runtime/CSS/workflow changes require full original CI.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -12,16 +12,16 @@
     "route": "CHV-PWA",
     "applied": [
       {
-        "reference": "CHV-PWA / 12-PWA-runtime-instalacia-a-UI and same existing APP-01 / project AGENTS/STABILITY",
-        "decision": "Route resolver initially returned no safe match; narrowly selected canonical customer PWA. Keep exact live base and actual browser checks, preserve current entitlement and native controls; isolate PWA native shell limits."
+        "reference": "CHV-PWA APP-01 / current v586/v588 product sources and canonical permanentka contract",
+        "decision": "Reuse existing notices, reservation and appointment resources; source-based eligibility restricts direct pass request; January terms date explicit; no new DB writes or billing."
       },
       {
-        "reference": "APP-01 / existing safe-area and navigation invariants, prior v585/v586 release evidence",
-        "decision": "Use exact route ownership of actual root/body, not only meta/mask, test actual geometry plus simulated inset and never claim physical-device pass. No speculative additional map network or retained hidden GPU."
+        "reference": "APP-01 / existing Aria and veterinary catalogue verified provenance",
+        "decision": "Native dialog only for approved critical notification types and existing 30/7; preserve exact explicit acknowledgement, no auto read or new push. Use verified phone and time policy only, unknown fallback."
       },
       {
-        "reference": "QA-SCOPE-01 / candidate-bound assertion review",
-        "decision": "Actual same-source synthetic browser tests and approved historical assertion updates only; all functional and security checks retained. Shared CSS/theme/runtime requires complete CI."
+        "reference": "QA-SCOPE-01 / actual allowed browser fixtures",
+        "decision": "Full required CI because shared logic changes; register two new real lane checks and policy unit, update only obsolete exact visual/order assertions, preserve functional/security."
       }
     ]
   },
@@ -30,750 +30,719 @@
       "path": "tests/admin-access-v336.cjs",
       "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
       "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
       "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
       "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
       "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
       "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-existing-v275.cjs",
       "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
       "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
       "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
       "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
       "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
       "digest": "5f1fcdef00b4b6807307e5cb3a09b29d0d7a885b3d5707f1da33fb60ac9311f8",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
       "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-push-v275.cjs",
       "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
       "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
       "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
       "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
       "digest": "d82571f6ebd61c43ede07ac570f97fa84b62674e86d98920edb3e4c4cf362787",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
-    },
-    {
-      "path": "tests/customer-app-usage-browser.cjs",
-      "digest": "4258fb7d28cb09b5fda640a2a18e75cb471038da1b03a1854282553131d46d79",
-      "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
       "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
       "digest": "fad15c3239017263695c8f842ae81ee723b083ceb0b4349eca11d3df8f254605",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "digest": "dc05549dd36f38a1bd623e0bef6b568a4f32c2c23b204d07051975144406d369",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "dc298fcb99df06407ee901c1713e67e5fca88262b6cb844e9ade8dc990b132cc",
+      "digest": "3eb7218d527e6e66ec4ae9adefa7bbac6eb04b2dc8fe0808d9d52137160c9062",
       "status": "updated",
+      "approvedContract": "Approved always-signup overview ordering, single notices rail, verified critical Aria dialog and retained 30/7 reminder, without changing booking or read semantics.",
       "securityPreserved": true,
-      "approvedContract": "Historical menu expectation adapted only to approved dock-hidden bottom sheet.",
-      "evidence": "Updated original sheet motion geometry assertion to preserve stable dock DOM rect while hidden and native menu hit-test and inert app. CI full historical fixture required.",
+      "evidence": "Named approved semantic delta with retained regression evidence, actual fixture or deterministic policy checks.",
       "assertions": [
         {
-          "scenario": "Historical sheet geometry",
-          "before": "Test required dialog ends 8px above visible dock, conflicts with approved menu to bottom.",
-          "after": "Menu bottom matches viewport bottom and dock hidden; unchanged dock DOM geometry, focus hit, inertness, entry/exit timings and rapid re-open."
-        }
-      ],
-      "retained": [
-        "Existing motion/functional/auth/menu actions, protected settings, locale and all current tests retained."
-      ],
-      "isolation": {
-        "strategy": "reset",
-        "evidence": "Existing isolated synthetic fixture and all actual account/dog/server checks remain; no production requests or writes."
-      }
-    },
-    {
-      "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "f4a64188762af453d96f5ddd0d726d3d1a01a7fff4360f6a5bcf639ed26c13a1",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Bella menu extends to bottom and hides dock, 12px footer breathing room, no X underline, keyboard focus preserved.",
-      "evidence": "Actual focused portrait fixture WebKit/Chromium 320/390/1280, menu settles to bottom after true entry animation, dock visibility restoration. Exact #904 historical 390 WebKit repro showed native animated close left focus on BODY while dock hidden; patched identical real fixture now returns focus to original setting button, same passport scroll/inert. Added focused actual passport→menu→close test retaining underlying passport; no existing assertions removed.",
-      "assertions": [
-        {
-          "scenario": "Menu visual and accessible close",
-          "before": "Menu projected above persistent dock, footer crowded and X could underline.",
-          "after": "Check menu bottom=viewport bottom after actual animation, hidden dock, gap>=12 and 44px close without underline, close restores dock."
+          "scenario": "Overview rail order and scroll",
+          "before": "Reservations were first, notices immediately preceded calendar.",
+          "after": "Signup first, reservations second, one rail before care if unread or after care if read; calendar follows all, exact visible adjacent spacing, scroll position and fixed header retained."
         },
         {
-          "scenario": "Animated native menu focus return",
-          "before": "resetDock(true) attempted focus before native dialog.close while dock hidden, active BODY after actual WebKit close.",
-          "after": "Release inert/aria/background early; restore captured original trigger after native close and visibility restoration; assert trigger focused and passport still visible."
+          "scenario": "Single visit header without a pass",
+          "before": "Older tests expected translucent photo-only header and name over photo.",
+          "after": "Approved white full card, name to the right, no duplicate caption, equal photo-height and 44px action; existing active/multi portrait unchanged."
+        },
+        {
+          "scenario": "Aria critical modal",
+          "before": "Pass-expiry could be floating dock with tail and a CTA.",
+          "after": "Only critical booking/cancellation/day closed or existing 30/7 appointment prompt can show a native modal; verified date/copy, X-only exact acknowledgement and no auto-read; blocked while actual support chat is open."
         }
       ],
       "retained": [
-        "All preauth, desktop/mobile geometry, avatar/pass, vaccine CTA, account and passport/gradebook/chat tests preserved."
+        "Booking selection and valid vaccine gates, explicit cancellation/ack, exact scroll and non-remount, photo and native dock, real map/appointment paths and account isolation."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing isolated synthetic fixture and all actual account/dog/server checks remain; no production requests or writes."
+        "strategy": "after-existing",
+        "evidence": "Existing per-scenario independent browser contexts retained. New chat-open critical case follows explicit close of prior modal and sets synthetic notice set, then actual close/ack; no product mutation."
       }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "c9ec7d0a5493074bcd7f0c9ac65a8162c74b19b92de46574870ef6cc717577bd",
-      "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "digest": "7a08529920f1f0ebd49751c53425c18aa989f36a72448fe491e0d0fc81f89135",
+      "status": "updated",
+      "approvedContract": "Always-signup and prioritized single notice rail after reservations, exact Bellku CTA copy.",
+      "securityPreserved": true,
+      "evidence": "Named approved semantic delta with retained regression evidence, actual fixture or deterministic policy checks.",
+      "assertions": [
+        {
+          "scenario": "Unread priority",
+          "before": "Older pilot expected unread notice first and Bellu wording.",
+          "after": "Always signup first, reserved card second, unread rail next, Bellku text; ordinary nonpilot sibling behavior unchanged."
+        }
+      ],
+      "retained": [
+        "All existing passport, reservation, message, photo, measurement and account guard assertions."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Same existing fixture state and synthetic notice read progression; only expected ordered siblings and approved copy changed."
+      }
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
       "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-design.cjs",
       "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "digest": "c425d1bea0bce87076a0f18a4fabb55be4ed3ed9fdd8aef4915f9ab36fbb5c7f",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
       "digest": "da06fbb7d8e47d3f270d68a36d244d7b8d9353e05627cee5ea197f902b59938b",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
       "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-gradebook-browser-candidate.cjs",
       "digest": "49e57e12f3dd7bac122fff567ba027d78d8a09e38f1778d333434b86fb07f2ff",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Passport owns the root and body canvas on actual route; retain launch and other page colors.",
-      "evidence": "WebKit 320/390 actual route transitions and simulated 59px inset; physical installed iOS remains unverified.",
-      "assertions": [
-        {
-          "scenario": "Native viewport background",
-          "before": "Only theme-color/root mask tested; underlying body could retain Overview/Gradebook gradient while the fixed passport was open.",
-          "after": "Explicit root/body paint matches meta and mask light/dark; underlying competing canvas absent, 59px simulated inset and header clearance; return removes route flag and restores existing theme."
-        }
-      ],
-      "retained": [
-        "All gate, gradebook scope, stale request, badge and read-only boot assertions preserved."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing isolated synthetic fixture and all actual account/dog/server checks remain; no production requests or writes."
-      }
+      "status": "current",
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-gradebook-catalog-correction-db-candidate.mjs",
       "digest": "5c6ef6ba46dfed5fe26dab4ee9a621581da4d96d53f80a1263eb29b4b660b2ad",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-gradebook-db-candidate.mjs",
       "digest": "9dcf5a3864072b8daf8e902438b8cb9ed49654d9bb274cf7c010bebd34a6ed86",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-gradebook-edge-candidate.mjs",
       "digest": "21acf2006f9cae62a4fabbc94154890619b50244baa711ff526b5e9fe8113455",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-gradebook-push-candidate.cjs",
       "digest": "00896256a886dab9a9e98a8af810a695309736f7f6d4da96270f556351767997",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-gradebook-ui-candidate.mjs",
       "digest": "3f881104a1a5da0a468c8819b798d1f3d595ad54237f649f5baa0b0564be17ab",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
       "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
       "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
       "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
       "digest": "cf77e947133b56ab65703b67b4d5edbc03be6b86fa378f00908ddfa56867b9f6",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
       "digest": "6ee6ff0a7ecbb0643a90fa2ebe3a1e361026be3158c7b4337b29ec0360deb5d6",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
       "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
       "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
       "digest": "f5f2badec5865d962bb89786c3dc6dc7516c5028a647a4a192dfc21e0d54864f",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "digest": "2d99f3ff66d52de100912bce6b071cca30d27d8e524d181d84f371e81639924e",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
       "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
       "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
       "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-locale-v409.cjs",
       "digest": "afca364d2439e11c3d09d018dd27e913290f48d85b00047018c26d1433242cf5",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-login-cutout-preview.cjs",
       "digest": "9f6fb90f7485dd61250140df8079dfa944f4ed29f7be9fcdd1fa198e5b2acf9b",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
       "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
       "digest": "1fc1b20e2cae8383776c74ed9c380ccca2923022e41610e02bf04283c6378c61",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
       "digest": "76b42a33591fafd728e43cafb5a7894be27395450085015770669db98c24d845",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
       "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-native-push-v426-browser.cjs",
       "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
       "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
+    },
+    {
+      "path": "tests/customer-overview-care-browser.cjs",
+      "digest": "26f0cd5e995e5862fee209508fbaaa9aaa8d57da9dd9a8e7bd2617dc39f65a0b",
+      "status": "updated",
+      "approvedContract": "New Bella-only overview coverage against actual product source in required Chromium 390 and WebKit 320 lanes.",
+      "securityPreserved": true,
+      "evidence": "Named approved semantic delta with retained regression evidence, actual fixture or deterministic policy checks.",
+      "assertions": [
+        {
+          "scenario": "Actual overview care, interest and date-aware layout",
+          "before": "No dedicated end-to-end assertion for new care sections or no-pass CTA.",
+          "after": "Native fixture validates signup/one notice rail order, last published marks, no extra initial vet/appointment/gradebook reads, actual appointment dialog, eligibility false fallback, exact no-pass photo/card geometry before/after Jan1, native selected dates and nonpilot isolation; real activation across UVLF 20:00/08:00 switches exact verified phone with no external dial, and unassigned vet/no published grade show empty states."
+        }
+      ],
+      "retained": [
+        "Native reservation calendar/tray and read receipts unchanged; no real customer data or product writes; browser errors must be empty."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Entire new synthetic auth context per invocation, all network routes locally mocked. Date change, booking selection and ordinary switch occur in isolated sequence; actual app implementation served, no private production calls."
+      }
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
       "digest": "c8f44c39c8a4f9606fc7db86043e3506ad0de98818aadc00ef872ea8b14698a9",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
       "digest": "e1dda21e5576ec68d9aaee16e6a438ad4e20541c15fb5c192822c08e5b78ad73",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Allergy left, microchip right aligned with ordinary identity columns, whole 15 digits and adjacent icon/44px target.",
-      "evidence": "WebKit and Chromium full actual app synthetic extras at 320/360/390/430; full 15-digit Range metrics and copy tap.",
-      "assertions": [
-        {
-          "scenario": "Microchip geometry",
-          "before": "Chip previous first column, allergy was next sibling; test compared right edge to allergy left.",
-          "after": "Read layout now allergy is previous sibling; title aligns same baseline/ordinary columns; exact digit Range, icon, full 44px target remain required and right edge contained in identity panel."
-        }
-      ],
-      "retained": [
-        "Existing scoped write and copy, durable change, temperament safeguard, proof and booking gate all preserved."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing isolated synthetic fixture and all actual account/dog/server checks remain; no production requests or writes."
-      }
+      "status": "current",
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
       "digest": "04a0c5aafa69d5f64e447ab9c49daff6074b7b2685cd6a95073486ea24e1ac31",
-      "status": "updated",
-      "evidence": "CI 51785893534 both engines stopped at exact hardcoded inventory 33 vs actual 34. Only stale inventory assertion updated; positive exact unique CURA contact and unverified flag and negative missing point/hours/emergency/registry. Every historical vaccine, access, upload, SQL, map, picker, keyboard, staff review and notification rule retained.",
-      "securityPreserved": true,
-      "approvedContract": "Explicit approved one-entry CURA catalogue addition; no invented metadata or location.",
-      "assertions": [
-        {
-          "scenario": "Vet catalogue count and integrity",
-          "before": "Hardcoded 33 contradicted approved single addition.",
-          "after": "Exactly 34 unique name/address/phone triples; CURA exactly once with public contact, unverified=true and no point, hours, emergency or registry."
-        }
-      ],
-      "retained": [
-        "All existing real PGlite role/gate, vaccine private upload, proof retry and actual map picker/fallback/keyboard/staff/push checks retained."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing per-profile browser context and isolated PGlite fixtures; no production requests or writes."
-      }
+      "status": "current",
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
       "digest": "25442666f64ad720555ec6e3d9f1d99ddd86b20c27b270de7e378e5631e0d29b",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
       "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
       "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
       "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
       "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-proof-delete-v392-browser.cjs",
       "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
       "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
       "digest": "a16ff3fe60ad26ea0d36c58aed37a83f975c8ce0bdff3f86c4c5d00706dbd0f0",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
       "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
       "digest": "2d1f1ec143fdf9a2cd8fe386fae9ef6449bbdebb6e34ec37f45fa20a57d93b2a",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
       "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
       "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-release-contract.cjs",
       "digest": "897aeda41acd0878992e475288c816c42ec148ce51e211a856ac95d0498f9132",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
       "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
       "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
       "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
       "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
       "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
       "digest": "1cdbea7162285a9510ed0db1a5ef843c2927df54bde6e8b9418dc0ebfcf52473",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
       "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
       "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
       "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
       "digest": "117966ad733bdaaa5139d25ca395c95f426530d2676589ab02c0cab028c307d5",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
       "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
       "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-upload-image-guard-v574.mjs",
       "digest": "a1f3e8e6fc05e03ee8076b3756be4f5919bbdd17817e94302d0e25ea5d8469b4",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
       "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
       "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-vaccine-photo-picker-v573.cjs",
       "digest": "0c02094cccde9d896a55738a4f667a0285ab30c790c310daaaeb5e85f0b60366",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
       "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
       "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
       "digest": "94934a4a1be01929334d58b00e2a31562df00993480eb16f5cad5401bbb4c6b5",
-      "status": "updated",
-      "securityPreserved": true,
-      "approvedContract": "Remove duplicated visible phone in catalogue card only, centered hours, exact intro copy, add only CURA unverified with no invented pin; V-Kit approved name with exact historical alias.",
-      "evidence": "Actual Chromium/WebKit 320/390 appointment and map fixture; emergency/reception preserved, CURA row public contact warning and no location, exact old Furca identity match with address/phone and rejection of changed phone.",
-      "assertions": [
-        {
-          "scenario": "Catalogue summary and unverified search",
-          "before": "Phone duplicated as visible row, intro old wording, no CURA, existing saved V-Kit middle-dot name.",
-          "after": "Phone hidden in summary while explicit call link retained; title and address centered; updated exact approved intro; CURA warning and no map marker/hours/registry; V-Kit legacy triple remains recognized."
-        }
-      ],
-      "retained": [
-        "All existing appointment create/edit/cancel, emergency numbers, native inputs, retries, map boundaries, stale scope and account cleanup preserved."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing isolated synthetic fixture and all actual account/dog/server checks remain; no production requests or writes."
-      }
+      "status": "current",
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-vet-appointment-db.mjs",
       "digest": "3b3daafd8d91c2f71dd286cd4de6d8524c5b46ad19609bac52e251f6aaae828c",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-vet-appointment-edge.mjs",
       "digest": "559c3fd4a2d9823ea1e95ac8b30b0f102cda95b5751690ffcd440e58c93b3c0a",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
+    },
+    {
+      "path": "tests/customer-vet-overview-call-v1.mjs",
+      "digest": "c3e68379ef2c0e1c15fda3ae339bf8479236bc7bb81d90a1a01da2ba40f78941",
+      "status": "updated",
+      "approvedContract": "New deterministic verified-public call target policy; timezone Europe/Bratislava, no guessed open status.",
+      "securityPreserved": true,
+      "evidence": "Named approved semantic delta with retained regression evidence, actual fixture or deterministic policy checks.",
+      "assertions": [
+        {
+          "scenario": "Reception and emergency branch",
+          "before": "No hours-aware overview action policy.",
+          "after": "15 deterministic cases check weekday/weekend, cutoff boundaries overnight, DST, unknown/manual mismatch, approved public phone or safe normal fallback."
+        }
+      ],
+      "retained": [
+        "Unknown/unsupported number never produces emergency assumption, and existing full veterinary map/UI/appointment checks unchanged."
+      ]
     },
     {
       "path": "tests/customer-vet-prompt-policy.mjs",
       "digest": "f8e49c8bdafadbdff4c53fb62881171dd57d280abd06b616ef0b5eef977fb35e",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",
       "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
       "digest": "8d577bdf5b01e9ba9fd652bb92f179e073911f37feb041a27d2f476660126bd9",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
       "digest": "09b3d5ad76d9a2ca7420c5cfcd794a18fb0475544cff2642130bd7a8c61483c5",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
       "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/security-access-v336.mjs",
       "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
       "digest": "a04909047fc8f38b43216094c12d7fc75b7ba5eb4ee68a87f453d0f46cd35dfa",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
       "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
       "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
       "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/telemetry-browser-v345.cjs",
       "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
       "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
       "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
       "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
       "status": "current",
-      "evidence": "Existing assertion content retained verbatim; unchanged test remains part of applicable customer checks."
+      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
     }
   ]
 }
