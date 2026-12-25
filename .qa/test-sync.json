@@ -8,20 +8,20 @@
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "da77c23d2a0a7b3bc4fe5e44261d0aabe81454f8",
-    "route": "CHV-PASSES",
+    "snapshotSha": "b67894c66dc1c5667649bca9ae83f21945e6da89",
+    "route": "no_route",
     "applied": [
       {
-        "reference": "CHV-PASSES / Platnosť a zobrazenie",
-        "decision": "Use existing summary and same data, preserve billing/validity and no-expiry. Adjust only portrait geometry; no invented ticket."
+        "reference": "QA-SCOPE-01 / exact Git diff, unknown impact full",
+        "decision": "No safe canonical route matched, preserve all original required lanes and exact candidate-bound assertion review."
       },
       {
-        "reference": "APP-01 / PERF-UX-01 + project AGENTS/STABILITY",
-        "decision": "Measure the actual prior geometry and verify same synthetic scenarios and real selectors; retain server authorization, existing native controls and all relevant browser/security/release gates. Narrow query flag does not imply pilot access; exact old gate remains authoritative."
+        "reference": "Project stability contract / existing auth, photo preloading and privacy",
+        "decision": "Only successful current-account bootstrap enables optional adapter; source v586 portrait and vaccine paths byte-identical except release references, existing auth and operational telemetry gates preserved."
       },
       {
-        "reference": "QA-SCOPE-01 / candidate-bound assertion review",
-        "decision": "Focused fixture appended to existing runner, full CI retained for shared CSS/theme/runtime; unchanged historical checks reviewed."
+        "reference": "Approved isolated analytics contract and reviewed candidate migration",
+        "decision": "Reuse exact server disabled pilot, account/day/section allowlist, explicit consent and withdrawal; no production DB or activation changes."
       }
     ]
   },
@@ -140,7 +140,20 @@
       "status": "updated",
       "approvedContract": "Marek-approved isolated product analytics opt-in, server pilot scope hard-off by default, no user/tracking data outside approved fields",
       "securityPreserved": true,
-      "evidence": "Real Chromium/WebKit actual customer bootstrap and existing settings + reservation dock; no hard-off events, consent only, hidden blocked, slow withdrawal failure/retry and nonpilot account isolation with synthetic network only."
+      "evidence": "Real Chromium/WebKit actual customer bootstrap and existing settings + reservation dock; no hard-off events, consent only, hidden blocked, slow withdrawal failure/retry and nonpilot account isolation with synthetic network only.",
+      "assertions": [
+        {
+          "scenario": "Disabled and unconsented customer analytics",
+          "before": "No production app analytics fixture exercised consent lifecycle.",
+          "after": "Hard-off status and explicit opt-in gate events in actual app bootstrap; real native reservation-dock navigation, hidden screen no event, consent withdrawal failure stops local records and retries, delayed callback cannot leak into ordinary account."
+        }
+      ],
+      "retained": [],
+      "retainedReason": "New standalone isolated fixture; original Bellin and operational regression tests all remain required and unchanged.",
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each engine creates isolated browser context with synthetic request routing and fixture accounts, no production requests."
+      }
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
@@ -224,17 +237,17 @@
       "evidence": "Exact existing runner retained; appended isolated usage test call in the same Chromium/WebKit required browser lanes.",
       "assertions": [
         {
-          "scenario": "Required coverage",
-          "before": "Existing pilot runner only verified prior mobile occupancy and account isolation scenarios.",
-          "after": "Existing cases retained; invoke portrait fixture in 3 fresh contexts, verifying auth and account isolation."
+          "scenario": "Required Bellin Browser workflow coverage",
+          "before": "Existing required mobile and desktop Bellin pilot fixtures terminate after portrait helper.",
+          "after": "After all original fixtures, invoke new actual customer analytics helper in a new browser context."
         }
       ],
       "retained": [
-        "Existing complete pilot, occupancy, ordinary account and switch/logout assertions unchanged."
+        "Original pilot native actions, occupancy, ordinary account gating, switching/logout, desktop portrait, pass, vaccine CTA and stable photo checks"
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Existing contexts close first; invoked helper creates fresh context per viewport and uses synthetic routes."
+        "evidence": "Original helper contexts close; new usage helper creates a fresh synthetic browser context, no existing state reused."
       }
     },
     {
