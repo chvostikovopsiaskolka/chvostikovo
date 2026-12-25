@@ -733,9 +733,15 @@ async function openPaidHeroEnquiry(page) {
   if(await page.locator('[data-lead-hero-action]').evaluate(el=>el.children.length!==1||el.textContent.trim()!=='Dohodnite si úvodnú návštevu'))
     throw Error('Paid hero must contain only the original CTA, no note underneath it');
   if(await cta.getAttribute('href')!=='#aria-hero-form')throw Error('Missing native jump to the only Monty form');
+  // The earlier synthetic submission is intentionally retained in the long
+  // journey: a sent receipt replaces the edit form, but remains the same
+  // single mounted surface when the visitor opens the Hero shortcut again.
+  const surface=panel.locator('[data-lead-step-form], [data-lead-step-success]');
+  if(await surface.count()!==1)throw Error('Paid Hero requires exactly one existing form or submitted receipt');
+  const mounted=await surface.elementHandle();
   await activateFixtureControl(cta);
   await panel.waitFor({state:'visible'});
-  await page.waitForFunction(()=>{const form=document.querySelector('[data-paid-hero-relocated]'), hero=document.querySelector('[data-paid-intro-hero]');return location.hash==='#aria-hero-form'&&document.activeElement?.id==='aria-hero-form'&&form===hero?.nextElementSibling&&form.contains(document.activeElement)&&document.querySelectorAll('main [data-lead-step-form]').length===1&&hero.querySelector('[data-paid-hero-form-jump]')?.getAttribute('aria-expanded')==='true';});
+  await page.waitForFunction(node=>{const form=document.querySelector('[data-paid-hero-relocated]'), hero=document.querySelector('[data-paid-intro-hero]');return location.hash==='#aria-hero-form'&&document.activeElement?.id==='aria-hero-form'&&form===hero?.nextElementSibling&&form.contains(document.activeElement)&&form.contains(node)&&document.querySelectorAll('main [data-lead-step-form], main [data-lead-step-success]').length===1&&hero.querySelector('[data-paid-hero-form-jump]')?.getAttribute('aria-expanded')==='true';},mounted);
 }
 async function assertPaidHeroSwap(page,width){
   await page.waitForFunction(w=>innerWidth===w&&!!document.querySelector('.lead-brand-live [data-paid-hero-reviews] > #recenzie'),width);
