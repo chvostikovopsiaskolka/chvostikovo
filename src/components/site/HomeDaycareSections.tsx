@@ -17,7 +17,7 @@ import careGroup from "@/assets/home-care-group-cutout.webp";
 import careIndividual from "@/assets/home-care-individual-cutout.webp";
 import careContact from "@/assets/home-care-contact-cutout.webp";
 import careHealth from "@/assets/daycare-intro-campaign.webp";
-// Marek-supplied real daycare photo: AI-assisted background removal; alpha WebP delivery derivative.
+// Marek-supplied real daycare photo: AI-assisted background removal, owner-approved +6% RGB brightness; alpha WebP delivery derivative.
 import careRestBed from "@/assets/home-care-rest-derived.webp";
 import "./home-daycare-sections.css";
 
