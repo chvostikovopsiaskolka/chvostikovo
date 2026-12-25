@@ -241,7 +241,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    },delta);
    assert.equal((await overviewTypes())[0],'infectious');
    assert.equal(await tr('#overviewVaccine-infectious .passport-vaccine-cta').textContent(),status);
-   await checkCareOutline(tr('#overviewVaccine-infectious'),delta>14,delta<7);
+   await checkCareOutline(tr('#overviewVaccine-infectious'),delta>14,delta<=7);
  }
  await page.evaluate(()=>{state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='infectious').valid_until='2099-12-31';renderAll();});
  const boundaries=await page.evaluate(()=>{
@@ -1873,7 +1873,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    }),'date and heading centered within card');
    if(status==='soon')await verifyCardLip(tr('#passportVaccine-rabies'),'rgb(179, 82, 11)');
    const passportCard=tr('#passportVaccine-rabies');
-   await checkCareOutline(passportCard,delta>14,delta<7);
+   await checkCareOutline(passportCard,delta>14,delta<=7);
    const palette={valid:['rgb(24, 91, 62)','rgba(24, 91, 62, 0.19)'],soon:['rgb(155, 75, 23)','rgb(229, 190, 162)'],expired:['rgb(149, 47, 69)','rgb(228, 183, 193)']}[status];
    for(const card of [passportCard,tr('#overviewVaccine-rabies')]){
      const meter=await card.evaluate(el=>{
