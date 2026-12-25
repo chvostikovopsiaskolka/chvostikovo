@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "188cb7cbc06b489bd4ce9ee37bc4c16e1d6a9669",
-  "fingerprint": "483ff3b83f98bcc8e9c4c8df5360ce1e8d5c8091b6e3686f5c338f3d24c91207",
+  "fingerprint": "d258596a779a1aba4353d974ca38737475d6019aacfb7e7f8452df62f0476f86",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic. Final speech positions raised, outlined tail adapted with continuous SVG path. Allowed informational notices dismiss via existing X; only recognized canonical cancellation with valid date is localized, no added side effects. Preserve standard acknowledgement and booking/appointment actions.",
+  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic. Final speech positions raised, outlined tail adapted with continuous SVG path. Allowed informational notices dismiss via existing X; only recognized canonical cancellation with valid date is localized, no added side effects. Preserve standard acknowledgement and booking/appointment actions. Bella chip and allergies paired row, hidden temperament requires fresh scoped existing GET before existing save, no backend patch; existing account-only extras read memory warm, in-flight scope validated, no persisted chip. Gradebook true outline + 2-line locale label; owner/vet confirmed-contact modal and native country focus retained. Full required original QA. Existing authorized mapped clinic warm reads public local map assets, one bounded header, no hidden map render; spinner/reserved area, real retry and account disposal, compact selected clinic and unchanged native action. Date/time controls real native geometry at 320/390, title focus and visible hint fixed; no reason enum migration.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -30,6 +30,18 @@
       {
         "reference": "CHV-PWA native pilot notices and current app.js notification allowlist",
         "decision": "Use already-scoped allowlist booking_cancelled_by_staff, booking_rejected, day_closed, pass_expiry; hide redundant CTA only for informational items. Preserve X callback and grouped acknowledgement; rephrase canonical cancellation using validated original date only, preserve unrecognized notes and pass/appointment actions."
+      },
+      {
+        "reference": "CHV-PWA private passport extras and existing save_dog v2 contract",
+        "decision": "Use existing server-approved extras read after authorized boot, no storage; dedup and discard across session/account/dog/snapshot, stable chip slot. Do not remove hidden temperament from v2 payload: existing backend writes both fields, fresh authorized read immediately before save or no write; strict concurrent admin atomicity still requires future sparse server update, not authorized here."
+      },
+      {
+        "reference": "APP-01 / existing native contact controls and dock tokens",
+        "decision": "Keep actual native country select and one wrapper ring; confirmed owner view persists until server success; explicit outline SVG and two-line locale dock label, no additional account access."
+      },
+      {
+        "reference": "CHV-PWA native app map contract / APP-01 / Perceived Performance guidance",
+        "decision": "Only warm public same-origin map dependencies and bounded PMTiles header after authorized mapped contact resolves. Keep map disabled for no/manual contact, render one actual context only, honest recovery, no location/credentials. Preserve existing appointment native date/time semantics and server-side validation; verify empty and filled controls both browser engines, retain keyboard focus on controls, no programmatic title rectangle."
       }
     ]
   },
@@ -162,11 +174,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "336cc63c5cfd495bb573698769c8ebe0b532b401065e58a1cdd0688af2dc7e3c",
+      "digest": "0d19d5aae895de257c58d08da492e6db78237cc705ca34db3e3e75cf1270407e",
       "status": "updated",
       "approvedContract": "Marek explicitly requested Bellin pilot chrome, gradebook, no duplicate expiry, vaccination bottom sheet, and tray safe-area/gesture fixes on 25.12.2026.",
       "securityPreserved": true,
-      "evidence": "Approved real expiry duplicate removed while actionable card retained; native vaccine read/sample editor geometry and actual tray hit testing after iOS rubber gesture added. Prior sample interactions, booking state and writes preserved. Existing Aria connector style and both bubble geometry cases reviewed. Separate in-calendar plum gesture instruction and floating notices have the approved bottom-left tail with connected corner; white outlined notice surface and retained plum calendar color verified. Final user-requested raised mouth alignment, continuous SVG outline, localized exact cancellation date and X-only informational acknowledgement validated; original actionable pass/appointment controls untouched.",
+      "evidence": "Approved real expiry duplicate removed while actionable card retained; native vaccine read/sample editor geometry and actual tray hit testing after iOS rubber gesture added. Prior sample interactions, booking state and writes preserved. Existing Aria connector style and both bubble geometry cases reviewed. Separate in-calendar plum gesture instruction and floating notices have the approved bottom-left tail with connected corner; white outlined notice surface and retained plum calendar color verified. Final user-requested raised mouth alignment, continuous SVG outline, localized exact cancellation date and X-only informational acknowledgement validated; original actionable pass/appointment controls untouched. Existing save_dog fixture serves authorized current dog snapshot; exact pilot read-only bootstrap/extras classification retained; only intended save mutation.",
       "assertions": [
         {
           "scenario": "Vaccine expiry",
@@ -197,11 +209,17 @@
           "scenario": "Informational vacation/cancel/reject/day-closed notice controls and date",
           "before": "Floating informational notices have both Got it and dismiss X, cancellation text uses existing awkward canonical Slovak sentence.",
           "after": "Only existing X acknowledges allowed informational cancel/reject/day-closed, preserving exact same acknowledgement ID group. Canonical dated cancellation localized in SK/EN using the validated original date only, staff-specific or unrecognized bodies unchanged; actionable pass/appointment controls retained."
+        },
+        {
+          "scenario": "Hidden temperament save and private extras reads",
+          "before": "Visible temperament control sent directly with details; no fresh read before pilot save.",
+          "after": "Pilot hides temperament, obtains authorized current field before existing complete save; bootstrap and exact scoped extras reads are read-only and no additional write allowed."
         }
       ],
       "retained": [
         "Native reservation eligibility/selection, authorized scopes, capacity/deadlines, taxi and requests; proof trial never writes; account changes and logout dispose private data; existing focus, map and one-layer back preservation.",
-        "No new acknowledgement endpoint, exact current owner/id and rejected-group guards, original X callback, booking selection only on pass CTA and distinct appointment prompt unchanged."
+        "No new acknowledgement endpoint, exact current owner/id and rejected-group guards, original X callback, booking selection only on pass CTA and distinct appointment prompt unchanged.",
+        "Preview no writes, exact name update and native field/save keyboard/dirty/busy protection; bootstrap/extras scope is verified to dog and account."
       ],
       "isolation": {
         "strategy": "after-existing",
@@ -262,9 +280,9 @@
     },
     {
       "path": "tests/customer-gradebook-browser-candidate.cjs",
-      "digest": "e7007f8443de613d4ad3ee1fd5e6eb7e6407803edb3c32e570dddde22b39331e",
+      "digest": "2b8c54b16e6e454bc774a2f38e377b85a25f79cc485708e7e5300d568540898a",
       "status": "updated",
-      "evidence": "Existing gradebook scope and UI fixture adds exact launch/overview/passport chrome paint, gradebook gradient and active/inactive glyph colors; preload read dedup, no receipt before expansion, nonpilot, stale context, retries and skeleton assertions.",
+      "evidence": "Existing gradebook scope and UI fixture adds exact launch/overview/passport chrome paint, gradebook gradient and active/inactive glyph colors; preload read dedup, no receipt before expansion, nonpilot, stale context, retries and skeleton assertions. New direct outline path and full two-line Slovak/English label verified in overview, gradebook and passport active/inactive states.",
       "assertions": [
         {
           "scenario": "Chrome and nav",
@@ -275,10 +293,16 @@
           "scenario": "Gradebook loading",
           "before": "One fetch initiated on tab selection, text status; no background cache scope assertion.",
           "after": "One eligible read during authorized warmup consumed by tab, skeleton if pending, no read receipt before user expansion; stale snapshot triggers fresh fetch and dog switch discards response."
+        },
+        {
+          "scenario": "Gradebook dock icon and label",
+          "before": "Shared filled book symbol and short Knižka caption could render dark/filled under existing <use> styles.",
+          "after": "Explicit outline SVG path with fill none and currentColor, active white/inactive dark, full two-line Žiacka knižka / Report card within existing five-tab geometry at 320/390."
         }
       ],
       "retained": [
-        "Existing server gate, private account/dog scope, read receipt only on expansion, native navigation, badge and deep link behavior, no page errors, retry and private state disposal."
+        "Existing server gate, private account/dog scope, read receipt only on expansion, native navigation, badge and deep link behavior, no page errors, retry and private state disposal.",
+        "Existing gradebook gate, warmup no receipt, badge, locale and dock geometry remain."
       ],
       "isolation": {
         "strategy": "reset",
@@ -451,9 +475,40 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "c63be0aeb10ccdc243d60300d11729f4aeeafd7b862e1828b95f973913940b4e",
-      "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "digest": "4d8d1885cffb322010a4cdb49dd933a4415ad12361b2371729780c2e1d004d22",
+      "status": "updated",
+      "evidence": "Real assembled app fixture checks authorized read warm dedup, stable reserved slot, denied/no trial/nonpilot read, dog/account switch disposal, 15-digit one-line number and 44px copy hit, owner-scoped fresh complete save preserving authoritative temperament, empty/null and missing/error blocking. Full earlier runtime all 8 Chromium/WebKit 320/360/390/430 and focused final adjacency all 4.",
+      "approvedContract": "Marek explicitly requested hide temperament in Bella customer passport, paired chip/allergies row with smaller adjacent copy icon and background warmup on 25.12.2026.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Private chip load",
+          "before": "Module and authenticated extras request started only on passport opening; placeholder swapped after fetch.",
+          "after": "Read-only scoped 15-second memory warm during authorized startup, one request consumed by same dog/account/snapshot and stable chip slot; no persistent private value; errors use unavailable fallback."
+        },
+        {
+          "scenario": "Identity read/edit layout",
+          "before": "Chip separate row and icon above baseline; allergies and temperament form two notes.",
+          "after": "Read view paired chip/allergies titles, complete 15 digits on one line adjacent 15px icon/44 target; edit keeps full-width native scan input and only allergies visible."
+        },
+        {
+          "scenario": "Existing complete dog save",
+          "before": "Visible editable temperament inevitably included, can overwrite prior snapshot.",
+          "after": "Hidden field obtained from fresh authorized GET immediately before existing v2 save; exact normalized value carried unchanged, null empty preserved, missing/error/other account blocks request. No server API or schema change; existing GET→write concurrent admin race remains not atomic."
+        },
+        {
+          "scenario": "Assigned dog vaccine dialog",
+          "before": "Historical centered modal assertion.",
+          "after": "Mobile bottom sheet aligned with viewport per earlier approved v585; existing onboarding/photo/booking protection unchanged."
+        }
+      ],
+      "retained": [
+        "Authorized extras JWT scope, camera/scan no auto save, chip exactly 15 digits and clipboard actual value, prevention records, owner/country fields, single existing dog write, no trial/private data leakage, exact vaccination booking gate."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Each viewport fresh isolated synthetic context. Explicit held read release after loading slot assertion, reset mock snapshot, null/missing/error saves verify no writes; private warm switched to other dog/account and restored before assigned-guide fixture. No live mutation."
+      }
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
@@ -670,9 +725,41 @@
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "53f18f1133bc7cdb4cb41a5e9e9afe040bd1c39a1aa9c82bbca52cd9cb156ad9",
-      "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "digest": "3746530e27e672b3044027e841ef8048dfe66d9200adb81a0ae953bebfdef075",
+      "status": "updated",
+      "evidence": "Existing appointment fixture checks actual owner confirmed name/phone visible behind editor, cancel no write, failed save keeps committed view/draft, retry success updates once confirmed; native country select occupies exact 44px target and keyboard focus one 2px wrapper ring for owner/vet. Existing actual archived map fixture now serves only public same-origin range, checks authorized mapped-contact warm before visible map, dedup header, honest load/failure/retry, one context, hidden/logout disposal, SK/EN clinic/appointment content; native date/time controls bounded and explicit hints, title no focus rectangle.",
+      "approvedContract": "Marek explicitly requested preserving owner confirmed contact behind modal and single country-prefix focus/hit target on owner/vet on 25.12.2026.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Owner contact editor",
+          "before": "Confirmed read viewer hidden opening dialog; no explicit cancel/error/commit viewer checks.",
+          "after": "Confirmed read-only viewer remains visible in modal backdrop through draft/cancel/pending/error; only server-confirmed save updates visible name/phone."
+        },
+        {
+          "scenario": "Native country selector",
+          "before": "Arrow/prefix selection could have nested outlines or inaccurate native hit box.",
+          "after": "44px native select anchored to visible arrow segment; exactly one 2px focus ring on whole phone control; country choice still changes prefix."
+        },
+        {
+          "scenario": "Mapped clinic mini map readiness",
+          "before": "Mini map only loads after viewport intersection, loading text and map wrapper lacks bounded warm state.",
+          "after": "After authorized mapped contact resolves, warm public same-origin dependencies/one PMTiles header before intersection; no hidden map context, spinner only in reserved area, honest unavailable/retry; close/hidden/account changes abort disposal, map shadow."
+        },
+        {
+          "scenario": "Clinic presentation and appointment native fields",
+          "before": "Selected clinic details use labeled rows, handle appears unnecessarily; appointment title may show magenta focus outline and date/time controls overlap.",
+          "after": "Selected clinic details compact content, office hours then native phone link; no handle in selected view, search handle retained. Date/time actual native inputs have equal 44px geometry, no overlap/overflow, explicit accessible empty hints, no heading focus rectangle; SK/EN copy and existing appointment reason enum untouched."
+        }
+      ],
+      "retained": [
+        "Original save_profile server confirmation and validation, existing owner and vet auth, vet appointment 30/7-day prompt, save retry/edit/cancel/access, no new data or writes.",
+        "No external map service/precise user location or extra account API writes; actual map request has no auth/cookie, bundled local PMTiles. Existing appointment validation, idempotency, exact date/time and server confirmation remain."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing synthetic passport route; temporary fixture API mock restored before original appointment test, controlled pending/rejected/successful responses, no production data. Map warm proof starts in cold synthetic context with explicit picker contact interaction only after cold-cache assertions; bounded public Range fixture, force slow/failure/restore, visibility and account disposal. Map source is actual local bundled archive; graphics hardware may take honest error fallback."
+      }
     },
     {
       "path": "tests/customer-vet-appointment-db.mjs",
