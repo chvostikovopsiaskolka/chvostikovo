@@ -1893,7 +1893,7 @@
         if(clinic?.unverified){const verification=document.createElement('p');verification.textContent=tr('Kontakt a prevádzku si overte telefonicky. Poloha na mape nie je overená.','Confirm contact and operation by phone. Map location is not verified.');hours.append(verification);}
         const info=clinic?.hours;
         if(info){
-          const daily=document.createElement('p');daily.className='vet-today-v591';daily.dataset.vetToday='';daily.textContent=policy.vetHoursSummaryText(policy.vetOverviewHours(contact,clinic),tr);hours.append(daily);
+          const daily=document.createElement('p');daily.className='vet-today-v591';daily.dataset.vetToday='';daily.textContent=policy?policy.vetHoursSummaryText(policy.vetOverviewHours(contact,clinic),tr):tr('Dne\u0161n\u00e9 hodiny overte telefonicky','Confirm today\u2019s hours by phone');hours.append(daily);
           const details=document.createElement('button');details.type='button';details.className='vet-hours-detail-v591';details.textContent=tr('Cel\u00fd rozpis','Full schedule');details.onclick=()=>{if(current())pencil.click();};hours.append(details);
           // Only a separately verified public emergency contact may produce an action.
           const emergency=info.emergency;
@@ -1934,7 +1934,7 @@
         stopMini();const version=miniVersion;
         if(!contact||!current()||miniClosed||document.hidden||byId('bellaVetDialog')?.open)return;
         try{
-          const [{matchClinicContact},policy]=await Promise.all([import('./bella-vet-catalogue-v1.js'),import('./bella-vet-overview-call-v1.mjs?v='+APP_BUILD)]);
+          const [{matchClinicContact},policy]=await Promise.all([import('./bella-vet-catalogue-v1.js'),import('./bella-vet-overview-call-v1.mjs?v='+APP_BUILD).catch(()=>null)]);
           if(version!==miniVersion||!current()||miniClosed)return;
           const clinic=matchClinicContact(contact);
           if(clinic)display[0].textContent=clinic.name;

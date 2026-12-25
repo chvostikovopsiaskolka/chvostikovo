@@ -262,6 +262,7 @@ try{
       }});
     });
     await page.route('**/customer-design.js?*',route=>route.fulfill({body:design,contentType:'text/javascript'}));
+     await page.route('**/bella-vet-overview-call-v1.mjs?*',route=>route.fulfill({body:fs.readFileSync('bella-vet-overview-call-v1.mjs'),contentType:'text/javascript'}));
     await page.route('**/storage/approved.png?*',route=>{
       const bytes=uploadedImages.get(new URL(route.request().url()).searchParams.get('fixture'));
       assert(bytes?.length,'the approved proof must match the bytes uploaded by the user');
@@ -556,7 +557,7 @@ try{
       await vet.locator('a[href="tel:+421556710785"]').waitFor();
       assert.equal(await vet.locator('.vet-catalogue-call a[href="tel:+421556710785"]').innerText(),'Zavolať na recepciu');
       if(webgl){
-        const mini=vet.locator('.vet-mini-map[data-loaded]');
+        await vet.locator('.vet-mini-map').scrollIntoViewIfNeeded();const mini=vet.locator('.vet-mini-map[data-loaded]');
         await mini.waitFor({timeout:14000});
         assert.equal(await mini.locator('.vet-pin[aria-pressed=true]').count(),1);
         assert(await mini.evaluate(box=>box.getBoundingClientRect().bottom<=box.nextElementSibling.getBoundingClientRect().top+1));
