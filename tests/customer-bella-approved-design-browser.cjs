@@ -491,7 +491,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{const at=new Date().toISOString();state.data.messages=[{id:9121,sender_role:'staff',body:'Syntetická odpoveď',created_at:at,read_at:at},{id:9122,sender_role:'customer',body:'Syntetická správa',created_at:at,read_at:at}];renderAll()});
  await tr('#supportMessageThreadV52 .message-bubble.mine').waitFor();
  assert(await tr('#supportMessageThreadV52 .message-bubble').evaluateAll(rows=>rows.length===2&&rows.every(e=>{const c=getComputedStyle(e);return [c.borderTopLeftRadius,c.borderTopRightRadius,c.borderBottomLeftRadius,c.borderBottomRightRadius].every(r=>r==='20px')&&getComputedStyle(e,'::before').content==='none'&&getComputedStyle(e,'::after').content==='none'})),'ordinary chat messages are oval without tails');
- assert.notEqual(await tr('#supportMessageThreadV52 .bellin-chat-welcome p').evaluate(e=>getComputedStyle(e,'::before').content),'none','Aria welcome retains existing speech tail');
+ assert.equal(await tr('#supportMessageThreadV52 .bellin-chat-welcome p').evaluate(e=>getComputedStyle(e,'::before').content),'none','chat welcome also has no speech tail');
+ assert.equal(await tr('#supportMessageThreadV52 .message-bubble.mine img').count(),0,'own message has no avatar');
+ assert.equal(await tr('#supportMessageThreadV52 .message-bubble:not(.mine) .bellin-chat-avatar-v591').count(),1,'incoming shows only Aria');
+ assert(await tr('#supportMessageThreadV52 .message-bubble:not(.mine)').evaluate(el=>{const i=el.querySelector('img'),r=i.getBoundingClientRect(),b=el.getBoundingClientRect(),root=el.parentElement.getBoundingClientRect();return i.src.endsWith('/customer-aria-welcome-v478.webp')&&getComputedStyle(i).borderRadius==='50%'&&r.width===32&&r.height===32&&r.right+4<=b.left&&r.left>=root.left&&b.right<=root.right}),'incoming avatar circular outside bubble');
+ if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-chat-avatars.png'});
+
  await page.evaluate(()=>{state.data.messages=[];renderAll()});
  await tr('#supportMessageThreadV52 .message-bubble').first().waitFor({state:'detached'});
  const geometry=await tr('#supportChatModalV52').evaluate(modal=>{

@@ -4799,12 +4799,12 @@ async function togglePushDirect(btn){
         if(!bubble){bubble=document.createElement('div');bubble.dataset.messageId=key;bubble.innerHTML='<p></p><small></small>';}
         const cls='message-bubble '+(m.sender_role==='customer'?'mine':'');if(bubble.className!==cls)bubble.className=cls;
         const body=String(m.body||''),time=skTime(m.created_at);if(bubble.firstChild.textContent!==body)bubble.firstChild.textContent=body;if(bubble.lastChild.textContent!==time)bubble.lastChild.textContent=time;
-        if(aria&&m.sender_role==='customer'){
-          let badge=bubble.querySelector('.bellin-sender');
-          if(!badge){badge=document.createElement('span');badge.className='bellin-sender';badge.setAttribute('aria-hidden','true');bubble.firstChild.after(badge);}
-          const dog=state.data.dogs?.find(d=>Number(d.id)===Number(state.selectedDogId))||state.data.dogs?.[0];
-          if(dog&&badge.dataset.dog!==String(dog.id)){badge.dataset.dog=String(dog.id);updateDogPhotoV260(badge,dog,'');}
-        }else bubble.querySelector('.bellin-sender')?.remove();
+        bubble.querySelector('.bellin-sender')?.remove();
+        if(aria&&m.sender_role==='staff'){
+          if(!bubble.querySelector('.bellin-chat-avatar-v591')){
+            const avatar=document.createElement('img');avatar.className='bellin-chat-avatar-v591';avatar.src='/customer-aria-welcome-v478.webp';avatar.alt='';avatar.setAttribute('aria-hidden','true');avatar.width=32;avatar.height=32;bubble.firstChild.after(avatar);
+          }
+        }else bubble.querySelector('.bellin-chat-avatar-v591')?.remove();
         if(root.children[i]!==bubble)root.insertBefore(bubble,root.children[i]||null);
       });
       for(const bubble of existing.values())bubble.remove();
