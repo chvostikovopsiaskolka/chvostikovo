@@ -137,7 +137,7 @@ const vet=page.locator('#passportVet');await vet.getByRole('button',{name:'Uprav
  await page.locator('#customerPassportBackV500').click();await page.evaluate(()=>{api=window.__ownerOriginalApi;delete window.__ownerOriginalApi;});
  }
  // A separate verified emergency number is available for Cassovet even without mapped coordinates.
- await page.evaluate(async()=>{const {default:clinics}=await import('/bella-vet-catalogue-v1.js');window.__vetFixture=clinics.find(c=>c.name.includes('Cassovet'));});await open();const cassovet=page.locator('.vet-emergency-call');await cassovet.waitFor();assert.equal(await cassovet.getAttribute('href'),'tel:+421905321270');assert.equal(await cassovet.innerText(),'Call emergency vet (after opening hours until midnight)');assert.equal(await page.locator('.vet-catalogue-call a').getAttribute('href'),'tel:+421556435848');await page.locator('#customerPassportBackV500').click();
+ await page.evaluate(async()=>{const {default:clinics}=await import('/bella-vet-catalogue-v1.js');window.__vetFixture=clinics.find(c=>c.name.includes('Cassovet'));window.ChvostikovoLocale.setLanguage('en');});await open();const cassovet=page.locator('.vet-emergency-call');await cassovet.waitFor();assert.equal(await cassovet.getAttribute('href'),'tel:+421905321270');assert.equal(await cassovet.innerText(),'Call emergency vet (after opening hours until midnight)');assert.equal(await page.locator('.vet-catalogue-call a').getAttribute('href'),'tel:+421556435848');await page.locator('#customerPassportBackV500').click();
  // Account changes cannot mount a stale preview after passport closure.
  await page.evaluate(()=>{state.session.user.id='synthetic-browser';renderAll();});
  assert.equal(await page.locator('#passportVet .vet-mini-map').count(),0);
