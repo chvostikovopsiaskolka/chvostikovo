@@ -1837,17 +1837,20 @@
       mini.append(miniCanvas,miniLoading,miniOpen,credit);form.prepend(add,mini);
       section.dataset.vetCatalogueCard='';box.classList.add('vet-catalogue-details');
       const hours=document.createElement('section');hours.className='vet-opening-hours';hours.hidden=true;box.after(hours);
-      const callContact=document.createElement('span');callContact.className='passport-vet-contact vet-catalogue-call';callContact.hidden=true;hours.after(callContact);
-      const emergencyCall=document.createElement('a');emergencyCall.className='vet-emergency-call';emergencyCall.hidden=true;callContact.after(emergencyCall);
-      const clearEmergency=()=>{emergencyCall.hidden=true;emergencyCall.removeAttribute('href');emergencyCall.textContent='';};
+      const callActions=document.createElement('div');callActions.className='vet-call-actions';hours.after(callActions);
+      const callContact=document.createElement('span');callContact.className='passport-vet-contact vet-catalogue-call';callContact.hidden=true;
+      const emergencyCall=document.createElement('a');emergencyCall.className='vet-emergency-call';emergencyCall.hidden=true;callActions.append(emergencyCall,callContact);
+      const clearEmergency=()=>{delete callActions.dataset.separateEmergency;emergencyCall.hidden=true;emergencyCall.removeAttribute('href');emergencyCall.replaceChildren();if(contact)passportPhoneRead(callContact,contact.phone,'');};
+      const callLabel=(link,text,detail)=>{const label=document.createElement('span');label.textContent=text;link.replaceChildren(label);if(detail){const time=document.createElement('small');time.textContent=detail;link.append(time);}};
       const renderHours=clinic=>{
         clearEmergency();hours.replaceChildren();hours.hidden=!contact;if(!contact)return;
         const heading=document.createElement('strong');heading.textContent=tr('Ordinačné hodiny','Opening hours');hours.append(heading);
         const info=clinic?.hours;
         if(info){
+          const table=document.createElement('div');table.className='vet-hours-table';table.setAttribute('role','table');table.setAttribute('aria-label',tr('Ordinačné hodiny','Opening hours'));
           for(const [sk,en,time,englishTime] of info.rows){
-            const row=document.createElement('div'),day=document.createElement('span'),value=document.createElement('span');row.className='vet-hours-row';day.textContent=tr(sk,en);value.textContent=tr(time,englishTime||time);row.append(day,value);hours.append(row);
-          }
+            const row=document.createElement('div'),day=document.createElement('span'),value=document.createElement('span');row.className='vet-hours-row';row.setAttribute('role','row');day.setAttribute('role','cell');value.setAttribute('role','cell');day.textContent=tr(sk,en);value.textContent=tr(time,englishTime||time);row.append(day,value);table.append(row);
+          }hours.append(table);
           if(info.notice){const notice=document.createElement('p');notice.textContent=tr(...info.notice);hours.append(notice);}
           // Only a separately verified public emergency contact may produce an action.
           const emergency=info.emergency;
@@ -1855,7 +1858,10 @@
             if(emergency.daytimePhone&&emergency.daytimeHours&&/^\+[1-9]\d{7,14}$/.test(emergency.daytimePhone)){
               const daytime=document.createElement('p');daytime.textContent=tr('Pohotovosť '+emergency.daytimeHours+': recepcia '+emergency.daytimePhone,'Emergency '+emergency.daytimeHours+': reception '+emergency.daytimePhone);hours.append(daytime);
             }
-            emergencyCall.href='tel:'+emergency.phone;emergencyCall.textContent=tr('Zavolať na pohotovosť','Call emergency vet')+' ('+tr(emergency.hours,emergency.hoursEn||emergency.hours)+')';emergencyCall.hidden=false;
+            const overnight=emergency.overnight===true;
+            emergencyCall.href='tel:'+emergency.phone;callLabel(emergencyCall,overnight?tr('Nočná pohotovosť','Night emergency'):tr('Pohotovosť','Emergency vet'),tr(emergency.hours,emergency.hoursEn||emergency.hours));emergencyCall.hidden=false;
+            const reception=callContact.querySelector('a[href^="tel:"]');
+            if(reception){callActions.dataset.separateEmergency='';callLabel(reception,tr('Denná recepcia','Daytime reception'),overnight?emergency.daytimeHours:null);}
           }
         }
         const note=document.createElement('small');note.textContent=info?tr('Overené '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'):tr('Overte telefonicky.','Confirm by phone.');hours.append(note);

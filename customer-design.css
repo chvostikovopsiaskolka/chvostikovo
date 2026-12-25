@@ -7527,3 +7527,15 @@ html[data-customer-theme=dark][data-bella-redesign] #bookingDockMenuV485[data-be
   bottom:var(--bellin-sheet-height,220px)!important;height:auto!important;min-height:0!important; padding-block-end:8px!important;
  }
 }
+
+/* Verified emergency and reception remain two equal, touch-friendly actions. */
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-call-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px;min-width:0}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-call-actions[data-separate-emergency]{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-call-actions .vet-catalogue-call:not([hidden]){margin:0!important;min-width:0!important;display:flex!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-call-actions[data-separate-emergency] :is(.vet-emergency-call,.vet-catalogue-call a.passport-phone-read){display:flex!important;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-width:0;width:100%;margin:0!important;min-height:44px;padding:4px 5px!important;white-space:normal;overflow-wrap:anywhere;line-height:1.15!important;font-size:12px!important;font-weight:750!important;box-sizing:border-box}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-call-actions[data-separate-emergency] :is(.vet-emergency-call,.vet-catalogue-call a) small{display:block;font:inherit;font-size:10px;font-weight:600;line-height:1.15}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-call-actions[data-separate-emergency] .vet-emergency-call{background:#FFA414;color:#35243a;border:0}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-opening-hours:not([hidden]){background:transparent!important;box-shadow:none!important;border:0!important;border-top:1px solid #78315820!important;border-radius:0!important;padding:10px 0 0!important;margin:10px 0 0!important;gap:6px;min-width:0}
+#customerPassportV500 #passportVet .vet-hours-table{display:grid;gap:4px;min-width:0}
+#customerPassportV500 #passportVet .vet-hours-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:8px;align-items:baseline}
+#customerPassportV500 #passportVet .vet-hours-row>span{min-width:0;overflow-wrap:anywhere}
