@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "044ebd25d18e7ca2be327df418e53dcbd3ab1549",
-  "fingerprint": "5644448a6499041d988346053823d811d9adceb2204b9f5898ab9cf363ed22be",
+  "fingerprint": "3ffa7f4c93a558375907b3638e1428852b4187f3a564c640944c60e5149b85b1",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared review component, surfaces and CSS together with existing home care image placement; keep the project selector fail-closed and all required CI runtime and critical form checks. Non-mutating exact browser assertions supplement the existing review and home geometry contracts.",
