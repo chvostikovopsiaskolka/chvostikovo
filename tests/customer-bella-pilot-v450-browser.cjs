@@ -451,7 +451,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{window.__noticeFixture=[];return loadAnnouncements(true);});
  assert.equal(await page.evaluate(()=>window.customerBellaPilotEnabledV453()),false);
  assert.equal(await page.locator('#designNearest .design-booking-guidance-v442').isVisible(),false,'the Bellin prompt retains only the new guidance, even without announcements');
- assert.match(await page.locator('#bellinOverviewBook').textContent(),/Prosíme o rezerváciu do nedele.*20:00.*Prihlásiť Bellu do škôlky/);
+ assert.match(await page.locator('#bellinOverviewBook').textContent(),/Prosíme o rezerváciu do nedele.*20:00.*Prihlásiť Bellku do škôlky/);
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-29T08:00:00.000Z';renderAll();});
  assert.equal(await page.evaluate(()=>window.customerOverviewBookingGuidanceV442().next.text),'Rezervujte dnes do 20:00.');
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-28T08:00:00.000Z';renderAll();});
@@ -683,7 +683,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    assert.equal(Array.from(await longTitle.textContent()).length,30,'legacy long title is limited to 30 characters including ellipsis');
  }
  assert.equal(await longTitle.getAttribute('title'),'Veľmi dlhý testovací nadpis oznamu s ďalším textom a emoji 🐾🎄');
- assert(await page.evaluate(()=>document.documentElement.hasAttribute('data-bella-redesign')?$('bellaOverviewScrollV454').firstElementChild===$('customerNoticeOverviewV376'):$('designNearest').nextElementSibling===$('customerNoticeOverviewV376')),'unread notice has priority over the reservations');
+ assert(await page.evaluate(()=>document.documentElement.hasAttribute('data-bella-redesign')?$('bellaOverviewScrollV454').firstElementChild===$('bellinOverviewBook')&&$('bellinOverviewBook').nextElementSibling===$('designNearest')&&$('designNearest').nextElementSibling===$('customerNoticeOverviewV376'):$('designNearest').nextElementSibling===$('customerNoticeOverviewV376')),'unread notice is prioritized after fixed signup and reservations in Bellin overview');
  assert.equal(await page.locator('#customerNoticeOverviewV376').evaluate(el=>el.parentElement.id),'bellaOverviewScrollV454');
  assert.equal(await page.locator('#customerNoticeOverviewV376').getAttribute('data-pilot-v453'),'true');
  await page.evaluate(()=>{state.data.passes=[{id:82,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-11-03',valid_until:'2026-12-23'}];renderAll();});
