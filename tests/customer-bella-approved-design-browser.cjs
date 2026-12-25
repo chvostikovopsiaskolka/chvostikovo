@@ -506,8 +506,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr('#supportChatCloseV52').tap();
  await tr('#supportChatModalV52').waitFor({state:'hidden',timeout:4500});
  await page.evaluate(()=>{
-   const original=api;window.__ariaNotificationReads=[];api=body=>body.action==='mark_notifications_read'
-     ?(window.__ariaNotificationReads.push(body.notification_ids),Promise.resolve({data:true})):original(body);
+   const original=api;window.__ariaNotificationReads=[];api=(body,...rest)=>body?.action==='mark_notifications_read'
+     ?(window.__ariaNotificationReads.push(body.notification_ids),Promise.resolve({data:true})):original(body,...rest);
    state.data.notifications=[{id:790,entity_id:81,notification_type:'pass_expiry',event_key:'pass_expiry:81:2026-12-23:14',title:'Permanentka končí',body:'Permanentku využite do 23.12.'}];
    renderNotifications();
  });
