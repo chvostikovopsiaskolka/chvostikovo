@@ -3,10 +3,11 @@ import {mountUsagePreference} from './app-usage-ui-v1.mjs';
 export function installCustomerUsage({doc=document,session,ready,pilot,rpc,language,day}){
  const win=doc.defaultView,settings=doc.getElementById('menuSettingsGroup'),rows=settings?.querySelector('.customer-menu-rows');
  if(!rows)throw Error('Missing customer settings mount');
- let render=()=>{},disposed=false,queued=false,last=null;
+ let render=()=>{},disposed=false,queued=false,last=null,lastPreference=null,activeSettings=settings;
  const visible=()=>doc.visibilityState==='visible'&&ready()&&!!session()?.userId;
- const usage=createAppUsage({session,rpc,visible,day,render:v=>render(v)});
+ const usage=createAppUsage({session,rpc,visible,day,render:v=>{lastPreference=v;render(v)}});
  render=mountUsagePreference(rows,usage.choose,language);
+ const card=rows.querySelector('.app-usage-preference-v1');
  function section(){
   if(!visible())return null;
   if(doc.getElementById('customerPassportPageV500'))return 'passport';
@@ -34,8 +35,14 @@ export function installCustomerUsage({doc=document,session,ready,pilot,rpc,langu
  // Passport root is mounted directly into body.
  observer.observe(doc.body,{childList:true});
  function onVisible(){if(visible()&&pilot())void usage.refresh().then(notify);else notify();}
- function onSettings(){if(settings.open&&visible())void usage.refresh();}
+ function onSettings(){if(activeSettings.open&&visible())void usage.refresh();}
+ function mountSettings(target){
+  if(disposed||!target||!card)return;
+  if(activeSettings!==target){activeSettings.removeEventListener('toggle',onSettings);activeSettings=target;activeSettings.addEventListener('toggle',onSettings);}
+  if(card.parentElement!==target)target.append(card);if(lastPreference)render(lastPreference);if(target.open)onSettings();
+ }
  doc.addEventListener('visibilitychange',onVisible); settings.addEventListener('toggle',onSettings);
+ const dockSettings=doc.querySelector('#bookingDockMenuV485 [data-app-usage-target]');if(dockSettings)mountSettings(dockSettings);
  notify();
- return Object.freeze({notify,clear(){last=null;usage.clear()},dispose(){disposed=true;observer.disconnect();doc.removeEventListener('visibilitychange',onVisible);settings.removeEventListener('toggle',onSettings);usage.clear();rows.querySelector('.app-usage-preference-v1')?.remove();}});
+ return Object.freeze({notify,mountSettings,clear(){last=null;usage.clear()},dispose(){disposed=true;observer.disconnect();doc.removeEventListener('visibilitychange',onVisible);activeSettings.removeEventListener('toggle',onSettings);usage.clear();card?.remove();}});
 }
