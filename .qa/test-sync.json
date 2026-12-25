@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "a3902d3d05dc3734bb08a604bef87889a009f243",
-  "fingerprint": "e4405e5bdb8290010ad98c8b0411003318334bd1d523635703f9d68dfb5a14c3",
+  "fingerprint": "647862cf73831e37b4b885fb3497ec4dbd41e470fc933e7ef716b4ecbcd67a9a",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bella-only v591 updated: calendar and persisted reservations priority, <=7 urgent vaccine, one notice rail, conditional care sections, same liquid profile with localized separate Jan savings artwork, verified daily vet hours in overview/passport and full weekly picker, slightly wider chip digits with adjacent copy, existing proof/dial/return paths, keyboard edge and transparent incoming Aria head only, optional hard-off clinic hours UI. No production DB/Edge/notification writes, user account and other pilot flags unchanged. Actual targeted source browser checks completed; shared runtime retains all mandatory CI, physical iOS not claimed. Follow-up exact CI failure at D7 old orange expectation corrected: inclusive <=7 red and D8 orange. Desktop neutral single photo now exactly matches active 98.8px; same liquid no-pass surface and in-photo name. Desktop Jan artwork localization/geometry replaces obsolete text checks; historical source fixture targeted pass. All mandatory CI retained. Follow-up Marek appearance correction removes circle, fill and clipping from incoming/greeting Aria head, without changing source asset, message semantics, own avatar absence, ordinary account or header. Final focused actual source 8/8; prior exact candidate Chromium overview-care flake remains separate required CI investigation, not cleared by chat checks. Final owner corrections: no Aria circle, wider centered send pill and neutral liquid field; actual desktop scrollport geometry, no initial notice outer surface; test waits for actual native dialog teardown instead of [open] detachment. Preserve full required CI, all authorization and native paths.",
+  "scopeEvidence": "Bella-only v591 updated: calendar and persisted reservations priority, <=7 urgent vaccine, one notice rail, conditional care sections, same liquid profile with localized separate Jan savings artwork, verified daily vet hours in overview/passport and full weekly picker, slightly wider chip digits with adjacent copy, existing proof/dial/return paths, keyboard edge and transparent incoming Aria head only, optional hard-off clinic hours UI. No production DB/Edge/notification writes, user account and other pilot flags unchanged. Actual targeted source browser checks completed; shared runtime retains all mandatory CI, physical iOS not claimed. Follow-up exact CI failure at D7 old orange expectation corrected: inclusive <=7 red and D8 orange. Desktop neutral single photo now exactly matches active 98.8px; same liquid no-pass surface and in-photo name. Desktop Jan artwork localization/geometry replaces obsolete text checks; historical source fixture targeted pass. All mandatory CI retained. Follow-up Marek appearance correction removes circle, fill and clipping from incoming/greeting Aria head, without changing source asset, message semantics, own avatar absence, ordinary account or header. Final focused actual source 8/8; prior exact candidate Chromium overview-care flake remains separate required CI investigation, not cleared by chat checks. Final owner corrections: no Aria circle, wider centered send pill and neutral liquid field; actual desktop scrollport geometry, no initial notice outer surface; test waits for actual native dialog teardown instead of [open] detachment. Preserve full required CI, all authorization and native paths. Exact WebKit CI observed opening menu still translating +0.585px and gap fractional 11.984px. Test now waits for actual Web Animations completion/cancellation on the still-open native menu, retaining exact bottom/gap/close/underline, no product changes. Actual 16/16 repeated menu opens across Chromium/WebKit at1280 settled exactly bottom844/gap12/close44 and full focused 1280 fixture passed both engines.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -30,6 +30,10 @@
       {
         "reference": "CHV-MESSAGES / QA-SCOPE-01 / owner real desktop and iOS visual",
         "decision": "Use actual source renders, local classic-scrollbar geometry and pre-decoration paint hold. Retain all mandatory checks; no new DB, calls or push; do not infer physical iOS proof."
+      },
+      {
+        "reference": "QA-SCOPE-01 / exact WebKit 51846889648",
+        "decision": "Distinguish intermediate WAAPI frame from persistent geometry with actual animation lifecycle; no timing guess or diluted bounds."
       }
     ]
   },
@@ -199,9 +203,9 @@
     },
     {
       "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "97768aed71533c68ebee32d0eed7e59df846ea0a3ee7d73ca909eab433ce2a33",
+      "digest": "43095d4574329fc0102badd861419f31f8ef261d5fb17ba5ed69c1b531f49961",
       "status": "updated",
-      "evidence": "Actual source Chromium/WebKit 320,390,1280 6/6 PASS after exact boundary and desktop pre-Jan parity correction. Final exact isolated complete browser fixture Chromium/WebKit 320/390/1280 6/6 PASS: actual classic scrollport desktop 400/385/385, cards156.5, WebKit overlay400/400/400 cards164, mobile124/159 unchanged; before/after deferred notice decoration transparent, card unchanged, zero writes.",
+      "evidence": "Actual source Chromium/WebKit 320,390,1280 6/6 PASS after exact boundary and desktop pre-Jan parity correction. Final exact isolated complete browser fixture Chromium/WebKit 320/390/1280 6/6 PASS: actual classic scrollport desktop 400/385/385, cards156.5, WebKit overlay400/400/400 cards164, mobile124/159 unchanged; before/after deferred notice decoration transparent, card unchanged, zero writes. Actual 1280 Chromium/WebKit 8 repeats each observed old bottom-only predicate during active transition (+0.024 to +0.705px), after real motion removal all 16 exact bottom844/gap12/close44; full focused 1280 fixture PASS both.",
       "approvedContract": "Marek-approved inclusive seven-day urgency, same photo geometry and liquid surface with/without pass, localized standalone graphic with separate CTA.",
       "securityPreserved": true,
       "assertions": [
@@ -214,6 +218,11 @@
           "scenario": "Desktop Passport width and cold notice first paint",
           "before": "Actual desktop page outer400/client385/scroll406, fixed208px care cards overflowed; announcement host white rgba(255,255,255,.72) until deferred section decoration.",
           "after": "Care grid fits scrollport (classic 385px, overlay400px); native vertical scroll unchanged, no horizontal overflow even after attempted scroll, vaccine and prevention tracks aligned; initial and final outer notice surface transparent, actual inner card unchanged, zero write. Mobile original card widths retained."
+        },
+        {
+          "scenario": "Actual native animated menu opening settles before geometry",
+          "before": "Bottom within one pixel allowed measuring still-running 330ms WAAPI translation; WebKit CI returned bottom844.585 and fractional gap11.984.",
+          "after": "Require open native menu and no remaining Web Animations, then retain identical bottom within 1px, gap >=12px, no underline, close >=44px. Persistent geometry failure still fails."
         }
       ],
       "retained": [
