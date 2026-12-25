@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "188cb7cbc06b489bd4ce9ee37bc4c16e1d6a9669",
-  "fingerprint": "d258596a779a1aba4353d974ca38737475d6019aacfb7e7f8452df62f0476f86",
+  "fingerprint": "24f4e8699fad195fabdb601f40a81b1f152d436ecbe7b9efa89dc6fb5733e9d0",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic. Final speech positions raised, outlined tail adapted with continuous SVG path. Allowed informational notices dismiss via existing X; only recognized canonical cancellation with valid date is localized, no added side effects. Preserve standard acknowledgement and booking/appointment actions. Bella chip and allergies paired row, hidden temperament requires fresh scoped existing GET before existing save, no backend patch; existing account-only extras read memory warm, in-flight scope validated, no persisted chip. Gradebook true outline + 2-line locale label; owner/vet confirmed-contact modal and native country focus retained. Full required original QA. Existing authorized mapped clinic warm reads public local map assets, one bounded header, no hidden map render; spinner/reserved area, real retry and account disposal, compact selected clinic and unchanged native action. Date/time controls real native geometry at 320/390, title focus and visible hint fixed; no reason enum migration.",
+  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic. Final speech positions raised, outlined tail adapted with continuous SVG path. Allowed informational notices dismiss via existing X; only recognized canonical cancellation with valid date is localized, no added side effects. Preserve standard acknowledgement and booking/appointment actions. Bella chip and allergies paired row, hidden temperament requires fresh scoped existing GET before existing save, no backend patch; existing account-only extras read memory warm, in-flight scope validated, no persisted chip. Gradebook true outline + 2-line locale label; owner/vet confirmed-contact modal and native country focus retained. Full required original QA. Existing authorized mapped clinic warm reads public local map assets, one bounded header, no hidden map render; spinner/reserved area, real retry and account disposal, compact selected clinic and unchanged native action. Date/time controls real native geometry at 320/390, title focus and visible hint fixed; no reason enum migration. Emergency action and note are existing pilot surface only; no new API or schema. Relevant 320/390 SK/EN actual-browser assertions and official public contact metadata; keep required CI.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -725,10 +725,10 @@
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "3746530e27e672b3044027e841ef8048dfe66d9200adb81a0ae953bebfdef075",
+      "digest": "ef81104b8cb2876208d9268418ac1c57d89877161fe223e13988ac4bb28325c7",
       "status": "updated",
-      "evidence": "Existing appointment fixture checks actual owner confirmed name/phone visible behind editor, cancel no write, failed save keeps committed view/draft, retry success updates once confirmed; native country select occupies exact 44px target and keyboard focus one 2px wrapper ring for owner/vet. Existing actual archived map fixture now serves only public same-origin range, checks authorized mapped-contact warm before visible map, dedup header, honest load/failure/retry, one context, hidden/logout disposal, SK/EN clinic/appointment content; native date/time controls bounded and explicit hints, title no focus rectangle.",
-      "approvedContract": "Marek explicitly requested preserving owner confirmed contact behind modal and single country-prefix focus/hit target on owner/vet on 25.12.2026.",
+      "evidence": "Existing appointment fixture checks actual owner confirmed name/phone visible behind editor, cancel no write, failed save keeps committed view/draft, retry success updates once confirmed; native country select occupies exact 44px target and keyboard focus one 2px wrapper ring for owner/vet. Existing actual archived map fixture now serves only public same-origin range, checks authorized mapped-contact warm before visible map, dedup header, honest load/failure/retry, one context, hidden/logout disposal, SK/EN clinic/appointment content; native date/time controls bounded and explicit hints, title no focus rectangle. Also verifies only separately official-verified UVLF/Cassovet emergency tel links and correct contextual hours, SK/EN labels, two symmetric contained >=44px actions on 320/390, compact centered phone and transparent hours table; unverified/manual clinic no emergency action, truthful notes split and plum reminder color.",
+      "approvedContract": "Marek explicitly requested preserving owner confirmed contact behind modal and single country-prefix focus/hit target on owner/vet on 25.12.2026. Marek specifically approved verified independent emergency/Daytime reception pair, compact transparent hours and appointment notes for Bellin pilot only.",
       "securityPreserved": true,
       "assertions": [
         {
@@ -750,11 +750,22 @@
           "scenario": "Clinic presentation and appointment native fields",
           "before": "Selected clinic details use labeled rows, handle appears unnecessarily; appointment title may show magenta focus outline and date/time controls overlap.",
           "after": "Selected clinic details compact content, office hours then native phone link; no handle in selected view, search handle retained. Date/time actual native inputs have equal 44px geometry, no overlap/overflow, explicit accessible empty hints, no heading focus rectangle; SK/EN copy and existing appointment reason enum untouched."
+        },
+        {
+          "scenario": "Verified separate emergency contact and reception",
+          "before": "UVLF weekend note mixed night emergency number with continuous service; reception action and emergency contact not separated.",
+          "after": "Official source metadata checked 25.12 distinguishes UVLF night 20:00–8:00 and reception emergency 15:30–20:00, verified weekend break and Cassovet outside-hours until midnight. Separate equal 44px-minimum actions only for verified independent number with correct tel and SK/EN labels; manual/unverified has no emergency action."
+        },
+        {
+          "scenario": "Clinic compact hours and appointment note",
+          "before": "Phone had inherited vertical gap, hours appeared boxed and weekend emergency was in a notice rather than distinct row.",
+          "after": "Centered phone follows address within bounded gap, transparent two-column weekly schedule with emergency distinct, no horizontal overflow, note second sentence new line and truthful reminder in plum."
         }
       ],
       "retained": [
         "Original save_profile server confirmation and validation, existing owner and vet auth, vet appointment 30/7-day prompt, save retry/edit/cancel/access, no new data or writes.",
-        "No external map service/precise user location or extra account API writes; actual map request has no auth/cookie, bundled local PMTiles. Existing appointment validation, idempotency, exact date/time and server confirmation remain."
+        "No external map service/precise user location or extra account API writes; actual map request has no auth/cookie, bundled local PMTiles. Existing appointment validation, idempotency, exact date/time and server confirmation remain.",
+        "No open-now claim, no inferred separate number, no provider contact calls, no changed map/appointment backend. Public primary source and verified date remain explicit."
       ],
       "isolation": {
         "strategy": "after-existing",
