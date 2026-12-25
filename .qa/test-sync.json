@@ -1,14 +1,14 @@
 {
   "version": 2,
   "base": "a3902d3d05dc3734bb08a604bef87889a009f243",
-  "fingerprint": "1ed5d42c0467e3dab54ff2c36f517fd05bc3ac328ede0417c46a63b6721c2548",
+  "fingerprint": "f39d9f6b754637075dfcfdb0ff73c337f12df1ec1b51fafee607f48f622336ec",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bella-only v591 updated: calendar and persisted reservations priority, <=7 urgent vaccine, one notice rail, conditional care sections, same liquid profile with localized separate Jan savings artwork, verified daily vet hours in overview/passport and full weekly picker, slightly wider chip digits with adjacent copy, existing proof/dial/return paths, keyboard edge and circular incoming Aria only, optional hard-off clinic hours UI. No production DB/Edge/notification writes, user account and other pilot flags unchanged. Actual targeted source browser checks completed; shared runtime retains all mandatory CI, physical iOS not claimed.",
+  "scopeEvidence": "Bella-only v591 updated: calendar and persisted reservations priority, <=7 urgent vaccine, one notice rail, conditional care sections, same liquid profile with localized separate Jan savings artwork, verified daily vet hours in overview/passport and full weekly picker, slightly wider chip digits with adjacent copy, existing proof/dial/return paths, keyboard edge and circular incoming Aria only, optional hard-off clinic hours UI. No production DB/Edge/notification writes, user account and other pilot flags unchanged. Actual targeted source browser checks completed; shared runtime retains all mandatory CI, physical iOS not claimed. Follow-up exact CI failure at D7 old orange expectation corrected: inclusive <=7 red and D8 orange. Desktop neutral single photo now exactly matches active 98.8px; same liquid no-pass surface and in-photo name. Desktop Jan artwork localization/geometry replaces obsolete text checks; historical source fixture targeted pass. All mandatory CI retained.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "bbbd1bbf868d1c49613730134ef7caf6119dff1c",
+    "snapshotSha": "a02fb228dff9935bd70c280bffdea8c177e802e2",
     "route": "CHV-PWA",
     "applied": [
       {
@@ -18,6 +18,10 @@
       {
         "reference": "APP-01 / QA-SCOPE-01 / CHV-PWA / existing veterinary contact and pilot",
         "decision": "Rebase known hard-off candidate onto exact v590, same scope, source-verified timetable, no new server write; retain mandatory full CI and actual fixture coverage. Update stale selectors for named native action and relocated detail only, keep actual map and authorization regressions."
+      },
+      {
+        "reference": "QA-SCOPE-01 / exact CI D7 regression",
+        "decision": "Correct obsolete exact color/text assertions only when user-approved behavior changes; fix actual desktop single photo disparity and reproduce both engines at 320/390/1280; retain historical targeted fixture and mandatory scope."
       }
     ]
   },
@@ -150,16 +154,21 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "d21367048bdd670d75e7b602b9441b40da5c6b16b48509a7b418f59156c9be26",
+      "digest": "f49db4cdece72777f8fadd156b58b409031b9ae9313434453bb70d227d078bff",
       "status": "updated",
       "approvedContract": "Marek-approved Bella-only overview/chat UX, explicit daily and weekly vet hours, disabled suggestion flow; no new notification writes.",
       "securityPreserved": true,
-      "evidence": "Both 8/8 focused Chromium/WebKit 320/390 light/dark product candidates passed; full mandatory integrated CI retained.",
+      "evidence": "Both 8/8 focused Chromium/WebKit 320/390 light/dark product candidates passed; full mandatory integrated CI retained. Actual isolated Chromium single dog 390px full historical fixture PASS including inclusive threshold, equal liquid profile and incoming Aria.",
       "assertions": [
         {
           "scenario": "Composer at visual keyboard edge and incoming-only Aria portrait",
           "before": "Card gap instead of actual input; different heights empty/typed; tail shape on normal messages and no portrait.",
           "after": "Actual keyboard input edge <1px, single line 44px, multiline and viewport offsets plus normal bubble shape, 32px round Aria incoming only and ordinary account isolation."
+        },
+        {
+          "scenario": "Same photo overlay, liquid background and inclusive urgency",
+          "before": "No-pass solid white card and hidden name expected, D7 legacy orange.",
+          "after": "No-pass same translucent surface as pass and name within photo, separate single-entry label, 44px CTA. D7 inclusive red and D8 unchanged, native other checks retained."
         }
       ],
       "retained": [
@@ -172,9 +181,25 @@
     },
     {
       "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "0d90a8131bf12a1fec4c849f40ada13bffc0f7530e77cf00c59db8fd17bfc34d",
-      "status": "current",
-      "evidence": "Existing exact test assertion retained verbatim from live v590."
+      "digest": "e56907f36652d2366b406221ea5272c3943b943a347431bf8a7a8903f4dbee0f",
+      "status": "updated",
+      "evidence": "Actual source Chromium/WebKit 320,390,1280 6/6 PASS after exact boundary and desktop pre-Jan parity correction.",
+      "approvedContract": "Marek-approved inclusive seven-day urgency, same photo geometry and liquid surface with/without pass, localized standalone graphic with separate CTA.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Day 7/8 visual boundary and desktop photo size",
+          "before": "Day7 old orange expectation, pre-January desktop single avatar 103px vs active 98.8px. Old inline text savings assertion.",
+          "after": "Day7 red in overview and passport, D8 orange then restore D7; both photos exactly 98.8px on desktop, localized graphic src/alt/decoded asset and CTA remains under same compact frame."
+        }
+      ],
+      "retained": [
+        "Original ordinary-account gate, portrait 400px, same rail geometry, menu focus and existing CTA target, title and name alignment."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual isolated source fixture with synthetic account, service worker blocked, no external writes."
+      }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
