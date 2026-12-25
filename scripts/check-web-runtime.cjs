@@ -1773,7 +1773,10 @@ async function assertFirstVisitJourney(browser, engine) {
             const motionPage=await context.newPage();
             try{
               await motionPage.emulateMedia({reducedMotion:'no-preference'});
-              await motionPage.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
+              await motionPage.goto(new URL(route,base).href,{waitUntil:'load'});
+              // Wait for the real route hydration marker before scrolling; otherwise
+              // the router can restore initial scroll to 0 during the hover/press.
+              await motionPage.locator(paid?'[data-public-aria-ready=true]':'[data-hydrated=true]').first().waitFor({state:'attached'});
               const motionCta=motionPage.locator(selector).first();
               await motionCta.waitFor({state:'visible'});
               await motionPage.evaluate(()=>document.fonts.ready);
