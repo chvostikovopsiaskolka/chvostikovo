@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "a3902d3d05dc3734bb08a604bef87889a009f243",
-  "fingerprint": "f1ce157cdc5cc2fcf15b3dc4232cf0c8a6435cef88f775626f5373b91004fe2e",
+  "fingerprint": "1ed5d42c0467e3dab54ff2c36f517fd05bc3ac328ede0417c46a63b6721c2548",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bella-only v591: current-day grade and persisted reservation order, same liquid profile frame/Jan savings, source-verified vet time/phone, existing proof/dial/return paths, keyboard edge, optional hard-off clinic hours UI. No production DB/Edge/notification writes, user account and other pilot flags unchanged. Actual targeted source browser checks passed; shared runtime retains all mandatory CI, physical iOS keyboard not claimed.",
+  "scopeEvidence": "Bella-only v591 updated: calendar and persisted reservations priority, <=7 urgent vaccine, one notice rail, conditional care sections, same liquid profile with localized separate Jan savings artwork, verified daily vet hours in overview/passport and full weekly picker, slightly wider chip digits with adjacent copy, existing proof/dial/return paths, keyboard edge and circular incoming Aria only, optional hard-off clinic hours UI. No production DB/Edge/notification writes, user account and other pilot flags unchanged. Actual targeted source browser checks completed; shared runtime retains all mandatory CI, physical iOS not claimed.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -13,11 +13,11 @@
     "applied": [
       {
         "reference": "CHV-MESSAGES / APP-01 / exact deployed v590",
-        "decision": "Use existing viewport controller and real composer geometry; preserve native chat send and ordinary user."
+        "decision": "Use existing viewport controller, incoming authorized Aria asset and real composer geometry; preserve native send and ordinary user."
       },
       {
         "reference": "APP-01 / QA-SCOPE-01 / CHV-PWA / existing veterinary contact and pilot",
-        "decision": "Rebase known hard-off candidate onto exact v590, same scope, source-verified timetable, no new server write; retain mandatory full CI and actual fixture coverage."
+        "decision": "Rebase known hard-off candidate onto exact v590, same scope, source-verified timetable, no new server write; retain mandatory full CI and actual fixture coverage. Update stale selectors for named native action and relocated detail only, keep actual map and authorization regressions."
       }
     ]
   },
@@ -150,20 +150,20 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "ecdc25e5fbf79096e70f723d43ec00809fc2082763b490280d7d5dde5977a850",
+      "digest": "d21367048bdd670d75e7b602b9441b40da5c6b16b48509a7b418f59156c9be26",
       "status": "updated",
-      "approvedContract": "Marek-approved Bella-only overview and chat UX, verified veterinarian schedule and disabled suggestion flow; no new notification writes.",
+      "approvedContract": "Marek-approved Bella-only overview/chat UX, explicit daily and weekly vet hours, disabled suggestion flow; no new notification writes.",
       "securityPreserved": true,
-      "evidence": "8/8 focused Chromium/WebKit 320/390 light/dark passed; full mandatory CI retained.",
+      "evidence": "Both 8/8 focused Chromium/WebKit 320/390 light/dark product candidates passed; full mandatory integrated CI retained.",
       "assertions": [
         {
-          "scenario": "Composer at visual keyboard edge and bubble geometry",
-          "before": "Card gap was asserted instead of actual input; different heights empty/typed; tail shape on normal messages.",
-          "after": "Actual keyboard input edge <1px, single line 44px, multiline and viewport offsets plus normal bubble shape and ordinary account isolation."
+          "scenario": "Composer at visual keyboard edge and incoming-only Aria portrait",
+          "before": "Card gap instead of actual input; different heights empty/typed; tail shape on normal messages and no portrait.",
+          "after": "Actual keyboard input edge <1px, single line 44px, multiline and viewport offsets plus normal bubble shape, 32px round Aria incoming only and ordinary account isolation."
         }
       ],
       "retained": [
-        "Existing native chat, unchanged data and ordinary account geometry, Aria greeting and other notice tails retained."
+        "Existing native chat, unchanged data and ordinary account geometry, separate Aria notices untouched, header stays unchanged."
       ],
       "isolation": {
         "strategy": "fresh-context",
@@ -376,16 +376,16 @@
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "bbbd509040cd2c0838d400b75b04a7c2aa01826885e06bf4ac4a90d2d3385842",
+      "digest": "7e2ba4c4d1de74115ab04f7acf2fe4485e472424cd508536e334abbefd68c34b",
       "status": "updated",
-      "approvedContract": "Marek-approved Bella-only overview and chat UX, verified veterinarian schedule and disabled suggestion flow; no new notification writes.",
+      "approvedContract": "Marek-approved Bella-only overview/chat UX, explicit daily and weekly vet hours, disabled suggestion flow; no new notification writes.",
       "securityPreserved": true,
-      "evidence": "Final integrated Chromium390/WebKit320 actual source both PASS; WebKit click failure reproduced and fixed by not replacing anchor text/href on pointerdown if unchanged; real returning prompt asserted.",
+      "evidence": "Latest actual full integrated overview Chromium390 and WebKit320 PASS including exact compact 320 photo/card79.03, image error fallback, timing boundaries and call return.",
       "assertions": [
         {
-          "scenario": "Overview card, verification of timetable and selected vaccine action",
+          "scenario": "Overview card, reservation/calendar priority, verified hours and selected vaccine action",
           "before": "No-pass white frame, grade/vet always above calendar, prior holiday labels and pre-change savings string, direct proof editor.",
-          "after": "Same width/paint as active pass, name in photo; Jan-only graphic offer, actual current-day grade after 17:00 only, verified UVLF emergency phone and label, explicit vaccine call/update choice before existing editor and one return prompt."
+          "after": "Same width/paint as active pass, name in photo; Jan-only authentic separate localized art with separate 44px CTA and image failure text; current-day grade after 17 only in eligible reserved layout, read notice below calendar, urgent vaccine threshold <=7, verified UVLF emergency phone and label, explicit vaccine call/update choice before existing editor and one return prompt."
         }
       ],
       "retained": [
@@ -410,9 +410,25 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "04a0c5aafa69d5f64e447ab9c49daff6074b7b2685cd6a95073486ea24e1ac31",
-      "status": "current",
-      "evidence": "Existing exact test assertion retained verbatim from live v590."
+      "digest": "4b34347e783040bcb9336995f0f15e0299cd263483ffd9b6a0e59131cac530c6",
+      "status": "updated",
+      "approvedContract": "Marek-approved Bella-only overview/chat UX, explicit daily and weekly vet hours, disabled suggestion flow; no new notification writes.",
+      "securityPreserved": true,
+      "evidence": "Old CI failed only ambiguous locator, local test advanced through map after isolated MIME correction; final current source integrated checks and mandatory CI retained.",
+      "assertions": [
+        {
+          "scenario": "Selected veterinarian primary action, lazy map and relocated weekly schedule",
+          "before": "Single generic button locator collided after new hidden optional suggestion; fixture served mjs policy as HTML; test expected full weekly rows in passport.",
+          "after": "Explicit vet-primary still must own keyboard focus, disabled sibling hidden; scoped fixture serves exact module JS; optional hours policy failure does not hide actual lazy mini map; scroll actual map before loaded/pin assertion, verify full four rows in selected clinic and compact today/no rows in passport."
+        }
+      ],
+      "retained": [
+        "Original verified proofs, owner/staff access and data isolation, actual map loaded/pin and no fake/manual clinic point; no external data."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing isolated synthetic source browser and local route fixtures. No actual dial, real customer data or external writes."
+      }
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
@@ -602,24 +618,24 @@
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "707186bcad8d5ef681797da29db854b2aaa45c1ab7f5578c2ff7a132c2546b90",
+      "digest": "c11c0831e4fa740a8987dccb6605f22e16f16518d7f19c1459efc40c413da08b",
       "status": "updated",
-      "approvedContract": "Keep native selected vet primary action distinct from new optional suggestion sibling.",
+      "approvedContract": "Marek-approved Bella-only overview/chat UX, explicit daily and weekly vet hours, disabled suggestion flow; no new notification writes.",
       "securityPreserved": true,
-      "evidence": "Named approved semantic delta with retained regression evidence, actual fixture or deterministic policy checks.",
+      "evidence": "Both Chromium/WebKit 320/390 complete actual fixture 4/4 PASS; source current daily label/weekly picker checked; no real contact calls.",
       "assertions": [
         {
-          "scenario": "Existing manual veterinary edit",
-          "before": "Selector matched any button within the native selected clinic card.",
-          "after": "Selector targets the existing native .vet-primary action; all manual vet entry, telephone prefix, and close assertions retained."
+          "scenario": "Daily passport status and full weekly clinic details",
+          "before": "Existing manual action selector included optional new sibling; passport always had full weekly rows and daytime emergency hours were incorrectly labelled reception.",
+          "after": "Existing primary action explicit, compact today in passport, whole weekly plus verified emergency intervals when clinic opened/selected; corrected daytime reception label, unknown hours not invented."
         }
       ],
       "retained": [
-        "Original veterinary appointment, contact editing and selection gates remain intact."
+        "Original native vet editing, correct contacts, call phone, appointment/access/retry/cancel and map scope/geometry/close assertions retained."
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Existing synthetic fixture and all scope checks unchanged; no product mutation."
+        "strategy": "fresh-context",
+        "evidence": "Existing isolated synthetic source browser and local route fixtures. No actual dial, real customer data or external writes."
       }
     },
     {
@@ -636,38 +652,38 @@
     },
     {
       "path": "tests/customer-vet-hours-suggestion-browser.cjs",
-      "digest": "e7767a4ee4626843fed08e2cfc504e6cc7d03ddd4fca5302edeb94a1b388d83a",
+      "digest": "c3b5ed2106693ae1c1b31639b1f1260f776c609cc938f06d93bc34d5a72d500c",
       "status": "updated",
-      "approvedContract": "Actual gated owner suggestion flow with seven-day native inputs, no direct publication, exact server-backed receipts.",
+      "approvedContract": "Marek-approved Bella-only overview/chat UX, explicit daily and weekly vet hours, disabled suggestion flow; no new notification writes.",
       "securityPreserved": true,
-      "evidence": "Named approved semantic delta with retained regression evidence, actual fixture or deterministic policy checks.",
+      "evidence": "Actual Chromium390 and WebKit320 both PASS isolated hard-off/pending retry/withdraw and picker scope.",
       "assertions": [
         {
-          "scenario": "Real WebKit320 and Chromium390 owner opening-hours flow",
-          "before": "No suggestion flow or callable CTA.",
-          "after": "Hard-off hides CTA and emits no RPC. True scope shows CURA and unassigned catalogued clinics; verified hours excluded. All unknown/official link validation, four native time inputs at 44px, spinner while pending without false success, 503 draft retention and same operation ID retry, pending receipt, reopen/withdraw and ordinary account cleanup."
+          "scenario": "Hard-off owner suggestion with full verified weekly detail",
+          "before": "No suggestion flow or callable CTA; selected clinic did not show verified weekly rows.",
+          "after": "Hard-off hides CTA and emits no RPC; true scope synthetic unknown selected clinic shows safe suggestion with 44px controls and pending/withdraw. Verified UVLF weekly rows remain visible but no suggestion CTA."
         }
       ],
       "retained": [
-        "Existing selected vet and native picker action, no fake publication, no external traffic or actual customer data."
+        "Existing selected vet/native picker primary action, no fake publication, no external traffic or actual customer data."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Actual source in isolated browser with synthetic account, service worker blocked, all network routes local and independent per lane."
+        "evidence": "Existing isolated synthetic source browser and local route fixtures. No actual dial, real customer data or external writes."
       }
     },
     {
       "path": "tests/customer-vet-overview-call-v1.mjs",
       "digest": "f7f9f17e8bb58978b12a6a8415dcf668bb2ab43db4404bccd73651cc95ad3e82",
       "status": "updated",
-      "approvedContract": "Marek-approved Bella-only overview and chat UX, verified veterinarian schedule and disabled suggestion flow; no new notification writes.",
+      "approvedContract": "Marek-approved Bella-only overview/chat UX, explicit daily and weekly vet hours, disabled suggestion flow; no new notification writes.",
       "securityPreserved": true,
-      "evidence": "30/30 exact local deterministic policy checks PASS, existing source provenance retained.",
+      "evidence": "30/30 exact local deterministic policy checks PASS, existing source provenance retained; daily text shared in both views.",
       "assertions": [
         {
           "scenario": "Verified local timetable/holiday emergency contact",
           "before": "Existing test assumed ordinary Friday opening on 25 Dec and weekend daytime UVLF reception.",
-          "after": "30 directed policy cases incl explicit holiday/weekday UVLF contact/phone, split intervals, unknown holiday schedules and mismatched clinics."
+          "after": "30 directed policy cases incl explicit holiday/weekday UVLF contact/phone, split intervals, unknown holiday schedules and mismatched clinics; shared daily status text."
         }
       ],
       "retained": [
