@@ -1657,6 +1657,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.waitForFunction(()=>document.documentElement.lang==='sk');
  assert.equal(await slovakChoice.getAttribute('aria-pressed'),'true');
  await menu.locator('[data-dock-action=appSettings]').click();
+ assert.equal(await tr('#navBooking').isVisible(),false,'approved menu overlay hides the bottom dock');
+ await menu.locator('.booking-dock-close').click();await menu.waitFor({state:'hidden',timeout:4500});
+ assert(await tr('#bookingDockSettingsV485').evaluate(el=>document.activeElement===el),'menu close restores its trigger before navigating');
  await tr('#navBooking').click();
  await page.evaluate(()=>{
    state.data.messages=[{id:907,sender_role:'staff',body:'Syntetická správa',created_at:new Date().toISOString()}];
