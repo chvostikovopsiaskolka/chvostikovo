@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "188cb7cbc06b489bd4ce9ee37bc4c16e1d6a9669",
-  "fingerprint": "75fcca5d4a8dcdcbc16a3caa588ff8d0130988b678ffc3f82a4fb19f9aa74cac",
+  "fingerprint": "483ff3b83f98bcc8e9c4c8df5360ce1e8d5c8091b6e3686f5c338f3d24c91207",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic.",
+  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic. Final speech positions raised, outlined tail adapted with continuous SVG path. Allowed informational notices dismiss via existing X; only recognized canonical cancellation with valid date is localized, no added side effects. Preserve standard acknowledgement and booking/appointment actions.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -26,6 +26,10 @@
       {
         "reference": "Existing calendar gesture hint bubble and published website Aria connector",
         "decision": "Apply the approved matching curved bottom-left corner to the actual calendar hint, preserving plum surface and independently tested swipe behavior."
+      },
+      {
+        "reference": "CHV-PWA native pilot notices and current app.js notification allowlist",
+        "decision": "Use already-scoped allowlist booking_cancelled_by_staff, booking_rejected, day_closed, pass_expiry; hide redundant CTA only for informational items. Preserve X callback and grouped acknowledgement; rephrase canonical cancellation using validated original date only, preserve unrecognized notes and pass/appointment actions."
       }
     ]
   },
@@ -158,11 +162,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "8bbe4e0022fb499ba16b5cebbb1da4999350694efb7634975eccf2750320689f",
+      "digest": "336cc63c5cfd495bb573698769c8ebe0b532b401065e58a1cdd0688af2dc7e3c",
       "status": "updated",
       "approvedContract": "Marek explicitly requested Bellin pilot chrome, gradebook, no duplicate expiry, vaccination bottom sheet, and tray safe-area/gesture fixes on 25.12.2026.",
       "securityPreserved": true,
-      "evidence": "Approved real expiry duplicate removed while actionable card retained; native vaccine read/sample editor geometry and actual tray hit testing after iOS rubber gesture added. Prior sample interactions, booking state and writes preserved. Existing Aria connector style and both bubble geometry cases reviewed. Separate in-calendar plum gesture instruction and floating notices have the approved bottom-left tail with connected corner; white outlined notice surface and retained plum calendar color verified.",
+      "evidence": "Approved real expiry duplicate removed while actionable card retained; native vaccine read/sample editor geometry and actual tray hit testing after iOS rubber gesture added. Prior sample interactions, booking state and writes preserved. Existing Aria connector style and both bubble geometry cases reviewed. Separate in-calendar plum gesture instruction and floating notices have the approved bottom-left tail with connected corner; white outlined notice surface and retained plum calendar color verified. Final user-requested raised mouth alignment, continuous SVG outline, localized exact cancellation date and X-only informational acknowledgement validated; original actionable pass/appointment controls untouched.",
       "assertions": [
         {
           "scenario": "Vaccine expiry",
@@ -182,20 +186,26 @@
         {
           "scenario": "Aria bubble connector",
           "before": "Wide triangular connector protrusion.",
-          "after": "Narrow curved bottom-left connected corner with white card surface and matching outline for pass/reservation and urgent notices; text, action and dismissal unchanged."
+          "after": "Raised, narrow curved continuous SVG stroke joins the white outlined card at lower-left corner and aligns with Aria mouth. Original actionable pass and appointment CTA retained."
         },
         {
           "scenario": "Separate calendar plum gesture hint",
           "before": "Calendar swipe instruction uses its own wide CSS triangle despite updated notification connector.",
-          "after": "Narrow corner-connected curved speech path on original plum background, avatar, text, placement and gesture retained."
+          "after": "Raised calendar hint with narrow corner-connected curved speech path on original plum background, avatar, text, placement and actual swipe gesture retained."
+        },
+        {
+          "scenario": "Informational vacation/cancel/reject/day-closed notice controls and date",
+          "before": "Floating informational notices have both Got it and dismiss X, cancellation text uses existing awkward canonical Slovak sentence.",
+          "after": "Only existing X acknowledges allowed informational cancel/reject/day-closed, preserving exact same acknowledgement ID group. Canonical dated cancellation localized in SK/EN using the validated original date only, staff-specific or unrecognized bodies unchanged; actionable pass/appointment controls retained."
         }
       ],
       "retained": [
-        "Native reservation eligibility/selection, authorized scopes, capacity/deadlines, taxi and requests; proof trial never writes; account changes and logout dispose private data; existing focus, map and one-layer back preservation."
+        "Native reservation eligibility/selection, authorized scopes, capacity/deadlines, taxi and requests; proof trial never writes; account changes and logout dispose private data; existing focus, map and one-layer back preservation.",
+        "No new acknowledgement endpoint, exact current owner/id and rejected-group guards, original X callback, booking selection only on pass CTA and distinct appointment prompt unchanged."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Existing synthetic pilot and ordinary account contexts. Rubber gesture released before assertions and selection remains native, vaccine dialogs closed; no production writes."
+        "evidence": "Existing synthetic pilot and ordinary account contexts. Rubber gesture released before assertions and selection remains native, vaccine dialogs closed; no production writes. Synthetic standard cancellation body and locale restored after display-only assertions; exact existing acknowledgement via X, no live write."
       }
     },
     {
