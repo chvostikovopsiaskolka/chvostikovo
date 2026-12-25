@@ -1309,7 +1309,7 @@
     page.querySelectorAll('[data-passport-vaccine]').forEach(button=>button.stopPreload?.());
     disposeProofDialog(byId('passportVaccineDialogV503'));
     page.querySelector('#passportVet')?.disposeVetPreview?.();
-    byId('bellaVetDialog')?.close();
+    byId('bellaVetHoursSuggestionV1')?.close();byId('bellaVetDialog')?.close();
     page.remove();
     if(dockRootV500.dataset.dockScreen==='passport')delete dockRootV500.dataset.dockScreen;
     byId('bookingDockDogV485')?.removeAttribute('aria-current');
@@ -1847,6 +1847,12 @@
       const emergencyCall=document.createElement('a');emergencyCall.className='vet-emergency-call';emergencyCall.hidden=true;callActions.append(emergencyCall,callContact);
       const clearEmergency=()=>{delete callActions.dataset.separateEmergency;emergencyCall.hidden=true;emergencyCall.removeAttribute('href');emergencyCall.replaceChildren();if(contact)passportPhoneRead(callContact,contact.phone,'');};
       const callLabel=(link,text,detail)=>{const label=document.createElement('span');label.textContent=text;link.replaceChildren(label);if(detail){const time=document.createElement('small');time.textContent=detail;link.append(time);}};
+      let closeHoursSuggestion=null,openingHoursSuggestion=false;
+      const canSuggestHours=clinic=>state.data?.passport_vet_hours_suggestion_pilot===true&&!!clinic&&!clinic.hours&&typeof clinic.clinic_id==='string';
+      const openHoursSuggestion=async(clinic,opener,scopeCurrent=current,onClose)=>{
+        if(!canSuggestHours(clinic)||!scopeCurrent()||openingHoursSuggestion||byId('bellaVetHoursSuggestionV1'))return null;openingHoursSuggestion=true;opener.disabled=true;
+        try{const {openVetHoursSuggestion}=await import('./bella-vet-hours-suggestion-v1.mjs?v='+APP_BUILD);if(!canSuggestHours(clinic)||!scopeCurrent()||byId('bellaVetHoursSuggestionV1'))return null;return openVetHoursSuggestion({clinic,tr,dogId:dog.id,request:api,current:()=>scopeCurrent()&&state.data?.passport_vet_hours_suggestion_pilot===true,opener,onClose});}finally{openingHoursSuggestion=false;opener.disabled=false;}
+      };
       const renderHours=clinic=>{
         clearEmergency();hours.replaceChildren();hours.hidden=!contact;if(!contact)return;
         const heading=document.createElement('strong');heading.textContent=tr('Ordinačné hodiny','Opening hours');hours.append(heading);
@@ -1870,7 +1876,10 @@
             if(reception){callActions.dataset.separateEmergency='';callLabel(reception,tr('Denná recepcia','Daytime reception'),overnight?emergency.daytimeHours:null);}
           }
         }
-        const note=document.createElement('small');note.textContent=info?tr('Overené '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'):tr('Nepodarilo sa nám zistiť ordinačné hodiny z webu ambulancie. Ak ju navštevujete, môžete nám ich doplniť.','We could not verify opening hours on the clinic website. If you visit this clinic, you can help us complete them.');hours.append(note);
+        const note=document.createElement('small');note.textContent=info?tr('Overené '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'):tr('Ordinačné hodiny nie sú overené. Overte ich telefonicky.','Opening hours are not verified. Confirm by phone.');hours.append(note);
+        if(canSuggestHours(clinic)){
+          const suggest=document.createElement('button');suggest.type='button';suggest.className='vet-hours-suggest-v1';suggest.dataset.vetHoursSuggestion='';suggest.textContent=tr('Doplniť ordinačné hodiny','Suggest opening hours');suggest.onclick=async()=>{if(closeHoursSuggestion||!current())return;try{const opened=await openHoursSuggestion(clinic,suggest,current,()=>{closeHoursSuggestion=null;});if(opened)closeHoursSuggestion=opened;}catch{if(current())status.textContent=tr('Návrh sa nepodarilo otvoriť. Skúste znova.','Could not open the suggestion. Try again.');}};hours.append(suggest);
+        }
       };
       let miniController,miniMap,miniObserver,warmController,miniVersion=0,miniClosed=false;
       const stopMini=()=>{
@@ -1881,7 +1890,7 @@
       let appointment;
       const visibility=()=>{if(document.hidden)stopMini();else if(current()&&!miniClosed&&!byId('bellaVetDialog')?.open)void prepareMini();};
       document.addEventListener('visibilitychange',visibility);
-      section.disposeVetPreview=()=>{miniClosed=true;document.removeEventListener('visibilitychange',visibility);stopMini();appointment?.dispose();};
+      section.disposeVetPreview=()=>{miniClosed=true;closeHoursSuggestion?.();closeHoursSuggestion=null;document.removeEventListener('visibilitychange',visibility);stopMini();appointment?.dispose();};
       const prepareAppointment=async()=>{
         if(state.data?.passport_vet_appointment_pilot!==true||!contact||!current()||miniClosed)return;
         if(appointment){appointment.setContact(contact);return;}
@@ -1955,7 +1964,7 @@
         try{
           const {openVet}=await import('./bella-vet-picker-v1.js');
           if(!current())return;
-          openVet({contact,tr,passportPhoneControl,current,opener,onClose:()=>void prepareMini(),save:async({name,address,phone})=>{
+          openVet({contact,tr,passportPhoneControl,current,opener,canSuggestHours,onSuggestHours:openHoursSuggestion,onClose:()=>void prepareMini(),save:async({name,address,phone})=>{
             if(!current())return;
             const result=await api({action:'save_passport_vet',dog_id:dog.id,name,address,phone});
             if(!current())return;

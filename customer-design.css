@@ -7698,3 +7698,42 @@ html.customer-design[data-bellin-launch-chrome]:has(#appView:not(.hidden))::afte
 html[data-bella-redesign] #gradebookTab .gradebook-view-v1{padding-top:max(0px,calc(max(16px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-top))))}
 html[data-bella-redesign] #gradebookTab .gradebook-view-v1 h1{display:grid;align-content:center;min-height:44px;margin-inline:4px;font-family:"Bella Jakarta",system-ui,sans-serif;font-weight:800}
 html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile[data-bellin-profile-layout=pass][data-passport-overview] #bellaOverviewPortrait #bookingDogName{box-sizing:border-box;width:100%!important;max-width:100%!important;text-align:center!important}
+
+/* Private vet-hours suggestion flow: scoped native sheet, no global field or dock override. */
+html[data-bella-redesign] .vet-hours-suggest-v1{display:inline-flex!important;align-items:center;justify-content:center;min-height:44px;background:transparent!important;border:0!important;box-shadow:none!important;padding:4px 0;color:var(--chv-brand-action,#b82e7f);font:inherit;font-weight:800;font-size:13px;text-decoration:none;cursor:pointer}
+html[data-bella-redesign] .vet-hours-suggest-v1[hidden]{display:none!important}
+#bellaVetHoursSuggestionV1{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,420px);max-width:100%;max-height:min(94dvh,820px);padding:0;border:1px solid var(--chv-edge,#ead9e0);border-radius:24px 24px 0 0;background:var(--chv-card,#fff);color:var(--chv-text,#332631);box-shadow:0 -6px 25px #42233928;overflow:hidden;box-sizing:border-box}
+#bellaVetHoursSuggestionV1[open]{display:flex;flex-direction:column}
+#bellaVetHoursSuggestionV1::backdrop{background:#27162680}
+#bellaVetHoursSuggestionV1>header{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:4px;padding:12px 12px 8px 18px;border-bottom:1px solid var(--chv-edge,#ead9e0)}
+#bellaVetHoursSuggestionV1 h2{margin:0;font:inherit;font-size:19px;font-weight:800;line-height:1.2;color:inherit;min-width:0}
+#bellaVetHoursSuggestionV1 .vet-hours-close-v1{border:0!important;background:transparent!important;color:inherit;box-shadow:none!important;font-size:26px;line-height:1;min-width:44px;min-height:44px;cursor:pointer}
+#bellaVetHoursSuggestionV1 .vet-hours-body-v1{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#bellaVetHoursSuggestionV1 p{margin:0 0 8px;line-height:1.35;font-size:13px}
+#bellaVetHoursSuggestionV1 .vet-hours-clinic-v1{font-size:15px;font-weight:800;margin-bottom:3px}#bellaVetHoursSuggestionV1 .vet-hours-address-v1,#bellaVetHoursSuggestionV1 .vet-hours-help-v1{color:var(--chv-muted,#705b6f)}
+#bellaVetHoursSuggestionV1 .vet-hours-status-v1:empty{display:none}#bellaVetHoursSuggestionV1 .vet-hours-status-v1[data-error]{color:#a9354c;font-weight:700;overflow-wrap:anywhere}
+#bellaVetHoursSuggestionV1 .vet-hours-receipt-v1{background:color-mix(in srgb,var(--chv-brand-action,#b82e7f) 9%,transparent);padding:14px;border:1px solid var(--chv-edge,#ead9e0);border-radius:14px;font-weight:700}
+#bellaVetHoursSuggestionV1 form{display:grid;gap:8px;min-width:0}
+#bellaVetHoursSuggestionV1 .vet-hours-days-v1{display:grid;gap:5px;margin:6px 0 10px}
+#bellaVetHoursSuggestionV1 .vet-hours-day-v1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;min-width:0;margin:0;padding:8px;border:1px solid var(--chv-edge,#ead9e0);border-radius:13px;background:transparent}
+#bellaVetHoursSuggestionV1 .vet-hours-day-v1 legend{float:left;grid-column:1;min-width:0;max-width:100%;padding:0;font-size:13px;font-weight:760;color:inherit;align-self:center;line-height:1.25}
+#bellaVetHoursSuggestionV1 .vet-hours-day-v1>select{grid-column:2;min-width:0;width:100%;margin:0}
+#bellaVetHoursSuggestionV1 .vet-hours-ranges-v1{grid-column:1/-1;min-width:0;display:grid;gap:6px;margin-top:8px}
+#bellaVetHoursSuggestionV1 [hidden]{display:none!important}
+#bellaVetHoursSuggestionV1 .vet-hours-range-v1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:5px;align-items:center;min-width:0}
+#bellaVetHoursSuggestionV1 .vet-hours-range-v1 input[type=time]{width:100%;min-width:0;max-width:100%;padding:5px;font-size:14px;text-align:center;appearance:none;-webkit-appearance:none}
+#bellaVetHoursSuggestionV1 .vet-hours-range-v1 input[type=time]::-webkit-date-and-time-value{text-align:center;margin:0;min-width:0}
+#bellaVetHoursSuggestionV1 .vet-hours-remove-v1,#bellaVetHoursSuggestionV1 .vet-hours-add-v1{min-height:44px;min-width:44px;background:transparent;border:0;box-shadow:none;color:var(--chv-brand-action,#b82e7f);font:inherit;font-weight:800;cursor:pointer}
+#bellaVetHoursSuggestionV1 .vet-hours-remove-v1{font-size:22px}#bellaVetHoursSuggestionV1 .vet-hours-add-v1{justify-self:start;font-size:12px;padding:0 4px}#bellaVetHoursSuggestionV1 button:disabled{opacity:.55;cursor:default}
+#bellaVetHoursSuggestionV1 .vet-hours-midnight-v1{grid-column:1/-1;display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:5px;min-height:44px;margin:0}
+#bellaVetHoursSuggestionV1 .vet-hours-midnight-v1 input[type=checkbox]{width:20px;height:20px;justify-self:center;accent-color:var(--chv-brand-action,#b82e7f);min-height:0;min-width:0;margin:0}
+#bellaVetHoursSuggestionV1 label{display:block;color:inherit;font:inherit;font-weight:650;font-size:13px;line-height:1.25}
+#bellaVetHoursSuggestionV1 :is(input:not([type=checkbox]),select,textarea){min-height:44px;width:100%;min-width:0;max-width:100%;box-sizing:border-box;margin:0;border:1px solid var(--chv-edge,#ead9e0);border-radius:10px;padding:7px 8px;color:inherit;background:var(--chv-card,#fff);font:inherit;font-size:14px;outline-offset:1px}
+#bellaVetHoursSuggestionV1 textarea{min-height:70px;resize:vertical}
+#bellaVetHoursSuggestionV1 :is(button,input,select,textarea):focus-visible{outline:2px solid var(--chv-focus,#945a82);outline-offset:1px}
+#bellaVetHoursSuggestionV1 .vet-hours-primary-v1,#bellaVetHoursSuggestionV1 .vet-hours-secondary-v1{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;border-radius:20px;font:inherit;font-size:14px;font-weight:800;line-height:1.2;text-align:center;box-sizing:border-box;padding:8px 14px;margin-top:7px;cursor:pointer}
+#bellaVetHoursSuggestionV1 .vet-hours-primary-v1{background:var(--chv-brand-action,#b82e7f);color:var(--chv-brand-action-text,#fff);border:0;box-shadow:none}
+#bellaVetHoursSuggestionV1 .vet-hours-secondary-v1{background:transparent;color:inherit;border:1px solid var(--chv-edge,#ead9e0);box-shadow:none}
+#bellaVetHoursSuggestionV1 .vet-hours-spinner-v1{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:vet-hours-spin-v1 .7s linear infinite}
+@keyframes vet-hours-spin-v1{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){#bellaVetHoursSuggestionV1 .vet-hours-spinner-v1{animation:none}}
+@media(min-width:720px){#bellaVetHoursSuggestionV1{inset:0;margin:auto;max-height:min(88dvh,820px);border-radius:24px}}
