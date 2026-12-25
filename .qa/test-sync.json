@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "b4a4179766815c71e6db7733ba9bdfd40ea3f026",
-  "fingerprint": "3e3b0ee5ae5eb8d8d3393301628f5890aae421f0de16e46b8a0775d78ec0c0e3",
+  "fingerprint": "e4b74130b7c3ef2150f97e60dbf7144d1702fb2da7ab18e699d5155d3a10a2d1",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved Bella-only overview, verified call target, and critical Aria modal. Existing reservation quote/mutation, account gates, analytics hard-off/consent, and map data preserved. New interest uses existing read-only eligibility and explicit request only when eligible; first-time fallback contact, no false sale. January savings shown only effective date. Verified public phone target re-evaluates synchronously on focus, pointerdown and click; no network or live availability claim. New actual unit/browser fixtures in required inventory; shared functional app.js/runtime/CSS/workflow changes require full original CI. PR #906 CI (new 60/61 lanes) identified aggregate expected 1–59; production assertions unchanged. Full browser aggregation now requires exact 1–61, no omissions or duplicates. Pinned TypeScript 5.8.3 guard suites 22/22 and 57/57 passed, plus exact unit/lane inclusion proof.",
+  "scopeEvidence": "Approved Bella-only overview, verified call target, and critical Aria modal. Existing reservation quote/mutation, account gates, analytics hard-off/consent, and map data preserved. New interest uses existing read-only eligibility and explicit request only when eligible; first-time fallback contact, no false sale. January savings shown only effective date. Verified public phone target re-evaluates synchronously on focus, pointerdown and click; no network or live availability claim. New actual unit/browser fixtures in required inventory; shared functional app.js/runtime/CSS/workflow changes require full original CI. PR #906 CI (new 60/61 lanes) identified aggregate expected 1–59; production assertions unchanged. Full browser aggregation now requires exact 1–61, no omissions or duplicates. Pinned TypeScript 5.8.3 guard suites 22/22 and 57/57 passed, plus exact unit/lane inclusion proof. #906 CI follow-up: test-only early pending-response hold aligns fixture with v589 existing Overview authorized prefetch, no product changes. Actual request dedup, pending skeleton, release, read and error/retry/account isolation assertions retained.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -243,9 +243,25 @@
     },
     {
       "path": "tests/customer-gradebook-browser-candidate.cjs",
-      "digest": "49e57e12f3dd7bac122fff567ba027d78d8a09e38f1778d333434b86fb07f2ff",
-      "status": "current",
-      "evidence": "Unchanged exact test assertion content from v588 baseline; retained in full required inventory."
+      "digest": "93097d37fedd2bed9c696fd0f44684e203c99f564f22d4ca5811485d784be2fb",
+      "status": "updated",
+      "evidence": "CI 51790811981 both lanes failed old skeleton wait after v589 Overview now starts the existing gradebook warm read during renderAll. Exact local source reproduction; install the synthetic pending response before pilot renderAll rather than after Passport/theme navigation. No product changes. Both full original browser fixture paths 320/390 preserve actual one warm request, pending skeleton, subsequent release/read, failure retry, snapshot/dog/account invalidation and locale/menu.",
+      "securityPreserved": true,
+      "approvedContract": "Overview and full gradebook share the existing authorized, deduplicated warm read; real skeleton appears only while that same read is genuinely pending.",
+      "assertions": [
+        {
+          "scenario": "Authorized warm request and genuine skeleton",
+          "before": "Fixture installed promise after pilot renderAll; new Overview had already filled cache, so the real pending skeleton could not be visible.",
+          "after": "Hold synthetic request before renderAll; still trigger duplicate warm requests intentionally, assert exact one fetch/no mark-read, show real pending skeleton on opening, release and assert full content. Existing error/retry and isolation remain."
+        }
+      ],
+      "retained": [
+        "All original theme/status, gate, badge, active tab, read receipt, note, failure/retry, stale warm/snapshot/dog/account and locale assertions unchanged."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing per-viewport synthetic browser contexts; install held response before enabling pilot and renderAll, release only after actual loading UI appears."
+      }
     },
     {
       "path": "tests/customer-gradebook-catalog-correction-db-candidate.mjs",
