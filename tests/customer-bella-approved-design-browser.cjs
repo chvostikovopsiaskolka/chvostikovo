@@ -513,6 +513,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#notificationList .care-notice').count(),0,'Bellin pilot replaces the old in-app pass expiry');
  assert.equal(await tr('#notificationPopup').isVisible(),false);
  await visible('#bellaAriaDock [data-reason=pass]');
+ const assertAriaTail=async()=>{
+   const tail=await tr('#bellaAriaDock .bella-aria-bubble').evaluate(el=>{
+     const style=getComputedStyle(el,'::after');return {clip:style.clipPath,transform:style.transform,width:style.width,height:style.height,left:style.left,bottom:style.bottom,fill:style.backgroundColor,bubble:getComputedStyle(el).backgroundColor,events:style.pointerEvents};
+   });
+   assert(tail.clip.includes('C 11 1 11 5 7 8')&&tail.transform==='none'&&tail.width==='16px'&&tail.height==='12px'&&tail.left==='-11px'&&tail.bottom==='12px'&&tail.fill===tail.bubble&&tail.events==='none',JSON.stringify(tail));
+ };
+ await assertAriaTail();
  assert.match(await tr('#bellaAriaDock p').innerText(),/Permanentku využite do 23\.12/);
  assert.equal(await tr('#bellaAriaDock').getByRole('button',{name:'Vybrať termín',exact:true}).isEnabled(),true);
  if(dogs===1){
@@ -601,6 +608,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    ];renderNotifications();
  });
  await visible('#bellaAriaDock [data-reason=reservation]');
+ await assertAriaTail();
  assert.match(await aria.locator('p').innerText(),/28.12.2026.*29.12.2026.*30.12.2026.*neboli schválené/);
  assert.equal(await tr('#notificationPopup').isVisible(),false);
  await aria.getByRole('button',{name:'Rozumiem',exact:true}).click();

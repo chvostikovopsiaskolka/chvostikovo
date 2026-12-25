@@ -3710,7 +3710,8 @@ html[data-bella-redesign] #bellaAriaDock{
  border-radius:16px;background:var(--chv-raised,var(--bella-card));border:1px solid var(--chv-edge,var(--bella-line));padding:10px 43px 10px 13px;
  box-shadow:var(--bella-shadow);font:750 13px/1.35 "Bella Jakarta",system-ui,sans-serif;pointer-events:auto;
 }
-#bellaAriaDock .bella-aria-bubble::after{content:"";position:absolute;bottom:12px;left:-6px;width:10px;height:10px;transform:rotate(45deg);background:inherit;border-left:inherit;border-bottom:inherit}
+/* Same curved, tapered Aria tail as the public website (refined speech bubbles). */
+#bellaAriaDock .bella-aria-bubble::after{content:"";position:absolute;bottom:12px;left:-11px;width:16px;height:12px;background:inherit;clip-path:path("M 16 0 C 11 1 11 5 7 8 C 5 9.5 2.5 10.1 0 10.1 C 3.9 11.6 8.5 10.9 12.1 8.9 C 14.5 7.6 15.8 5.2 16 3.5 Z");pointer-events:none}
 #bellaAriaDock p{margin:0;color:inherit;position:relative;z-index:1}
 #bellaAriaDock .bella-aria-close{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:inherit;font:23px/1 system-ui;cursor:pointer}
 #bellaAriaDock .bella-aria-action{min-height:44px;margin-top:4px;padding:5px 10px;border:0;border-radius:9px;background:var(--chv-brand-action);color:var(--chv-brand-action-text);font:inherit;cursor:pointer}
