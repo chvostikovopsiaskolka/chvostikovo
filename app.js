@@ -744,18 +744,16 @@ function bellinAriaNoticeRowsV561(){
   if(window.__customerOnboardingCompleteV75!==true||window.customerBellinBookingPreview?.()!==true
     ||!state.session?.user?.id||typeof window.customerRefreshBellinAria!=='function'
     ||matchMedia('(max-height:420px) and (orientation:landscape)').matches)return [];
-  const allowed=new Set(['booking_cancelled_by_staff','booking_rejected','day_closed','pass_expiry']);
+  const allowed=new Set(['booking_cancelled_by_staff','booking_rejected','day_closed']);
   const rows=(state.data?.notifications||[]).filter(n=>{
     const id=Number(n.id);
     if(!allowed.has(n.notification_type)||n.read_at||!Number.isSafeInteger(id)||id<=0
       ||customerClosedNotificationIdsV59.has(id)||!careNotificationIsCurrent(n)
       ||!(String(n.title||'').trim()||String(n.body||'').trim())
       ||String(n.title||'').length+String(n.body||'').length>240)return false;
-    if(n.notification_type!=='pass_expiry')return true;
-    const pass=(state.data?.passes||[]).find(p=>Number(p.id)===Number(n.entity_id));
-    return !!pass&&passAllowsDogV244(pass,state.selectedDogId);
+    return true;
   });
-  return rows.sort((a,b)=>Number(a.notification_type==='pass_expiry')-Number(b.notification_type==='pass_expiry'));
+  return rows;
 }
 window.customerBellinAriaNoticeRowsV561=()=>bellinAriaNoticeRowsV561().map(n=>({
   id:Number(n.id),type:n.notification_type,title:String(n.title||''),body:String(n.body||'')
@@ -767,7 +765,6 @@ window.customerBellinActAriaNoticeV561=(id,selectDate,group=[id])=>{
   const ids=row.notification_type==='booking_rejected'
     ?[...new Set(rows.filter(n=>n.notification_type===row.notification_type&&group.includes(Number(n.id))).map(n=>Number(n.id)))]:[id];
   void acknowledgeCustomerPopupRowsV454(ids);renderNotifications();
-  if(selectDate===true&&row.notification_type==='pass_expiry')window.openBookingPickerV37?.();
 };
 
 function customerPopupRowsV454(){return (state.data?.notifications||[]).filter(n=>!hideBellinPassExpiryNotice(n)&&!n.read_at&&!customerClosedNotificationIdsV59.has(Number(n.id))&&!['pass_interest_registered','dog_approved','weekly_booking_reminder','weekly_booking_reminder_test','staff_message_customer','announcement_push','vaccination_expiry','vaccination_milestone_push','gradebook_entry'].includes(n.notification_type)&&careNotificationIsCurrent(n)).slice(0,5)}
