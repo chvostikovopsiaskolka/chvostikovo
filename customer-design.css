@@ -7623,3 +7623,7 @@ html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .booking-dock-ca
 html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .bella-menu-social+.booking-dock-footer{margin-top:12px}
 html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu] .booking-dock-close:focus-visible{text-decoration:none!important}
 html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu][data-keyboard-focus=true] .booking-dock-close:focus-visible{outline:2px solid #9b4777!important;outline-offset:-3px}
+
+/* Keep the exact existing gradient stops, with its first colour through the safe inset. */
+html[data-bella-redesign][data-bellin-passport-chrome]:not([data-customer-theme=dark]) #customerPassportPageV500{background:linear-gradient(180deg,var(--bellin-safe-top-paint,#e1c9e6) var(--bellin-passport-safe-top,0px),#eee0ed 23%,#f8eff2 51%,#fcf2eb 72%,#f9dfcb)!important}
+html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu][open] .booking-dock-card{border-end-start-radius:0!important;border-end-end-radius:0!important}
