@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "188cb7cbc06b489bd4ce9ee37bc4c16e1d6a9669",
-  "fingerprint": "b2627e084e550876a8fe0916f9f44500d7e1ba58e880ad8e695bc600dc8e9abc",
+  "fingerprint": "88304eae82fd7b14dca0ef9ff1734be8fbe7966a1009ab865faf9065966f671d",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic. Final speech positions raised, outlined tail adapted with continuous SVG path. Allowed informational notices dismiss via existing X; only recognized canonical cancellation with valid date is localized, no added side effects. Preserve standard acknowledgement and booking/appointment actions. Bella chip and allergies paired row, hidden temperament requires fresh scoped existing GET before existing save, no backend patch; existing account-only extras read memory warm, in-flight scope validated, no persisted chip. Gradebook true outline + 2-line locale label; owner/vet confirmed-contact modal and native country focus retained. Full required original QA. Existing authorized mapped clinic warm reads public local map assets, one bounded header, no hidden map render; spinner/reserved area, real retry and account disposal, compact selected clinic and unchanged native action. Date/time controls real native geometry at 320/390, title focus and visible hint fixed; no reason enum migration. Emergency action and note are existing pilot surface only; no new API or schema. Relevant 320/390 SK/EN actual-browser assertions and official public contact metadata; keep required CI. Test-only CI correction after exact f647e7f: historical single-vaccine fixture expected hidden map and generic one anchor before approved UI changes. Concrete fallback and exact reception/emergency assertions replaced without changing production code or security. Full original required CI retained.",
+  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic. Final speech positions raised, outlined tail adapted with continuous SVG path. Allowed informational notices dismiss via existing X; only recognized canonical cancellation with valid date is localized, no added side effects. Preserve standard acknowledgement and booking/appointment actions. Bella chip and allergies paired row, hidden temperament requires fresh scoped existing GET before existing save, no backend patch; existing account-only extras read memory warm, in-flight scope validated, no persisted chip. Gradebook true outline + 2-line locale label; owner/vet confirmed-contact modal and native country focus retained. Full required original QA. Existing authorized mapped clinic warm reads public local map assets, one bounded header, no hidden map render; spinner/reserved area, real retry and account disposal, compact selected clinic and unchanged native action. Date/time controls real native geometry at 320/390, title focus and visible hint fixed; no reason enum migration. Emergency action and note are existing pilot surface only; no new API or schema. Relevant 320/390 SK/EN actual-browser assertions and official public contact metadata; keep required CI. Test-only CI correction after exact f647e7f: historical single-vaccine fixture expected hidden map and generic one anchor before approved UI changes. Concrete fallback and exact reception/emergency assertions replaced without changing production code or security. Full original required CI retained. Follow-up exact CI defects: async media theme fixture waits for actual painted theme before fixed clock; native emergency pair scoped geometry corrected for dark wrapper inherited padding. Original assertions retained and both themes tested. Full CI remains required.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -401,9 +401,25 @@
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
-      "digest": "0df0ab81940706497b4d2d9fb6519fd2d91ddff94b7aceca5084bd94be36f48a",
-      "status": "current",
-      "evidence": "Exact assertion digest unchanged from verified v584 release review; existing assertions preserved. Full required regression retained."
+      "digest": "2d99f3ff66d52de100912bce6b071cca30d27d8e524d181d84f371e81639924e",
+      "status": "updated",
+      "evidence": "Reproduced exact CI theme race: matchMedia dark and theme service dark while html data-customer-theme remains light before event paint. Wait for actual requested html theme before frozen clock, same synchronization as existing theme assertions. Original exact muted plum/rose expectation unchanged; isolated booking tray scenario passed Chromium/WebKit at 320 dark EN, 320 light SK, 390 light SK, 430 dark SK. No product change.",
+      "approvedContract": "Preserve existing approved reservation tray, dark selected dates and booking business rules; stable synthetic asynchronous theme readiness only.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Requested theme applied before simulated booking interactions",
+          "before": "Theme media preference changed, test clock froze and CSS sometimes still painted light theme.",
+          "after": "Wait for actual html data-customer-theme matching requested theme before freezing; exact legacy selected-date color assertion and all booking interactions remain."
+        }
+      ],
+      "retained": [
+        "All previous month-end, selected date, accessibility, taxi, scroll/swipe, native keyboard, incomplete submit and exact dark palette assertions remain. No app runtime or backend change."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic fixture with local mocked data; only wait on actual DOM theme before clock freeze, no new requests or production state."
+      }
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
@@ -740,10 +756,10 @@
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "245e3e56b01740f6a355e7b431165debee5220396e62714f53529a87b63ec374",
+      "digest": "f426ba2f374be2b26f5c737d1fbb66a5eec01b13ca243ab6683e878227bfa374",
       "status": "updated",
-      "evidence": "Existing appointment fixture checks actual owner confirmed name/phone visible behind editor, cancel no write, failed save keeps committed view/draft, retry success updates once confirmed; native country select occupies exact 44px target and keyboard focus one 2px wrapper ring for owner/vet. Existing actual archived map fixture now serves only public same-origin range, checks authorized mapped-contact warm before visible map, dedup header, honest load/failure/retry, one context, hidden/logout disposal, SK/EN clinic/appointment content; native date/time controls bounded and explicit hints, title no focus rectangle. Also verifies only separately official-verified UVLF/Cassovet emergency tel links and correct contextual hours, SK/EN labels, two symmetric contained >=44px actions on 320/390, compact centered phone and transparent hours table; unverified/manual clinic no emergency action, truthful notes split and plum reminder color. Time subtitles inherit CTA foreground contrast, asserted by computed color.",
-      "approvedContract": "Marek explicitly requested preserving owner confirmed contact behind modal and single country-prefix focus/hit target on owner/vet on 25.12.2026. Marek specifically approved verified independent emergency/Daytime reception pair, compact transparent hours and appointment notes for Bellin pilot only.",
+      "evidence": "Existing appointment fixture checks actual owner confirmed name/phone visible behind editor, cancel no write, failed save keeps committed view/draft, retry success updates once confirmed; native country select occupies exact 44px target and keyboard focus one 2px wrapper ring for owner/vet. Existing actual archived map fixture now serves only public same-origin range, checks authorized mapped-contact warm before visible map, dedup header, honest load/failure/retry, one context, hidden/logout disposal, SK/EN clinic/appointment content; native date/time controls bounded and explicit hints, title no focus rectangle. Also verifies only separately official-verified UVLF/Cassovet emergency tel links and correct contextual hours, SK/EN labels, two symmetric contained >=44px actions on 320/390, compact centered phone and transparent hours table; unverified/manual clinic no emergency action, truthful notes split and plum reminder color. Time subtitles inherit CTA foreground contrast, asserted by computed color. Exact CI geometry failure reproduced on dark WebKit: reception wrapper legacy 5px 8px padding yielded 109×44 anchor in 125×54 equal grid. Scoped reset/stretched wrapper fixes actual rendering; retain original pair assertion and repeat in light/dark at both widths.",
+      "approvedContract": "Marek explicitly requested preserving owner confirmed contact behind modal and single country-prefix focus/hit target on owner/vet on 25.12.2026. Marek specifically approved verified independent emergency/Daytime reception pair, compact transparent hours and appointment notes for Bellin pilot only. Preserve user approved equal adjacent emergency/reception CTAs in light and dark.",
       "securityPreserved": true,
       "assertions": [
         {
@@ -775,12 +791,18 @@
           "scenario": "Clinic compact hours and appointment note",
           "before": "Phone had inherited vertical gap, hours appeared boxed and weekend emergency was in a notice rather than distinct row.",
           "after": "Centered phone follows address within bounded gap, transparent two-column weekly schedule with emergency distinct, no horizontal overflow, note second sentence new line and truthful reminder in plum."
+        },
+        {
+          "scenario": "Veterinarian pair in dark and light",
+          "before": "Legacy dark contact padding displaced and narrowed reception anchor; CI equal and side-by-side assertions false.",
+          "after": "Scoped catalogue wrapper normalization removes legacy padding/border/background and stretches child; unchanged existing geometry assertion exercised in both themes for 320 and 390."
         }
       ],
       "retained": [
         "Original save_profile server confirmation and validation, existing owner and vet auth, vet appointment 30/7-day prompt, save retry/edit/cancel/access, no new data or writes.",
         "No external map service/precise user location or extra account API writes; actual map request has no auth/cookie, bundled local PMTiles. Existing appointment validation, idempotency, exact date/time and server confirmation remain.",
-        "No open-now claim, no inferred separate number, no provider contact calls, no changed map/appointment backend. Public primary source and verified date remain explicit."
+        "No open-now claim, no inferred separate number, no provider contact calls, no changed map/appointment backend. Public primary source and verified date remain explicit.",
+        "No emergency contact, hours, action, contrast threshold, authorization, write behavior or data change."
       ],
       "isolation": {
         "strategy": "after-existing",
