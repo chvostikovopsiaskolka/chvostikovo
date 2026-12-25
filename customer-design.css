@@ -7452,6 +7452,10 @@ html[data-customer-theme=dark][data-bella-redesign] #bookingDockMenuV485[data-be
   border:0!important;border-radius:22px 22px 0 0!important;overflow:auto;overscroll-behavior:contain;
  }
  html[data-bella-redesign] #passportVaccineDialogV503[open]{height:fit-content!important}
+ /* Keep the same bottom-sheet height and expiry position during slow proof decode. */
+ html[data-bella-redesign] #passportVaccineDialogV503[open] .care-read[aria-busy=true]{position:relative}
+ html[data-bella-redesign] #passportVaccineDialogV503[open] .care-read[aria-busy=true]>img[hidden]{display:block!important;visibility:hidden;width:100%;height:min(34dvh,340px)!important;max-height:none!important;margin:0 auto;object-fit:contain}
+ html[data-bella-redesign] #passportVaccineDialogV503[open] .care-read[aria-busy=true]>.passport-vaccine-message{position:absolute;inset:auto 0 0;height:min(34dvh,340px);display:grid;place-items:center;margin:0;pointer-events:none}
  html[data-bella-redesign]:has(:is(.passport-editor,#passportVaccineDialogV503,#passportPreventionDialog,#vetAppointmentDialog,#bellaVetDialog,.bellin-proof-viewer)[open]) .bottom-nav,
  html[data-bella-redesign]:has(#bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498:not([hidden]):not([data-bellin-closing])) .bottom-nav{
   visibility:hidden!important;pointer-events:none!important;

@@ -743,8 +743,11 @@ try{
 
     await card('rabies').click();
     await upload.waitFor();
+    await dialog.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+    const assertBottomSheet=()=>dialog.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=14&&Math.abs(r.bottom-innerHeight)<=2&&Math.abs(r.width-innerWidth)<=2&&getComputedStyle(el).borderTopLeftRadius==='22px'&&getComputedStyle(document.querySelector('.bottom-nav')).visibility==='hidden';});
     const bounds=await dialog.boundingBox();
     assert(bounds.x>=0&&bounds.x+bounds.width<=width&&bounds.y>=0);
+    assert(await assertBottomSheet(),'real vaccination editor is a visible bottom sheet');
     assert(await upload.evaluate(button=>button.getBoundingClientRect().height>=44));
     assert(await dialog.locator('form > img').isHidden());
     assert(await date.isHidden());
@@ -927,6 +930,8 @@ try{
     await dialog.locator('form[aria-busy=true]').waitFor();
     assert.equal(await dialog.locator('.proof-placeholder').count(),0);
     assert(await dialog.locator('.proof-expiry progress').isVisible());
+    await dialog.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+    assert(await assertBottomSheet(),'valid vaccination is a bottom sheet while proof is loading');
     const beforeImage=await dialog.locator('.proof-expiry').boundingBox();
     resumePhoto();
     await dialog.locator('form > img').waitFor();
@@ -934,10 +939,12 @@ try{
     assert.match(await dialog.locator('form > img').getAttribute('src'),/approved.png/);
     assert(await dialog.locator('form > img').evaluate(async img=>{await img.decode();return img.naturalHeight>img.naturalWidth&&getComputedStyle(img).objectFit==='contain';}));
     assert.match(await dialog.innerText(),/2099/);assert.match(await dialog.innerText(),/Zostáva/);assert.equal(await dialog.locator('.care-info').count(),0);
+    assert(await assertBottomSheet(),'valid vaccination remains a bottom sheet after proof decode');
     const proof=dialog.locator('form > img'),initial=await dialog.boundingBox();
     await proof.press('Enter');
     const viewer=dialog.locator('.bellin-proof-viewer[open]');
     await viewer.waitFor();
+    assert(await viewer.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=-1&&r.top<=2&&Math.abs(r.bottom-innerHeight)<=2&&Math.abs(r.width-innerWidth)<=2;}),'proof zoom remains a full-screen native dialog');
     assert(await viewer.locator('img').evaluate(img=>getComputedStyle(img).objectFit==='contain'&&getComputedStyle(img).transform==='none'));
     assert.equal(await viewer.getByRole('button').count(),1);
     const exitViewer=viewer.getByRole('button',{name:'Zavrieť'});
