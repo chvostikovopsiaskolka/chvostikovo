@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "044ebd25d18e7ca2be327df418e53dcbd3ab1549",
-  "fingerprint": "f6d52655fd22fc9cbfaf9c57914917491e608ca49048dd35a7d69c415a4ba786",
+  "fingerprint": "5644448a6499041d988346053823d811d9adceb2204b9f5898ab9cf363ed22be",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared review component, surfaces and CSS together with existing home care image placement; keep the project selector fail-closed and all required CI runtime and critical form checks. Non-mutating exact browser assertions supplement the existing review and home geometry contracts.",
@@ -28,10 +28,10 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "3664655a0dd3f1a214c19f3c6684b895900de0c21f19f6ea69cf9efc661bf33c",
+      "digest": "91b6576ff004e7d151dbdd8d1ccfd9f732b9ba44df6174622268e8d68ff259fd",
       "status": "updated",
-      "evidence": "Exact public summary copy, one gold star, viewport line fit, mobile hero gap and authentic rest photo geometry; historical visual expectations updated only for the approved contract.",
-      "approvedContract": "Marek approved public rating summary with 52 combined reviews at 5/5, mobile hero spacing and existing genuine resting dog photo above the care paragraph; retain prior interactions and analytics.",
+      "evidence": "Exact public summary copy, one gold star, viewport line fit, mobile hero gap and authentic transparent rest photo geometry; historical visual expectations updated only for the approved contract.",
+      "approvedContract": "Marek approved public rating summary with 52 combined reviews at 5/5, mobile hero spacing and user-supplied genuine three resting dogs photo above the care paragraph; retain prior interactions and analytics.",
       "securityPreserved": true,
       "assertions": [
         {
@@ -42,7 +42,7 @@
         {
           "scenario": "Home spacing and rest section",
           "before": "Hero CTA/proof tighter; rest paragraph had no photo",
-          "after": "Minimum mobile spacing and decoded authentic lazy rest image above existing paragraph with reserved aspect ratio"
+          "after": "Minimum mobile spacing and decoded authentic transparent lazy rest image above existing paragraph with reserved aspect ratio"
         }
       ],
       "retained": [
