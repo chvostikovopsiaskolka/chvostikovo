@@ -4,7 +4,7 @@
   "fingerprint": "3e3b0ee5ae5eb8d8d3393301628f5890aae421f0de16e46b8a0775d78ec0c0e3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved Bella-only overview, verified call target, and critical Aria modal. Existing reservation quote/mutation, account gates, analytics hard-off/consent, and map data preserved. New interest uses existing read-only eligibility and explicit request only when eligible; first-time fallback contact, no false sale. January savings shown only effective date. Verified public phone target re-evaluates synchronously on focus, pointerdown and click; no network or live availability claim. New actual unit/browser fixtures in required inventory; shared functional app.js/runtime/CSS/workflow changes require full original CI.",
+  "scopeEvidence": "Approved Bella-only overview, verified call target, and critical Aria modal. Existing reservation quote/mutation, account gates, analytics hard-off/consent, and map data preserved. New interest uses existing read-only eligibility and explicit request only when eligible; first-time fallback contact, no false sale. January savings shown only effective date. Verified public phone target re-evaluates synchronously on focus, pointerdown and click; no network or live availability claim. New actual unit/browser fixtures in required inventory; shared functional app.js/runtime/CSS/workflow changes require full original CI. PR #906 CI (new 60/61 lanes) identified aggregate expected 1–59; production assertions unchanged. Full browser aggregation now requires exact 1–61, no omissions or duplicates. Pinned TypeScript 5.8.3 guard suites 22/22 and 57/57 passed, plus exact unit/lane inclusion proof.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -21,7 +21,7 @@
       },
       {
         "reference": "QA-SCOPE-01 / actual allowed browser fixtures",
-        "decision": "Full required CI because shared logic changes; register two new real lane checks and policy unit, update only obsolete exact visual/order assertions, preserve functional/security."
+        "decision": "Full required CI because shared logic changes; register two new real lane checks and policy unit, update only obsolete exact visual/order assertions, preserve functional/security. Full coverage aggregate explicitly includes ordinals 60 and 61 exactly once, retains candidate/scope/key fail-closed verification and prior 1–59."
       }
     ]
   },
