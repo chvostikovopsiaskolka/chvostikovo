@@ -7611,7 +7611,6 @@ html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV
  width:var(--bellin-photo-size)!important;height:var(--bellin-photo-size)!important;min-height:0!important;aspect-ratio:1!important;
 }
 
-<<<<<<< HEAD
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-catalogue-details>div:has(.passport-vet-contact){display:none!important}
 html[data-bella-redesign] #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-opening-hours>strong{text-align:center;font-size:17px;font-weight:750;line-height:1.3}
 html[data-bella-redesign] #customerPassportV500 [data-chip-allergies-row] [data-chip-summary]>span{white-space:nowrap;letter-spacing:-.25px;font-size:clamp(10px,2.7vw,12px)}
@@ -7628,7 +7627,6 @@ html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu][data-keyboard-fo
 /* Keep the exact existing gradient stops, with its first colour through the safe inset. */
 html[data-bella-redesign][data-bellin-passport-chrome]:not([data-customer-theme=dark]) #customerPassportPageV500{background:linear-gradient(180deg,var(--bellin-safe-top-paint,#e1c9e6) var(--bellin-passport-safe-top,0px),#eee0ed 23%,#f8eff2 51%,#fcf2eb 72%,#f9dfcb)!important}
 html[data-bella-redesign] #bookingDockMenuV485[data-bella-menu][open] .booking-dock-card{border-end-start-radius:0!important;border-end-end-radius:0!important}
-=======
 html[data-bella-redesign] .overview-care-card{box-sizing:border-box;min-width:0;background:var(--chv-card,#fff);border:1px solid var(--chv-edge,#e1c4d6);border-radius:23px;padding:15px 16px;margin:0 0 14px;box-shadow:0 3px 14px #78315812;color:var(--chv-ink,#2b202a)}
 html[data-bella-redesign] .overview-care-card[hidden]{display:none!important}
 .overview-care-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0 0 11px}
@@ -7679,4 +7677,4 @@ html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-action{backgroun
 html[data-bella-redesign] body>dialog#bellaAriaDock :is(.bella-aria-vet-primary,.bella-aria-action):focus-visible{outline-color:#763654}
 html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble,
 html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble p{color:#fff!important;background:transparent!important;border:0!important;box-shadow:none!important}
->>>>>>> fcc7633 (Bella overview care and Aria critical dialog pilot (reviewed source range fd4258..d78f329))
+)
