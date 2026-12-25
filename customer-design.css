@@ -6577,8 +6577,8 @@ html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] .bellin-calendar
  background:#763654;color:#fff
 }
 html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span::before {
- content:"";position:absolute;bottom:7px;left:-9px;
- width:12px;height:11px;background:inherit;clip-path:polygon(100% 0,100% 100%,0 87%,56% 59%)
+ content:"";position:absolute;bottom:7px;left:-11px;
+ width:16px;height:12px;background:inherit;clip-path:path("M 16 0 C 11 1 11 5 7 8 C 5 9.5 2.5 10.1 0 10.1 C 3.9 11.6 8.5 10.9 12.1 8.9 C 14.5 7.6 15.8 5.2 16 3.5 Z");pointer-events:none
 }
 html[data-bella-redesign][data-customer-theme=dark] #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span {
  background:#f7d8e9;color:#482740
@@ -6758,7 +6758,7 @@ html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #booki
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint[data-fits]{visibility:visible}
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint img{width:clamp(68px,19vw,84px)}
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span{max-width:min(164px,53%);text-align:center}
-html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span::before{bottom:15%;left:-24px;width:26px;height:15px;clip-path:polygon(100% 0,100% 100%,0 92%,57% 51%)}
+html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span::before{bottom:15%;transform:scaleX(1.5);transform-origin:right center}
 
 html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454{--care-width:clamp(172px,calc((100vw - 72px)/2),188px)}
 

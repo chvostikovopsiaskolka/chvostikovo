@@ -1113,7 +1113,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('[data-bellin-inline] [data-bellin-month-hint]').count(),1,'two expired weeks plus a real next month show the swipe hint');
  assert(await tr('[data-bellin-inline] [data-bellin-month-hint]').evaluate(hint=>{
    const bubble=hint.querySelector('span'),head=hint.querySelector('img');
-   return hint.hasAttribute('data-fits')&&getComputedStyle(hint).visibility==='visible'&&bubble?.querySelector('br')&&getComputedStyle(bubble,'::before').clipPath.startsWith('polygon(')&&
+   return hint.hasAttribute('data-fits')&&getComputedStyle(hint).visibility==='visible'&&bubble?.querySelector('br')&&getComputedStyle(bubble,'::before').clipPath.includes('C 11 1 11 5 7 8')&&getComputedStyle(bubble,'::before').width==='16px'&&getComputedStyle(bubble,'::before').height==='12px'&&getComputedStyle(bubble,'::before').pointerEvents==='none'&&getComputedStyle(bubble,'::before').backgroundColor===getComputedStyle(bubble).backgroundColor&&
      head.getBoundingClientRect().width>=48&&bubble.getBoundingClientRect().width<=235;
  }),'centered Aria speech bubble follows the visible dates');
  const monthShape=await tr('[data-bellin-inline] .calendar-month-rail-v445').evaluate(rail=>
