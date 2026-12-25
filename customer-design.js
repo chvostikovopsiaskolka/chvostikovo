@@ -1831,8 +1831,13 @@
       miniCanvas.className='vet-canvas';credit.className='vet-credit';credit.textContent='© Protomaps · © OpenStreetMap contributors';
       miniOpen.type='button';miniOpen.className='vet-mini-open';miniOpen.textContent=tr('Otvoriť mapu','Open map');miniOpen.setAttribute('aria-label',tr('Otvoriť mapu veterinára','Open vet map'));
       miniOpen.onclick=()=>pencil.click();
-      mini.append(miniCanvas,miniOpen,credit);form.prepend(add,mini);
+      const miniLoading=document.createElement('span'),miniSpinner=document.createElement('span');
+      miniLoading.className='vet-map-loading';miniLoading.setAttribute('role','img');miniLoading.setAttribute('aria-label',tr('Načítavam mapu…','Loading map…'));
+      miniSpinner.className='vet-map-spinner';miniSpinner.setAttribute('aria-hidden','true');miniLoading.append(miniSpinner);
+      mini.append(miniCanvas,miniLoading,miniOpen,credit);form.prepend(add,mini);
+      section.dataset.vetCatalogueCard='';box.classList.add('vet-catalogue-details');
       const hours=document.createElement('section');hours.className='vet-opening-hours';hours.hidden=true;box.after(hours);
+      const callContact=document.createElement('span');callContact.className='passport-vet-contact vet-catalogue-call';callContact.hidden=true;hours.after(callContact);
       const renderHours=clinic=>{
         hours.replaceChildren();hours.hidden=!contact;if(!contact)return;
         const heading=document.createElement('strong');heading.textContent=tr('Ordinačné hodiny','Opening hours');hours.append(heading);
@@ -1845,14 +1850,16 @@
         }
         const note=document.createElement('small');note.textContent=info?tr('Overené '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'):tr('Overte telefonicky.','Confirm by phone.');hours.append(note);
       };
-      let miniController,miniMap,miniObserver,miniVersion=0,miniClosed=false;
+      let miniController,miniMap,miniObserver,warmController,miniVersion=0,miniClosed=false;
       const stopMini=()=>{
-        ++miniVersion;miniController?.abort();miniController=null;
+        ++miniVersion;warmController?.abort();warmController=null;miniController?.abort();miniController=null;
         miniObserver?.disconnect();miniObserver=null;
-        miniMap?.destroy();miniMap=null;mini.hidden=true;
+        miniMap?.destroy();miniMap=null;mini.hidden=true;delete mini.dataset.mapError;miniOpen.textContent=tr('Otvoriť mapu','Open map');
       };
       let appointment;
-      section.disposeVetPreview=()=>{miniClosed=true;stopMini();appointment?.dispose();};
+      const visibility=()=>{if(document.hidden)stopMini();else if(current()&&!miniClosed&&!byId('bellaVetDialog')?.open)void prepareMini();};
+      document.addEventListener('visibilitychange',visibility);
+      section.disposeVetPreview=()=>{miniClosed=true;document.removeEventListener('visibilitychange',visibility);stopMini();appointment?.dispose();};
       const prepareAppointment=async()=>{
         if(state.data?.passport_vet_appointment_pilot!==true||!contact||!current()||miniClosed)return;
         if(appointment){appointment.setContact(contact);return;}
@@ -1866,26 +1873,30 @@
       };
       const prepareMini=async()=>{
         stopMini();const version=miniVersion;
-        if(!contact||!current()||miniClosed||byId('bellaVetDialog')?.open)return;
+        if(!contact||!current()||miniClosed||document.hidden||byId('bellaVetDialog')?.open)return;
         try{
           const {matchClinicContact}=await import('./bella-vet-catalogue-v1.js');
           if(version!==miniVersion||!current()||miniClosed)return;
           const clinic=matchClinicContact(contact);
           renderHours(clinic);
-          if(!clinic?.point)return;
+          if(!clinic?.point||document.hidden)return;
           mini.hidden=false;
+          const warm=warmController=new AbortController();
+          // Warm public map assets only after an authorized mapped contact resolves.
+          void import('./bella-vet-map-v1.js').then(({warmVetMap})=>{if(!warm.signal.aborted&&version===miniVersion&&current()&&!document.hidden)return warmVetMap(warm.signal);}).catch(()=>{});
+          const showMiniError=()=>{if(version!==miniVersion||!current()||miniClosed)return;miniMap?.destroy();miniMap=null;mini.hidden=false;mini.dataset.mapError='';miniOpen.textContent=tr('Mapa je nedostupná. Otvoriť mapu','Map unavailable. Open map');};
           const start=async()=>{
-            if(version!==miniVersion||!current()||miniClosed||miniController)return;
+            if(version!==miniVersion||!current()||miniClosed||document.hidden||miniController)return;
             miniObserver?.disconnect();miniObserver=null;
             const controller=miniController=new AbortController();
             try{
               const {mountMap}=await import('./bella-vet-map-v1.js');
               if(controller.signal.aborted||version!==miniVersion||!current())return;
-              const mounted=await mountMap(mini,tr,()=>{},controller.signal,{preview:true});
+              const mounted=await mountMap(mini,tr,()=>{},controller.signal,{preview:true,onFailure:showMiniError});
               if(!mounted)return;
               if(controller.signal.aborted||version!==miniVersion||!current()){mounted.destroy();return;}
               miniMap=mounted;mounted.update([clinic],clinic);
-            }catch{if(version===miniVersion)mini.hidden=true;}
+            }catch{showMiniError();}
           };
           if(typeof IntersectionObserver==='function'){
             miniObserver=new IntersectionObserver(entries=>{if(entries.some(entry=>entry.isIntersecting))void start();},{root:root.closest('#customerPassportPageV500')||null,rootMargin:'100px'});
@@ -1901,7 +1912,10 @@
         box.hidden=pencil.hidden=!contact;
         add.hidden=!!contact;
         add.textContent=loaded?tr('Pridať svojho veterinára','Add my vet'):tr('Skúsiť znova','Retry');
-        if(contact)render();
+        if(contact){
+          render();phone.textContent=contact.phone||tr('Telefón ambulancie zatiaľ nie je k dispozícii.','The clinic phone number is not available yet.');
+          passportPhoneRead(callContact,contact.phone,'');callContact.hidden=!callContact.querySelector('a[href^="tel:"]');
+        }else{callContact.hidden=true;callContact.replaceChildren();}
         hours.hidden=true;hours.replaceChildren();
         void prepareMini();void prepareAppointment();
       };
