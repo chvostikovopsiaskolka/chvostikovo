@@ -41,6 +41,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const nav=page.locator('.bottom-nav'),grade=page.locator('#navGradebook'),before=await nav.boundingBox();const buttons=await nav.locator('button:visible').count();
  assert.equal(buttons,5);assert.ok((await grade.boundingBox()).height>=44);
  const assertGradebookDock=async(active=false,language='sk')=>{
+   // The shared dock icon deliberately scales during its finite tap feedback.
+   // Measure the settled layout, not an arbitrary frame of the animation.
+   await grade.locator('svg').evaluate(async svg=>{await Promise.allSettled(svg.getAnimations().filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished));});
    const g=await grade.evaluate(el=>{const label=el.querySelector('.gradebook-dock-label'),svg=el.querySelector('svg'),path=svg.querySelector('path'),button=el.getBoundingClientRect(),dock=el.parentElement.getBoundingClientRect(),r=label.getBoundingClientRect(),sr=svg.getBoundingClientRect(),range=document.createRange();range.selectNodeContents(label);const lines=[...range.getClientRects()].filter(r=>r.width>0);return {text:label.textContent,lines:lines.map(line=>({top:line.top,bottom:line.bottom,left:line.left,right:line.right})),pathFill:getComputedStyle(path).fill,pathStroke:getComputedStyle(path).stroke,bounds:[button.left,button.top,button.right,button.bottom],dock:[dock.left,dock.right],label:[r.left,r.top,r.right,r.bottom],icon:[sr.top,sr.bottom]};});
    assert.equal(g.text,language==='en'?'Report\ncard':'Žiacka\nknižka');assert.equal(g.lines.length,2,JSON.stringify(g));assert.equal(g.pathFill,'none');assert.equal(g.pathStroke,active?'rgb(255, 255, 255)':'rgb(43, 32, 42)');
    assert(g.lines.every(l=>l.left>=g.bounds[0]-1&&l.right<=g.bounds[2]+1&&l.top>=g.bounds[1]-1&&l.bottom<=g.bounds[3]+1)&&g.icon[0]>=g.bounds[1]-1&&g.icon[1]<=g.label[1]+1&&g.bounds[0]>=g.dock[0]&&g.bounds[2]<=g.dock[1],JSON.stringify(g));
