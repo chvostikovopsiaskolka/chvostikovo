@@ -515,9 +515,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await visible('#bellaAriaDock [data-reason=pass]');
  const assertAriaTail=async()=>{
    const tail=await tr('#bellaAriaDock .bella-aria-bubble').evaluate(el=>{
-     const style=getComputedStyle(el,'::after');return {clip:style.clipPath,transform:style.transform,width:style.width,height:style.height,left:style.left,bottom:style.bottom,fill:style.backgroundColor,bubble:getComputedStyle(el).backgroundColor,events:style.pointerEvents};
+     const style=getComputedStyle(el,'::after'),outer=getComputedStyle(el,'::before'),bubble=getComputedStyle(el);return {clip:style.clipPath,outer:outer.clipPath,transform:style.transform,width:style.width,height:style.height,left:style.left,bottom:style.bottom,fill:style.backgroundColor,bubble:bubble.backgroundColor,edge:outer.backgroundColor,border:bubble.borderLeftColor,corner:bubble.borderBottomLeftRadius,ink:bubble.color,events:style.pointerEvents};
    });
-   assert(tail.clip.includes('C 11 1 11 5 7 8')&&tail.transform==='none'&&tail.width==='16px'&&tail.height==='12px'&&tail.left==='-11px'&&tail.bottom==='12px'&&tail.fill===tail.bubble&&tail.events==='none',JSON.stringify(tail));
+   assert(tail.clip.includes('C 16 5 11 9 4 11')&&tail.outer.includes('C 15 5 9 10 0 11')&&tail.transform==='none'&&tail.width==='22px'&&tail.height==='12px'&&tail.left==='-15px'&&tail.bottom==='-1px'&&tail.fill===tail.bubble&&tail.bubble==='rgb(255, 255, 255)'&&tail.ink==='rgb(43, 32, 42)'&&tail.edge===tail.border&&tail.corner==='3px'&&tail.events==='none',JSON.stringify(tail));
  };
  await assertAriaTail();
  assert.match(await tr('#bellaAriaDock p').innerText(),/Permanentku využite do 23\.12/);
@@ -1113,7 +1113,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('[data-bellin-inline] [data-bellin-month-hint]').count(),1,'two expired weeks plus a real next month show the swipe hint');
  assert(await tr('[data-bellin-inline] [data-bellin-month-hint]').evaluate(hint=>{
    const bubble=hint.querySelector('span'),head=hint.querySelector('img');
-   return hint.hasAttribute('data-fits')&&getComputedStyle(hint).visibility==='visible'&&bubble?.querySelector('br')&&getComputedStyle(bubble,'::before').clipPath.includes('C 11 1 11 5 7 8')&&getComputedStyle(bubble,'::before').width==='16px'&&getComputedStyle(bubble,'::before').height==='12px'&&getComputedStyle(bubble,'::before').pointerEvents==='none'&&getComputedStyle(bubble,'::before').backgroundColor===getComputedStyle(bubble).backgroundColor&&
+   return hint.hasAttribute('data-fits')&&getComputedStyle(hint).visibility==='visible'&&bubble?.querySelector('br')&&getComputedStyle(bubble,'::before').clipPath.includes('C 15 5 9 10 0 11')&&getComputedStyle(bubble,'::before').bottom==='0px'&&getComputedStyle(bubble,'::before').width==='22px'&&getComputedStyle(bubble).borderBottomLeftRadius==='3px'&&getComputedStyle(bubble,'::before').height==='12px'&&getComputedStyle(bubble,'::before').pointerEvents==='none'&&getComputedStyle(bubble,'::before').backgroundColor===getComputedStyle(bubble).backgroundColor&&
      head.getBoundingClientRect().width>=48&&bubble.getBoundingClientRect().width<=235;
  }),'centered Aria speech bubble follows the visible dates');
  const monthShape=await tr('[data-bellin-inline] .calendar-month-rail-v445').evaluate(rail=>

@@ -3711,7 +3711,10 @@ html[data-bella-redesign] #bellaAriaDock{
  box-shadow:var(--bella-shadow);font:750 13px/1.35 "Bella Jakarta",system-ui,sans-serif;pointer-events:auto;
 }
 /* Same curved, tapered Aria tail as the public website (refined speech bubbles). */
-#bellaAriaDock .bella-aria-bubble::after{content:"";position:absolute;bottom:12px;left:-11px;width:16px;height:12px;background:inherit;clip-path:path("M 16 0 C 11 1 11 5 7 8 C 5 9.5 2.5 10.1 0 10.1 C 3.9 11.6 8.5 10.9 12.1 8.9 C 14.5 7.6 15.8 5.2 16 3.5 Z");pointer-events:none}
+#bellaAriaDock .bella-aria-bubble{border-end-start-radius:3px}
+#bellaAriaDock .bella-aria-bubble::before,#bellaAriaDock .bella-aria-bubble::after{content:"";position:absolute;bottom:-1px;left:-15px;width:22px;height:12px;pointer-events:none}
+#bellaAriaDock .bella-aria-bubble::before{background:var(--chv-control);clip-path:path("M 22 0 H 15 C 15 5 9 10 0 11 C 6 12 13 12 22 12 Z")}
+#bellaAriaDock .bella-aria-bubble::after{background:inherit;clip-path:path("M 22 0 H 16 C 16 5 11 9 4 11 C 9 11 14 11 22 11 Z")}
 #bellaAriaDock p{margin:0;color:inherit;position:relative;z-index:1}
 #bellaAriaDock .bella-aria-close{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;color:inherit;font:23px/1 system-ui;cursor:pointer}
 #bellaAriaDock .bella-aria-action{min-height:44px;margin-top:4px;padding:5px 10px;border:0;border-radius:9px;background:var(--chv-brand-action);color:var(--chv-brand-action-text);font:inherit;cursor:pointer}
@@ -3740,10 +3743,10 @@ html[data-bella-redesign] #bookingSelectionTrayV498 .bella-taxi-trigger:is([aria
 }
 html[data-bella-redesign] #bookingSelectionTrayV498 .bella-taxi-trigger:focus-visible{outline-color:var(--chv-focus)}
 html[data-bella-redesign] #bellaAriaDock .bella-aria-bubble{
- background:var(--chv-raised);border-color:var(--chv-control);color:var(--chv-ink);box-shadow:var(--chv-shadow);
+ background:var(--chv-card);border-color:var(--chv-control);color:var(--chv-ink);box-shadow:none;
 }
 html[data-bella-redesign] #bellaAriaDock .bella-aria-bubble[data-urgent]{
- background:var(--chv-warning-bg);color:var(--chv-warning);border-color:var(--chv-warning);
+ background:var(--chv-card);color:var(--chv-ink);border-color:var(--chv-control);
 }
 html[data-bella-redesign].customer-design #bookingTab #designTicket.passport-embedded-pass{
  background:var(--chv-card)!important;color:var(--chv-ink)!important;
@@ -6573,12 +6576,12 @@ html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] .bellin-calendar
 }
 html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span {
  position:relative;max-width:min(235px,calc(100% - 76px));
- padding:7px 10px;border-radius:13px;
+ padding:7px 10px;border-radius:13px;border-end-start-radius:3px;
  background:#763654;color:#fff
 }
 html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span::before {
- content:"";position:absolute;bottom:7px;left:-11px;
- width:16px;height:12px;background:inherit;clip-path:path("M 16 0 C 11 1 11 5 7 8 C 5 9.5 2.5 10.1 0 10.1 C 3.9 11.6 8.5 10.9 12.1 8.9 C 14.5 7.6 15.8 5.2 16 3.5 Z");pointer-events:none
+ content:"";position:absolute;bottom:0;left:-15px;
+ width:22px;height:12px;background:inherit;clip-path:path("M 22 0 H 15 C 15 5 9 10 0 11 C 6 12 13 12 22 12 Z");pointer-events:none
 }
 html[data-bella-redesign][data-customer-theme=dark] #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span {
  background:#f7d8e9;color:#482740
@@ -6758,7 +6761,7 @@ html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #booki
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint[data-fits]{visibility:visible}
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint img{width:clamp(68px,19vw,84px)}
 html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span{max-width:min(164px,53%);text-align:center}
-html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span::before{bottom:15%;transform:scaleX(1.5);transform-origin:right center}
+html[data-bella-redesign]:not([data-customer-theme=dark]).customer-design #bookingTab #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span::before{bottom:0;transform:none}
 
 html[data-bella-redesign]:not([data-customer-theme=dark]) #bellaOverviewScrollV454{--care-width:clamp(172px,calc((100vw - 72px)/2),188px)}
 
