@@ -7,7 +7,7 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
   const valid=()=>alive&&root.isConnected&&current();
   const card=el('section',null,{'class':'vet-appointment-card','aria-labelledby':'vetAppointmentTitle'});card.hidden=true;
   const title=el('h4',tr('Termín u veterinára','Vet appointment'),{id:'vetAppointmentTitle'});
-  const intro=el('div',null,{'class':'vet-appointment-intro'});intro.append(el('h4',tr('Chystáte sa na veterinu?','Planning a vet visit?'),{id:'vetAppointmentIntroTitle'}),el('p',tr('Zapíšte si termín, aby ste nezabudli.','Save the appointment so you don’t forget.')));intro.hidden=true;
+  const intro=el('div',null,{'class':'vet-appointment-intro'});intro.append(el('h4',tr('Chystáte sa na veterinu?','Planning a vet visit?'),{id:'vetAppointmentIntroTitle'}),el('p',tr('Zapíšte si termín, aby ste nezabudli na návštevu.','Save the appointment so you don’t forget.')));intro.hidden=true;
   const detail=el('div',null,{'class':'vet-appointment-details'}),feedback=el('p',null,{role:'status','aria-live':'polite'});
   const add=button(tr('Pridať termín','Add appointment'),()=>open(false),{'class':'vet-appointment-primary'});
   const edit=button(tr('Upraviť','Edit'),e=>toggleMenu(e.detail===0),{'class':'vet-appointment-edit','aria-expanded':'false','aria-controls':'vetAppointmentOptions'});

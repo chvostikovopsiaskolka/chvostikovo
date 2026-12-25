@@ -15,6 +15,8 @@
     // The existing launch flags select artwork, never account or pilot access.
     const brandLaunch=root.hasAttribute('data-bellin-first-paint')||root.hasAttribute('data-bellin-splash');
     const passport=root.hasAttribute('data-bella-redesign')&&!!document.getElementById('customerPassportPageV500');
+    // Explicit route ownership: the native web-view canvas may be sampled outside the fixed scroller.
+    root.toggleAttribute('data-bellin-passport-chrome',passport&&!brandLaunch);
     const background=brandLaunch?'#773762':theme()==='dark'?(passport?'#211923':'#17131c'):'#e1c9e6';
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta&&meta.content!==background)meta.content=background;

@@ -20,7 +20,7 @@ const clinics=[
   {"name": "VET-MANDELÍK", "address": "Ždiarska 21, Nad jazerom, Košice", "phone": "+421948332293", "registry": "1339865A", "point": [21.2967876, 48.67872454], "hours": {"source":"https://www.veterinar-jazero.sk/ordinacny-cas/","checked":"2026-12-23","rows":[["Po–Pi","Mon–Fri","9:00–13:00, 14:00–17:00"]],"notice":["17:00–18:00 len objednaní. Mimo hodín len výnimočne po dohode pre registrovaných pacientov pri ohrození života.","17:00–18:00 by appointment only. After hours exceptionally by arrangement for registered patients in life-threatening cases."]}},
   {"name": "Ambulancia MVDr. Dariny Pileckej", "address": "Bukovecká 18, Nad jazerom (nad lekárňou), Košice", "phone": "+421904184530", "alias": "MVDr. Pilecká", "registry": "13398330", "point": [21.2811396, 48.69340654]},
   {"name": "V-Kit · Nad jazerom", "address": "Čingovská 9, Košice", "phone": "+421949663797", "registry": "13396999", "point": [21.2886145, 48.68464234]},
-  {"name": "V-Kit · Furča", "address": "Povstania českého ľudu 1, OC Laborec, Košice", "phone": "+421948898283", "registry": "35949034", "point": [21.28862995, 48.72949061]},
+  {"name": "V-Kit Furča", "address": "Povstania českého ľudu 1, OC Laborec, Košice", "phone": "+421948898283", "registry": "35949034", "point": [21.28862995, 48.72949061]},
   {"name": "V-Kit · KVP", "address": "Dénešova 8, Košice", "phone": "+421911081292", "registry": "37776255", "point": [21.21238002, 48.71042639]},
   {"name": "Ambulancia 4 nohých · MVDr. Kinyiková", "address": "Námestie oceliarov 23, Šaca, Košice", "phone": "+421911663768", "registry": "7100469013", "point": [21.1729654, 48.63635984]},
   {"name": "Zverolekár Košice · MVDr. Skalický", "address": "Cyklistická 3, Sever, Košice", "phone": "+421908350994", "registry": "13470897", "point": [21.2452416, 48.74652594]},
@@ -33,11 +33,12 @@ const clinics=[
   {"name": "Veterinárna ambulancia MVDr. Fábry", "address": "SNP 35, Moldava nad Bodvou", "phone": "+421905366042", "registry": "13664376", "point": [20.98865459, 48.61029948]},
   {"name": "Veterinárna ambulancia · Družstevná", "address": "Hlavná 122/4, Družstevná pri Hornáde", "phone": "+421905997864", "registry": "13649625", "point": [21.2469684, 48.80191724]},
   {"name": "Ambulancia MVDr. Zuzany Lackovej", "address": "Šemša 110", "phone": "+421948500956", "alias": "MVDr. Lacková", "registry": "13539966", "point": [21.1156231, 48.67697884]},
+  {"name":"CURA Animalis, s.r.o.","address":"Kmeťova 14, Košice","phone":"+421911660616","unverified":true,"source":"https://modrypsik.sk/veterinar/cura-animalis-s-r-o-kosice/"},
 ];
 export default clinics;
 // A stored manual contact is never moved to an approximate public point.
 export function matchClinicContact(contact){
   if(!contact)return null;
-  const matches=clinics.filter(c=>c.name===contact.name&&c.address===contact.address&&c.phone===contact.phone);
+  const matches=clinics.filter(c=>(c.name===contact.name||(c.registry==='35949034'&&contact.name==='V-Kit · Furča'))&&c.address===contact.address&&c.phone===contact.phone);
   return matches.length===1?matches[0]:null;
 }

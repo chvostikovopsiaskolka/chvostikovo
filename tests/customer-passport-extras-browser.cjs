@@ -86,7 +86,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{state.data={...state.data};window.__extrasHold=new Promise(resolve=>window.__releaseExtrasHold=resolve);window.customerPreloadPassportExtrasV585(state.data);window.customerPreloadPassportExtrasV585(state.data);});
  await page.waitForFunction(()=>window.__extrasCalls.length===3);
  await open();const slot=page.locator('[data-passport-chip-slot]');await slot.waitFor();
- const chipSlot=async()=>slot.evaluate(n=>{const r=n.getBoundingClientRect(),a=n.nextElementSibling.getBoundingClientRect();return [r.top,r.height,a.top]});
+ const chipSlot=async()=>slot.evaluate(n=>{const r=n.getBoundingClientRect(),a=n.previousElementSibling.getBoundingClientRect();return [r.top,r.height,a.top]});
  const beforeChip=await chipSlot();assert.equal(await page.locator('[data-passport-chip-preview] strong').innerText(),'Načítavam…');
  await page.evaluate(()=>{window.__releaseExtrasHold();window.__extrasHold=null;});
  await page.locator('[data-chip-summary]').waitFor();const afterChip=await chipSlot();assert(beforeChip.every((x,i)=>Math.abs(x-afterChip[i])<=1),JSON.stringify({beforeChip,afterChip}));
@@ -171,8 +171,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.locator('[data-chip-summary]').getByText('000010000123456').waitFor();
  const chipGeometry=await page.locator('[data-chip-summary]').evaluate(row=>{
    const text=row.querySelector('span'),copy=row.querySelector('button'),v=text.getBoundingClientRect(),c=copy.getBoundingClientRect();
-   const title=row.querySelector('strong').getBoundingClientRect(),allergy=row.closest('[data-passport-chip-slot]').nextElementSibling.querySelector('dt').getBoundingClientRect(),svg=copy.querySelector('svg').getBoundingClientRect();
-   const chars=document.createRange();chars.selectNodeContents(text);const ranges=[...chars.getClientRects()];return {rects:{v:v.toJSON(),c:c.toJSON(),title:title.toJSON(),allergy:allergy.toJSON(),svg:svg.toJSON(),ranges:ranges.map(r=>r.toJSON())},ok:text.textContent==='000010000123456'&&c.width>=44&&c.height>=44&&Math.abs(title.top-allergy.top)<=2&&svg.width===15&&svg.height===15&&Math.abs(svg.top-v.top)<=3&&ranges.length===1&&ranges.every(r=>r.left>=v.left-1&&r.right<=v.right+1&&r.bottom<=v.bottom+1)&&c.left-v.right<=3&&c.right<=allergy.left+1&&svg.left-ranges[0].right>=-1&&svg.left-ranges[0].right<=5};
+   const title=row.querySelector('strong').getBoundingClientRect(),allergy=row.closest('[data-passport-chip-slot]').previousElementSibling.querySelector('dt').getBoundingClientRect(),svg=copy.querySelector('svg').getBoundingClientRect();
+   const chars=document.createRange();chars.selectNodeContents(text);const ranges=[...chars.getClientRects()];return {rects:{v:v.toJSON(),c:c.toJSON(),title:title.toJSON(),allergy:allergy.toJSON(),svg:svg.toJSON(),ranges:ranges.map(r=>r.toJSON())},ok:text.textContent==='000010000123456'&&c.width>=44&&c.height>=44&&Math.abs(title.top-allergy.top)<=2&&svg.width===15&&svg.height===15&&Math.abs(svg.top-v.top)<=3&&ranges.length===1&&ranges.every(r=>r.left>=v.left-1&&r.right<=v.right+1&&r.bottom<=v.bottom+1)&&c.left-v.right<=3&&allergy.right<=title.left+1&&c.right<=row.closest('[data-passport-dog-fields]').getBoundingClientRect().right+1&&svg.left-ranges[0].right>=-1&&svg.left-ranges[0].right<=5};
  });await shot('chip-allergy');assert(chipGeometry.ok,JSON.stringify(chipGeometry));
  assert(await page.locator('#customerPassportV500').evaluate(root=>{
    const fields=root.querySelector('#passportDogDetails'),vaccines=root.querySelector('#customerPassportVaccinesV501'),a=fields.getBoundingClientRect(),b=vaccines.getBoundingClientRect(),ac=getComputedStyle(fields),bc=getComputedStyle(vaccines);
