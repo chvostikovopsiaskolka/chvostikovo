@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d41dc65e5d0671dcc9b5ca9fd03b38097a164e76",
-  "fingerprint": "2d7ef84b0aec1f69a57ba115217371165f45059ed763c6ac270faff93c712b68",
+  "fingerprint": "11855526e2ec651b7fc0eea2952aaca688b65d836a9fdc235c2be3048b6593d2",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "v586/2.0.259; approved Bellin pilot desktop portrait presentation, user opt-in pre-auth URL attribute only and exact previous server/account/dog gate retained. No analytics, backend, writes, auth, billing or reservation rule changes. Urgent Update CTA fewer than seven days and existing token, previous card status/labels unchanged. Stable portrait no-pass and pass with no artificial blank ticket. Historical relevant visual assertion updated with independent date deltas and geometry. Shared CSS/theme and build references require full original customer CI. Actual focused Chromium/WebKit 6/6 and release contract PASS; physical phone/installed PWA not claimed. New targeted test appended to existing required Bella runner after existing isolated contexts, no workflow changes.",
@@ -154,11 +154,11 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "1da95161345b40096097107417a4a67b7979da49e6116af52872731ad444cd4d",
+      "digest": "1fec26413299d2daaee59361b1750169e0d81501eabd5ad6611cfc8f6eb2a06e",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Marek-approved Bella CTA red only for fewer than seven days and unchanged portrait size across pass availability.",
-      "evidence": "Explicit meter offset drives red/green/orange expectations and negative urgent attribute at day 7. Captures no-pass, 10 and 20-entry geometry; no booking/rules/security assertions removed.",
+      "evidence": "Explicit meter offset drives red/green/orange expectations and negative urgent attribute at day 7. Captures no-pass, 10 and 20-entry geometry; no booking/rules/security assertions removed. Historical full Chromium diagnostic passed preceding visuals but failed final save because a legacy test-only mark-notification API interception dereferenced undefined during existing v585 fresh bootstrap. Optional chaining and passthrough preserve actual GET and mark-read interception.",
       "assertions": [
         {
           "scenario": "Vaccine CTA urgency",
@@ -169,6 +169,11 @@
           "scenario": "Pass/no-pass portrait",
           "before": "Only 10/20 pass dimensions compared, observed synthetic 74.09px no pass vs 96.33px with pass at 390.",
           "after": "No-pass is compared with 10/20 and same width/height within 1px; no empty pass card."
+        },
+        {
+          "scenario": "Historical fresh authorized profile GET",
+          "before": "Test-only mark-notification wrapper dereferenced undefined payload while existing v585 hidden-temperament save prerequisite called api(); diagnostic status Cannot read properties of undefined (reading action), bootstrap recorded and valid profile scope.",
+          "after": "Wrapper matches body?.action and forwards undefined/remaining arguments verbatim to original API; mark-notification interception and all actual save/GET/account assertions retained."
         }
       ],
       "retained": [
