@@ -16,7 +16,8 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
     <div class="vet-body">
         <div class="vet-map" data-swipe-ignore>
           <div class="vet-canvas"></div>
-          <span class="vet-map-loading">${tr('Načítavam mapu…','Loading map…')}</span>
+          <span class="vet-map-loading" role="img" aria-label="${tr('Načítavam mapu…','Loading map…')}"><span class="vet-map-spinner" aria-hidden="true"></span></span>
+          <button type="button" class="vet-map-retry" hidden>${tr('Mapa je nedostupná. Skúsiť znova','Map unavailable. Retry')}</button>
           <span class="vet-credit">© Protomaps · © OpenStreetMap contributors</span>
         </div>
       <div class="vet-panel" data-expanded="false">
@@ -51,7 +52,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
   const close=el('#bellaVetClose'),search=el('#vetSearch'),manual=el('.vet-manual');
   const results=el('.vet-results'),choice=el('.vet-choice'),browse=el('.vet-browse');
   const count=el('#vetCount');
-  const status=el('[role=status]'),form=el('form'),address=el('#vetAddress'),number=el('#vetNumber');
+  const status=el('.vet-panel [role=status]'),form=el('form'),address=el('#vetAddress'),number=el('#vetNumber');
   const phone=passportPhoneControl(number,tr),mapBox=el('.vet-map'),panel=el('.vet-panel'),handle=el('.vet-panel-handle');
   // A manually saved contact is never placed by name alone.
 
@@ -59,7 +60,6 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
   const saved=initial||(contact&&{name:contact.name,address:contact.address,phone:contact.phone});
   let selected,items=clinics,busy=false,map,focusAfter=opener,active=-1;
   const alive=()=>dialog.open&&current();
-  const controller=new AbortController();
   let dragged=false,dragStart=null,mapWasVisible=true;
   const setExpanded=value=>{
     panel.dataset.expanded=String(value);
@@ -107,7 +107,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
     const viewing=!!clinic&&clinic===saved;
     choice.hidden=!clinic;
     manual.hidden=!!clinic;
-    el('.vet-query').hidden=viewing;
+    el('.vet-query').hidden=viewing;handle.hidden=!!clinic;
     if(viewing)items=initial?[initial]:[];
     el('.vet-choice button').textContent=viewing?tr('Zmeniť veterinára','Change vet'):
       contact?tr('Uložiť','Save'):tr('Pridať ako môjho veterinára','Add as my vet');
@@ -227,7 +227,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
   manual.onclick=()=>{
     mode(form.hidden);
     el('#bellaVetTitle').focus({preventScroll:true});
-    if(form.hidden){if(map)map.resume();else startMap();}
+    if(form.hidden){if(map)map.resume();else if(!mapBox.hasAttribute('data-map-error'))startMap();}
   };
   el('.vet-choice button').onclick=()=>{
     if(saved&&selected===saved){
@@ -238,24 +238,33 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
   close.onclick=()=>dialog.close();
   dialog.oncancel=event=>{if(busy)event.preventDefault();};
   dialog.onclose=()=>{
-    controller.abort();map?.destroy();dialog.remove();
+    stopMap();document.removeEventListener('visibilitychange',visibility);dialog.remove();
     if(current()){focusAfter?.focus({preventScroll:true});onClose?.();}
   };
   document.body.append(dialog);
   mode(false);
   dialog.showModal();
   // Keep the list and manual form usable while WebGL and the first ranges load.
-  let started=false;
+  let started=false,attempt;
+  const retry=el('.vet-map-retry');
+  function stopMap(){attempt?.abort();attempt=null;map?.destroy();map=null;started=false;}
+  const visibility=()=>{if(document.hidden){stopMap();mapBox.hidden=!form.hidden;delete mapBox.dataset.mapError;retry.hidden=true;}else if(alive()&&form.hidden)void startMap();};
+  document.addEventListener('visibilitychange',visibility);
+  const failMap=active=>{if(!alive()||active!==attempt||active.signal.aborted)return;started=false;map?.destroy();map=null;mapBox.hidden=!form.hidden;mapBox.dataset.mapError='';retry.hidden=false;};
+  retry.onclick=()=>void startMap();
   async function startMap(){
-    if(started)return;
-    started=true;
+    if(started||!alive()||document.hidden||!form.hidden)return;
+    started=true;delete mapBox.dataset.mapError;retry.hidden=true;mapBox.hidden=false;
+    const active=attempt=new AbortController();
     try{
       const {mountMap}=await import('./bella-vet-map-v1.js');
-      if(!alive())return;
-      map=await mountMap(mapBox,tr,c=>{if(alive()&&!busy)choose(c,true);},controller.signal);
-      if(alive())map?.update(items,selected);
-      else map?.destroy();
-    }catch{mapBox.hidden=true;}
+      if(!alive()||active.signal.aborted||active!==attempt)return;
+      if(!form.hidden){started=false;return;}
+      const mounted=await mountMap(mapBox,tr,c=>{if(alive()&&!busy)choose(c,true);},active.signal,{canMount:()=>alive()&&form.hidden&&active===attempt,onFailure:()=>failMap(active)});
+      if(!alive()||active.signal.aborted||active!==attempt){mounted?.destroy();return;}
+      if(!mounted){started=false;return;}
+      map=mounted;map.update(items,selected);
+    }catch{failMap(active);}
   }
   if(form.hidden)startMap();
 }

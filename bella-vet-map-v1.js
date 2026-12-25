@@ -2,15 +2,20 @@
 const path='/vendor/vet-map-v1/';
 const archive=location.origin+path+'kosice-okolie-20261220.pmtiles';
 let ready;
+const assets=new Map();
 function asset(file){
-  return new Promise((resolve,reject)=>{
+  if(assets.has(file))return assets.get(file);
+  const pending=new Promise((resolve,reject)=>{
     const css=file.endsWith('.css'),node=document.createElement(css?'link':'script');
     if(css){node.rel='stylesheet';node.href=path+file;}
     else node.src=path+file;
-    node.onload=resolve;
-    node.onerror=()=>{node.remove();reject(Error('Map asset unavailable'));};
+    const fail=()=>{clearTimeout(timer);node.remove();reject(Error('Map asset unavailable'));};
+    const timer=setTimeout(fail,12000);
+    node.onload=()=>{clearTimeout(timer);resolve();};
+    node.onerror=fail;
     document.head.append(node);
-  });
+  }).catch(error=>{assets.delete(file);throw error;});
+  assets.set(file,pending);return pending;
 }
 function load(){
   return ready??=Promise.all(['maplibre-gl.css','maplibre-gl-csp.js','pmtiles.js'].map(asset)).then(()=>{
@@ -22,7 +27,42 @@ function load(){
     return {gl,protocol};
   }).catch(error=>{ready=null;throw error;});
 }
-
+// Only the public, versioned PMTiles header/root directory is warmed. No clinic
+// coordinates, user identity or private data are stored; never create a hidden map.
+let headerBytes,headerWarm;
+async function readRange(offset,length,signal){
+  const end=offset+length-1;
+  const response=await fetch(archive,{signal,mode:'same-origin',credentials:'omit',headers:{Range:'bytes='+offset+'-'+end}});
+  if(response.status!==206||response.headers.get('content-range')!=='bytes '+offset+'-'+end+'/10889230'){
+    await response.body?.cancel();throw Error('Map range unavailable');
+  }
+  const data=await response.arrayBuffer();
+  if(data.byteLength!==length)throw Error('Incomplete map range');
+  return data;
+}
+function abortError(){return new DOMException('Map cancelled','AbortError');}
+async function header(signal){
+  if(signal?.aborted)throw abortError();
+  if(headerBytes)return headerBytes.slice(0);
+  if(headerWarm){
+    try{await headerWarm;}catch{/* aborted warm-up: the active map may retry */}
+    if(signal?.aborted)throw abortError();
+    if(headerBytes)return headerBytes.slice(0);
+  }
+  const gate=new AbortController();
+  const cancel=()=>gate.abort();
+  signal?.addEventListener('abort',cancel,{once:true});
+  const timer=setTimeout(cancel,12000);
+  const pending=readRange(0,16384,gate.signal).then(data=>{headerBytes=data;return data;}).finally(()=>{clearTimeout(timer);signal?.removeEventListener('abort',cancel);});
+  headerWarm=pending;
+  try{return (await pending).slice(0);}finally{if(headerWarm===pending)headerWarm=null;}
+}
+export async function warmVetMap(signal){
+  if(signal.aborted||document.hidden)return;
+  await load();
+  if(signal.aborted||document.hidden)return;
+  await header(signal);
+}
 function style(){
   const L=(source,type,paint,extra={})=>({id:source,type,source:'local','source-layer':source,paint,...extra});
   const z=(...stops)=>['interpolate',['linear'],['zoom'],...stops];
@@ -66,25 +106,17 @@ function style(){
     L('roads','symbol',{...textInk,'text-opacity':z(12,.6,13,1,17,1)},{id:'street-names',minzoom:12,filter:and(major,named),layout:{...roadLayout,'text-size':z(12,10,14,11,17,12)}})
   ]};
 }
-export async function mountMap(box,tr,select,signal,{preview=false}={}){
+export async function mountMap(box,tr,select,signal,{preview=false,onFailure=()=>{},canMount=()=>true}={}){
   const {gl,protocol}=await load();
-  if(signal.aborted)return;
+  if(signal.aborted||!canMount())return;
   // PMTiles caches rejected header promises too. A new opening must retry after an outage.
   const lifetime=new AbortController();
   protocol.add(new window.pmtiles.PMTiles({
     getKey:()=>archive,
     async getBytes(offset,length,signal){
-      const end=offset+length-1;
-      const response=await fetch(archive,{signal:signal||lifetime.signal,mode:'same-origin',credentials:'omit',
-        headers:{Range:'bytes='+offset+'-'+end}});
-      // A proxy that ignores Range must not turn every tile into a full download.
-      if(response.status!==206||response.headers.get('content-range')!=='bytes '+offset+'-'+end+'/10889230'){
-        await response.body?.cancel();
-        throw Error('Map range unavailable');
-      }
-      const data=await response.arrayBuffer();
-      if(data.byteLength!==length)throw Error('Incomplete map range');
-      return {data};
+      const active=signal||lifetime.signal;
+      if(active.aborted)throw abortError();
+      return {data:offset===0&&length===16384?await header(active):await readRange(offset,length,active)};
     }
   }));
   const canvas=box.querySelector('.vet-canvas');
@@ -140,13 +172,15 @@ export async function mountMap(box,tr,select,signal,{preview=false}={}){
   resize.observe(box);
   const destroy=()=>{
     if(dead)return;
-    dead=true;lifetime.abort();clearTimeout(timer);resize.disconnect();delete box.dataset.loaded;delete box.dataset.settled;box.hidden=true;zoomer.remove();
+    dead=true;signal.removeEventListener('abort',destroy);lifetime.abort();clearTimeout(timer);resize.disconnect();delete box.dataset.loaded;delete box.dataset.settled;box.hidden=true;zoomer.remove();
     markers.forEach(marker=>marker.remove());map.remove();
   };
-  const timer=setTimeout(destroy,12000);
+  const fail=()=>{if(dead)return;destroy();if(!signal.aborted)onFailure();};
+  const timer=setTimeout(fail,12000);
+  signal.addEventListener('abort',destroy,{once:true});
   map.once('load',()=>{clearTimeout(timer);box.dataset.loaded='';});
-  map.on('error',()=>queueMicrotask(destroy));
-  map.once('webglcontextlost',destroy);
+  map.on('error',()=>queueMicrotask(fail));
+  map.once('webglcontextlost',fail);
   return {destroy,resume(){
     if(dead)return;
     delete box.dataset.settled;

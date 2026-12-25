@@ -9,10 +9,11 @@
   try {const saved=localStorage.getItem(key);if(valid(saved))preference=saved;} catch {}
   const theme=()=>preference||(media?.matches?'dark':'light');
   function paintChrome(){
-    if(root.hasAttribute('data-bellin-first-paint')||root.hasAttribute('data-bellin-splash'))return;
-    // Keep the installed iOS status bar mode fixed. Match the launch canvas even
-    // before auth is visible, and the light top of the overview after resume.
-    const background=theme()==='dark'?'#17131c':'#e1c9e6';
+    // Keep the installed iOS status bar mode fixed; only change the surface under it.
+    // The existing launch flags select artwork, never account or pilot access.
+    const brandLaunch=root.hasAttribute('data-bellin-first-paint')||root.hasAttribute('data-bellin-splash');
+    const passport=root.hasAttribute('data-bella-redesign')&&!!document.getElementById('customerPassportPageV500');
+    const background=brandLaunch?'#773762':theme()==='dark'?(passport?'#211923':'#17131c'):'#e1c9e6';
     const meta=document.querySelector('meta[name="theme-color"]');
     if(meta&&meta.content!==background)meta.content=background;
   }

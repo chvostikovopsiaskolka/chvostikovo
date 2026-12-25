@@ -711,6 +711,8 @@ const days=Array.from({length:31},(_,i)=>new Date(Date.UTC(2026,11,i+1))).filter
   try{
    await page.setViewportSize({width,height});
    await page.emulateMedia({reducedMotion:'reduce',colorScheme:theme});
+   // MediaQueryList change is asynchronous: await the real theme paint before freezing time/rendering.
+   await page.locator(`html[data-customer-theme="${theme}"]`).waitFor();
    await page.clock.setFixedTime(new Date('2026-12-01T08:38:00Z'));
    await page.evaluate(({days,locale})=>{
     window.ChvostikovoLocale.setLanguage(locale);state.data.availability.days=days;state.data.availability.opening_preview=[{date:'2027-01-01',bookings_open:false}];

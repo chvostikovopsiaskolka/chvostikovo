@@ -400,7 +400,12 @@ try{
         await picker.locator('.vet-canvas canvas').waitFor({state:'attached',timeout:5000});
         await Promise.race([firstRange,page.waitForTimeout(3000)]);assert(ranges>0);
         mapMode='failed';release();
-        await picker.locator('.vet-map[hidden]').waitFor({state:'attached',timeout:4500});
+        const fallbackMap=picker.locator('.vet-map[data-map-error]');
+        await fallbackMap.waitFor({state:'visible',timeout:10000});
+        assert.equal(await fallbackMap.locator('.vet-map-retry').isVisible(),true,'failed map offers honest retry in its reserved visible area');
+        assert.equal(await fallbackMap.locator('.vet-canvas canvas').count(),0,'failed map destroys its canvas; never presents blank content as loaded');
+        assert.equal(await fallbackMap.getAttribute('data-loaded'),null);
+        assert.equal(await search.isVisible(),true,'search remains usable independently of map failure');
       }
       await search.fill('cassovet');
       await picker.locator('.vet-results button').click();
@@ -545,7 +550,7 @@ try{
       await shot('choice');
       await picker.getByRole('button',{name:'Pridať ako môjho veterinára'}).click();
       await vet.locator('a[href="tel:+421556710785"]').waitFor();
-      assert.equal(await vet.locator('a').innerText(),'Zavolať na recepciu');
+      assert.equal(await vet.locator('.vet-catalogue-call a[href="tel:+421556710785"]').innerText(),'Zavolať na recepciu');
       if(webgl){
         const mini=vet.locator('.vet-mini-map[data-loaded]');
         await mini.waitFor({timeout:14000});
@@ -556,7 +561,9 @@ try{
         await shot('selected-mini-map');
       }
 
-      assert.equal(await vet.innerText().then(s=>s.includes('+421')),false);
+      assert.equal(await vet.locator('.vet-catalogue-details .passport-vet-contact').innerText(),'+421556710785','selected clinic displays its verified reception number');
+      assert.equal(await vet.locator('.vet-emergency-call').isVisible(),false,'unverified emergency contact must not be presented');
+      assert.equal(await vet.locator('.vet-emergency-call').getAttribute('href'),null);
       await shot('saved');
       const edit=vet.getByRole('button',{name:'Upraviť veterinára'});
       assert.equal(await edit.innerText(),'Upraviť');
@@ -612,7 +619,7 @@ try{
       assert.equal(await number.inputValue(),'2079460958');
       await confirm.click();
       await picker.waitFor({state:'detached'});
-      assert.equal(await vet.locator('a').getAttribute('href'),'tel:+442079460958');
+      assert.equal(await vet.locator('.vet-catalogue-call a[href^="tel:"]').getAttribute('href'),'tel:+442079460958');
       await editManual();
       await search.fill('Neuložené');
       await page.keyboard.press('Escape');
@@ -636,7 +643,7 @@ try{
       await picker.waitFor({state:'detached'});
       assert.equal((await db.query('select dog_id::int from private.passport_vet_contact')).rows.map(r=>r.dog_id).join(','),'1');
       await vet.getByText('Údaje ambulancie sú uložené.').waitFor();
-      assert.equal(await vet.locator('a').getAttribute('href'),'tel:+421905000000');
+      assert.equal(await vet.locator('.vet-catalogue-call a[href^="tel:"]').getAttribute('href'),'tel:+421905000000');
       assert.equal((await db.query('select clinic_name from private.passport_vet_contact where dog_id=1')).rows[0].clinic_name,'Izolovaná skúšobná ambulancia');
     }
     for(const [actor,dog] of [['fixture-other',1],['fixture-owner',2]]){
@@ -727,10 +734,19 @@ try{
     await upload.press('Enter');
     assert(await dialog.getByText('Najprv vyberte fotografiu.').isVisible(),'explicit activation validates inline without file picker');
     await selectPhoto();
-    assert(await dialog.locator('.proof-choice').evaluate(el=>{
-      const photo=el.querySelector('img').getBoundingClientRect(),badge=el.querySelector('button').getBoundingClientRect();
-      return badge.width>=44&&badge.height>=44&&Math.abs(photo.right-badge.right)<=4&&Math.abs(photo.top-badge.top)<=4;
-    }),'remove control anchored to the image');
+    // Visibility alone does not establish a settled box: the light pilot sheet
+    // has finite entrance motion (same readiness contract used below for its bounds).
+    await dialog.evaluate(el=>Promise.allSettled(el.getAnimations({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished)));
+    const proofGeo=await dialog.locator('.proof-choice').evaluate(el=>{
+      const img=el.querySelector('img'),button=el.querySelector('button'),sheet=el.closest('dialog');
+      const photo=img.getBoundingClientRect(),badge=button.getBoundingClientRect();
+      return {pass:badge.width>=44&&badge.height>=44&&Math.abs(photo.right-badge.right)<=4&&Math.abs(photo.top-badge.top)<=4,
+        photo:photo.toJSON(),badge:badge.toJSON(),wrapper:el.getBoundingClientRect().toJSON(),
+        image:[img.naturalWidth,img.naturalHeight,img.complete],viewport:[innerWidth,innerHeight,devicePixelRatio],
+        sheetTranslate:getComputedStyle(sheet).translate,buttonTransform:getComputedStyle(button).transform,
+        buttonSize:[getComputedStyle(button).width,getComputedStyle(button).height],animations:sheet.getAnimations({subtree:true}).map(a=>({name:a.animationName,state:a.playState,time:a.currentTime}))};
+    });
+    assert(proofGeo.pass,'remove control anchored to the image: '+JSON.stringify(proofGeo));
     await dialog.getByRole('button',{name:'Odstrániť fotografiu'}).click();
     assert.equal(await file.evaluate(e=>e.files.length),0);
     await selectPhoto();
@@ -743,8 +759,11 @@ try{
 
     await card('rabies').click();
     await upload.waitFor();
+    await dialog.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+    const assertBottomSheet=()=>dialog.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=14&&Math.abs(r.bottom-innerHeight)<=2&&Math.abs(r.width-innerWidth)<=2&&getComputedStyle(el).borderTopLeftRadius==='22px'&&getComputedStyle(document.querySelector('.bottom-nav')).visibility==='hidden';});
     const bounds=await dialog.boundingBox();
     assert(bounds.x>=0&&bounds.x+bounds.width<=width&&bounds.y>=0);
+    assert(await assertBottomSheet(),'real vaccination editor is a visible bottom sheet');
     assert(await upload.evaluate(button=>button.getBoundingClientRect().height>=44));
     assert(await dialog.locator('form > img').isHidden());
     assert(await date.isHidden());
@@ -927,6 +946,8 @@ try{
     await dialog.locator('form[aria-busy=true]').waitFor();
     assert.equal(await dialog.locator('.proof-placeholder').count(),0);
     assert(await dialog.locator('.proof-expiry progress').isVisible());
+    await dialog.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+    assert(await assertBottomSheet(),'valid vaccination is a bottom sheet while proof is loading');
     const beforeImage=await dialog.locator('.proof-expiry').boundingBox();
     resumePhoto();
     await dialog.locator('form > img').waitFor();
@@ -934,10 +955,12 @@ try{
     assert.match(await dialog.locator('form > img').getAttribute('src'),/approved.png/);
     assert(await dialog.locator('form > img').evaluate(async img=>{await img.decode();return img.naturalHeight>img.naturalWidth&&getComputedStyle(img).objectFit==='contain';}));
     assert.match(await dialog.innerText(),/2099/);assert.match(await dialog.innerText(),/Zostáva/);assert.equal(await dialog.locator('.care-info').count(),0);
+    assert(await assertBottomSheet(),'valid vaccination remains a bottom sheet after proof decode');
     const proof=dialog.locator('form > img'),initial=await dialog.boundingBox();
     await proof.press('Enter');
     const viewer=dialog.locator('.bellin-proof-viewer[open]');
     await viewer.waitFor();
+    assert(await viewer.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=-1&&r.top<=2&&Math.abs(r.bottom-innerHeight)<=2&&Math.abs(r.width-innerWidth)<=2;}),'proof zoom remains a full-screen native dialog');
     assert(await viewer.locator('img').evaluate(img=>getComputedStyle(img).objectFit==='contain'&&getComputedStyle(img).transform==='none'));
     assert.equal(await viewer.getByRole('button').count(),1);
     const exitViewer=viewer.getByRole('button',{name:'Zavrieť'});
