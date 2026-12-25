@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "188cb7cbc06b489bd4ce9ee37bc4c16e1d6a9669",
-  "fingerprint": "43e4868bb08f8d2603c4dedc030e72c23094533aba3b42b81bce4dff2360cf85",
+  "fingerprint": "b2627e084e550876a8fe0916f9f44500d7e1ba58e880ad8e695bc600dc8e9abc",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic. Final speech positions raised, outlined tail adapted with continuous SVG path. Allowed informational notices dismiss via existing X; only recognized canonical cancellation with valid date is localized, no added side effects. Preserve standard acknowledgement and booking/appointment actions. Bella chip and allergies paired row, hidden temperament requires fresh scoped existing GET before existing save, no backend patch; existing account-only extras read memory warm, in-flight scope validated, no persisted chip. Gradebook true outline + 2-line locale label; owner/vet confirmed-contact modal and native country focus retained. Full required original QA. Existing authorized mapped clinic warm reads public local map assets, one bounded header, no hidden map render; spinner/reserved area, real retry and account disposal, compact selected clinic and unchanged native action. Date/time controls real native geometry at 320/390, title focus and visible hint fixed; no reason enum migration. Emergency action and note are existing pilot surface only; no new API or schema. Relevant 320/390 SK/EN actual-browser assertions and official public contact metadata; keep required CI.",
+  "scopeEvidence": "Bellin pilot approved status bar paint, same gradebook backdrop and navigation icon; scoped read-only warmup with fresh fallback, unchanged write endpoints; remove only duplicated expiry dock notice; native vaccination bottom sheets preserve fullscreen proof viewer and existing upload protections; iOS rubber return affects calendar scroller only, preserves fixed tray and three rows plus native swipe. Release contract v585/2.0.258. Shared CSS and runtime require full original customer CI. Physical iOS PWA notch and scrolling still require installed-device observation. Floating Aria notice uses approved white outlined surface, curved corner-connected tail informed by published website; no notice behavior changed. Separate calendar plum swipe instruction receives same connected-corner silhouette without changing plum surface or gesture logic. Final speech positions raised, outlined tail adapted with continuous SVG path. Allowed informational notices dismiss via existing X; only recognized canonical cancellation with valid date is localized, no added side effects. Preserve standard acknowledgement and booking/appointment actions. Bella chip and allergies paired row, hidden temperament requires fresh scoped existing GET before existing save, no backend patch; existing account-only extras read memory warm, in-flight scope validated, no persisted chip. Gradebook true outline + 2-line locale label; owner/vet confirmed-contact modal and native country focus retained. Full required original QA. Existing authorized mapped clinic warm reads public local map assets, one bounded header, no hidden map render; spinner/reserved area, real retry and account disposal, compact selected clinic and unchanged native action. Date/time controls real native geometry at 320/390, title focus and visible hint fixed; no reason enum migration. Emergency action and note are existing pilot surface only; no new API or schema. Relevant 320/390 SK/EN actual-browser assertions and official public contact metadata; keep required CI. Test-only CI correction after exact f647e7f: historical single-vaccine fixture expected hidden map and generic one anchor before approved UI changes. Concrete fallback and exact reception/emergency assertions replaced without changing production code or security. Full original required CI retained.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -42,6 +42,10 @@
       {
         "reference": "CHV-PWA native app map contract / APP-01 / Perceived Performance guidance",
         "decision": "Only warm public same-origin map dependencies and bounded PMTiles header after authorized mapped contact resolves. Keep map disabled for no/manual contact, render one actual context only, honest recovery, no location/credentials. Preserve existing appointment native date/time semantics and server-side validation; verify empty and filled controls both browser engines, retain keyboard focus on controls, no programmatic title rectangle."
+      },
+      {
+        "reference": "QA-SCOPE-01 / current historical integrated map/clinic and proof fixture",
+        "decision": "Use actual approved map error/retry and exact reception/emergency contract, not obsolete hidden map/single anchor. Review all downstream historical selectors when shared UI has changed; preserve positive and negative archive/layer/phone/permission/DB assertions; no product changes needed."
       }
     ]
   },
@@ -512,9 +516,9 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "e8f2470ce76345308c07bcd9207f19fb8a05d7fa1e09fc528966015877cd4ae7",
+      "digest": "31bb0961742078a23bdebf94778120c9982b8c692a94c779226974da69a0ec5e",
       "status": "updated",
-      "evidence": "Existing real portal + synthetic private storage/backend upload and staff review test has additional actual vaccination read/edit bottom-sheet viewport and full-screen proof zoom checks, including stable expiry location across photo decode.",
+      "evidence": "Existing real portal + synthetic private storage/backend upload and staff review test has additional actual vaccination read/edit bottom-sheet viewport and full-screen proof zoom checks, including stable expiry location across photo decode. Exact CI 51756598570 revealed obsolete historical map failure/clinic selectors; runtime already matches approved visible retry and verified reception/emergency contract. Replaced only outdated expectations with positive visible reserved fallback/retry/search, negative canvas/data-loaded, exact reception href and approved displayed number, negative unverified emergency href/visibility. Actual map/archive/render/permission and private vaccine DB assertions unchanged.",
       "assertions": [
         {
           "scenario": "Real vaccine editor",
@@ -525,14 +529,25 @@
           "scenario": "Proof load/zoom",
           "before": "Stable expiry geometry before/after image decode and proof zoom interactions without explicit screen bounds.",
           "after": "Preserve stable expiry geometry and check the bottom-sheet both before and after actual photo decode; full viewport native zoom retains keyboard/pinch/pan/tap behavior."
+        },
+        {
+          "scenario": "Actual archive map transport failure and list fallback",
+          "before": "Older fixture required map hidden on failed PMTiles request.",
+          "after": "Map remains visibly reserved with honest data-map-error and retry, no canvas or loaded marker, search still usable. Existing subsequent actual map load, geometry, controls and archive layers retained."
+        },
+        {
+          "scenario": "Verified clinic phone and emergency action",
+          "before": "Generic single anchor selector and assertion raw phone was never visible.",
+          "after": "Exact reception action and displayed verified phone number; unverified M-VET emergency action remains hidden with no href. Actual manual phone edit/save/permission and existing hours checks retained."
         }
       ],
       "retained": [
-        "Private scoped proof read, authorized upload, approved vs staged date, selected vaccination only, rejected/pending review states and server gate; exact DB mutation/approval checks, retry and actual staff integration."
+        "Private scoped proof read, authorized upload, approved vs staged date, selected vaccination only, rejected/pending review states and server gate; exact DB mutation/approval checks, retry and actual staff integration.",
+        "No behavior weakened or product changed: genuine failed transport, independent list search, real map loaded and rendered from archived PMTiles, no external glyphs/location, accurate phone/verified hours, validated manual edit and unauthorized dog/account denied."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Existing isolated PGlite roles and synthetic uploads with real native modal interactions. Wait presentation animation before geometry measurements only; no new write actions."
+        "evidence": "Existing isolated PGlite roles and synthetic uploads with real native modal interactions. Wait presentation animation before geometry measurements only; no new write actions. Map transport already held/released by existing fixture; fallback then independent search, close/reopen real map, verified and manual contact flows preserve existing synthetic PGlite role scope."
       },
       "approvedContract": "Marek explicitly requested Bellin pilot chrome, gradebook, no duplicate expiry, vaccination bottom sheet, and tray safe-area/gesture fixes on 25.12.2026.",
       "securityPreserved": true
