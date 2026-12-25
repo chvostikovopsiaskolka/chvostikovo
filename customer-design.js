@@ -1846,6 +1846,7 @@
       const renderHours=clinic=>{
         clearEmergency();hours.replaceChildren();hours.hidden=!contact;if(!contact)return;
         const heading=document.createElement('strong');heading.textContent=tr('Ordinačné hodiny','Opening hours');hours.append(heading);
+        if(clinic?.unverified){const verification=document.createElement('p');verification.textContent=tr('Kontakt a prevádzku si overte telefonicky. Poloha na mape nie je overená.','Confirm contact and operation by phone. Map location is not verified.');hours.append(verification);}
         const info=clinic?.hours;
         if(info){
           const table=document.createElement('div');table.className='vet-hours-table';table.setAttribute('role','table');table.setAttribute('aria-label',tr('Ordinačné hodiny','Opening hours'));
@@ -1865,7 +1866,7 @@
             if(reception){callActions.dataset.separateEmergency='';callLabel(reception,tr('Denná recepcia','Daytime reception'),overnight?emergency.daytimeHours:null);}
           }
         }
-        const note=document.createElement('small');note.textContent=info?tr('Overené '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'):tr('Overte telefonicky.','Confirm by phone.');hours.append(note);
+        const note=document.createElement('small');note.textContent=info?tr('Overené '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'):tr('Nepodarilo sa nám zistiť ordinačné hodiny z webu ambulancie. Ak ju navštevujete, môžete nám ich doplniť.','We could not verify opening hours on the clinic website. If you visit this clinic, you can help us complete them.');hours.append(note);
       };
       let miniController,miniMap,miniObserver,warmController,miniVersion=0,miniClosed=false;
       const stopMini=()=>{
@@ -1895,6 +1896,7 @@
           const {matchClinicContact}=await import('./bella-vet-catalogue-v1.js');
           if(version!==miniVersion||!current()||miniClosed)return;
           const clinic=matchClinicContact(contact);
+          if(clinic)display[0].textContent=clinic.name;
           renderHours(clinic);
           if(!clinic?.point||document.hidden)return;
           mini.hidden=false;
@@ -2218,7 +2220,7 @@
           </div>
           <section data-passport-dog-fields aria-labelledby="passportDetailsHeadingV512"><dl>
             ${fieldOrder.map(key=>identityFields[key]).join('')}
-          </dl>${fieldsPilot?`<dl class="passport-notes passport-identity-notes" data-chip-allergies-row><div data-passport-chip-slot>${chipPreview}</div>${detailNotes}</dl>`:chipPreview}${refined&&!fieldsPilot?`<dl class="passport-notes passport-identity-notes">${detailNotes}</dl>`:''}</section>
+          </dl>${fieldsPilot?`<dl class="passport-notes passport-identity-notes" data-chip-allergies-row>${detailNotes}<div data-passport-chip-slot>${chipPreview}</div></dl>`:chipPreview}${refined&&!fieldsPilot?`<dl class="passport-notes passport-identity-notes">${detailNotes}</dl>`:''}</section>
         </div>
         ${refined?'':`<section class="passport-extra-preview"><dl class="passport-notes">${detailNotes}</dl></section>`}
         <small role="status" data-passport-dog-status></small>
@@ -3176,8 +3178,14 @@
       if(restoreFocus&&dialog.open&&pilotOverlay&&lightPilotMotion(dialog)){
         if(dialog.hasAttribute('data-bellin-closing'))return;
         dialog.setAttribute('data-bellin-closing','');dialog.inert=true;
-        resetDock(true);
-        animateSheet(dialog,false,()=>{if(dialog.open)dialog.close();dialog.inert=false;dialog.removeAttribute('data-bellin-closing');});
+        const previous=trigger;
+        resetDock(false);
+        // The dock is hidden while the native sheet is open. Restore its trigger
+        // only after close has made it visible and native focus restoration has run.
+        animateSheet(dialog,false,()=>{
+          if(dialog.open)dialog.close();dialog.inert=false;dialog.removeAttribute('data-bellin-closing');
+          if(!dialog.open&&previous?.isConnected)previous.focus({preventScroll:true});
+        });
         return;
       }
       stopSheetMotion(dialog);

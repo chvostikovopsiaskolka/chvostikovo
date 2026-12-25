@@ -40,8 +40,8 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
         <div id="vetCount" aria-live="polite" aria-atomic="true"></div>
         <div class="vet-results" id="vetResults" role="listbox" aria-label="${tr('Ambulancie','Clinics')}"></div>
         <section class="vet-choice" hidden>
-          <strong id="vetChosen"></strong><span id="vetStreet"></span><span id="vetTel"></span>
-          <button type="button" class="vet-primary" aria-describedby="vetChosen vetStreet vetTel">${tr('Pridať ako môjho veterinára','Add as my vet')}</button>
+          <strong id="vetChosen"></strong><span id="vetStreet"></span><span id="vetTel"></span><small id="vetContactVerification" hidden></small>
+          <button type="button" class="vet-primary" aria-describedby="vetChosen vetStreet vetTel vetContactVerification">${tr('Pridať ako môjho veterinára','Add as my vet')}</button>
         </section>
       </div>
       <div role="status"></div>
@@ -114,6 +114,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
     expand(!clinic);
     if(clinic){
       [clinic.name,clinic.address,clinic.phone].forEach((value,i)=>choice.children[i].textContent=value);
+      const verification=el('#vetContactVerification');verification.hidden=!clinic.unverified;verification.textContent=clinic.unverified?tr('Kontakt a prevádzku si overte telefonicky. Poloha na mape nie je overená.','Confirm contact and operation by phone. Map location is not verified.'):'';
       if(focus){
         el('.vet-choice button').focus({preventScroll:true});
         el('.vet-body').scrollTop=0;
@@ -129,7 +130,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
       const b=document.createElement('button'),title=document.createElement('strong'),sub=document.createElement('small');
       b.type='button';b.id='vetOption-'+i;b.tabIndex=-1;
       b.setAttribute('role','option');b.setAttribute('aria-selected','false');
-      title.textContent=c.name;sub.textContent=c.address;
+      title.textContent=c.name;sub.textContent=c.address+(c.unverified?' · '+tr('Kontakt na overenie','Contact to verify'):'');
       b.append(title,sub);b.onclick=()=>{if(!busy)choose(c,true);};
       return b;
     }));

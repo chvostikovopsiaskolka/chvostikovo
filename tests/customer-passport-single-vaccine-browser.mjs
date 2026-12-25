@@ -348,7 +348,11 @@ try{
       assert.equal(await combo.getAttribute('aria-autocomplete'),'list');
       const matches=await list.getByRole('option').count();
       assert(matches>4);assert.equal(await count.innerText(),matches+' výsledkov');
-      assert.equal((await import('../bella-vet-catalogue-v1.js')).default.length,33);
+      const clinics=(await import('../bella-vet-catalogue-v1.js')).default;
+      assert.equal(clinics.length,34,'one approved unverified clinic added');
+      const cura=clinics.filter(c=>c.name==='CURA Animalis, s.r.o.');
+      assert.equal(cura.length,1);assert.deepEqual({address:cura[0].address,phone:cura[0].phone,unverified:cura[0].unverified,point:cura[0].point,hours:cura[0].hours,emergency:cura[0].emergency,registry:cura[0].registry},{address:'Kmeťova 14, Košice',phone:'+421911660616',unverified:true,point:undefined,hours:undefined,emergency:undefined,registry:undefined});
+      assert.equal(new Set(clinics.map(c=>[c.name,c.address,c.phone].join('|'))).size,34,'catalogue identities remain unique');
       assert(await picker.locator('.vet-query svg').isVisible());
       assert(await list.evaluate(l=>l.scrollHeight>l.clientHeight&&l.scrollWidth<=l.clientWidth&&
         [...l.children].every(b=>b.offsetHeight>=44&&b.offsetWidth>=44&&b.tabIndex===-1)));

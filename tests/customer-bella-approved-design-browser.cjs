@@ -1077,17 +1077,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await visible('#bookingDockMenuV485[open]');
  assert.deepEqual(await sheetMotion('#bookingDockMenuV485',330),[330],'menu slides and fades at entry');
  await tr('#bookingDockMenuV485').evaluate(el=>Promise.all(el.getAnimations().map(anim=>anim.finished.catch(()=>{}))));
- const dockAfterMotion=await tr('.bottom-nav').boundingBox();
+ const dockAfterMotion=await tr('.bottom-nav').evaluate(el=>el.getBoundingClientRect().toJSON());
  assert(Math.abs(dockAfterMotion.y-dockBeforeMotion.y)<=1&&Math.abs(dockAfterMotion.x-dockBeforeMotion.x)<=1,'menu motion does not move the dock');
  const openMenuGeometry=await page.evaluate(()=>{
    const menu=$('bookingDockMenuV485'),profile=$('bookingDogProfile'),nav=document.querySelector('.bottom-nav');
    const p=profile.getBoundingClientRect(),m=menu.getBoundingClientRect(),n=nav.getBoundingClientRect();
    const x=m.left+m.width/2,y=m.top+(m.height/2),hit=document.elementFromPoint(x,y);
-   return {profile:p.toJSON(),menu:m.toJSON(),nav:n.toJSON(),offset:getComputedStyle(document.documentElement).getPropertyValue('--bellin-nav-offset'), covers:menu.contains(hit),hit:hit?.id||hit?.className,inert:$('appView').inert,actionsFit:[...profile.querySelectorAll('#bellaOverviewActions :is(button,a)')].every(el=>{const r=el.getBoundingClientRect();return r.height===0;})};
+   return {profile:p.toJSON(),menu:m.toJSON(),nav:n.toJSON(),navVisibility:getComputedStyle(nav).visibility,viewportBottom:innerHeight,offset:getComputedStyle(document.documentElement).getPropertyValue('--bellin-nav-offset'), covers:menu.contains(hit),hit:hit?.id||hit?.className,inert:$('appView').inert,actionsFit:[...profile.querySelectorAll('#bellaOverviewActions :is(button,a)')].every(el=>{const r=el.getBoundingClientRect();return r.height===0;})};
  });
  const {profile:profileBox,menu:menuBox,nav:navBox,covers,inert,actionsFit}=openMenuGeometry;
- assert(profileBox.height>=44&&actionsFit&&menuBox.top>=0&&Math.abs(navBox.top-menuBox.bottom-8)<=2&&covers&&inert,
-   'opened Menu owns focus above the unchanged navigation: '+JSON.stringify(openMenuGeometry));
+ assert(profileBox.height>=44&&actionsFit&&menuBox.top>=0&&Math.abs(openMenuGeometry.viewportBottom-menuBox.bottom)<=2&&openMenuGeometry.navVisibility==='hidden'&&covers&&inert,
+   'opened Menu owns focus to the bottom safe area; dock geometry unchanged but hidden: '+JSON.stringify(openMenuGeometry));
  await tr('#bookingDockMenuV485 .booking-dock-close').evaluate(button=>button.click());
  assert.deepEqual(await sheetMotion('#bookingDockMenuV485',250),[250],'menu exit slides and fades');
  assert.equal(await tr('#bookingDockSettingsV485').getAttribute('aria-expanded'),'false');
