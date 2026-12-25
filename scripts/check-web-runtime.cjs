@@ -1399,7 +1399,8 @@ async function assertVisitVisualGeometry(page,{paid=false,home=false,en=false}={
     const card=q('[data-home-friendship-cta]'),col=card?.closest('[data-aria-friendship-card] > div'),cr=card?.getBoundingClientRect(),tr=col?.getBoundingClientRect();
     const matched=(paid||home)&&style.fontFamily.includes('Plus Jakarta Sans')&&Number(style.fontWeight)===700&&Math.abs(parseFloat(style.fontSize)-Math.max(26,Math.min(innerWidth*.035,36)))<.5&&(!en&&accent?getComputedStyle(accent).color==='rgb(255, 198, 108)':en);
     const titleCorrect=en||heading.textContent.trim()==='Ako prebieha úvodná návšteva v psej škôlke?';
-    return {lines:lines.length,fit:lines.length===1&&lines[0].left>=r.left+5&&lines[0].right<=icon.left-4&&lines[0].top>=r.top&&lines[0].bottom<=r.bottom&&r.height>=44&&r.right<=innerWidth+1,matched,titleCorrect,gap:intro.top-steps.bottom,center:!card||!!tr&&Math.abs((cr.left+cr.right-tr.left-tr.right)/2)<2,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,rect:r.toJSON(),icon:icon.toJSON(),textRect:lines[0]?.toJSON()};
+    const ctaStyle=getComputedStyle(cta);
+    return {font:ctaStyle.font,letterSpacing:ctaStyle.letterSpacing,padding:[ctaStyle.paddingLeft,ctaStyle.paddingRight],fontReady:document.fonts.check(`${ctaStyle.fontWeight} ${ctaStyle.fontSize} ${ctaStyle.fontFamily}`,cta.textContent),lines:lines.length,fit:lines.length===1&&lines[0].left>=r.left+5&&lines[0].right<=icon.left-4&&lines[0].top>=r.top&&lines[0].bottom<=r.bottom&&r.height>=44&&r.right<=innerWidth+1,matched,titleCorrect,gap:intro.top-steps.bottom,center:!card||!!tr&&Math.abs((cr.left+cr.right-tr.left-tr.right)/2)<2,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,rect:r.toJSON(),icon:icon.toJSON(),textRect:lines[0]?.toJSON()};
   },{paid,home,en});
   if(!result.fit||!result.matched||!result.titleCorrect||result.gap<(paid?32:en?40:40)||!result.center||result.overflow)throw Error('Intro visit single-line CTA / shared heading / column-center '+JSON.stringify(result));
 }
@@ -1434,7 +1435,19 @@ async function assertFirstVisitJourney(browser, engine) {
       const paid=route==='/psia-skolka-kosice/';
       const intro=paid?section:section.locator('[data-first-visit-intro]');
       const en=route.startsWith('/en/'), home=en||route==='/';
-      if(home||paid){await page.evaluate(()=>document.fonts.ready);await assertVisitVisualGeometry(page,{paid,home,en});}
+      if(home||paid){
+        await page.evaluate(()=>document.fonts.ready);
+        await assertVisitVisualGeometry(page,{paid,home,en});
+        if(route==='/'&&width===390){
+          // Linux Chromium reported a real two-line label despite loaded-font
+          // readiness. Reproduce the same width pressure without pretending
+          // this override is the OS cause; it complements the natural check.
+          const cta=page.locator('[data-home-visit-interest-cta]');
+          const previous=await cta.evaluate(el=>{const before=el.getAttribute('style');el.style.letterSpacing='.65px';return before;});
+          try{await assertVisitVisualGeometry(page,{paid,home,en});}
+          finally{await cta.evaluate((el,before)=>{if(before===null)el.removeAttribute('style');else el.setAttribute('style',before);},previous);}
+        }
+      }
       const heading=await intro.locator('h2').textContent();
       if(paid){
         const enrollment=section.locator('[data-paid-enrollment-steps]');

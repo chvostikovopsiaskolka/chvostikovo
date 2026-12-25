@@ -3117,7 +3117,9 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
 [data-home-visit-details] [data-home-visit-stage] h3 { border-block-end:1px solid rgb(255 255 255 / 27%); padding-block-end:.55rem; }
 .home-section-cta { display:inline-flex; align-items:center; justify-content:center; gap:.65rem; min-block-size:46px; inline-size:min(100%,308px); position:relative; padding:.75rem 2.4rem; background:var(--coral,#ffa414); color:#26322b; border:1px solid transparent; border-radius:999px; font:750 .95rem/1.25 var(--font-display); text-align:center; cursor:pointer; }
 .home-section-cta svg { position:absolute; inset-inline-end:1rem; }
-.home-section-cta:is([data-home-visit-interest-cta],[data-paid-visit-inline-trigger]) { padding-inline:.75rem 2.4rem; }
+/* Reserve room for the label on both platforms even before local fonts settle.
+   Keep natural wrapping for larger accessibility text sizes. */
+.home-section-cta:is([data-home-visit-interest-cta],[data-paid-visit-inline-trigger]) { font-size:.875rem; padding-inline:.5rem 2.4rem; }
 @media (max-width:359px) { .home-section-cta:is([data-home-visit-interest-cta],[data-paid-visit-inline-trigger]) { font-size:.875rem; padding-inline:.4rem 2.5rem; } }
 [data-home-enrollment][data-home-sk] [data-home-visit-details] { margin-block-start:2.5rem; }
 @media(min-width:640px) { [data-home-enrollment][data-home-sk] [data-home-visit-details] { margin-block-start:3rem; } }
