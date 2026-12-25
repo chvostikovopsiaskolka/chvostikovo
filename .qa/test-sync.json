@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "fd42585477e8d4a2440ff220c2b93fc2825aa8fa",
-  "fingerprint": "5af6e6538c94baa57ed2c9fafac253340714f4f2d677e20765804875aced1dfd",
+  "fingerprint": "a7b4bdee17f9bbb84c55562ab7f15eee72f6be42e8db0fcbc6712dbd198f67ca",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Optional application analytics v587/2.0.260 hard-off database and existing server pilot scope; explicit consent, withdrawal and minimal account/day/section events; captured optional transport only, regular diagnostics unchanged. Exact v586 portrait/photo/vaccine logic retained. Browser module + actual app synthetic bootstrap/navigation/consent/hidden/slow/account tests Chromium+WebKit pass. Full required original browser/unit/security gates retained with new actual usage fixture chained into existing Bella runner. No network production data, no backend changes or activation.",
+  "scopeEvidence": "Optional application analytics v587/2.0.260 hard-off database and existing server pilot scope; explicit consent, withdrawal and minimal account/day/section events; captured optional transport only, regular diagnostics unchanged. Exact v586 portrait/photo/vaccine logic retained. Browser module + actual app synthetic bootstrap/navigation/consent/hidden/slow/account tests Chromium+WebKit pass. Full required original browser/unit/security gates retained with new actual usage fixture chained into existing Bella runner. No network production data, no backend changes or activation. Actual Bellin native settings mount fixed: singleton consent card relocated on dock rebuild, existing settings and mobile remain intact; actual user-click regression passed Chromium/WebKit. Local release contract, preserved six portrait/CTA/photo cases and telemetry recovery validated (telemetry test output path alone relocated for Windows sandbox).",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -136,16 +136,21 @@
     },
     {
       "path": "tests/customer-app-usage-browser.cjs",
-      "digest": "be191972e898b0dfb671d77ebad308731df9c5b821fef4b712659102de038a4c",
+      "digest": "4258fb7d28cb09b5fda640a2a18e75cb471038da1b03a1854282553131d46d79",
       "status": "updated",
       "approvedContract": "Marek-approved isolated product analytics opt-in, server pilot scope hard-off by default, no user/tracking data outside approved fields",
       "securityPreserved": true,
-      "evidence": "Real Chromium/WebKit actual customer bootstrap and existing settings + reservation dock; no hard-off events, consent only, hidden blocked, slow withdrawal failure/retry and nonpilot account isolation with synthetic network only.",
+      "evidence": "Real Chromium and WebKit actual app bootstrap, actual native settings dock and visible consent buttons; singleton card moves on real menu rebuild and has no duplicates; hard-off/no opt-in/no hidden events; delayed passport request, failed withdrawal retry, account isolation and no analytics failure exported to technical telemetry. Synthetic network only.",
       "assertions": [
         {
           "scenario": "Disabled and unconsented customer analytics",
           "before": "No production app analytics fixture exercised consent lifecycle.",
           "after": "Hard-off status and explicit opt-in gate events in actual app bootstrap; real native reservation-dock navigation, hidden screen no event, consent withdrawal failure stops local records and retries, delayed callback cannot leak into ordinary account."
+        },
+        {
+          "scenario": "Actual Bellin settings entry and operational diagnostic separation",
+          "before": "Legacy hidden settings host would be inaccessible from current native dock; no actual menu consent interaction or optional diagnostic separation assertion.",
+          "after": "Open visible dock settings, choose opt-in and withdrawal on actual visible controls, one singleton card per rebuild; verify no portal_app_usage_ identifier in exported diagnostic packets."
         }
       ],
       "retained": [],
