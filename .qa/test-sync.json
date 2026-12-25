@@ -176,7 +176,7 @@
         "Existing motion/functional/auth/menu actions, protected settings, locale and all current tests retained."
       ],
       "isolation": {
-        "strategy": "existing-synthetic-context",
+        "strategy": "reset",
         "evidence": "Existing isolated synthetic fixture and all actual account/dog/server checks remain; no production requests or writes."
       }
     },
@@ -198,7 +198,7 @@
         "All preauth, desktop/mobile geometry, avatar/pass, vaccine CTA, account and passport/gradebook/chat tests preserved."
       ],
       "isolation": {
-        "strategy": "existing-synthetic-context",
+        "strategy": "fresh-context",
         "evidence": "Existing isolated synthetic fixture and all actual account/dog/server checks remain; no production requests or writes."
       }
     },
@@ -256,7 +256,7 @@
         "All gate, gradebook scope, stale request, badge and read-only boot assertions preserved."
       ],
       "isolation": {
-        "strategy": "existing-synthetic-context",
+        "strategy": "fresh-context",
         "evidence": "Existing isolated synthetic fixture and all actual account/dog/server checks remain; no production requests or writes."
       }
     },
@@ -440,7 +440,7 @@
         "Existing scoped write and copy, durable change, temperament safeguard, proof and booking gate all preserved."
       ],
       "isolation": {
-        "strategy": "existing-synthetic-context",
+        "strategy": "fresh-context",
         "evidence": "Existing isolated synthetic fixture and all actual account/dog/server checks remain; no production requests or writes."
       }
     },
@@ -654,7 +654,7 @@
         "All existing appointment create/edit/cancel, emergency numbers, native inputs, retries, map boundaries, stale scope and account cleanup preserved."
       ],
       "isolation": {
-        "strategy": "existing-synthetic-context",
+        "strategy": "fresh-context",
         "evidence": "Existing isolated synthetic fixture and all actual account/dog/server checks remain; no production requests or writes."
       }
     },
