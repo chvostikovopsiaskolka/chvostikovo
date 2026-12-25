@@ -57,7 +57,9 @@ const resolve={action:'resolve_passport_vet_notice_details_v1',dog_id:1,notice_i
 assert.equal((await post('owner',resolve)).status,403);assert.equal(resolveCalls.length,0);
 env.PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED='true';assert.equal((await post('other',resolve)).status,403);
 assert.equal((await post('owner',{...resolve,notice_id:'42'})).status,400);
-assert.deepEqual((await post('owner',{...resolve,user_id:'forged',vaccination_type:'rabies'})).data,{data:{route:'vaccines',vaccination_type:'infectious'}});
+for(const extra of [{user_id:'forged'},{vaccination_type:'rabies'},{revision:1},{other_reason:'private'}])assert.equal((await post('owner',{...resolve,...extra})).status,400);
+assert.equal(resolveCalls.length,0);
+assert.deepEqual((await post('owner',resolve)).data,{data:{route:'vaccines',vaccination_type:'infectious'}});
 assert.deepEqual(resolveCalls.at(-1),{p_user:'owner',p_dog:1,p_notice:42});
 assert.deepEqual((await post('owner',{...resolve,notice_id:43})).data,{data:null});
 assert.equal((await post('owner',{...typedSave,action:'cancel_passport_vet_appointment_details_v1'})).status,200);

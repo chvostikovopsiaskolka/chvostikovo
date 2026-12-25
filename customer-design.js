@@ -775,6 +775,7 @@
     bellaCheckedV450=id;bellaAllowedV450=id;bellaAssistantAllowedV457=assistant;bellaPassportAllowedV500=!assistant;
     if(!assistant)window.ChvostikovoTheme?.rememberBootArt?.(id);
     vaccineRenewalCardV470();nearest();bellaMiddleV454();renderNotifications();
+    if(!assistant&&state.data.passport_vet_appointment_details_pilot===true)window.dispatchEvent(new Event('customer-vet-ready-v1'));
     if(byId('bookingPickerV37')&&!byId('bookingPickerV37').classList.contains('hidden'))window.customerDesignRefreshCalendarV351?.();
   }
   // A configured update pilot uses the server-issued dog ID. The existing record still has its presentation gate.
@@ -787,6 +788,7 @@
     return matches.length===1&&chosen&&Number(chosen.id)===Number(matches[0].id)?chosen:null;
   }
   window.customerBellinBookingPreview=()=>!!passportDogV500();
+  window.customerVetPresentationReady=()=>bellaReadyV450()&&bellaPassportAllowedV500&&bellaAllowedV450===bellaAccountV450();
   function passportCopyV500(sk,en){return document.documentElement.lang==='en'?en:sk;}
   function careDays(days){
     const n=Math.max(0,days);
@@ -1071,7 +1073,7 @@
     viewer.onclose=()=>viewer.remove();
     dialog.append(viewer);viewer.showModal();
   }
-  function mountPassportVaccineUpdate(dialog,entry,dog,trial=null){
+  function mountPassportVaccineUpdate(dialog,entry,dog,trial=null,fromAppointment=false){
     const tr=passportCopyV500,account=bellaAccountV450();
     const session=state.session,token=session?.access_token;
     let revision=proofRevision(dog.id,entry.key);
@@ -1173,7 +1175,7 @@
     dots.setAttribute('role','status');dots.setAttribute('aria-label',tr('Spracovanie','Processing'));
     dots.innerHTML='<i></i><i></i><i></i>';form.append(dots);
     let responseLost=false;
-    const readOnly=entry.meter?.days>14&&!entry.submitted;
+    const readOnly=!fromAppointment&&entry.meter?.days>14&&!entry.submitted;
     form.classList.toggle('care-read',readOnly);
     let authorized=false;
     const editing=!readOnly&&!entry.submitted;
@@ -1285,13 +1287,13 @@
     };
   }
   let proofOpening=null;
-  async function showPassportVaccineV503(entry,trigger){
+  async function showPassportVaccineV503(entry,trigger,fromAppointment=false){
     const dog=passportDogV500();
     if(!dog||!entry||byId('passportVaccineDialogV503'))return;
     if(proofOpening?.valid())return;
     const trial=bellinPassportTrial(dog);
     const enabled=entry.key!=='lepto_l4'&&(!!trial||dog.id===state.data?.passport_vaccine_pilot_dog_id);
-    if(enabled&&!trial&&entry.meter?.days>14&&!entry.submitted){
+    if(enabled&&!trial&&!fromAppointment&&entry.meter?.days>14&&!entry.submitted){
       const session=state.session,token=session?.access_token,revision=proofRevision(dog.id,entry.key),opening={valid:()=>session===state.session&&token===state.session?.access_token&&dog.id===passportDogV500()?.id};
       proofOpening=opening;
       try{
@@ -1325,7 +1327,7 @@
       }
     },{once:true});
     document.body.append(dialog);dialog.showModal();
-    if(enabled)mountPassportVaccineUpdate(dialog,entry,dog,trial);
+    if(enabled)mountPassportVaccineUpdate(dialog,entry,dog,trial,fromAppointment);
     if(matchMedia('(max-width:700px)').matches)animateSheet(dialog,true);
   }
   // Context switches must remove private media before renderAll returns.
@@ -1355,6 +1357,8 @@
     if(restoreFocus&&passportReturnV500?.isConnected)passportReturnV500.focus({preventScroll:true});
     passportReturnV500=null;
     page.onGuideClose?.();vetPromptIntent=null;
+    if(restoreFocus&&home?.classList.contains('active')&&state.data?.passport_vet_appointment_details_pilot===true&&!overviewCareStateV589)
+      window.customerPlaceBellinSectionsV524?.();
     window.customerRefreshBellinAria?.();
   }
   function passportPhoneControl(input,tr){
@@ -1931,7 +1935,7 @@
         try{
           const {mountVetAppointment}=await import('./bella-vet-appointment-v1.mjs');
           if(!current()||miniClosed||appointment)return;
-          appointment=mountVetAppointment({root:section,dogId:dog.id,request:api,current,tr,today:bratislavaToday,onState:(data,clinic)=>vetPromptRemember(dog,data,clinic),
+          appointment=mountVetAppointment({details:state.data.passport_vet_appointment_details_pilot===true,root:section,dogId:dog.id,request:api,current,tr,today:bratislavaToday,onState:(data,clinic)=>vetPromptRemember(dog,data,clinic),
             onVaccines:()=>{const vaccineSection=root.querySelector('#customerPassportVaccinesV501');vaccineSection?.scrollIntoView({block:'start'});vaccineSection?.querySelector('button')?.focus({preventScroll:true});}});
           appointment.setContact(contact);await appointment.load();if(current()&&vetPromptIntent?.scope===vetPromptScope(dog)&&vetPromptIntent.action==='appointment'){vetPromptIntent=null;section.scrollIntoView({block:'start'});appointment.openAdd();}
         }catch{/* newer backend or optional module unavailable: old vet card remains functional */}
@@ -2181,12 +2185,21 @@
     return true;
   };
 
-  window.openVetAppointmentNoticeV580=(id,focusVaccines)=>{
+  window.openVetAppointmentNoticeV580=(id,focusVaccines,kind=null)=>{
     const dog=passportDogV500();
     if(!dog||Number(dog.id)!==id||state.data?.passport_vet_appointment_pilot!==true||
        state.data?.passport_vaccine_pilot_dog_id!==id||bellinPassportTrial(dog))return false;
     openPassportV500();
     const page=byId('customerPassportPageV500');if(!page)return false;
+    if(kind!==null){
+      if(!focusVaccines||state.data.passport_vet_appointment_details_pilot!==true||!['rabies','infectious','kennel_cough'].includes(kind))return false;
+      const button=[...page.querySelectorAll('[data-passport-vaccine]')].find(btn=>btn.dataset.passportVaccine===kind);
+      // Only a resolved same-day notice requests editing outside the ordinary D14 card window.
+      const entry=passportVaccineEntriesV503(dog,bratislavaToday()).find(item=>item.key===kind);
+      if(!button||!entry)return false;
+      void showPassportVaccineV503(entry,button,true);
+      return true;
+    }
     const section=page.querySelector(focusVaccines?'#customerPassportVaccinesV501':'#passportVet');
     section?.scrollIntoView({block:'start'});section?.querySelector('button')?.focus({preventScroll:true});
     return !!section;
@@ -3624,7 +3637,7 @@
       if(!vetPromptCache.error&&!vetPromptCache.loading)return Promise.resolve({contact:vetPromptCache.contact,appointment:vetPromptCache.appointment});
     }
     const pending={scope,token,at:Date.now(),loading:true};vetPromptCache=pending;
-    pending.promise=Promise.all([api({action:'get_passport_vet',dog_id:dog.id}),vetPromptAllowed(dog)?api({action:'get_passport_vet_appointment_pilot',dog_id:dog.id}):Promise.resolve({data:null})]).then(([c,a])=>{
+    pending.promise=Promise.all([api({action:'get_passport_vet',dog_id:dog.id}),vetPromptAllowed(dog)?api({action:state.data.passport_vet_appointment_details_pilot===true?'get_passport_vet_appointment_details_v1':'get_passport_vet_appointment_pilot',dog_id:dog.id}):Promise.resolve({data:null})]).then(([c,a])=>{
       if(!isCurrent()||vetPromptCache!==pending)throw Error('Stale vet scope');
       if(!(c.data===null||typeof c.data?.name==='string')||vetPromptAllowed(dog)&&(typeof a.data?.writes_enabled!=='boolean'||(!a.data.appointment&&a.data.appointment!==null)))throw Error('Invalid vet response');
       vetPromptCache={scope,token,at:Date.now(),contact:c.data,appointment:a.data};return {contact:c.data,appointment:a.data};
@@ -3707,7 +3720,7 @@ function overviewCareSectionsV589(dog){
           const finish=updated=>{const restore=valid();dispose();if(!restore)return;renderAppointment(updated||latest,true);};
           try{
             const {mountVetAppointment}=await import('./bella-vet-appointment-v1.mjs');if(!valid()){dispose();return;}
-            editor=mountVetAppointment({root:vet,dogId:dog.id,request:api,current:valid,tr,today:bratislavaToday,dialogOnly:true,onState:(value,clinic)=>{latest=value;vetPromptRemember(dog,value,clinic,false);},onClose:finish,onVaccines:()=>{}});
+            editor=mountVetAppointment({details:state.data.passport_vet_appointment_details_pilot===true,root:vet,dogId:dog.id,request:api,current:valid,tr,today:bratislavaToday,dialogOnly:true,onState:(value,clinic)=>{latest=value;vetPromptRemember(dog,value,clinic,false);},onClose:finish,onVaccines:()=>{}});
             editor.setContact(clinic?{...contact,name:clinic.name}:contact);await editor.load();if(!valid()){dispose();return;}
             if(!editor.openAdd()){finish(latest);if(latest?.appointment?.status!=='planned'||latest.appointment.scheduled_on<bratislavaToday())toast(tr('Termín momentálne nemožno pridať.','Cannot add an appointment right now.'));}
           }catch{if(valid())toast(tr('Termín sa nepodarilo otvoriť. Skúste znova.','Could not open appointment. Try again.'));dispose();}

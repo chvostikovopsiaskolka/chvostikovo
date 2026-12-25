@@ -997,7 +997,7 @@ async function vetAppointmentDetailsCapability(user:Json,dogId:unknown){
 async function vetAppointmentNoticeDetails(user:Json,payload:Json){
  const dogId=payload.dog_id;
  if(!vetAppointmentDetailsFlag()||Deno.env.get('PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED')!=='true'||!await authorizedPassportDog(user,dogId)||!await vetAppointmentDetailsCapability(user,dogId))return fail('Appointment unavailable',403);
- if(!Number.isSafeInteger(payload.notice_id)||Number(payload.notice_id)<=0)return fail('Invalid notice',400);
+ if(Object.keys(payload).some(key=>!['action','dog_id','notice_id'].includes(key))||!Number.isSafeInteger(payload.notice_id)||Number(payload.notice_id)<=0)return fail('Invalid notice',400);
  try{
   const result=await rest('rpc/portal_passport_vet_notice_details_v1',{method:'POST',body:{p_user:String(user.id),p_dog:dogId,p_notice:payload.notice_id}});
   return json({data:result});

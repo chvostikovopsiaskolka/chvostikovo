@@ -8,14 +8,45 @@ let syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64
 const syntheticApp=fs.readFileSync('app.js','utf8');const css=fs.readFileSync('customer-design.css','utf8');
 (async()=>{const {defaultCatalog}=await import('../bella-gradebook-v1.mjs');let b;
 try{b=await engine.launch(engine===webkit?{headless:true,executablePath:process.env.WEBKIT_PATH}:{headless:true,executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});
-const width=Number(process.env.WIDTH||390),context=await b.newContext({viewport:{width,height:844},hasTouch:true,serviceWorkers:'block',...(engine===webkit?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'}:{})}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+const width=Number(process.env.WIDTH||390),context=await b.newContext({viewport:{width,height:844},hasTouch:width<700,serviceWorkers:'block',...(engine===webkit&&width<700?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'}:{})}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
 await page.route('**/*',async r=>{const url=new URL(r.request().url()),f=path.join(process.cwd(),url.pathname==='/'?'index.html':url.pathname);if(url.pathname.includes('/storage/fixture-dog.png'))return r.fulfill({body:fs.readFileSync('bella-pilot-v450.webp'),contentType:'image/webp'});if(url.hostname==='inbox.fixture'&&fs.existsSync(f)){const body=url.pathname==='/customer-design.js'?syntheticDesign:url.pathname==='/app.js'?syntheticApp:url.pathname==='/customer-design.css'?css:fs.readFileSync(f);return r.fulfill({body,contentType:/\.m?js$/.test(f)?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':f.endsWith('.svg')?'image/svg+xml':f.endsWith('.ttf')?'font/ttf':f.endsWith('.woff2')?'font/woff2':'text/html'});}return r.fulfill({body:'[]',contentType:'application/json'});});
 await page.addInitScript(()=>{const Native=Date;window.__fixtureNow='2026-12-25T10:00:00Z';window.Date=class extends Native{constructor(...a){super(...(a.length?a:[window.__fixtureNow]));}static now(){return Native.parse(window.__fixtureNow);}};sessionStorage.setItem('chvostikovo_install_guide_seen_v1','1');Object.defineProperty(navigator,'serviceWorker',{value:undefined});window.__noticeFixture=[];window.__noticeReads=[];window.__calls=[];window.fetch=async(url,opts={})=>{window.__calls.push(String(url));let d=[];if(String(url).includes('portal_announcements?'))d=window.__noticeFixture;if(String(url).includes('portal_announcement_dismissals?')){if(opts.method==='POST')window.__noticeReads.push(JSON.parse(opts.body).announcement_id);else d=window.__noticeReads.map(announcement_id=>({announcement_id}));}return new Response(JSON.stringify(d),{status:200});};});
 await page.goto('https://inbox.fixture/');await page.emulateMedia({reducedMotion:'reduce'});await page.waitForTimeout(300);
-await page.evaluate(({preview,subjects})=>{queueCustomerSync=()=>{};window.runCustomerOnboardingV75=()=>{};state.session={user:{id:preview},access_token:'fixture',expires_at:Date.parse('2100-01-01T00:00:00Z')/1000};state.selectedDogId=1;state.data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:[{id:1,name:'Bella',sex:'female',breed:'Írsky vlkodav',birth_date:'2023-08-03',default_entry_type:'single',photo_path:'fixture/dog',photo_url:'https://inbox.fixture/storage/fixture-dog.png',share_name_photo_at:'2026-01-01'}],messages:[],conversation_id:7,vaccinations:['rabies','infectious','kennel_cough'].map(vaccination_type=>({dog_id:1,vaccination_type,valid_until:'2099-12-31'})),vaccination_proofs:[{id:1,dog_id:1,storage_path:'fixture'}],dog_onboarding:[{dog_id:1,details_prompt_answered_at:'2026-01-01'}],passes:[{id:81,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-12-01',valid_until:'2027-01-02'}],requests:[{id:901,dog_id:1,status:'approved',reservation_date:'2026-12-28',entry_type:'pass',can_manage:true}],reservations:[],visits:[],pass_requests:[],monthly_totals:[],notifications:[],availability:{days:Array.from({length:42},(_,i)=>{const d=new Date(Date.UTC(2026,11,25+i));return {date:d.toISOString().slice(0,10),capacity:10,available:7,occupied:3,bookings_open:d.getUTCDay()>0&&d.getUTCDay()<6,dogs:[]}}).filter(d=>new Date(d.date+'T12:00Z').getUTCDay()>0&&new Date(d.date+'T12:00Z').getUTCDay()<6)},passport_vaccine_pilot_dog_id:1,passport_classmates_and_name:true,gradebook_pilot:true,gradebook_badge:2,passport_vet_appointment_pilot:true};
+await page.evaluate(({preview,subjects,details})=>{queueCustomerSync=()=>{};window.runCustomerOnboardingV75=()=>{};state.session={user:{id:preview},access_token:'fixture',expires_at:Date.parse('2100-01-01T00:00:00Z')/1000};state.selectedDogId=1;state.data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:[{id:1,name:'Bella',sex:'female',breed:'Írsky vlkodav',birth_date:'2023-08-03',default_entry_type:'single',photo_path:'fixture/dog',photo_url:'https://inbox.fixture/storage/fixture-dog.png',share_name_photo_at:'2026-01-01'}],messages:[],conversation_id:7,vaccinations:['rabies','infectious','kennel_cough'].map(vaccination_type=>({dog_id:1,vaccination_type,valid_until:'2099-12-31'})),vaccination_proofs:[{id:1,dog_id:1,storage_path:'fixture'}],dog_onboarding:[{dog_id:1,details_prompt_answered_at:'2026-01-01'}],passes:[{id:81,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-12-01',valid_until:'2027-01-02'}],requests:[{id:901,dog_id:1,status:'approved',reservation_date:'2026-12-28',entry_type:'pass',can_manage:true}],reservations:[],visits:[],pass_requests:[],monthly_totals:[],notifications:[],availability:{days:Array.from({length:42},(_,i)=>{const d=new Date(Date.UTC(2026,11,25+i));return {date:d.toISOString().slice(0,10),capacity:10,available:7,occupied:3,bookings_open:d.getUTCDay()>0&&d.getUTCDay()<6,dogs:[]}}).filter(d=>new Date(d.date+'T12:00Z').getUTCDay()>0&&new Date(d.date+'T12:00Z').getUTCDay()<6)},passport_vaccine_pilot_dog_id:1,passport_classmates_and_name:true,gradebook_pilot:true,gradebook_badge:2,passport_vet_appointment_pilot:true};
 window.__noticeFixture=[{id:101,title:'Škôlka medzi sviatkami',body:'Tešíme sa na škôlkarov od 28. decembra. Nezabudnite si vybrať dni.',overview_text:'Od 28. decembra sme opäť spolu.',show_in_overview:true,status:'published',published_at:'2026-12-24T11:00:00Z',created_at:'2026-12-24T11:00:00Z',audience_scope:'all'},{id:102,title:'Nový školský rok',body:'Tešíme sa na ďalšie spoločné zážitky.',overview_text:'Tešíme sa na ďalšie spoločné zážitky.',show_in_overview:true,status:'published',published_at:'2026-12-20T11:00:00Z',created_at:'2026-12-20T11:00:00Z',audience_scope:'all'}];window.__noticeReads=[102];window.__fixtureVet={name:'Klinika malých zvierat UVLF',address:'Komenského 73, Košice',phone:'+421915991474'};window.__fixtureEntries=[{date:'2026-12-18',visit_id:42,revision:1,marks:Object.fromEntries(subjects.map((s,i)=>[s.id,{mark:i===1?'pig':'bee',note:i===1?'Pri maškrtách ešte trochu trénujeme trpezlivosť.':''}])),note:'Syntetický denný zápis.',day_bee:false},{date:'2026-12-17',visit_id:41,revision:1,marks:{civics:{mark:'pig',note:'Starší zápis – nezobraziť.'}},note:'',day_bee:false}];
 const old=window.fetch;window.__actions=[];window.__passEligibilityCalls=[];window.fetch=async(url,opts={})=>{if(String(url).includes('portal_pass_renewal_eligible')){window.__passEligibilityCalls.push({method:opts.method||'GET',body:opts.body});return new Response('false',{status:200});}let p;try{p=JSON.parse(opts.body)}catch{};if(!p?.action)return old(url,opts);window.__actions.push(p);let d=null;if(p.action==='get_gradebook_pilot')d={subjects,entries:window.__fixtureEntries};else if(p.action==='get_passport_vet')d=window.__fixtureVet;else if(p.action==='get_passport_vet_appointment_pilot')d={writes_enabled:true,reminders_enabled:true,appointment:window.__fixtureAppointment||null};else if(p.action==='save_passport_vet_appointment_pilot'){window.__fixtureAppointment={appointment_id:p.appointment_id,revision:1,status:'planned',scheduled_on:p.scheduled_on,scheduled_time:p.scheduled_time,purpose:p.purpose,clinic_name:window.__fixtureVet.name};d={writes_enabled:true,reminders_enabled:true,appointment:window.__fixtureAppointment};}else if(p.action==='get_passport_extras_pilot')d={chip_number:null,prevention:[],writes_enabled:false};else return old(url,opts);return new Response(JSON.stringify({data:d}),{status:200});};
-showApp();renderAll();loading(false);window.__customerOnboardingCompleteV75=true;window.customerPreloadGradebookV585(state.data);return loadAnnouncements(true);},{preview,subjects:defaultCatalog});
+if(details){
+  state.data.passport_vet_appointment_details_pilot=true;
+  const legacy=window.fetch;
+  window.fetch=async (url,opts={})=>{
+    let p;try{p=JSON.parse(opts.body)}catch{}
+    if(p?.action==='get_passport_vaccine')return Response.json({data:{proof_url:null,pending_until:null,writes_enabled:true}});
+    if(p?.action==='upload_passport_vaccine_proof'){
+      window.__uploadKind=p.vaccination_type;
+      return Response.json({data:{upload_id:'fixture'}});
+    }
+    if(!p?.action?.endsWith('_details_v1'))return legacy(url,opts);
+    window.__actions.push(p);
+    if(p.action==='resolve_passport_vet_notice_details_v1'){
+      const id=p.notice_id;
+      return Response.json({data:id===100?null:{route:id===101?'appointment':'vaccines',vaccination_type:['rabies','infectious','kennel_cough'][id-103]??null}});
+    }
+    if(p.action==='save_passport_vet_appointment_details_v1'){
+      const code=window.__failSave;window.__failSave=0;
+      if(code===409){
+        window.__fixtureAppointment={...p,revision:p.expected_revision+1,clinic_name:window.__fixtureVet.name,status:'planned',vaccination_type:'kennel_cough'};
+        window.__conflict=true;
+      }
+      if(code)return Response.json({error:code===409?'Appointment changed':'failure'},{status:code});
+      window.__fixtureAppointment={...p,revision:p.expected_revision+1,clinic_name:window.__fixtureVet.name,status:'planned'};
+    }else if(p.action==='cancel_passport_vet_appointment_details_v1'){
+      window.__fixtureAppointment={...p,revision:p.expected_revision+1,status:'cancelled'};
+    }else if(window.__conflict)window.__readAfterConflict=true;
+    return Response.json({data:{appointment:window.__fixtureAppointment||null,writes_enabled:true,reminders_enabled:true}});
+  };
+}
+showApp();renderAll();loading(false);window.__customerOnboardingCompleteV75=true;window.customerPreloadGradebookV585(state.data);return loadAnnouncements(true);},{preview,subjects:defaultCatalog,details:process.env.VET_DETAILS==='1'});
+if(process.env.VET_DETAILS==='1'){await testAppointmentDetails(page,width,engine);assert.deepEqual(errors,[]);await context.close();return;}
 await page.locator('#bellaOverviewGradeV589 .overview-care-mark').first().waitFor({timeout:15000});await page.locator('#bellaOverviewVetV589 .overview-care-name').waitFor({timeout:15000});await page.waitForTimeout(250);
 const snapshot=()=>page.evaluate(()=>({order:[...document.querySelector('#bellaOverviewScrollV454').children].map(e=>[e.id,!e.hidden&&getComputedStyle(e).display!=='none']),scroll:[document.querySelector('#bellaOverviewScrollV454').scrollHeight,document.querySelector('#bellaOverviewScrollV454').clientHeight],actions:window.__actions,notices:[...document.querySelectorAll('.customer-notice-title-v381')].map(e=>e.textContent),reads:window.__noticeReads}));
 const first=await snapshot();console.log('PRODUCT',JSON.stringify(first));assert.deepEqual(first.order.slice(0,5).map(x=>x[0]),['bellinOverviewBook','designNearest','customerNoticeOverviewV376','bellaOverviewVetV589','bookingPickerV37']);const out=process.env.OVERVIEW_SCREENSHOTS?path.join(process.env.OVERVIEW_SCREENSHOTS,engine.name()+'-'+width):null;if(out)fs.mkdirSync(out,{recursive:true});
@@ -102,3 +133,113 @@ await page.locator('#bellaAriaDock[open] .bella-aria-vet-actions[data-returning]
 await page.evaluate(()=>{state.session.user.id='synthetic-browser';renderAll();});await page.waitForTimeout(200);assert.equal(await page.locator('#bellaOverviewVetV589').count(),0);assert.equal(await page.locator('#bellaOverviewGradeV589').count(),0);assert.equal(await page.locator('#prototypeOldNotice').count(),0);
 assert.deepEqual(errors,[]);console.log('PASS actual synthetic source-backed overview product: reserved/empty/selected/ordinary & most recent only',engine.name(),width,'errors',errors);await context.close();
 }finally{await b?.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
+
+async function testAppointmentDetails(page,width,engine){
+  page.setDefaultTimeout(7500);
+  const sheet=page.locator('#vetAppointmentDialog[open]'), save=sheet.locator('[type=submit]');
+  const vaccine=sheet.locator('#vetAppointmentKind'),reason=sheet.locator('#vetAppointmentReason');
+  const fill=async()=>{
+    await sheet.locator('#vetAppointmentDate').fill('2026-12-29');
+    await sheet.locator('#vetAppointmentTime').fill('14:20');
+  };
+  const closed=()=>sheet.waitFor({state:'hidden'});
+  const calls=()=>page.evaluate(()=>__actions.filter(p=>p.action==='save_passport_vet_appointment_details_v1'));
+  const card=page.locator('.vet-appointment-card');
+  const menu=async cancel=>{
+    await card.locator('.vet-appointment-edit').click();
+    await page.locator('#vetAppointmentOptions button').nth(cancel?1:0).click();
+  };
+  const add=page.locator('#bellaOverviewVetV589 [data-overview-appointment]');
+  await add.click();
+  await fill();
+  assert.equal(await page.locator('#customerPassportPageV500').count(),0);
+  assert.deepEqual(await vaccine.evaluate(e=>Array.from(e.options,o=>o.value)),['','rabies','infectious','kennel_cough']);
+  assert(await vaccine.evaluate(e=>e.required&&!e.validity.valid));
+  await save.click();assert.equal((await calls()).length,0);
+  await vaccine.selectOption('infectious');
+  assert(await sheet.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth+1));
+  if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+width+'.png'});
+  await page.evaluate(()=>window.__failSave=503);
+  await save.click();await sheet.getByText(/nepodarilo uložiť/).waitFor();
+  assert.equal(await vaccine.inputValue(),'infectious');
+  await save.click();await closed();
+  const [a,b]=await calls();assert.deepEqual(a,b);assert.equal(a.expected_revision,0);
+  assert.equal(a.dog_id,1);assert.equal(a.vaccination_type,'infectious');assert(!('other_reason' in a));
+  await page.locator('#bookingDockDogV485').click();
+  await menu(false);assert.equal(await vaccine.inputValue(),'infectious');
+  await vaccine.selectOption('rabies');
+  await page.evaluate(()=>window.__failSave=409);
+  await save.click();await sheet.getByText(/medzitým zmenil/).waitFor();
+  assert(await save.isDisabled());await sheet.locator('.vet-appointment-close').click();
+  await closed();await page.waitForFunction(()=>window.__readAfterConflict);
+  await menu(false);assert.equal(await vaccine.inputValue(),'kennel_cough');
+  await sheet.locator('#vetAppointmentPurpose').selectOption('other');
+  assert(!await vaccine.isVisible());assert.equal(await reason.getAttribute('maxlength'),'200');
+  await reason.fill('x'.repeat(201));assert.equal((await reason.inputValue()).length,200);
+  await reason.fill('  synthetic private  ');await save.click();await closed();
+  const other=(await calls()).at(-1);assert.equal(other.expected_revision,2);
+  assert.equal(other.other_reason,'synthetic private');assert(!('vaccination_type' in other));
+  await menu(false);assert.equal(await reason.inputValue(),'synthetic private');
+  await sheet.locator('.vet-appointment-close').click();
+  await menu(true);await sheet.locator('button.vet-appointment-primary:visible').click();await closed();
+  await card.locator('.vet-appointment-primary:visible').click();
+  await fill();await sheet.locator('#vetAppointmentPurpose').selectOption('other');
+  assert.equal(await reason.inputValue(),'');assert(await sheet.locator('form').evaluate(e=>e.checkValidity()));
+  await sheet.locator('#vetAppointmentPurpose').selectOption('vaccination');
+  await vaccine.selectOption('rabies');await save.click();await closed();
+  const fresh=(await calls()).at(-1);assert.equal(fresh.expected_revision,4);assert.notEqual(fresh.appointment_id,a.appointment_id);
+  assert.equal(await page.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)]).includes('synthetic private')),false);
+  const back=()=>page.locator('#customerPassportBackV500').click();
+  await back();
+  const route=async id=>{
+    await page.evaluate(id=>{
+      history.replaceState(null,'','/?open=vet-appointment&dog=1&section=vet&vaccination_type=bogus&notice='+id+'&recipient='+state.session.user.id);
+      window.dispatchEvent(new Event('chvo-native-notification-v426'));
+    },id);
+    await page.waitForFunction(()=>!location.search.includes('open='));
+  };
+  await route(100);assert.equal(await page.locator('#customerPassportPageV500').count(),0);
+  await route(101);await card.waitFor();await back();
+  await route(102);await page.locator('#customerPassportVaccinesV501').waitFor();
+  const proof=page.locator('#passportVaccineDialogV503');
+  assert.equal(await proof.count(),0);await back();
+  for(const [id,title] of [[103,/Besnota/i],[104,/Infekčné/i],[105,/Kotercový/i]]){
+    if(id===104){
+      await page.evaluate(()=>{
+        state.data.notifications=[{id:104,notification_type:'vet_appointment_vaccination',entity_type:'dog',entity_id:1,title:'Fixture',body:'Fixture'}];
+        renderNotifications();
+      });
+      await page.locator('#notificationPopup [data-popup-vet="104"]').click();
+    }else await route(id);
+    await proof.waitFor();
+    assert.match(await proof.locator('h2').textContent(),title);
+    const step=proof.locator('progress[max="2"]');await step.waitFor();
+    assert.equal(await step.evaluate(e=>e.value),1);
+    const png=await page.evaluate(()=>{
+      const c=document.createElement('canvas');c.width=640;c.height=480;
+      const ctx=c.getContext('2d');ctx.fillStyle='navy';ctx.fillRect(0,0,640,480);
+      return c.toDataURL().split(',')[1];
+    });
+    await proof.locator('input[type=file]').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+    await proof.locator('[data-passport-selected-photo]').waitFor();
+    await proof.locator('fieldset:visible button[type=submit]').press('Enter');
+    await proof.locator('#passportVaccineUntil').waitFor();
+    assert.equal(await step.evaluate(e=>e.value),2);
+    assert.equal(await page.evaluate(()=>window.__uploadKind),['rabies','infectious','kennel_cough'][id-103]);
+    await proof.locator('header button').click();await proof.waitFor({state:'detached'});await back();
+  }
+  // A concurrent create from another session wins after the overview sheet is opened.
+  await page.locator('#bookingDockDogV485').click();
+  await menu(true);await sheet.locator('button.vet-appointment-primary:visible').click();await closed();
+  await back();await add.click();await fill();await vaccine.selectOption('rabies');
+  await page.evaluate(()=>window.__failSave=409);await save.click();
+  await sheet.getByText(/medzitým zmenil/).waitFor();
+  assert(await save.isDisabled());
+  await sheet.locator('.vet-appointment-close').click();await closed();
+  await page.locator('#bellaOverviewVetV589 .overview-care-appointment').waitFor();
+  assert.equal(await add.count(),0);
+  const resolves=await page.evaluate(()=>window.__actions.filter(a=>a.action==='resolve_passport_vet_notice_details_v1'));
+  assert.deepEqual(resolves,[100,101,102,103,104,105].map(notice_id=>({action:'resolve_passport_vet_notice_details_v1',dog_id:1,notice_id})));
+  assert.equal(await page.evaluate(()=>window.__actions.some(a=>a.action.endsWith('vet_appointment_pilot'))),false);
+  console.log('PASS assembled overview, Passport, required kind, retry, conflict, private reason, cancel, current/legacy/stale routes and exact proof',engine.name(),width);
+}
