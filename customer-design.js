@@ -3627,9 +3627,12 @@ function overviewCareSectionsV589(dog){
 
     const row=make('div',null,'overview-care-actions');
     if(/^\+[1-9]\d{7,14}$/.test(contact.phone||'')){
-      let target={phone:contact.phone,kind:'reception'};try{const [{matchClinicContact},{vetOverviewCall}]=await Promise.all([import('./bella-vet-catalogue-v1.js'),import('./bella-vet-overview-call-v1.mjs?v='+APP_BUILD)]);target=vetOverviewCall(contact,matchClinicContact(contact))||target;}catch{}if(!current())return;
-      const a=action('a',target.kind==='night'?tr('Nočná pohotovosť','Night emergency'):target.kind==='emergency'?tr('Pohotovosť','Emergency vet'):tr('Zavolať na recepciu','Call reception'),'secondary');a.href='tel:'+target.phone;row.append(a);
-      if(target.kind!=='reception')vet.append(make('small',tr('Podľa zverejnených hodín. Dostupnosť najprv overte telefonicky.','Based on published hours. Confirm availability by phone.'),'overview-care-muted'));
+      const normal={phone:contact.phone,kind:'reception'};let resolveTarget=()=>normal;
+      try{const [{matchClinicContact},{vetOverviewCall}]=await Promise.all([import('./bella-vet-catalogue-v1.js'),import('./bella-vet-overview-call-v1.mjs?v='+APP_BUILD)]);const clinic=matchClinicContact(contact);resolveTarget=()=>vetOverviewCall(contact,clinic)||normal;}catch{}if(!current())return;
+      const a=action('a','','secondary'),hint=make('small',tr('Podľa zverejnených hodín. Dostupnosť najprv overte telefonicky.','Based on published hours. Confirm availability by phone.'),'overview-care-muted');vet.append(hint);row.append(a);
+      const refreshCallTarget=event=>{if(!current()){event?.preventDefault();return;}const target=resolveTarget();a.href='tel:'+target.phone;a.textContent=target.kind==='night'?tr('Nočná pohotovosť','Night emergency'):target.kind==='emergency'?tr('Pohotovosť','Emergency vet'):tr('Zavolať na recepciu','Call reception');hint.hidden=target.kind==='reception';};
+      // A caller can leave Overview open across a schedule boundary. Re-evaluate the already loaded verified catalogue before native activation; no network or new consent.
+      refreshCallTarget();for(const type of ['pointerdown','focus','click'])a.addEventListener(type,refreshCallTarget);
     }
     if(appointment?.appointment?.status==='planned'&&appointment.appointment.scheduled_on>=bratislavaToday()){
       const a=appointment.appointment,stamp=skDate(a.scheduled_on)+' • '+a.scheduled_time;vet.append(make('p',tr('Termín: ','Appointment: ')+stamp,'overview-care-appointment'));
