@@ -135,7 +135,7 @@
 @media (max-width:639px) { [data-paid-enrollment-steps] > li:not(:last-child) { border-block-end:1px solid #fff4; } }
 [data-paid-enrollment-steps] > li > :first-child { block-size:clamp(105px, 32vw, 150px); margin-block:0 .3rem; }
 [data-paid-visit-stages] > li { padding:.35rem 0; border:0; border-radius:0; background:none; }
-[data-paid-visit-stages] > li h4 { border-block-end:1px solid rgb(255 255 255 / 27%); padding-block-end:.55rem; margin:0; font:750 1rem/1.3 var(--font-display); }
+[data-paid-visit-stages] > li h4 { border-block-end:1px solid rgb(255 255 255 / 27%); padding-block-end:.55rem; margin:0; font-weight:750; font-size:1rem; line-height:1.3; }
 @media (min-width:768px) { [data-paid-visit-stages] > li h4 { min-block-size:2.65em; } }
 [data-paid-visit-actions] [data-paid-visit-inline-trigger] { display:inline-flex; min-inline-size:0; }
 
