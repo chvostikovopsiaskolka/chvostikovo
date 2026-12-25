@@ -7868,3 +7868,13 @@ html[data-bella-redesign] #supportChatModalV52[data-bellin-aria-chat] #supportMe
 html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589[data-offer]{background:transparent}
 html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589[data-offer] :is(strong,b,small,button){color:#ffe5ef}
 @media(max-width:340px){#bellaOverviewSingleV589[data-offer]{padding:0 4px}#bellaOverviewSingleV589[data-offer] .banner-offer-art{max-height:35px}}
+
+#bellaOverviewSingleV589[data-upcoming] .banner-offer-date{display:block;color:var(--chv-ink,#49223d);font-size:11px;font-weight:800;line-height:1.15;text-align:center;white-space:normal}
+
+#bellaOverviewVetV589 .overview-care-divider-v592{height:1px;border:0;background:currentColor;opacity:.13;margin:6px 12px;width:auto}
+
+#bellaOverviewSingleV589[data-upcoming] .banner-offer-art{max-height:34px}@media(max-width:340px){#bellaOverviewSingleV589[data-upcoming] .banner-offer-art{max-height:33px}}
+
+@media(min-width:720px) and (hover:hover) and (pointer:fine){html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bellaOverviewScrollV454>[data-bellin-inline])>#bookingDogProfile[data-bellin-profile-layout=single]:has(>#bellaOverviewSingleV589[data-offer]){--bellin-photo-size:98.8px}}
+
+html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bellaOverviewScrollV454>[data-bellin-inline])>#bookingDogProfile[data-bellin-profile-layout=single]:has(>#bellaOverviewSingleV589[data-upcoming]) #bellaOverviewPortrait{align-self:start!important}
