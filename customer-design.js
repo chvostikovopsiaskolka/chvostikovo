@@ -3702,16 +3702,17 @@
     const tr=passportCopyV500,owner=state.session?.user?.id,token=state.session?.access_token;
     const pending=(state.data.pass_requests||[]).some(r=>r.status==='pending'&&(Number(r.dog_id)===dog.id||(r.dog_ids||[]).map(Number).includes(dog.id)));
     const queued=(state.data.passes||[]).some(p=>p.status==='queued'&&passAllowsDogV244(p,dog.id));
-    const today=bratislavaToday(),key=JSON.stringify([dog.id,dog.name,today,pending,queued,document.documentElement.lang]);
+    const key=JSON.stringify([dog.id,dog.name,pending,queued,document.documentElement.lang]);
     if(card&&overviewSingleBindingV589?.owner===owner&&overviewSingleBindingV589.token===token&&overviewSingleBindingV589.key===key)return;card?.remove();card=document.createElement('div');card.id='bellaOverviewSingleV589';overviewSingleBindingV589={owner,token,key};
     const make=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
-    card.dataset.offer='1';const upcoming=today<'2027-01-01';if(upcoming)card.dataset.upcoming='1';
+    // Owner-approved final design preview: this is only rendered in the existing Bellin pilot.
+    card.dataset.offer='1';
     const art=make('div','');art.className='banner-offer-art';
     // Decorative example of the existing pass design; no actual entitlement or used visits.
     const sample=make('div','');sample.className='banner-pass-sample';sample.setAttribute('aria-hidden','true');
     sample.append(make('strong',tr('Permanentka','Pass')));const paws=make('div','');paws.className='banner-pass-paws';paws.innerHTML=Array.from({length:10},()=>icon('pass-paw')).join('');sample.append(paws);art.append(sample);
-    const copy=make('div','');copy.className='banner-offer-copy';const title=make('strong',upcoming?tr('Permanentka','Daycare pass'):tr('S permanentkou ušetríte','Save with a pass'));title.className='banner-offer-title';copy.append(title);
-    const amount=make('span','');amount.className='banner-amount';amount.append(make('small',upcoming?tr('na pravidelné návštevy','for regular visits'):tr('pri 10 vstupoch','on 10 visits')));if(!upcoming)amount.append(make('b',tr('až 50 €','up to €50')));copy.append(amount);
+    const copy=make('div','');copy.className='banner-offer-copy';const title=make('strong',tr('S permanentkou ušetríte','Save with a pass'));title.className='banner-offer-title';copy.append(title);
+    const amount=make('span','');amount.className='banner-amount';amount.append(make('small',tr('pri 10 vstupoch','on 10 visits')));amount.append(make('b',tr('až 50 €','up to €50')));copy.append(amount);
     if(pending||queued){const status=make('small',pending?tr('Záujem evidujeme','Interest recorded'):tr('Permanentka je pripravená','Pass is prepared'));status.className='banner-pass-status';copy.append(status);}
     art.append(copy);card.append(art);
     profile.append(card);
