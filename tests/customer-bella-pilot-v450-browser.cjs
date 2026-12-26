@@ -171,7 +171,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const photo=portrait.getBoundingClientRect(),data=el.getBoundingClientRect();
    const notes=el.querySelector('.passport-identity-notes'),style=getComputedStyle(el),overlap=photo.bottom-data.top;
    return form.hasAttribute('data-passport-top-card')&&notes?.querySelectorAll('textarea').length===2&&!!img?.currentSrc&&
-     overlap>=20&&overlap<=40&&data.top>=photo.top+photo.height*.8&&data.bottom<=identity.getBoundingClientRect().bottom+1&&
+     photo.height>=112&&photo.height<=160&&overlap>=20&&overlap<=40&&data.top>=photo.top+photo.height*.75&&data.bottom<=identity.getBoundingClientRect().bottom+1&&
      style.backgroundColor==='rgb(255, 253, 253)'&&style.backdropFilter==='none';
  }),'the sharp portrait and the opaque sheet containing both notes stay together over the lower part of the portrait');
  assert(await pencil.evaluate(button=>{
