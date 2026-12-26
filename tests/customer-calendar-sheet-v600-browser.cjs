@@ -34,6 +34,36 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  });
  const day28=page.locator('.booking-day-v37[data-date="2026-12-28"]');const day29=page.locator('.booking-day-v37[data-date="2026-12-29"]'),day30=page.locator('.booking-day-v37[data-date="2026-12-30"]');
  await day29.waitFor({state:'visible'});
+ // The floating identity card must never resize the shared calendar scrollport.
+ const profileScroll=await page.evaluate(async()=>{
+   const sc=document.getElementById('bellaOverviewScrollV454'),p=document.getElementById('bookingDogProfile');
+   const photo=p.querySelector('#bookingDogAvatar'),image=photo.querySelector('img');
+   const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+   const snapshot=()=>({y:sc.scrollTop,height:sc.scrollHeight,pad:getComputedStyle(sc).paddingTop,
+     width:photo.getBoundingClientRect().width,calendar:document.getElementById('bookingPickerDaysV37').getBoundingClientRect().top+sc.scrollTop});
+   sc.scrollTop=0;await frame();await frame();
+   const before=snapshot();sc.scrollTop=64;
+   await frame();await frame();
+   await Promise.all(p.getAnimations().map(a=>a.finished));
+   const during=snapshot();
+   // Pointer focus precedes click. Its target must stay put until activation.
+   photo.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));
+   const focused=snapshot();
+
+   await new Promise(resolve=>setTimeout(resolve,650));
+   const after=snapshot();
+   sc.scrollTop=0;await frame();
+   return {before,during,after,focused,same:photo===p.querySelector('#bookingDogAvatar')&&image===photo.querySelector('img')};
+ });
+ const {before,during,after,same}=profileScroll;
+ assert.deepEqual(profileScroll.focused,during,'pointer focus does not move the compact photo');
+ assert(same&&during.y===64&&after.y===64&&during.width>=44&&during.width<before.width&&after.width===before.width,JSON.stringify(profileScroll));
+ for(const state of [during,after]){
+   assert.equal(state.height,before.height);
+   assert.equal(state.pad,before.pad);
+   assert(Math.abs(state.calendar-before.calendar)<1,'calendar follows the scroll offset exactly');
+ }
+
  await page.evaluate(()=>{const s=document.getElementById('bellaOverviewScrollV454'),c=document.getElementById('bookingPickerDaysV37');s.scrollTop=Math.max(0,c.offsetTop-200);});
  await day29.scrollIntoViewIfNeeded();
  const shot=async label=>{if(process.env.CALENDAR_SHOTS)await page.screenshot({path:process.env.CALENDAR_SHOTS+'/'+engine.name()+'-'+width+'-'+label+'.png'});};

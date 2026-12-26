@@ -2748,7 +2748,7 @@
       delete root.dataset.bellaScreen;
       byId('bookingDogProfile')?.removeAttribute('data-bellin-profile-layout');
       if(leaving){
-        bellinDockObserver?.disconnect();bellinDockObserver=null;bellinDockProfile=null;
+        stopBellinScrollCard?.();stopBellinScrollCard=null;bellinDockObserver?.disconnect();bellinDockObserver=null;bellinDockProfile=null;
         root.style.removeProperty('--bellin-nav-offset');root.style.removeProperty('--bellin-profile-height');
       }
       const oldProfile=byId('bookingDogProfile'),oldScroll=byId('bellaOverviewScrollV454');
@@ -3713,11 +3713,116 @@
     }).join('');
     if(group.previewMarkup!==markup){group.innerHTML=markup;group.previewMarkup=markup;}
   }
-  let bellinDockObserver=null,bellinDockProfile=null;
+  // The card is an overlay. Keep its layout box (and therefore the scroll padding)
+  // constant. Only animate the existing photos, ticket and their visible clip.
+  function watchBellinScrollCard(profile,scroll){
+    const root=document.documentElement,tab=byId('bookingTab');
+    if(!scroll||!tab||!profile.animate||!CSS.supports('clip-path','inset(0 round 15px)'))return;
+    const motion=matchMedia('(prefers-reduced-motion: reduce)');
+    let last=scroll.scrollTop,baseline=last,timer,compact=false;
+    const effects=[];
+    function reset(){
+      clearTimeout(timer);
+      for(const effect of effects)effect.cancel();
+      effects.length=0;compact=false;
+      last=baseline=scroll.scrollTop;
+    }
+    function expand(){
+      if(!compact)return;
+      compact=false;
+      if(motion.matches){reset();return;}
+      for(const effect of effects)effect.reverse();
+      effects[0].onfinish=()=>{if(!compact)reset();};
+    }
+    function shrink(){
+      if(effects.length){
+        for(const effect of effects)effect.reverse();
+        return;
+      }
+      const photos=[...profile.querySelectorAll('#bellaOverviewPortrait,.dual-dog-photo-v254')].filter(el=>el.offsetWidth);
+      if(!photos.length||photos.length>2)return;
+      const box=profile.getBoundingClientRect(),ticket=profile.querySelector(':scope > #designTicket');
+      const paws=ticket?.querySelector('.design-paws');
+      const rects=photos.map(el=>el.getBoundingClientRect()),first=rects[0];
+      const size=Math.min(56,Math.floor(first.width*.82)),pad=6,gap=5;
+      if(size<44)return;
+      const stack=photos.length===2&&!ticket;
+      const height=pad*2+size+(stack?size+gap:0);
+      const ticketBox=ticket?.getBoundingClientRect(),pawBox=paws?.getBoundingClientRect();
+      if(ticket&&(!pawBox?.height||!ticketBox.width))return;
+      const left=box.left+pad+photos.length*(size+gap);
+      const clipWidth=ticket?Math.min(box.width,left-box.left+ticketBox.width+pad):size+2*pad;
+      const animate=(node,from,to)=>effects.push(node.animate([from,to],{
+        duration:motion.matches?0:180,easing:'cubic-bezier(.25,.8,.35,1)',fill:'both'
+      }));
+      animate(profile,{clipPath:'inset(0px 0px 0px 0px round 17px)'},
+        {clipPath:'inset(0px '+(box.width-clipWidth)+'px '+(box.height-height)+'px 0px round 15px)'});
+      photos.forEach((photo,i)=>{
+        const r=rects[i],scale=size/r.width;
+        const x=box.left+pad+size/2+(stack?0:i*(size+gap))-r.left-r.width/2;
+        const y=box.top+pad+size/2+(stack?i*(size+gap):0)-r.top-r.height/2;
+        animate(photo,{transform:'translate(0px,0px) scale(1)'},{transform:'translate('+x+'px,'+y+'px) scale('+scale+')'});
+        const name=photo.querySelector('#bookingDogName,.dual-dog-name-v241');
+        if(name)animate(name,{scale:'1',transformOrigin:'center bottom'},{scale:String(Math.min(1.35,1/scale)),transformOrigin:'center bottom'});
+      });
+      const fade=node=>animate(node,{opacity:1},{opacity:0});
+      if(!ticket){
+        const banner=byId('bellaOverviewSingleV589');if(banner)fade(banner);
+        return;
+      }
+      const scale=Math.min(1,(box.right-pad-left)/ticketBox.width);
+      const center=pawBox.top+pawBox.height/2;
+      const dx=left-ticketBox.left,dy=box.top+height/2-ticketBox.top-(center-ticketBox.top)*scale;
+      const half=Math.min(size/2/scale,Math.max(22,pawBox.height/2+3));
+      const top=Math.max(0,center-ticketBox.top-half),bottom=Math.max(0,ticketBox.bottom-center-half);
+      animate(ticket,{transformOrigin:'0 0',transform:'translate(0px,0px) scale(1)',clipPath:'inset(0px 0px 0px 0px round 10px)'},
+        {transformOrigin:'0 0',transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',clipPath:'inset('+top+'px 0px '+bottom+'px round 10px)'});
+      ticket.querySelectorAll('.design-ticket-head,.design-validity,.design-ticket-usage,.design-pass-meter-v452').forEach(fade);
+    }
+    function move(){
+      const y=Math.max(0,scroll.scrollTop),down=y>last;
+      last=y;
+      if(y<=2){clearTimeout(timer);baseline=0;expand();return;}
+      if(!down){baseline=y;return;}
+      if(!compact){
+        if(y-baseline<12||!root.hasAttribute('data-bella-redesign')||root.dataset.bellaScreen==='reservations'||
+          !profile.dataset.bellinProfileLayout||!profile.offsetWidth||tab.inert||byId('customerPassportPageV500')||
+          document.querySelector('dialog[open],#bookingSelectionTrayV498:not([hidden])'))return;
+        shrink();compact=effects.length>0;
+      }
+      clearTimeout(timer);timer=setTimeout(()=>{baseline=last;expand();},360);
+    }
+    const controller=new AbortController(),options={signal:controller.signal,passive:true};
+    scroll.addEventListener('scroll',move,options);
+    for(const event of ['pagehide','pageshow'])window.addEventListener(event,reset,options);
+    // Safari can resize only the viewport height as the browser bars slide.
+    let width=innerWidth;
+    window.addEventListener('resize',()=>{if(width!==innerWidth){width=innerWidth;reset();}},options);
+    document.addEventListener('visibilitychange',reset,options);
+    // A pointer focuses the photo before click. Moving it in that interval
+    // would send the click to the card instead of the selected dog.
+    profile.addEventListener('focusin',event=>{
+      if(event.target.matches(':focus-visible'))reset();
+    },options);
+    profile.addEventListener('pointerdown',()=>{
+      if(compact){clearTimeout(timer);timer=setTimeout(expand,700);}
+    },options);
+    profile.addEventListener('pointercancel',reset,options);
+    motion.addEventListener('change',reset,options);
+    const observer=new MutationObserver(reset);
+    observer.observe(tab,{attributes:true,attributeFilter:['class','inert']});
+    observer.observe(profile,{childList:true});
+    const tray=byId('bookingSelectionTrayV498');
+    if(tray)observer.observe(tray,{attributes:true,attributeFilter:['hidden']});
+    return ()=>{reset();observer.disconnect();controller.abort();};
+  }
+  let bellinDockObserver=null,bellinDockProfile=null,stopBellinScrollCard;
   function measureBellinProfileDock(profile){
     const nav=document.querySelector('.bottom-nav');
     if(!nav||bellinDockProfile===profile)return;
     bellinDockObserver?.disconnect();
+    stopBellinScrollCard?.();
+    stopBellinScrollCard=watchBellinScrollCard(profile,byId('bellaOverviewScrollV454'));
     bellinDockProfile=profile;
     const measure=()=>{
       if(!profile.isConnected||!profile.getClientRects().length)return;
