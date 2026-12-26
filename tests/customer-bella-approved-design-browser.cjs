@@ -1724,6 +1724,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(await sections.allTextContents(),['Psík','Majiteľ','Veterinár','Návštevy']);
  const sectionOrder=()=>tr('#customerPassportV500').evaluate(root=>[...root.children].map(node=>node.id||node.className));
  const initialOrder=await sectionOrder();
+ const checkManualSection=async(id,index)=>{
+   const found=await page.evaluate(async index=>{const panel=$('customerPassportPageV500'),nav=panel.querySelector('.bella-passport-sections');panel.scrollTop=0;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));let lo=0,hi=panel.scrollHeight-panel.clientHeight;for(let step=0;step<14&&lo<=hi;step++){const y=step===0?hi:Math.floor((lo+hi)/2);panel.scrollTop=y;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const active=[...nav.querySelectorAll('button')].findIndex(b=>b.getAttribute('aria-pressed')==='true');if(active===index)return true;if(active<index)lo=y+1;else hi=y-1;}return false;},index);
+   assert(found,'scrolling reaches '+id);
+   assert.equal(await tr('.bella-passport-sections [aria-pressed=true]').count(),1);
+   assert.deepEqual(await sectionOrder(),initialOrder,'manual scrolling never reorders or remounts sections');
+ };
+ await checkManualSection('passportOwnerDetails',1);await checkManualSection('passportVet',2);await checkManualSection('passportVisitsV503',3);
+ await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+ assert.equal(await sections.nth(3).getAttribute('aria-pressed'),'true');
+ await page.evaluate(()=>$('customerPassportPageV500').scrollTo({top:0,behavior:'instant'}));
+ await page.waitForFunction(()=>document.querySelector('.bella-passport-sections button').getAttribute('aria-pressed')==='true');
  await page.evaluate(()=>document.fonts.ready);
  const top=(await tr('#passportDogDetails').boundingBox()).y;
  const passportGeometry=()=>tr('#passportDogDetails').evaluate(form=>[...form.querySelectorAll('.passport-details-heading h3,.passport-photo,[data-passport-dog-fields] dl>div,[data-passport-dog-fields] dt,[data-passport-dog-fields] dd')].map(e=>{

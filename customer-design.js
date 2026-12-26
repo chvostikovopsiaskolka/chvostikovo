@@ -1343,6 +1343,7 @@
   function closePassportV500(restoreFocus=true){
     purgeProofs(!passportDogV500());
     const page=byId('customerPassportPageV500');if(!page)return;
+    page.disposeSectionSpyV595?.();
     page.querySelectorAll('[data-passport-vaccine]').forEach(button=>button.stopPreload?.());
     disposeProofDialog(byId('passportVaccineDialogV503'));
     page.querySelector('#passportVet')?.disposeVetPreview?.();
@@ -2381,7 +2382,8 @@
     const originalOrder=[...root.children].filter(node=>node!==trialNote);
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     let animation;
-    let selected;
+    let promoted,active,spyFrame=0;
+    const selectSection=control=>{if(!control||active===control)return;active?.button.setAttribute('aria-pressed','false');control.button.setAttribute('aria-pressed','true');active=control;};
     const switches=[
       ['#passportDogDetails','Psík','Dog'],
       ['#passportOwnerDetails','Majiteľ','Owner'],
@@ -2397,28 +2399,51 @@
       target.tabIndex=-1;
       const control={button,section,nodes};
       button.addEventListener('click',()=>{
-        if(control!==selected){
+        if(control!==promoted){
           animation?.cancel();
-          const anchor=originalOrder[originalOrder.indexOf(selected.nodes.at(-1))+1]||null;
-          for(const node of selected.nodes)root.insertBefore(node,anchor);
+          const anchor=originalOrder[originalOrder.indexOf(promoted.nodes.at(-1))+1]||null;
+          for(const node of promoted.nodes)root.insertBefore(node,anchor);
           if(trialNote)trialNote.after(...nodes);else root.prepend(...nodes);
-          selected.button.setAttribute('aria-pressed','false');
-          button.setAttribute('aria-pressed','true');
-          selected=control;
+          promoted=control;
           if(section.id==='passportOwnerDetails')section.open=true;
           if(!motion.matches&&typeof section.animate==='function'){
             animation=section.animate([{transform:'translateY(7px)'},{transform:'none'}],
               {duration:170,easing:'ease-out'});
           }
         }
+        selectSection(control);
         page.scrollTo({top:0,behavior:'instant'});
         target.focus({preventScroll:true});
+        scheduleSectionSpy();
       });
       sections.append(button);
       return control;
     });
-    selected=switches[0];
+    promoted=active=switches[0];
     page.append(sections,root);document.body.append(page);
+    // Scrolling only paints the active label. Keep the existing click-to-promote order independent.
+    const spyAccount=bellaAccountV450();
+    function updateSectionSpy(){
+      spyFrame=0;
+      if(!page.isConnected||sections.hidden||document.hidden||spyAccount!==bellaAccountV450()||passportDogV500()?.id!==dog.id)return;
+      const stickyEdge=sections.getBoundingClientRect().bottom;
+      const remaining=Math.max(0,page.scrollHeight-page.clientHeight-page.scrollTop);
+      const readingSpan=Math.max(0,page.getBoundingClientRect().bottom-stickyEdge);
+      const marker=stickyEdge+14+Math.max(0,1-remaining/Math.max(1,readingSpan))*readingSpan*.30;
+      const ordered=switches.map(control=>({control,top:Math.min(...control.nodes.filter(n=>n?.getClientRects().length&&!n.hidden).map(n=>n.getBoundingClientRect().top))})).filter(row=>Number.isFinite(row.top)).sort((a,b)=>a.top-b.top);
+      if(!ordered.length)return;
+      const atEnd=page.scrollTop>1&&remaining<=2;
+      const reached=page.scrollTop<=1?ordered[0]:atEnd?ordered.at(-1):ordered.reduce((last,row)=>row.top<=marker?row:last,ordered[0]);
+      selectSection(reached.control);
+    }
+    function scheduleSectionSpy(){if(!spyFrame)spyFrame=requestAnimationFrame(updateSectionSpy);}
+    page.addEventListener('scroll',scheduleSectionSpy,{passive:true});
+    window.addEventListener('resize',scheduleSectionSpy,{passive:true});window.visualViewport?.addEventListener('resize',scheduleSectionSpy,{passive:true});window.addEventListener('pageshow',scheduleSectionSpy);document.addEventListener('visibilitychange',scheduleSectionSpy);
+    const spyResize=typeof ResizeObserver==='function'?new ResizeObserver(scheduleSectionSpy):null;
+    spyResize?.observe(page);spyResize?.observe(root);spyResize?.observe(sections);
+    page.selectPassportSectionV595=id=>switches.find(control=>control.section.id===id)?.button.click();
+    page.disposeSectionSpyV595=()=>{if(spyFrame)cancelAnimationFrame(spyFrame);spyFrame=0;animation?.cancel();spyResize?.disconnect();page.removeEventListener('scroll',scheduleSectionSpy);window.removeEventListener('resize',scheduleSectionSpy);window.visualViewport?.removeEventListener('resize',scheduleSectionSpy);window.removeEventListener('pageshow',scheduleSectionSpy);document.removeEventListener('visibilitychange',scheduleSectionSpy);};
+    scheduleSectionSpy();
     const app=byId('appView');passportReturnV500=document.activeElement;passportAppWasInertV500=!!app?.inert;
     if(app)app.inert=true;
     dockRootV500.dataset.dockScreen='passport';
@@ -3781,7 +3806,7 @@ function overviewCareSectionsV589(dog){
   // Share the existing authorized vet and gradebook reads; no new writes or receipts.
   const vetData=loadOverviewVetV589(dog);
   vetData.then(async ({contact,appointment})=>{if(!current())return;vet.replaceChildren();header(vet,tr('Môj veterinár','My vet'));
-    const passportLink=action('button',tr('Preukaz psíka','Dog record'),'overview-vet-passport-v595',()=>{if(!current()||passportDogV500()?.id!==dog.id)return;openPassportV500();const section=byId('customerPassportPageV500')?.querySelector('#passportVet');if(!section)return;passportReturnV500=passportLink;section.scrollIntoView({block:'start'});const heading=section.querySelector('h2,h3,h4');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}});vet.querySelector('.overview-care-heading').append(passportLink);
+    const passportLink=action('button',tr('Preukaz psíka','Dog record'),'overview-vet-passport-v595',()=>{if(!current()||passportDogV500()?.id!==dog.id)return;openPassportV500();const page=byId('customerPassportPageV500');if(!page)return;passportReturnV500=passportLink;page.selectPassportSectionV595?.('passportVet');});vet.querySelector('.overview-care-heading').append(passportLink);
     if(pendingOverviewVetFocusV595)requestAnimationFrame(restoreOverviewVetFocusV595);
 
     if(!contact){vet.append(make('p',tr('Zatiaľ nemáte vybraného veterinára.','No vet selected yet.'),'overview-care-muted'));const b=action('button',tr('Pridať veterinára','Add vet'),'primary',()=>vetPromptGo(dog,'vet'));if(vetPromptAllowed(dog))vet.append(b);return;}
