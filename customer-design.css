@@ -7879,3 +7879,26 @@ html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589[dat
 @media(min-width:720px) and (hover:hover) and (pointer:fine){html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bellaOverviewScrollV454>[data-bellin-inline])>#bookingDogProfile[data-bellin-profile-layout=single]:has(>#bellaOverviewSingleV589[data-offer]){--bellin-photo-size:98.8px}}
 
 html[data-bella-redesign].overview-pilot-active-v457.customer-design #bookingTab:not(.hidden):has(>#bellaOverviewScrollV454>[data-bellin-inline])>#bookingDogProfile[data-bellin-profile-layout=single]:has(>#bellaOverviewSingleV589[data-upcoming]) #bellaOverviewPortrait{align-self:start!important}
+
+/* Bellin v594: full-height, non-interactive advertisement, drawn from the existing pass motif. */
+#bellaOverviewSingleV589[data-offer]{padding:0;align-content:stretch;min-height:var(--bellin-photo-size);border-radius:12px;overflow:visible}
+#bellaOverviewSingleV589[data-offer] .banner-offer-art{position:relative;display:grid;align-content:center;isolation:isolate;width:100%;height:auto;min-height:var(--bellin-photo-size);max-height:none;aspect-ratio:auto;box-sizing:border-box;overflow:hidden;padding:7px 10px;border-radius:12px;background:linear-gradient(112deg,#9b587b 0%,#be799c 65%,#f0aa89);box-shadow:inset 0 0 0 1px rgb(88 36 68 / .10);color:#fff}
+#bellaOverviewSingleV589[data-offer] .banner-pass-sample{position:absolute;z-index:-1;right:-16%;bottom:-9%;width:73%;height:94%;box-sizing:border-box;border-radius:11px;padding:8px 9px;transform:rotate(-13deg);background:linear-gradient(145deg,#fff1dc,#eec2d5);border:1px solid #fff9;box-shadow:2px 3px 5px #69385055;color:#8f5073;display:grid;grid-template-rows:auto 1fr;gap:4px;overflow:hidden;pointer-events:none}
+#bellaOverviewSingleV589[data-offer] .banner-pass-sample strong{font:800 clamp(9px,2.7vw,12px)/1.15 "Bella Jakarta",system-ui;color:inherit}
+#bellaOverviewSingleV589[data-offer] .banner-pass-paws{display:grid;align-content:start;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;border-top:1px dashed #bb7ca0;padding-top:5px;color:#a95f8a}
+#bellaOverviewSingleV589[data-offer] .banner-pass-paws svg{width:100%;height:15px;max-width:15px;color:inherit}
+#bellaOverviewSingleV589[data-offer] .banner-offer-art::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(132,70,105,.95) 0%,rgba(144,76,112,.88) 45%,rgba(165,91,130,.32) 73%,transparent 100%);pointer-events:none}
+#bellaOverviewSingleV589[data-offer] .banner-offer-copy{position:relative;min-width:0;max-width:100%;display:grid;justify-items:start;gap:3px;text-shadow:0 1px 2px #4e29497a}
+#bellaOverviewSingleV589[data-offer] .banner-offer-title{display:block;color:#fff;font:800 clamp(13px,3.55vw,16px)/1.17 "Bella Jakarta",system-ui;max-width:100%;overflow-wrap:anywhere;letter-spacing:-.25px}
+#bellaOverviewSingleV589[data-offer] .banner-amount{display:flex;align-items:baseline;gap:3px 5px;flex-wrap:wrap;max-width:100%;font-size:clamp(11px,3vw,13px);line-height:1.13;color:#fff}
+#bellaOverviewSingleV589[data-offer] .banner-amount small{font-size:1em;font-weight:650;color:#fff}
+#bellaOverviewSingleV589[data-offer] .banner-amount b{font:850 clamp(20px,5.8vw,25px)/1 "Bella Jakarta",system-ui;color:#fff0c8;letter-spacing:-.5px;white-space:nowrap}
+#bellaOverviewSingleV589[data-offer] .banner-pass-status{display:block;color:#fff;font-size:10px;line-height:1.2;font-weight:650}
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589[data-offer] .banner-offer-art{background:linear-gradient(112deg,#915575,#b57796,#e2a287)}
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589[data-offer] .banner-offer-title,html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589[data-offer] .banner-amount small{color:#fff}
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewSingleV589[data-offer] .banner-amount b{color:#fff0c8}
+@media(max-width:340px){#bellaOverviewSingleV589[data-offer]{padding:0}#bellaOverviewSingleV589[data-offer] .banner-offer-art{padding:7px 8px;max-height:none}}
+html[data-bella-redesign] #bookingDogProfile :is(#bookingDogAvatar,.dual-dog-photo-v254)[data-frame=female]{outline:4px solid #aa306f!important;outline-offset:-4px}
+html[data-bella-redesign] #bookingDogProfile :is(#bookingDogAvatar,.dual-dog-photo-v254)[data-frame=male]{outline:4px solid #3268a6!important;outline-offset:-4px}
+/* Share the chip's existing wider right track with all read-only passport fields. */
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]>dl{grid-template-columns:minmax(0,1fr) minmax(min(170px,68%),1.1fr)!important;column-gap:9px!important}

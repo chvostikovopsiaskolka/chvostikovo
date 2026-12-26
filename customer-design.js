@@ -3653,18 +3653,15 @@
     const today=bratislavaToday(),key=JSON.stringify([dog.id,dog.name,today,pending,queued,document.documentElement.lang]);
     if(card&&overviewSingleBindingV589?.owner===owner&&overviewSingleBindingV589.token===token&&overviewSingleBindingV589.key===key)return;card?.remove();card=document.createElement('div');card.id='bellaOverviewSingleV589';overviewSingleBindingV589={owner,token,key};
     const make=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;return e};
-    {card.dataset.offer='1';const upcoming=today<'2027-01-01';if(upcoming){card.dataset.upcoming='1';const date=make('small',tr('Od 1. 1. 2027','From 1 Jan 2027'));date.className='banner-offer-date';card.append(date);}const label=make('strong',tr('S permanentkou ušetríte','Save with a pass')),amount=make('span','');amount.className='banner-amount';const detail=make('small',tr('pri 10 vstupoch','on 10 visits')),value=make('b',tr('až 50 €','up to €50'));amount.append(detail,value);label.hidden=amount.hidden=true;const artwork=make('img','');artwork.className='banner-offer-art';artwork.width=800;artwork.height=160;artwork.alt=(upcoming?tr('Od 1. 1. 2027: ','From 1 Jan 2027: '):'')+tr('S permanentkou ušetríte pri 10 vstupoch až 50 €','Save with a pass: up to €50 on 10 visits');artwork.onerror=()=>{artwork.hidden=true;label.hidden=amount.hidden=false;};artwork.src=tr('./bella-pass-offer-sk.png','./bella-pass-offer-en.png');card.append(artwork,label,amount);}
-    if(pending||queued)card.append(make('span',pending?tr('Záujem evidujeme','Interest recorded'):tr('Permanentka je pripravená','Pass is prepared')));
-    else{const button=make('button',tr('Mám záujem o permanentku','I am interested in a pass'));button.type='button';button.onclick=async()=>{
-      const current=()=>state.session?.user?.id===owner&&state.session?.access_token===token&&passportDogV500()?.id===dog.id&&!activePassFor(dog.id)&&card.isConnected;
-      if(!current()||button.disabled)return;button.disabled=true;
-      try{const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/portal_pass_renewal_eligible',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({p_dog_id:dog.id})});
-        if(!response.ok)throw Error(tr('Nepodarilo sa overiť možnosť záujmu.','Could not check pass eligibility.'));const allowed=await response.json();if(!current())return;
-        const dialog=document.createElement('dialog');dialog.id='bellaOverviewPassInterestV589';dialog.className='overview-pass-interest-v589';dialog.setAttribute('aria-labelledby','bellaOverviewPassInterestTitleV589');
-        const h=make('h2',tr('Záujem o permanentku','Pass interest'));h.id='bellaOverviewPassInterestTitleV589';dialog.append(h,make('p',allowed===true?tr('Odošlete nezáväzný záujem. Nejde o platbu ani potvrdenie nákupu.','Send a non-binding request. This is not a payment or purchase confirmation.'):tr('Záujem o prvú permanentku s vami dohodne škôlka. Môžete nám napísať.','Daycare will arrange your first pass with you. You can message us.')));
-        const dismiss=make('button',tr('Neskôr','Later')),send=make('button',allowed===true?tr('Odoslať záujem','Send interest'):tr('Napísať škôlke','Message daycare'));dismiss.type=send.type='button';dialog.append(send,dismiss);dismiss.onclick=()=>dialog.close();dialog.addEventListener('close',()=>{dialog.remove();if(current())button.focus();},{once:true});document.body.append(dialog);dialog.showModal();send.onclick=async()=>{if(!current()){dialog.close();return;}if(allowed!==true){dialog.close();openCustomerChat();return;}send.disabled=dismiss.disabled=true;const row=await requestPass(10,{dogId:dog.id,showConfirmation:false,renewal:true});if(row){dialog.close();toast(tr('Záujem o permanentku sme prijali.','Pass interest received.'));}else send.disabled=dismiss.disabled=false;};
-      }catch(error){if(current())toast(error.message||tr('Skúste znovu.','Try again.'));}finally{button.disabled=false;}
-    };card.append(button);}
+    card.dataset.offer='1';const upcoming=today<'2027-01-01';if(upcoming)card.dataset.upcoming='1';
+    const art=make('div','');art.className='banner-offer-art';
+    // Decorative example of the existing pass design; no actual entitlement or used visits.
+    const sample=make('div','');sample.className='banner-pass-sample';sample.setAttribute('aria-hidden','true');
+    sample.append(make('strong',tr('Permanentka','Pass')));const paws=make('div','');paws.className='banner-pass-paws';paws.innerHTML=Array.from({length:10},()=>icon('pass-paw')).join('');sample.append(paws);art.append(sample);
+    const copy=make('div','');copy.className='banner-offer-copy';const title=make('strong',upcoming?tr('Permanentka','Daycare pass'):tr('S permanentkou ušetríte','Save with a pass'));title.className='banner-offer-title';copy.append(title);
+    const amount=make('span','');amount.className='banner-amount';amount.append(make('small',upcoming?tr('na pravidelné návštevy','for regular visits'):tr('pri 10 vstupoch','on 10 visits')));if(!upcoming)amount.append(make('b',tr('až 50 €','up to €50')));copy.append(amount);
+    if(pending||queued){const status=make('small',pending?tr('Záujem evidujeme','Interest recorded'):tr('Permanentka je pripravená','Pass is prepared'));status.className='banner-pass-status';copy.append(status);}
+    art.append(copy);card.append(art);
     profile.append(card);
   }
 

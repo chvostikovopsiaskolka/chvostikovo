@@ -2441,6 +2441,9 @@ $('bookingDogProfile')?.addEventListener('click',event=>{
   const target=event.target;
   if(!(target instanceof Element))return;
   if(target.closest('button,a,select,input,textarea,label,[role="button"],[role="link"],[contenteditable="true"]'))return;
+  // The authorized Bellin overview has explicit portrait zoom and Passport editing.
+  // Blank card, pass and decorative advertisement are not editing targets.
+  if(document.documentElement.hasAttribute('data-bella-redesign')&&bookingDogProfile.hasAttribute('data-passport-overview'))return;
   openDogWithChoiceV276('details');
 });
 
