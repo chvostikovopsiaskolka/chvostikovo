@@ -59,7 +59,7 @@ const overviewMap=page.locator('#bellaOverviewVetV589 .vet-overview-map-v595');a
 await page.evaluate(()=>{window.__fixtureNow='2026-12-26T07:00:00Z';document.addEventListener('click',e=>{if(e.target.closest('#bellaOverviewVetV589 a'))e.preventDefault();},{capture:true,once:true});});await call.dispatchEvent('click');assert.equal(await call.getAttribute('href'),'tel:+421915991474');assert.equal(await call.textContent(),'Denná pohotovosť');await page.evaluate(()=>window.__fixtureNow='2026-12-25T10:00:00Z');
 const addAppointment=page.locator('#bellaOverviewVetV589 [data-overview-appointment]');await addAppointment.scrollIntoViewIfNeeded();const scrollBefore=await page.locator('#bellaOverviewScrollV454').evaluate(e=>e.scrollTop);await addAppointment.click();await page.locator('#vetAppointmentDialog[open]').waitFor({timeout:15000});assert.equal(await page.locator('#customerPassportPageV500').count(),0);assert.equal(await page.locator('.bottom-nav').evaluate(e=>getComputedStyle(e).visibility),'hidden');assert.equal(await page.locator('#vetAppointmentDialog .vet-appointment-clinic').textContent(),'Klinika malých zvierat UVLF');assert.equal(await page.locator('#vetAppointmentDialog input[type=date]').getAttribute('min'),'2026-12-25');await page.locator('#vetAppointmentDialog button[aria-label="Zavrieť"]').click();await page.locator('#vetAppointmentDialog').waitFor({state:'detached'});assert.equal(await page.locator('#customerPassportPageV500').count(),0);assert.equal(await page.locator('#bellaOverviewScrollV454').evaluate(e=>e.scrollTop),scrollBefore);assert.equal(await addAppointment.evaluate(e=>document.activeElement===e),true);
 await addAppointment.click();const appointmentSheet=page.locator('#vetAppointmentDialog[open]');await appointmentSheet.waitFor();const bounds=await appointmentSheet.evaluate(el=>{const box=e=>e.getBoundingClientRect(),r=box(el),header=box(el.querySelector('header')),title=box(el.querySelector('h2')),clinic=box(el.querySelector('.vet-appointment-clinic')),x=box(el.querySelector('.vet-appointment-close')),date=box(el.querySelector('#vetAppointmentDate')),time=box(el.querySelector('#vetAppointmentTime'));return{title:title.left>=header.left&&title.right<=clinic.left+1&&clinic.right<=x.left+1,fields:date.left>=r.left&&date.right<=time.left-1&&time.right<=r.right-12,controls:date.height>=44&&time.height>=44,flow:!el.querySelector('.vet-appointment-note br')&&el.querySelector('.vet-appointment-notify').nextElementSibling===el.querySelector('button[type=submit]')}});assert.deepEqual(bounds,{title:true,fields:true,controls:true,flow:true});const larger=await appointmentSheet.evaluate(el=>{const children=[...el.querySelectorAll('header h2,header p, label,input,select')];for(const child of children)child.style.setProperty('font-size',(parseFloat(getComputedStyle(child).fontSize)*1.5)+'px','important');const box=e=>e.getBoundingClientRect(),r=box(el),d=box(el.querySelector('#vetAppointmentDate')),t=box(el.querySelector('#vetAppointmentTime')),x=box(el.querySelector('.vet-appointment-close')),clinic=box(el.querySelector('.vet-appointment-clinic'));const result=el.scrollWidth<=el.clientWidth+1&&d.right<t.left&&t.right<=r.right-12&&clinic.right<=x.left+1;for(const child of children)child.style.removeProperty('font-size');return result;});assert(larger,'larger text cannot overlap native date/time or X');if(out)await page.screenshot({path:path.join(out,'12-direct-appointment.png'),animations:'disabled'});
-await appointmentSheet.locator('#vetAppointmentDate').fill('2026-12-29');await appointmentSheet.locator('#vetAppointmentTime').fill('14:20');await appointmentSheet.locator('#vetAppointmentPurpose').selectOption('other');assert.equal(await appointmentSheet.locator('.vet-appointment-notify').textContent(),'Pripomenieme vám návštevu deň vopred.');await appointmentSheet.locator('#vetAppointmentPurpose').selectOption('vaccination');assert.match(await appointmentSheet.locator('.vet-appointment-notify').textContent(),/aktualizáciu očkovania/);await appointmentSheet.locator('button[type=submit]').click();await appointmentSheet.getByText('Uložené ✓',{exact:true}).first().waitFor();await page.locator('#vetAppointmentDialog').waitFor({state:'detached'});assert.equal(await page.locator('#customerPassportPageV500').count(),0);assert.match(await page.locator('#bellaOverviewVetV589 .overview-care-appointment').textContent(),/29\. 12\. 2026.*14:20/);assert.equal(await page.locator('#bellaOverviewVetV589 .overview-care-appointment').evaluate(e=>e===document.activeElement),true);const saveActions=await page.evaluate(()=>window.__actions.filter(a=>a.action==='save_passport_vet_appointment_pilot'));assert.equal(saveActions.length,1);assert.deepEqual(Object.fromEntries(['dog_id','scheduled_on','scheduled_time','purpose','expected_revision'].map(k=>[k,saveActions[0][k]])),{dog_id:1,scheduled_on:'2026-12-29',scheduled_time:'14:20',purpose:'vaccination',expected_revision:0});
+await appointmentSheet.locator('#vetAppointmentDate').fill('2026-12-29');await appointmentSheet.locator('#vetAppointmentTime').fill('14:20');await appointmentSheet.locator('#vetAppointmentPurpose-other').check();assert.equal(await appointmentSheet.locator('.vet-appointment-notify').textContent(),'Pripomenieme vám návštevu deň vopred.');await appointmentSheet.locator('#vetAppointmentPurpose-vaccination').check();assert.match(await appointmentSheet.locator('.vet-appointment-notify').textContent(),/aktualizáciu očkovania/);await appointmentSheet.locator('button[type=submit]').click();await appointmentSheet.getByText('Uložené ✓',{exact:true}).first().waitFor();await page.locator('#vetAppointmentDialog').waitFor({state:'detached'});assert.equal(await page.locator('#customerPassportPageV500').count(),0);assert.match(await page.locator('#bellaOverviewVetV589 .overview-care-appointment').textContent(),/29\. 12\. 2026.*14:20/);assert.equal(await page.locator('#bellaOverviewVetV589 .overview-care-appointment').evaluate(e=>e===document.activeElement),true);const saveActions=await page.evaluate(()=>window.__actions.filter(a=>a.action==='save_passport_vet_appointment_pilot'));assert.equal(saveActions.length,1);assert.deepEqual(Object.fromEntries(['dog_id','scheduled_on','scheduled_time','purpose','expected_revision'].map(k=>[k,saveActions[0][k]])),{dog_id:1,scheduled_on:'2026-12-29',scheduled_time:'14:20',purpose:'vaccination',expected_revision:0});
 // A real latest published entry moves above the calendar only from 17:00 local;
 // yesterday's entry remains visible below, regardless of reservation status.
 const isGradeBefore=()=>page.evaluate(()=>!!($('bellaOverviewGradeV589').compareDocumentPosition($('bookingPickerV37'))&Node.DOCUMENT_POSITION_FOLLOWING));
@@ -147,27 +147,27 @@ async function testAppointmentDetails(page,width,engine){
   await add.click();
   await fill();
   assert.equal(await page.locator('#customerPassportPageV500').count(),0);
-  assert.deepEqual(await vaccine.evaluate(e=>Array.from(e.options,o=>o.value)),['','rabies','infectious','kennel_cough']);
-  assert(await vaccine.evaluate(e=>e.required&&!e.validity.valid));
+  assert.deepEqual(await vaccine.evaluate(e=>Array.from(e.querySelectorAll('input'),o=>o.value)),['rabies','infectious','kennel_cough']);
+  assert(await vaccine.evaluate(e=>e.required&&!e.querySelector('input').validity.valid));
   await save.click();assert.equal((await calls()).length,0);
-  await vaccine.selectOption('infectious');
+  await vaccine.locator('[value=infectious]').check();
   assert(await sheet.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.getBoundingClientRect().right<=innerWidth+1));
   if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+width+'.png'});
   await page.evaluate(()=>window.__failSave=503);
   await save.click();await sheet.getByText(/nepodarilo uložiť/).waitFor();
-  assert.equal(await vaccine.inputValue(),'infectious');
+  assert.equal(await vaccine.evaluate(e=>e.value),'infectious');
   await save.click();await closed();
   const [a,b]=await calls();assert.deepEqual(a,b);assert.equal(a.expected_revision,0);
   assert.equal(a.dog_id,1);assert.equal(a.vaccination_type,'infectious');assert(!('other_reason' in a));
   await page.locator('#bookingDockDogV485').click();
-  await menu(false);assert.equal(await vaccine.inputValue(),'infectious');
-  await vaccine.selectOption('rabies');
+  await menu(false);assert.equal(await vaccine.evaluate(e=>e.value),'infectious');
+  await vaccine.locator('[value=rabies]').check();
   await page.evaluate(()=>window.__failSave=409);
   await save.click();await sheet.getByText(/medzitým zmenil/).waitFor();
   assert(await save.isDisabled());await sheet.locator('.vet-appointment-close').click();
   await closed();await page.waitForFunction(()=>window.__readAfterConflict);
-  await menu(false);assert.equal(await vaccine.inputValue(),'kennel_cough');
-  await sheet.locator('#vetAppointmentPurpose').selectOption('other');
+  await menu(false);assert.equal(await vaccine.evaluate(e=>e.value),'kennel_cough');
+  await sheet.locator('#vetAppointmentPurpose-other').check();
   assert(!await vaccine.isVisible());assert.equal(await reason.getAttribute('maxlength'),'200');
   await reason.fill('x'.repeat(201));assert.equal((await reason.inputValue()).length,200);
   await reason.fill('  synthetic private  ');await save.click();await closed();
@@ -177,10 +177,10 @@ async function testAppointmentDetails(page,width,engine){
   await sheet.locator('.vet-appointment-close').click();
   await menu(true);await sheet.locator('button.vet-appointment-primary:visible').click();await closed();
   await card.locator('.vet-appointment-primary:visible').click();
-  await fill();await sheet.locator('#vetAppointmentPurpose').selectOption('other');
+  await fill();await sheet.locator('#vetAppointmentPurpose-other').check();
   assert.equal(await reason.inputValue(),'');assert(await sheet.locator('form').evaluate(e=>e.checkValidity()));
-  await sheet.locator('#vetAppointmentPurpose').selectOption('vaccination');
-  await vaccine.selectOption('rabies');await save.click();await closed();
+  await sheet.locator('#vetAppointmentPurpose-vaccination').check();
+  await vaccine.locator('[value=rabies]').check();await save.click();await closed();
   const fresh=(await calls()).at(-1);assert.equal(fresh.expected_revision,4);assert.notEqual(fresh.appointment_id,a.appointment_id);
   assert.equal(await page.evaluate(()=>JSON.stringify([Object.entries(localStorage),Object.entries(sessionStorage)]).includes('synthetic private')),false);
   const back=()=>page.locator('#customerPassportBackV500').click();
@@ -225,7 +225,7 @@ async function testAppointmentDetails(page,width,engine){
   // A concurrent create from another session wins after the overview sheet is opened.
   await page.locator('#bookingDockDogV485').click();
   await menu(true);await sheet.locator('button.vet-appointment-primary:visible').click();await closed();
-  await back();await add.click();await fill();await vaccine.selectOption('rabies');
+  await back();await add.click();await fill();await vaccine.locator('[value=rabies]').check();
   await page.evaluate(()=>window.__failSave=409);await save.click();
   await sheet.getByText(/medzitým zmenil/).waitFor();
   assert(await save.isDisabled());

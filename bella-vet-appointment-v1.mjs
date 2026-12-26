@@ -31,7 +31,15 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
   const close=button('×',()=>dialog.close(),{'aria-label':tr('Zavrieť','Close'),'class':'vet-appointment-close'});const clinic=el('p',null,{'class':'vet-appointment-clinic'});head.append(modalTitle,clinic,close);
   const form=el('form',null,{'aria-labelledby':modalTitle.id});
   const date=el('input',null,{type:'date',required:'',id:'vetAppointmentDate'}),time=el('input',null,{type:'time',required:'',id:'vetAppointmentTime',step:'60'});
-  const purpose=el('select',null,{id:'vetAppointmentPurpose'});for(const [v,t] of [['vaccination',tr('Očkovanie','Vaccination')],['other',details?tr('Iný dôvod','Other reason'):tr('Iná návšteva','Other visit')]])purpose.append(el('option',t,{value:v}));
+  // Native radio choices preserve one authorized server value; no multi-kind write.
+  function choices(id,legend,items){
+    const group=el('fieldset',null,{id,'class':'vet-appointment-choices'}),row=el('div',null,{'class':'vet-appointment-choice-row'});
+    group.append(el('legend',legend),row);
+    const radios=items.map(([value,name])=>{const radio=el('input',null,{type:'radio',name:id,value,id:id+'-'+value});const label=el('label',null,{for:radio.id});label.append(radio,el('span',name));row.append(label);return radio;});
+    Object.defineProperties(group,{value:{get:()=>radios.find(r=>r.checked)?.value||'',set:value=>{for(const r of radios)r.checked=r.value===value;}},required:{get:()=>radios.some(r=>r.required),set:value=>{for(const r of radios)r.required=!!value;}}});
+    return group;
+  }
+  const purpose=choices('vetAppointmentPurpose',tr('D\u00f4vod n\u00e1v\u0161tevy','Purpose'),[['vaccination',tr('O\u010dkovanie','Vaccination')],['other',tr('In\u00fd d\u00f4vod','Other reason')]]);purpose.value='vaccination';purpose.required=true;
   const field=(name,input,hint)=>{
     const label=el('label',name,{for:input.id});
     if(!hint){label.append(input);return label;}
@@ -40,14 +48,13 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
     input.syncEmpty=()=>control.toggleAttribute('data-empty',!input.value);
     input.addEventListener('input',input.syncEmpty);input.addEventListener('change',input.syncEmpty);input.syncEmpty();return label;
   };
-  const fields=el('div',null,{'class':'vet-appointment-fields'});fields.append(field(tr('Dátum','Date'),date,tr('Vyberte dátum','Choose date')),field(tr('Čas','Time'),time,tr('Vyberte čas','Choose time')),field(tr('Dôvod návštevy','Purpose'),purpose));
-  const kind=el('select',null,{id:'vetAppointmentKind'});
+  const fields=el('div',null,{'class':'vet-appointment-fields'});fields.append(field(tr('Dátum','Date'),date,tr('Vyberte dátum','Choose date')),field(tr('Čas','Time'),time,tr('Vyberte čas','Choose time')),purpose);
   const reason=el('input',null,{id:'vetAppointmentReason',type:'text',maxlength:'200',autocomplete:'off',spellcheck:'false'});
   const kinds=new Map([['',tr('Vyberte druh','Select a vaccine')],['rabies',tr('Besnota','Rabies')],['infectious',tr('Infekčné ochorenia','Infectious diseases')],['kennel_cough',tr('Kotercový kašeľ','Kennel cough')]]);
-  const vaccineField=field(tr('Druh očkovania (povinné)','Vaccine (required)'),kind);
+  const kind=choices('vetAppointmentKind',tr('Druh o\u010dkovania','Vaccine'),[...kinds].filter(([value])=>value));
+  const vaccineField=kind;
   const reasonField=field(tr('Súkromný dôvod (voliteľné, max. 200 znakov)','Private reason (optional, max 200 characters)'),reason);
   if(details){
-    for(const [value,name] of kinds)kind.append(el('option',name,{value}));
     fields.append(vaccineField,reasonField);
   }
   function syncPurpose(){
