@@ -159,7 +159,7 @@
       "status": "updated",
       "approvedContract": "Marek v600 reservation-screen regression report, 26 Dec 2026; immediate functional action prevents reproduced interrupted animation; hotfix scope only.",
       "securityPreserved": true,
-      "evidence": "New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed.",
+      "evidence": "Original reservation and security assertions retained. Only the now-unsafe selected-days animation expectation is replaced by visible, hittable and immediate state continuity; focused synthetic interruption reproduces the failure.",
       "assertions": [
         {
           "scenario": "Bellin selected-days visibility customer-bella-approved-design-browser.cjs",
@@ -182,7 +182,7 @@
       "status": "updated",
       "approvedContract": "Marek v600 reservation-screen regression report, 26 Dec 2026; immediate functional action prevents reproduced interrupted animation; hotfix scope only.",
       "securityPreserved": true,
-      "evidence": "New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed.",
+      "evidence": "Original reservation and security assertions retained. Only the now-unsafe selected-days animation expectation is replaced by visible, hittable and immediate state continuity; focused synthetic interruption reproduces the failure.",
       "assertions": [
         {
           "scenario": "Bellin selected-days visibility customer-bella-pilot-v450-browser.cjs",
@@ -205,7 +205,7 @@
       "status": "updated",
       "approvedContract": "Marek v600 reservation-screen regression report, 26 Dec 2026; immediate functional action prevents reproduced interrupted animation; hotfix scope only.",
       "securityPreserved": true,
-      "evidence": "New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed.",
+      "evidence": "Original reservation and security assertions retained. Only the now-unsafe selected-days animation expectation is replaced by visible, hittable and immediate state continuity; focused synthetic interruption reproduces the failure.",
       "assertions": [
         {
           "scenario": "Bellin selected-days visibility customer-calendar-sheet-v600-browser.cjs",
