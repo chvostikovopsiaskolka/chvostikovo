@@ -87,14 +87,16 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{state.data={...state.data};window.__extrasHold=new Promise(resolve=>window.__releaseExtrasHold=resolve);window.customerPreloadPassportExtrasV585(state.data);window.customerPreloadPassportExtrasV585(state.data);});
  await page.waitForFunction(()=>window.__extrasCalls.length===3);
  await open();const slot=page.locator('[data-passport-chip-slot]');await slot.waitFor();
- const chipSlot=async()=>slot.evaluate(n=>{const r=n.getBoundingClientRect(),a=n.previousElementSibling.getBoundingClientRect();return [r.top,r.height,a.top]});
+ const chipSlot=async()=>slot.evaluate(n=>{const r=n.getBoundingClientRect(),a=n.closest('[data-chip-allergies-row]').querySelector('[data-passport-identity-note]').getBoundingClientRect();return [r.top,r.height,a.top]});
  const beforeChip=await chipSlot();assert.equal(await page.locator('[data-passport-chip-preview] strong').innerText(),'Načítavam…');
  await page.evaluate(()=>{window.__releaseExtrasHold();window.__extrasHold=null;});
  await page.locator('[data-chip-summary]').waitFor();const afterChip=await chipSlot();assert(beforeChip.every((x,i)=>Math.abs(x-afterChip[i])<=1),JSON.stringify({beforeChip,afterChip}));
  assert.equal(await count(),3,'one warm read reused by opening');assert.equal(await page.locator('[name=temperament]').count(),0);await shot('read');
+ const summary=page.locator('#passportDogDetails .passport-profile-caption');assert.equal(await summary.locator('.profile-name').innerText(),'Bella');assert.match(await summary.locator('.profile-breed').innerText(),/Irish Wolfhound.*Fenka.*Sterilizovaná/);assert.equal(await summary.locator('.profile-facts>div').count(),3);assert.equal(await page.locator('#passportDogDetails [data-passport-dog-fields]>dl:first-child').isVisible(),false);
+ await page.locator('.profile-allergy-edit').click();await page.locator('dialog[data-passport-photo-editor]').waitFor();await page.keyboard.press('Escape');await page.locator('dialog[data-passport-photo-editor]').waitFor({state:'hidden'});
  assert.equal(await page.locator('#passportDogDetails [data-passport-identity-note] [data-preview-read]').textContent(),'Neuvedené');
  assert.equal(await page.locator('.passport-reminders h3').textContent(),'Pripomienky');
- const photoHeight=await page.locator('#passportDogDetails .passport-portrait').evaluate(e=>e.getBoundingClientRect().height);assert(photoHeight>=170&&photoHeight<=221,'larger passport portrait '+photoHeight);
+ const photoHeight=await page.locator('#passportDogDetails .passport-portrait').evaluate(e=>e.getBoundingClientRect().height);assert(photoHeight>=280&&photoHeight<=345,'larger passport portrait '+photoHeight);
  assert.equal(await page.locator('#customerPassportVaccinesV501 .bellin-vaccine-carousel').first().locator('.passport-vaccine').first().getAttribute('id'),'passportVaccine-kennel_cough');
  await page.evaluate(()=>document.getElementById('customerPassportPageV500').scrollTop=160);
  await page.waitForFunction(()=>document.querySelector('.bella-passport-sections').hasAttribute('data-passport-sticky-v595'));
@@ -168,35 +170,38 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await fields.locator('[name=sex]').inputValue(),'female');
  assert.equal(await page.getByRole('button',{name:'Uložiť číslo čipu'}).count(),0);
  const chipRow=page.locator('[data-passport-chip-row]');
- const chipBounds=await chipRow.boundingBox();
+ const chipContentGeometry=()=>chipRow.evaluate(row=>{const r=row.getBoundingClientRect(),dialog=row.closest('dialog'),d=dialog.getBoundingClientRect();return {x:r.x-d.x,y:r.y-d.y+dialog.scrollTop,width:r.width,height:r.height,scroll:dialog.scrollTop,viewportY:r.y,dialogBottom:d.bottom};});
+ await chipRow.scrollIntoViewIfNeeded();const chipBounds=await chipContentGeometry();assert(chipBounds.viewportY+chipBounds.height<=chipBounds.dialogBottom+1,"entire chip row is reachable by normal sheet scrolling");
  assert(await chipRow.evaluate(row=>row.clientWidth>=row.closest('[data-passport-dog-fields]').clientWidth-24),'full-width chip row at every viewport');
  assert(await chipRow.evaluate(row=>row.previousElementSibling.getBoundingClientRect().bottom<=row.getBoundingClientRect().top));
  assert.equal(await field.evaluate(e=>getComputedStyle(e).borderTopWidth),'0px','no second frame inside the chip field');
  await field.fill('000010000123456');
- assert.deepEqual(await chipRow.boundingBox(),chipBounds,'camera and Save occupy the same inline space');
+ const chipAfter=await chipContentGeometry();assert(['x','y','width','height'].every(k=>Math.abs(chipAfter[k]-chipBounds[k])<=1),'camera and Save occupy the same space in the dialog content');assert(Math.abs((chipAfter.viewportY-chipBounds.viewportY)-(chipBounds.scroll-chipAfter.scroll))<=1&&chipAfter.viewportY+chipAfter.height<=chipAfter.dialogBottom+1,'any viewport movement is only normal focus auto-scroll and the chip input remains visible '+JSON.stringify({chipBounds,chipAfter}));
  assert.equal(await scanLabel.isVisible(),false,'inline save replaces the camera after typing');
  await page.getByRole('button',{name:'Uložiť číslo čipu'}).click();await page.getByText('Číslo čipu uložené.').waitFor();
  await page.keyboard.press('Escape');
  await page.locator('[data-chip-summary]').getByText('000010000123456').waitFor();
  const measureChip=()=>page.locator('[data-chip-summary]').evaluate(row=>{
    const text=row.querySelector('span'),copy=row.querySelector('button'),v=text.getBoundingClientRect(),c=copy.getBoundingClientRect();
-   const birth=row.closest('[data-passport-dog-fields]').querySelector('label[for=passportPreview-birth_date]')?.getBoundingClientRect()||row.closest('[data-passport-dog-fields]').querySelector('dl:first-child>div:last-child dt').getBoundingClientRect(),title=row.querySelector('strong').getBoundingClientRect(),allergy=row.closest('[data-passport-chip-slot]').previousElementSibling.querySelector('dt').getBoundingClientRect(),svg=copy.querySelector('svg').getBoundingClientRect();
-   const allergyValue=row.closest('[data-passport-chip-slot]').previousElementSibling.querySelector('dd [data-preview-read]').getBoundingClientRect();const chars=document.createRange();chars.selectNodeContents(text);const ranges=[...chars.getClientRects()];return {rects:{v:v.toJSON(),c:c.toJSON(),title:title.toJSON(),birth:birth.toJSON(),allergy:allergy.toJSON(),svg:svg.toJSON(),ranges:ranges.map(r=>r.toJSON()),allergyValue:allergyValue.toJSON(),tracking:getComputedStyle(text).letterSpacing},ok:text.textContent==='000010000123456'&&c.width>=44&&c.height>=44&&Math.abs(title.top-allergy.top)<=2&&Math.abs(title.left-birth.left)<=1&&svg.width===15&&svg.height===15&&Math.abs(svg.top-v.top)<=3&&ranges.length===1&&ranges.every(r=>r.left>=v.left-1&&r.right<=v.right+1&&r.bottom<=v.bottom+1)&&c.left-v.right>=5&&allergy.right<=title.left+1&&c.right<=row.closest('[data-passport-dog-fields]').getBoundingClientRect().right+1&&svg.left-ranges[0].right>=5&&svg.left-ranges[0].right<=12&&Math.abs((v.top-title.top)-(allergyValue.top-allergy.top))<=1};
+   const title=row.querySelector('strong').getBoundingClientRect(),slot=row.closest('[data-passport-chip-slot]').getBoundingClientRect(),allergy=row.closest('[data-chip-allergies-row]').querySelector('[data-passport-identity-note] dt').getBoundingClientRect(),svg=copy.querySelector('svg').getBoundingClientRect();
+   const allergyValue=row.closest('[data-chip-allergies-row]').querySelector('[data-passport-identity-note] [data-preview-read]').getBoundingClientRect(),chars=document.createRange();chars.selectNodeContents(text);const ranges=[...chars.getClientRects()];
+   const fields=row.closest('[data-passport-dog-fields]'),add=fields.querySelector('.profile-allergy-edit').getBoundingClientRect();
+   return {rects:{v:v.toJSON(),c:c.toJSON(),title:title.toJSON(),allergy:allergy.toJSON(),svg:svg.toJSON(),ranges:ranges.map(r=>r.toJSON()),allergyValue:allergyValue.toJSON(),tracking:getComputedStyle(text).letterSpacing},ok:text.textContent==='000010000123456'&&c.width>=44&&c.height>=44&&title.bottom<=v.top+1&&Math.abs(title.left-allergy.left)<=2&&Math.abs(title.left-v.left)<=1&&svg.width===20&&svg.height===20&&Math.abs(svg.left+svg.right-c.left-c.right)<=3&&Math.abs(svg.top+svg.bottom-c.top-c.bottom)<=3&&ranges.length===1&&ranges.every(r=>r.left>=v.left-1&&r.right<=v.right+1&&r.bottom<=v.bottom+1)&&c.left-v.right>=5&&slot.bottom<=allergy.top+1&&c.right<=fields.getBoundingClientRect().right+1&&allergyValue.right<=add.left+1&&add.height>=44&&getComputedStyle(fields).backgroundColor==='rgba(0, 0, 0, 0)'};
  });
  const chipGeometry=await measureChip();await shot('chip-allergy');assert(chipGeometry.ok,JSON.stringify(chipGeometry));
  // A Linux/fallback tabular font can use wider digit advances than the Windows fixture.
  // Stress the complete 15-digit range, not a shorter string, while retaining every geometry assertion.
- const metricTarget={320:107,360:114,390:109,430:115}[width];
+ const metricTarget={320:180,360:190,390:195,430:205}[width];
  const chipValue=page.locator('[data-chip-summary]>span');
  const priorTracking=await chipValue.evaluate((el,target)=>{
-   const old=el.style.letterSpacing,oldWrap=el.style.whiteSpace,spacing=parseFloat(getComputedStyle(el).letterSpacing)||0;
+   const old=[el.style.letterSpacing,el.style.getPropertyPriority('letter-spacing')],oldWrap=el.style.whiteSpace,spacing=parseFloat(getComputedStyle(el).letterSpacing)||0;
    el.style.whiteSpace='nowrap';const range=document.createRange();range.selectNodeContents(el);
    const intrinsic=range.getBoundingClientRect().width;
-   el.style.letterSpacing=`${spacing+Math.max(0,target-intrinsic)/el.textContent.length}px`;el.style.whiteSpace=oldWrap;
+   el.style.setProperty("letter-spacing",`${spacing+Math.max(0,target-intrinsic)/el.textContent.length}px`,"important");el.style.whiteSpace=oldWrap;
    return old;
  },metricTarget);
  try{const stressed=await measureChip();assert(stressed.ok&&stressed.rects.ranges[0].width>=metricTarget-1,`wide digit metrics at ${width}: ${JSON.stringify(stressed)}`);}
- finally{await chipValue.evaluate((el,old)=>el.style.letterSpacing=old,priorTracking);}
+ finally{await chipValue.evaluate((el,old)=>el.style.setProperty("letter-spacing",old[0],old[1]),priorTracking);}
  const assertReadableChipAtLargeText=async()=>{
    const large=await page.locator('[data-chip-summary]').evaluate(row=>{
      const root=document.documentElement,value=row.querySelector('span'),copy=row.querySelector('button'),old=root.style.fontSize;
@@ -356,6 +361,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(id=>{state.session.user.id=id;state.selectedDogId=1;state.data={...state.data};renderAll();},ordinary);await page.waitForFunction(()=>!window.customerBellinBookingPreview());await page.evaluate(()=>window.customerPreloadPassportExtrasV585(state.data));assert.equal(await count(),oldCount+1);assert.equal(await page.locator('[data-chip-summary]').count(),0);
  await page.evaluate(id=>{state.session.user.id=id;state.selectedDogId=1;renderAll();},preview);await page.waitForFunction(()=>window.customerBellinBookingPreview());
  await verifyPhotoEditor(page,width);
+ await verifyProfileSummaryAppearance(page,width);
  await verifyAssignedGuide(page,width);
  assert.equal(errors.some(e=>/passport-extras|module script|Content Security/.test(e)),false,errors.join('; '));
  console.log('PASS '+engine.name()+' '+width+' assembled app mount, scoped JWT API, no demo writes and manual chip/prevention');
@@ -477,4 +483,44 @@ async function verifyPhotoEditor(page,width){
    await page.evaluate(id=>{state.session.user.id=id;renderAll();},ordinary);await passport.waitFor({state:'detached'});await actions.waitFor({state:'detached'});assert.equal(await page.locator('dialog.passport-photo-layer-v605').count(),0);assert.equal(await page.evaluate(()=>window.__photoCalls.length),2,'account switch never uploads pending selection');
  }finally{await page.evaluate(()=>{window.fetch=window.__photoPriorFetch;bootstrap=window.__photoPriorBootstrap;state.session.user.id=window.__photoOwner;state.selectedDogId=1;renderAll();});}
  console.log('PASS actual passport current portrait, segmented controls, photo upload/cancel/retry and owner scope',engine.name(),width);
+}
+async function verifyProfileSummaryAppearance(page,width){
+  const open=()=>page.locator('#bookingDockDogV485').click(),close=()=>page.locator('#customerPassportBackV500').click();
+  const original=await page.evaluate(()=>({dog:{...state.data.dogs[0]},theme:document.documentElement.getAttribute('data-customer-theme')}));
+  await page.evaluate(()=>{Object.assign(state.data.dogs[0],{name:'Daisy',birth_date:'2019-11-07',breed:'Weimarský stavač',weight_kg:25,sex:'female',neutered:true,allergies:null});state.data={...state.data};renderAll();});
+  await open();await page.locator('.passport-profile-caption').waitFor();await page.locator('[data-chip-summary]').waitFor();
+  try{
+  const inspect=()=>page.locator('#passportDogDetails').evaluate(form=>{
+    const cap=form.querySelector('.passport-profile-caption'),photo=form.querySelector('.passport-portrait'),facts=cap.querySelector('.profile-facts'),note=form.querySelector('[data-passport-identity-note] [data-preview-read]'),sheet=form.querySelector('[data-passport-dog-fields]'),row=form.querySelector('[data-chip-allergies-row]'),copy=row.querySelector('[data-chip-summary] button'),add=row.querySelector('.profile-allergy-edit');
+    const a=cap.getBoundingClientRect(),b=photo.getBoundingClientRect(),r=form.getBoundingClientRect(),n=note.getBoundingClientRect(),d=add.getBoundingClientRect();
+    const vaccines=form.nextElementSibling,head=vaccines.querySelector('#passportVaccinesTitleV570').getBoundingClientRect(),vaccineCards=[...vaccines.querySelector('.bellin-vaccine-carousel').querySelectorAll('.passport-vaccine')].map(e=>e.getBoundingClientRect()),prevTitle=vaccines.querySelector('[data-passport-prevention-cards]>h4').getBoundingClientRect(),prevCard=vaccines.querySelector('[data-passport-prevention-cards] .care-card').getBoundingClientRect();const rhythm=[head.top-Math.max(n.bottom,d.bottom),vaccineCards[0].top-head.bottom,prevTitle.top-Math.max(...vaccineCards.map(x=>x.bottom)),prevCard.top-prevTitle.bottom];
+    const boxes=[...cap.querySelectorAll('.profile-name,.profile-breed,.profile-facts small,.profile-facts strong'),note];
+    return {ok:a.top>=b.top-1&&Math.abs(a.bottom-b.bottom)<=2&&a.left>=r.left-1&&a.right<=r.right+1&&boxes.every(el=>{const range=document.createRange();range.selectNodeContents(el);const boundary=(cap.contains(el)?cap:row).getBoundingClientRect();return el.scrollWidth<=el.clientWidth+1&&[...range.getClientRects()].every(r=>r.left>=boundary.left-1&&r.right<=boundary.right+1&&r.top>=boundary.top-1&&r.bottom<=boundary.bottom+1)&&((getComputedStyle(el).overflowY==="visible")||el.scrollHeight<=el.clientHeight+1);})&&n.right<=d.left+1&&copy.getBoundingClientRect().width>=44&&add.getBoundingClientRect().height>=44&&getComputedStyle(sheet).backgroundColor==='rgba(0, 0, 0, 0)'&&facts.children.length===3&&form.scrollWidth<=form.clientWidth+1,caption:a.toJSON(),photo:b.toJSON(),card:r.toJSON(),note:n.toJSON(),add:d.toJSON(),rhythm,columns:getComputedStyle(row).gridTemplateColumns,boxes:boxes.map(e=>({text:e.textContent.slice(0,20),w:e.clientWidth,sw:e.scrollWidth,h:e.clientHeight,sh:e.scrollHeight,display:getComputedStyle(e).display})),sheet:getComputedStyle(sheet).backgroundColor,form:[form.clientWidth,form.scrollWidth],copy:copy.getBoundingClientRect().toJSON(),values:[...cap.querySelectorAll('.profile-facts strong')].map(e=>e.textContent),name:cap.querySelector('.profile-name').textContent,breed:cap.querySelector('.profile-breed').textContent};
+  });
+  const switchDog=async change=>{
+    await close();
+    await page.evaluate(change=>{Object.assign(state.data.dogs[0],change);state.data={...state.data};renderAll();},change);
+    await open();await page.locator('.passport-profile-caption').waitFor();await page.locator('[data-chip-summary]').waitFor();
+  };
+  for(const theme of ['light','dark']){
+    await page.evaluate(theme=>document.documentElement.setAttribute('data-customer-theme',theme),theme);
+    await page.waitForTimeout(100);
+    const normal=await inspect();assert(normal.ok,JSON.stringify({normal,theme,width}));assert.deepEqual(normal.values,['7 rokov','25 kg','7. 11. 2019']);assert(normal.rhythm.every(g=>g>=7&&g<=15)&&Math.abs(normal.rhythm[0]-normal.rhythm[2])<=3&&Math.abs(normal.rhythm[1]-normal.rhythm[3])<=1,JSON.stringify({rhythm:normal.rhythm,theme,width}));
+    await page.locator('.profile-allergy-edit').click();await page.locator('dialog[data-passport-photo-editor]').waitFor();await page.keyboard.press('Escape');
+    await switchDog({name:'Daisy',breed:null,birth_date:null,weight_kg:null,sex:null,neutered:null,allergies:null});
+    const missing=await inspect();assert(missing.ok&&missing.values.every(v=>v==='—')&&missing.breed==='—',JSON.stringify({missing,theme,width}));
+    await switchDog({name:'Daisy-with-'+'verylong'.repeat(10),breed:'Weimarský stavač '+('dlhoprstý '.repeat(12)),birth_date:'2019-11-07',weight_kg:125.7,sex:'male',neutered:false,allergies:('Dlhá poznámka o alergii a obmedzeniach. '.repeat(8))});
+    const long=await inspect();assert(long.ok&&long.breed.includes('Kastrácia: nie'),JSON.stringify({long,theme,width}));
+    await page.evaluate(()=>document.documentElement.style.fontSize='24px');
+    try{const large=await inspect();assert(large.ok,JSON.stringify({large,theme,width}));}
+    finally{await page.evaluate(()=>document.documentElement.style.removeProperty('font-size'));}
+    await switchDog({name:'Daisy',birth_date:'2019-11-07',breed:'Weimarský stavač',weight_kg:25,sex:'female',neutered:true,allergies:null});
+    if(width===390){if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-390-profile-final-'+theme+'.png'});await page.setViewportSize({width:844,height:390});const landscape=await inspect();assert(landscape.ok,JSON.stringify({landscape,theme,width}));await page.setViewportSize({width,height:844});}
+    console.log('PASS profile summary',engine.name(),width,theme,normal.columns,long.columns);
+  }
+
+  }finally{
+    if(await page.locator('#customerPassportPageV500').count())await close();
+    await page.evaluate(original=>{state.data.dogs[0]=original.dog;state.data={...state.data};renderAll();if(original.theme===null)document.documentElement.removeAttribute('data-customer-theme');else document.documentElement.setAttribute('data-customer-theme',original.theme);},original);
+  }
 }
