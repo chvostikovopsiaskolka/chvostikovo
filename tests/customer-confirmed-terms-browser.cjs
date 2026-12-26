@@ -16,13 +16,18 @@ const historical=[1,2].map(n=>{const body=`${n}. Synthetic historical terms\n\nP
    const body=Array.from({length:12},(_,i)=>`${i+1}. Synthetic heading ${i+1}\n\nSynthetic content for rendering and scrolling only, without any real customer data.`).join('\n\n');
    readActiveCustomerTermsV146=async()=>({version,title:'Podmienky psej \u0161k\u00f4lky Chvost\u00edkovo',body});
    window.readCustomerTermsAcceptance=async()=>accept?{accepted_at:'2026-10-17T19:39:00Z'}:null;
-   const prior=window.fetch;window.__pdfCalls=[];window.fetch=async(url,opts)=>{if(String(url).includes('portal_owner_terms_history_v256')){assertNotReal();window.__historyRequest=JSON.parse(opts.body);return new Response(JSON.stringify(rows));}return prior(url,opts)};
+   const prior=window.fetch;window.__pdfCalls=[];window.fetch=async(url,opts)=>{if(String(url).includes('portal_sync_owner_terms_v254')){assertNotReal();window.__termsSyncRequest=JSON.parse(opts.body);const v=window.__termsSyncRequest.p_terms_version;return new Response(JSON.stringify(accept&&v===version?[{dog_id:1,terms_version:v,accepted_at:'2026-10-17T19:39:00Z'}]:[]));}if(String(url).includes('portal_owner_terms_history_v256')){assertNotReal();window.__historyRequest=JSON.parse(opts.body);return new Response(JSON.stringify(rows));}return prior(url,opts)};
    function assertNotReal(){if(state.session?.user?.id!=='synthetic-browser')throw Error('wrong fixture account')}
    window.open=(url,target)=>{window.__pdfCalls.push({kind:'open',url,target});return {document:{body:{}},location:{replace(url){window.__pdfCalls.push({kind:'replace',url})}},close(){window.__pdfCalls.push({kind:'closed'})}}};
    const rawURL=URL.createObjectURL.bind(URL);URL.createObjectURL=blob=>{window.__pdfCalls.push({kind:'blob',type:blob.type,size:blob.size});return rawURL(blob)};
    Object.defineProperty(navigator,'canShare',{value:()=>false,configurable:true});
    const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download?.endsWith('.pdf')){window.__pdfCalls.push({kind:'download',filename:this.download});return}return click.call(this)};
   },historical);
+  // The actual delayed onboarding evaluator also reads this document. Its
+  // owner-sync RPC must agree with the accepted synthetic menu record, not [].
+  const synchronized=await page.evaluate(()=>syncCustomerOwnerTermsV423('test-v595-2'));
+  assert.equal(synchronized[0]?.dog_id,1);assert.equal(synchronized[0]?.terms_version,'test-v595-2');
+  await page.waitForFunction(()=>performance.now()>1200&&window.__customerOnboardingCompleteV75===true&&document.getElementById('schoolTermsModal').classList.contains('hidden'));
   const menu=page.locator('#bookingDockSettingsV485');await menu.click();
   const row=page.locator('#bookingDockMenuV485').getByText('Podmienky \u0161k\u00f4lky',{exact:true});await row.click();
   const modal=page.locator('#schoolRulesModalV55[data-confirmed-sheet]:not(.hidden)'),card=modal.locator('.legal-card'),scroll=modal.locator('.school-rules-scroll-v595');await modal.waitFor();
