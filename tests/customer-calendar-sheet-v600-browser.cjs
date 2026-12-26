@@ -32,7 +32,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   state.data.availability.days=['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-04','2027-01-05'].map((date,i)=>({date,capacity:8,occupied:i===1||i===2?1:0,available:i===1||i===2?7:8,bookings_open:i!==3&&i!==4}));
   renderAll();
  });
- const day29=page.locator('.booking-day-v37[data-date="2026-12-29"]'),day30=page.locator('.booking-day-v37[data-date="2026-12-30"]');
+ const day28=page.locator('.booking-day-v37[data-date="2026-12-28"]');const day29=page.locator('.booking-day-v37[data-date="2026-12-29"]'),day30=page.locator('.booking-day-v37[data-date="2026-12-30"]');
  await day29.waitFor({state:'visible'});
  await page.evaluate(()=>{const s=document.getElementById('bellaOverviewScrollV454'),c=document.getElementById('bookingPickerDaysV37');s.scrollTop=Math.max(0,c.offsetTop-200);});
  await day29.scrollIntoViewIfNeeded();
@@ -41,11 +41,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const inspect=()=>page.evaluate(()=>{
    const t=document.getElementById('bookingSelectionTrayV498'),s=document.getElementById('bellaOverviewScrollV454'),action=document.getElementById('bookingPickerSubmitV37'),nav=document.querySelector('.bottom-nav'),r=t.getBoundingClientRect(),ar=action.getBoundingClientRect(),style=getComputedStyle(t);
    const hit=document.elementFromPoint(ar.left+ar.width/2,ar.top+ar.height/2);
-   return {opacity:Number(style.opacity),hidden:t.hidden,inert:t.inert,top:r.top,bottom:r.bottom,viewport:innerHeight,reservedBottom:s.getBoundingClientRect().bottom,actionHeight:ar.height,actionBottom:ar.bottom,actionHit:!!hit&&action.contains(hit),nav:getComputedStyle(nav).visibility,selected:[...document.querySelectorAll('.booking-day-v37.selected')].map(e=>e.dataset.date).sort(),paused:window.__pausedTrayAnimation===true};
+   return {opacity:Number(style.opacity),hidden:t.hidden,inert:t.inert,top:r.top,bottom:r.bottom,viewport:innerHeight,reservedBottom:s.getBoundingClientRect().bottom,actionHeight:ar.height,actionBottom:ar.bottom,actionHit:!!hit&&action.contains(hit),nav:getComputedStyle(nav).visibility,topLayer:t.hasAttribute('popover')&&t.matches(':popover-open'),painted:t.hasAttribute('data-bellin-tray-painted'),retainedParent:t.closest('#bookingPickerV37')!==null,rows:t.querySelectorAll('[data-bella-remove-day]').length,selected:[...document.querySelectorAll('.booking-day-v37.selected')].map(e=>e.dataset.date).sort(),paused:window.__pausedTrayAnimation===true};
  });
  const assertVisible=async(label,dates)=>{
    const d=await inspect();assert.deepEqual(d.selected,dates,label+' date state');
-   assert(d.opacity===1&&!d.hidden&&!d.inert&&d.top>=0&&d.bottom<=d.viewport+1&&d.reservedBottom<=d.top+1&&d.actionHeight>=44&&d.actionBottom<=d.viewport+1&&d.actionHit&&d.nav==='hidden',label+' selection action must be painted, in viewport and hittable while dock is hidden: '+JSON.stringify(d));
+   assert(d.opacity===1&&!d.hidden&&!d.inert&&d.top>=0&&Math.abs(d.bottom-d.viewport)<=1&&d.topLayer&&d.painted&&d.retainedParent&&d.rows===dates.length&&d.reservedBottom<=d.top+1&&d.actionHeight>=44&&d.actionBottom<=d.viewport+1&&d.actionHit&&d.nav==='hidden',label+' selection action must be painted, in viewport and hittable while dock is hidden: '+JSON.stringify(d));
    return d;
  };
  await shot('before');
@@ -55,18 +55,23 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{document.querySelector('[data-date="2026-12-29"]').addEventListener('click',()=>requestAnimationFrame(()=>{
     const t=document.getElementById('bookingSelectionTrayV498'),a=t?.getAnimations()[0];if(a){a.pause();a.currentTime=0;window.__pausedTrayAnimation=true;}
  }),{once:true});});
- await day29.tap();await day30.tap();await page.waitForTimeout(100);
+ /* Fault injection: a transformed/composited scroll owner forces a fixed-position containing block. The manual popover must escape it without moving controls. */
+ await page.addStyleTag({content:'#bellaOverviewScrollV454 { transform:translateZ(0)!important; }'});
+ await day29.tap();await day30.tap();await day28.tap();await page.waitForTimeout(100);
  await shot('selected');
- await assertVisible('interrupted opening',['2026-12-29','2026-12-30']);
+ await assertVisible('interrupted opening',['2026-12-28','2026-12-29','2026-12-30']);const threeRows=await tray.locator('[data-bella-remove-day]').evaluateAll(nodes=>nodes.map(e=>{const r=e.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {date:e.dataset.bellaRemoveDay,hit:!!hit&&e.contains(hit),inside:r.top>=0&&r.bottom<=innerHeight};}));assert(threeRows.length===3&&threeRows.every(r=>r.hit&&r.inside),'all three selected rows are painted and tappable: '+JSON.stringify(threeRows));
  for(const height of [780,680,550,844]){
    await page.setViewportSize({width,height});await page.waitForTimeout(120);
-   await assertVisible('viewport '+height,['2026-12-29','2026-12-30']);
+   await assertVisible('viewport '+height,['2026-12-28','2026-12-29','2026-12-30']);
  }
  await page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(200);
- await assertVisible('resume',['2026-12-29','2026-12-30']);await shot('resume');
- await tray.locator('[data-bella-remove-day="2026-12-29"]').tap();await assertVisible('one date remaining',['2026-12-30']);
+ await assertVisible('resume',['2026-12-28','2026-12-29','2026-12-30']);await shot('resume');
+ await tray.locator('[data-bella-remove-day="2026-12-28"]').tap();await assertVisible('two dates remaining',['2026-12-29','2026-12-30']);await tray.locator('[data-bella-remove-day="2026-12-29"]').tap();await assertVisible('one date remaining',['2026-12-30']);
  await tray.locator('[data-bella-remove-day="2026-12-30"]').tap();
  assert.equal(await tray.evaluate(el=>el.hidden),true);assert.equal(await page.locator('.bottom-nav').evaluate(el=>getComputedStyle(el).visibility),'visible');
- assert.equal(await page.locator('.booking-day-v37.selected').count(),0);
+ assert.equal(await page.locator('.booking-day-v37.selected').count(),0);assert.equal(await tray.evaluate(el=>el.hasAttribute('popover')||el.hasAttribute('data-bellin-tray-painted')),false);
+ // A browser lacking manual popover retains its actual inline selection controls and navigation.
+ await page.evaluate(()=>{Object.defineProperty(document.getElementById('bookingSelectionTrayV498'),'showPopover',{value:undefined,configurable:true});});await day29.tap();await tray.locator('#bookingPickerSubmitV37').scrollIntoViewIfNeeded();const fallback=await tray.evaluate(t=>{const a=t.querySelector('#bookingPickerSubmitV37'),r=a.getBoundingClientRect();return {fallback:t.hasAttribute('data-bellin-inline-fallback'),painted:t.hasAttribute('data-bellin-tray-painted'),hit:a.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),nav:getComputedStyle(document.querySelector('.bottom-nav')).visibility};});assert.deepEqual(fallback,{fallback:true,painted:false,hit:true,nav:'visible'});await tray.locator('[data-bella-remove-day="2026-12-29"]').tap();assert.equal(await tray.evaluate(el=>el.hidden),true);
+ await page.evaluate(()=>{delete document.getElementById('bookingSelectionTrayV498').showPopover;});await day29.tap();await assertVisible('reopen after fallback',['2026-12-29']);await page.evaluate(()=>window.closeBookingPickerV305?.());await page.waitForTimeout(100);assert.equal(await tray.evaluate(el=>el.hasAttribute('popover')||el.hasAttribute('data-bellin-tray-painted')),false,'closing picker removes top-layer ownership');
  assert.deepEqual(errors,[]);
- await context.close();console.log('PASS actual Bellin selection tray, interrupted opening, two dates, viewport/foreground, remove dates restores nav',engine.name(),width); }}finally{await browser?.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
+ await context.close();console.log('PASS actual Bellin selection tray, interrupted opening, three dates, containing-block/viewport/foreground, fallback, remove dates restores nav',engine.name(),width); }}finally{await browser?.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
