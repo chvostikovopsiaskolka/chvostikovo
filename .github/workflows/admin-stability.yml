@@ -728,6 +728,9 @@ jobs:
           qa_lane other 64 node tests/customer-confirmed-terms-browser.cjs
           qa_lane webkit 65 env V3_ENGINE=webkit node tests/customer-confirmed-terms-browser.cjs
           qa_lane other 66 env WIDTH=390 TERMS_ORDINARY=1 node tests/customer-confirmed-terms-browser.cjs
+          qa_lane other 67 node tests/customer-passport-visits-browser.cjs
+          qa_lane webkit 68 env V3_ENGINE=webkit node tests/customer-passport-visits-browser.cjs
+          qa_lane other 69 env WIDTH=390 VISITS_ORDINARY=1 node tests/customer-passport-visits-browser.cjs
       - name: Run only proven affected product regressions
         if: steps.impact.outputs.scope == 'scoped' && matrix.lane == 'other'
         env:

@@ -1748,61 +1748,65 @@
       writeList();edit(false);toggle.focus({preventScroll:true});
     };
   }
-  function bellaYearVisits(dog,today){
-    const tr=passportCopyV500,year=today.slice(0,4),lastMonth=Number(today.slice(5,7)),totals=new Map(),visits=new Map(),seen=new Set();
+  // Monthly totals are authoritative; dated completed visits fill only months without a total.
+  // No reservation, pass purchase or billing rows enter the chart.
+  function bellaVisitYearSourceV595(dog,today){
+    const totals=new Map(),visits=new Map(),seen=new Set(),currentYear=today.slice(0,4);
     for(const item of state.data.monthly_totals||[]){
       const key=String(item.month||'').slice(0,7),count=Number(item.visits);
-      if(Number(item.dog_id)===Number(dog.id)&&key.startsWith(year+'-')&&item.visits!=null&&Number.isInteger(count)&&count>=0)totals.set(key,count);
+      if(Number(item.dog_id)===Number(dog.id)&&/^\d{4}-(0[1-9]|1[0-2])$/.test(key)&&key<=today.slice(0,7)&&item.visits!=null&&Number.isInteger(count)&&count>=0)totals.set(key,count);
     }
     for(const item of state.data.visits||[]){
       const date=String(item.visit_date||'').slice(0,10),key=date.slice(0,7);
       if(Number(item.dog_id)!==Number(dog.id)||date>today||!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)||seen.has(date))continue;
-      seen.add(date);visits.set(key,(visits.get(key)||0)+1);
+      const parsed=new Date(date+'T12:00:00Z');if(!Number.isFinite(parsed.valueOf())||parsed.toISOString().slice(0,10)!==date)continue;
+      seen.add(date);const dates=visits.get(key)||[];dates.push(date);visits.set(key,dates);
     }
+    const years=[...new Set([currentYear,...[...totals.keys(),...visits.keys()].map(k=>k.slice(0,4))])].sort().reverse();
+    return {totals,visits,years};
+  }
+  function bellaVisitYearContentV595(source,today,year){
+    const tr=passportCopyV500,locale=tr('sk-SK','en'),{totals,visits}=source;
     const labels=tr('Jan Feb Mar Apr Máj Jún Júl Aug Sep Okt Nov Dec','Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec').split(' ');
     const data=labels.map((short,i)=>{
-      const key=year+'-'+String(i+1).padStart(2,'0'),future=i+1>lastMonth;
-      const name=new Intl.DateTimeFormat(tr('sk-SK','en'),{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(Number(year),i,1)));
-      return {short,name,count:future?null:totals.get(key)??visits.get(key)??null,future};
+      const key=year+'-'+String(i+1).padStart(2,'0'),future=key>today.slice(0,7),dates=visits.get(key)||[];
+      const name=new Intl.DateTimeFormat(locale,{month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(Number(year),i,1)));
+      return {short,name,dates,count:future?null:totals.get(key)??(dates.length||null),future};
     });
-    const high=Math.max(0,...data.map(row=>row.count??0)),step=Math.max(1,Math.ceil(high/3)),x=i=>32+24.8*i,y=n=>101-25*n/step;
-    const marks=data.map(({count},i)=>count===null||data[i-1]?.count!=null||data[i+1]?.count!=null?'':`<circle cx="${x(i)}" cy="${y(count)}" r="2"><title>${esc(data[i].name)}: ${count}</title></circle>`).join('');
-    const segments=data.slice(1).flatMap(({count},i)=>{
-      if(count===null||data[i].count===null)return [];
-      const mid=(x(i)+x(i+1))/2,start=y(data[i].count),end=y(count);
-      return [{left:x(i),right:x(i+1),path:`M${x(i)} ${start} C${mid} ${start} ${mid} ${end} ${x(i+1)} ${end}`}];
-    });
-    const lines=segments.map(({path})=>`<path d="${path}"/>`).join('');
-    const fills=segments.map(({left,right,path})=>`<path d="${path} L${right} ${y(0)} H${left} Z"/>`).join('');
-    const ticks=[0,step,2*step,3*step].map(n=>`<line x1="25" x2="312" y1="${y(n)}" y2="${y(n)}"/><text x="21" y="${y(n)+3}" text-anchor="end">${n}</text>`).join('');
-    const archived=new Map([...visits].filter(([key])=>key.slice(0,4)<year));
-    for(const item of state.data.monthly_totals||[]){
-      const key=String(item.month||'').slice(0,7),count=Number(item.visits);
-      if(Number(item.dog_id)===Number(dog.id)&&/^\d{4}-(0[1-9]|1[0-2])$/.test(key)&&key.slice(0,4)<year&&item.visits!=null&&Number.isInteger(count)&&count>=0)archived.set(key,count);
+    const known=data.filter(row=>row.count!==null),sum=known.reduce((n,row)=>n+row.count,0),unknown=data.some(row=>!row.future&&row.count===null),future=data.some(row=>row.future);
+    // An imported monthly total without corresponding completed dates cannot establish a weekday.
+    const covered=sum>0&&known.every(row=>row.dates.length===row.count),days=new Map();
+    if(covered)for(const row of known)for(const date of row.dates){
+      const weekday=new Date(date+'T12:00:00Z').getUTCDay();days.set(weekday,(days.get(weekday)||0)+1);
     }
-    const archive=[...new Set([...archived.keys()].map(k=>k.slice(0,4)))].sort().reverse().map(older=>{
-      const rows=[...archived].filter(([key])=>key.startsWith(older+'-')).sort().map(([key,count])=>{
-        const name=new Intl.DateTimeFormat(tr('sk-SK','en'),{month:'long',timeZone:'UTC'}).format(new Date(key+'-01T12:00:00Z'));
-        return `<div><dt>${esc(name)}</dt><dd>${count}</dd></div>`;
-      }).join('');
-      return `<details class="bella-visit-year-archive"><summary>${tr('Návštevy škôlky','Daycare visits')} · ${older}</summary><dl class="passport-year-counts">${rows}</dl></details>`;
+    const peak=Math.max(0,...days.values()),common=[...days].filter(([,n])=>n===peak).map(([day])=>day).sort((a,b)=>(a+6)%7-(b+6)%7).map(day=>new Intl.DateTimeFormat(locale,{weekday:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,0,4+day))));
+    const titleCase=word=>word.charAt(0).toLocaleUpperCase(locale)+word.slice(1);
+    const weekday=common.length?common.map(titleCase).join(' / '):tr('Nezistené','Not known');
+    const max=Math.max(1,...known.map(row=>row.count)),barWidth=15,x=i=>14+26.5*i,base=105;
+    const stateLabel=row=>row.future?tr('Budúci mesiac','Future month'):row.count===null?tr('Bez údajov','No data'):String(row.count);
+    const bars=data.map((row,i)=>{
+      const cx=x(i),label=stateLabel(row),status=row.future?'future':row.count===null?'unknown':row.count===0?'zero':'value';
+      const h=row.count!==null&&row.count>0?Math.max(3,76*row.count/max):0;
+      const mark=status==='value'?'<rect class="passport-visit-bar-v595" x="'+(cx-barWidth/2)+'" y="'+(base-h)+'" width="'+barWidth+'" height="'+h+'" rx="2.5"/><text class="passport-visit-count-v595" x="'+cx+'" y="'+(base-h-5)+'" text-anchor="middle">'+row.count+'</text>':status==='zero'?'<line class="passport-visit-zero-v595" x1="'+(cx-barWidth/2)+'" x2="'+(cx+barWidth/2)+'" y1="'+base+'" y2="'+base+'"/>':'<text class="passport-visit-missing-v595" x="'+cx+'" y="'+base+'" text-anchor="middle">'+(status==='future'?'·':'—')+'</text>';
+      return '<g data-visit-month-v595="'+(i+1)+'" data-state="'+status+'" data-count="'+(row.count??'')+'"><title>'+esc(titleCase(row.name)+': '+label)+'</title>'+mark+'<text class="passport-visit-month-v595" x="'+cx+'" y="121" text-anchor="middle">'+esc(row.short)+'</text></g>';
     }).join('');
-    const days=new Map();
-    for(const date of seen)if(date.startsWith(year+'-')){
-      const day=new Intl.DateTimeFormat(tr('sk-SK','en'),{weekday:'long',timeZone:'UTC'}).format(new Date(date+'T12:00Z'));
-      days.set(day,(days.get(day)||0)+1);
-    }
-    const maxDays=Math.max(0,...days.values());
-    const common=[...days].filter(([,n])=>n===maxDays).map(([name])=>name);
-    return `<section id="passportVisitsV503"><div class="passport-heading"><h3>${tr('Návštevy v škôlke','Daycare visits')}</h3></div><details open class="bella-current-year"><summary>${tr('Návštevy za rok','Visits in')} ${year}</summary>
-      <p class="passport-year-description">${tr('Prehľad návštev za jednotlivé mesiace','Visits by month')}</p>
-      <svg class="passport-year-chart" viewBox="0 0 320 126" role="img" aria-labelledby="passportYearChartTitle"><title id="passportYearChartTitle">${tr('Počet návštev podľa mesiaca','Visits by month')} · ${year}</title>
-        <g class="passport-year-ticks">${ticks}${data.map(({short},i)=>`<text x="${x(i)}" y="119" text-anchor="middle">${short}</text>`).join('')}</g>
-        <g class="passport-year-area" aria-hidden="true">${fills}</g>
-        <g class="passport-year-points">${lines}${marks}</g></svg>
-      <p class="passport-year-total">${tr('Návštevy spolu','Total visits')} <b>${data.some(row=>row.count!==null)?data.reduce((sum,row)=>sum+(row.count??0),0):'—'}</b></p>
-      ${common.length?'<p>'+tr('Najčastejšie dni podľa evidovaných dátumov','Most frequent days by recorded date')+': '+esc(common.join(', '))+'</p>':''}
-      ${data.some(row=>row.count!==null)?'<dl class="passport-year-counts" aria-label="'+tr('Počty po mesiacoch','Monthly counts')+'">'+data.filter(row=>!row.future).map(row=>`<div><dt>${esc(row.name)}</dt><dd>${row.count??'—'}</dd></div>`).join('')+'</dl>':'<p class="passport-year-empty">'+tr('Mesačné údaje zatiaľ nie sú k dispozícii.','No monthly figures yet.')+'</p>'}</details>${archive}</section>`;
+    return '<div class="passport-visit-metrics-v595"><div><span>'+tr('Spolu','Total')+'</span><strong data-visit-total-v595>'+ (known.length?sum:'—')+'</strong></div><div><span>'+tr('Najčastejší deň','Most frequent day')+'</span><strong data-visit-weekday-v595'+(common.length>1?' data-tie="true"':'')+'>'+esc(weekday)+'</strong></div></div>'+
+      '<svg class="passport-visit-chart-v595" viewBox="0 0 320 128" role="img" aria-labelledby="passportYearChartTitle passportYearChartDesc"><title id="passportYearChartTitle">'+tr('Počet návštev podľa mesiaca','Visits by month')+' · '+esc(year)+'</title><desc id="passportYearChartDesc">'+esc(data.map(row=>titleCase(row.name)+': '+stateLabel(row)).join('; '))+'</desc>'+bars+'</svg>'+
+      (unknown||future?'<p class="passport-visit-legend-v595">'+[unknown?tr('— bez údajov','— no data'):'',future?tr('· budúci mesiac','· future month'):''].filter(Boolean).join(' / ')+'</p>':'')+
+      (unknown&&known.length?'<p class="passport-visit-legend-v595">'+tr('Súčet dostupných údajov.','Total of available figures.')+'</p>':'')+
+      (!known.length?'<p class="passport-year-empty">'+tr('Mesačné údaje zatiaľ nie sú k dispozícii.','No monthly figures yet.')+'</p>':'');
+  }
+  function bellaYearVisits(dog,today){
+    const tr=passportCopyV500,source=bellaVisitYearSourceV595(dog,today),year=today.slice(0,4);
+    return '<section id="passportVisitsV503" data-visit-chart-v595><div class="passport-heading"><h3>'+tr('Návštevy v škôlke','Daycare visits')+'</h3><select id="passportVisitYearV595" aria-label="'+tr('Rok návštev','Visit year')+'">'+source.years.map(y=>'<option value="'+esc(y)+'"'+(y===year?' selected':'')+'>'+esc(y)+'</option>').join('')+'</select></div><div class="passport-visit-content-v595">'+bellaVisitYearContentV595(source,today,year)+'</div></section>';
+  }
+  function bindBellaYearVisitsV595(root,dog){
+    const select=root.querySelector('#passportVisitYearV595'),content=root.querySelector('.passport-visit-content-v595'),owner=state.session?.user?.id;
+    select?.addEventListener('change',()=>{
+      if(!owner||state.session?.user?.id!==owner||passportDogV500()?.id!==dog.id||!content?.isConnected)return;
+      const today=bratislavaToday(),source=bellaVisitYearSourceV595(dog,today);if(!source.years.includes(select.value))return;
+      content.innerHTML=bellaVisitYearContentV595(source,today,select.value);
+    });
   }
   function updatePassportPortrait(photo,dog){
     const identity=photo.dataset.dogPhotoV260;
@@ -2424,6 +2428,7 @@
     title.focus({preventScroll:true});
     updatePassportPortrait(root.querySelector('.passport-photo'),dog);
     bindCareRail(root,dog);
+    bindBellaYearVisitsV595(root,dog);
     const chipSection=bindBellinPassportExtrasV1(root,dog,trial);
     if(chipSection)dogGroup.splice(1,0,chipSection);
     if(trial){
