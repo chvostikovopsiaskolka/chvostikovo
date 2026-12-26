@@ -68,9 +68,28 @@ html[data-bella-redesign] #customerPassportV500 .vet-appointment-card.vet-appoin
 #vetAppointmentDialog :is(#vetAppointmentKind,#vetAppointmentReason){font-size:16px}
 
 html[data-bella-redesign] #customerPassportV500 .vet-appointment-intro .vet-appointment-intro-notify:not([hidden]){
-  display:flex;gap:7px;align-items:flex-start;margin:8px 0 10px;
+  display:flex;gap:7px;align-items:center;justify-content:center;text-align:center;margin:8px 0 10px;
 }
 html[data-bella-redesign] #customerPassportV500 .vet-appointment-intro .vet-appointment-intro-notify[hidden]{display:none!important}
 html[data-bella-redesign] #customerPassportV500 .vet-appointment-intro-notify svg{
   width:16px;height:16px;flex:none;margin-top:1px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
 }
+
+/* Purpose and vaccine choices share the compact native input row, not a dropdown. */
+#vetAppointmentDialog .vet-appointment-fields{gap:9px 10px}
+#vetAppointmentDialog .vet-appointment-native-control input{height:44px;min-height:44px;padding-inline:5px!important;-webkit-appearance:none;appearance:none}
+#vetAppointmentDialog .vet-appointment-native-control input::-webkit-calendar-picker-indicator{margin:0;padding:0;max-width:16px}
+#vetAppointmentDialog .vet-appointment-choices{grid-column:1/-1;min-inline-size:0;margin:0;padding:0;border:0}
+#vetAppointmentDialog .vet-appointment-choices legend{font-size:13px;font-weight:700;margin-bottom:5px;padding:0}
+#vetAppointmentDialog .vet-appointment-choice-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#vetAppointmentDialog #vetAppointmentKind .vet-appointment-choice-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+#vetAppointmentDialog .vet-appointment-choice-row label:nth-child(n){grid-column:auto;display:grid;position:relative;place-items:stretch;width:100%;margin:0;min-width:0;gap:0;cursor:pointer}
+#vetAppointmentDialog .vet-appointment-choice-row input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer;z-index:1}
+#vetAppointmentDialog .vet-appointment-choice-row span{min-height:44px;display:grid;place-items:center;box-sizing:border-box;padding:6px 4px;line-height:1.2;text-align:center;border:1px solid #e4d7e2;border-radius:10px;background:#fff;color:#54354e;font-size:13px;font-weight:700;overflow-wrap:anywhere}
+#vetAppointmentDialog .vet-appointment-choice-row input:checked+span{background:#603858;color:#fff;border-color:#603858}
+#vetAppointmentDialog .vet-appointment-choice-row input:focus-visible+span{outline:2px solid var(--chv-focus,#783158);outline-offset:2px}
+#vetAppointmentDialog .vet-appointment-choice-row input:disabled+span{opacity:.55}
+
+/* One restrained focus border; keyboard-only navigation retains a distinct visible ring. */
+html[data-bella-redesign] #vetAppointmentDialog #vetAppointmentReason:focus{border:2px solid #603858!important;box-shadow:none!important;outline:0!important;padding:7px 6px}
+html[data-bella-redesign] #vetAppointmentDialog #vetAppointmentReason:focus-visible{outline:2px solid #603858!important;outline-offset:-2px!important;box-shadow:none!important}

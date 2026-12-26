@@ -1724,6 +1724,17 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(await sections.allTextContents(),['Psík','Majiteľ','Veterinár','Návštevy']);
  const sectionOrder=()=>tr('#customerPassportV500').evaluate(root=>[...root.children].map(node=>node.id||node.className));
  const initialOrder=await sectionOrder();
+ const checkManualSection=async(id,index)=>{
+   const found=await page.evaluate(async index=>{const panel=$('customerPassportPageV500'),nav=panel.querySelector('.bella-passport-sections');panel.scrollTop=0;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));let lo=0,hi=panel.scrollHeight-panel.clientHeight;for(let step=0;step<14&&lo<=hi;step++){const y=step===0?hi:Math.floor((lo+hi)/2);panel.scrollTop=y;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));const active=[...nav.querySelectorAll('button')].findIndex(b=>b.getAttribute('aria-pressed')==='true');if(active===index)return true;if(active<index)lo=y+1;else hi=y-1;}return false;},index);
+   assert(found,'scrolling reaches '+id);
+   assert.equal(await tr('.bella-passport-sections [aria-pressed=true]').count(),1);
+   assert.deepEqual(await sectionOrder(),initialOrder,'manual scrolling never reorders or remounts sections');
+ };
+ await checkManualSection('passportOwnerDetails',1);await checkManualSection('passportVet',2);await checkManualSection('passportVisitsV503',3);
+ await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
+ assert.equal(await sections.nth(3).getAttribute('aria-pressed'),'true');
+ await page.evaluate(()=>$('customerPassportPageV500').scrollTo({top:0,behavior:'instant'}));
+ await page.waitForFunction(()=>document.querySelector('.bella-passport-sections button').getAttribute('aria-pressed')==='true');
  await page.evaluate(()=>document.fonts.ready);
  const top=(await tr('#passportDogDetails').boundingBox()).y;
  const passportGeometry=()=>tr('#passportDogDetails').evaluate(form=>[...form.querySelectorAll('.passport-details-heading h3,.passport-photo,[data-passport-dog-fields] dl>div,[data-passport-dog-fields] dt,[data-passport-dog-fields] dd')].map(e=>{
@@ -1859,12 +1870,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const data=fields.getBoundingClientRect(),img=portrait.querySelector('img'),original=getComputedStyle(img);
    const form=el.closest('form'),shell=getComputedStyle(el,'::before'),title=el.querySelector('.passport-details-heading');
    const overlap=photo.bottom-data.top;
-   return overlap>=20&&overlap<=40&&data.top>=photo.top+photo.height*.8&&Math.abs(data.left-photo.left)<1&&Math.abs(data.right-photo.right)<1&&
+   return photo.height>=112&&photo.height<=160&&overlap>=20&&overlap<=40&&data.top>=photo.top+photo.height*.75&&Math.abs(data.left-photo.left)<1&&Math.abs(data.right-photo.right)<1&&
      fields.querySelectorAll('dl>div').length===8&&getComputedStyle(fields).backgroundColor==='rgb(255, 253, 253)'&&
      shell.maskImage.includes('data:image/svg+xml')&&getComputedStyle(title,'::before').content==='none'&&form.dataset.passportTone==='female'&&
      getComputedStyle(portrait).borderTopWidth==='0px'&&getComputedStyle(portrait,'::before').content==='none'&&
      title.querySelector('button').getBoundingClientRect().width>=44&&original.filter==='none'&&original.maskImage==='none'&&original.objectFit==='cover';
- }), 'sharp portrait with overlapping information card; the scattered brand paw is on the surrounding surface');
+ }), 'compact sharp portrait with the original 20–40px overlapping information card; the scattered brand paw is on the surrounding surface');
  for(const [delta,status] of [[31,'valid'],[30,'soon'],[15,'soon'],[14,'soon'],[13,'soon'],[8,'soon'],[7,'expired'],[6,'expired'],[-1,'expired'],[90,'valid']]){
    await tr('#customerPassportBackV500').click();
    await page.evaluate(delta=>{state.data.vaccinations.find(row=>row.dog_id===1&&row.vaccination_type==='rabies').valid_until=vaccineDateAddV470(bratislavaToday(),delta);renderAll();},delta);
@@ -1932,7 +1943,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        (!p||p.left>=box.left+3&&p.right<=box.right-3&&p.top>=detail.bottom-1&&p.bottom<=cta.top&&
          dot.content==='none'&&p.width>0)};
  }));
- assert.deepEqual(vaccineGeometry.map(x=>[x.name,x.value]),[['Besnota',0],['Infekčné ochorenia',100],['Leptospiróza',null],['Kotercový kašeľ',null]]);
+ assert.deepEqual(vaccineGeometry.map(x=>[x.name,x.value]),[['Infekčné ochorenia',100],['Besnota',0],['Leptospiróza',null],['Kotercový kašeľ',null]]);
  for(const key of ['infectious','kennel_cough']){
    assert(await tr('#passportVaccine-'+key+' strong').evaluate(el=>{
      const lines=[...el.querySelectorAll('[data-bellin-two-line]>span')];
@@ -1962,23 +1973,23 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.match(await tr('#passportVet .passport-vet-contact').innerText(),/nie je k dispozícii/);
  assert.equal(await tr('#customerPassportV500 [data-passport-dog-fields] > .passport-identity-notes').count(),1);
  assert.equal(await tr('.passport-photo').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
- assert.match(await tr('#passportVisitsV503 .bella-current-year summary').innerText(),/Návštevy za rok 2026/);
- assert.equal(await tr('.passport-year-ticks text[y="119"]').count(),12);
- assert.equal(await tr('#passportVisitsV503 .bella-current-year > dl.passport-year-counts').count(),1);
- assert.deepEqual(await tr('#passportVisitsV503 .bella-current-year > .passport-year-counts dd').allTextContents(),['2','0','—','—','—','—','—','—','1','7','5','3']);
- assert.equal(await tr('.passport-year-total b').innerText(),'18');
- const archived=tr('#passportVisitsV503 details.bella-visit-year-archive');
- assert(await archived.count()>0&&await archived.evaluateAll(rows=>rows.every(row=>!row.open&&row.querySelector('dl dd'))),'previous years remain collapsed with source counts');
- assert.equal(await tr('.passport-year-points path[d*=" C"]').count(),4,'connect known adjacent months with smooth curves');
- assert.equal(await tr('.passport-year-points path').count(),4,'no connecting line across unknown months');
- assert.equal(await tr('.passport-friends-preview,#passportVisitsV503 [class*=pie]').count(),0);
- assert(await tr('#passportVisitsV503 .bella-current-year > dl > div').evaluateAll(rows=>rows.every(row=>{
-   const style=getComputedStyle(row);
-   return style.borderBottomWidth==='1px'&&style.borderTopWidth==='0px'&&style.backgroundColor==='rgba(0, 0, 0, 0)';
- })));
- await archived.locator('summary').first().click();
- assert.deepEqual(await archived.first().locator('dd').allTextContents(),['99']);
- await archived.locator('summary').first().click();
+ assert.equal(await tr('#passportVisitYearV595').inputValue(),'2026');
+ const chart=tr('#passportVisitsV503');
+ assert.equal(await chart.locator('.passport-visit-month-v595').count(),12);
+ assert.equal(await chart.locator('dl.passport-year-counts').count(),0,'no duplicate month list');
+ assert.deepEqual(await chart.locator('[data-visit-month-v595]').evaluateAll(rows=>rows.map(r=>r.dataset.count)),['2','0','','','','','','','1','7','5','3']);
+ assert.equal(await chart.locator('[data-visit-total-v595]').innerText(),'18');
+ assert.equal(await chart.locator('[data-visit-weekday-v595]').innerText(),'Nezistené','aggregated historical visits cannot imply weekdays');
+ assert.equal(await chart.locator('.passport-visit-zero-v595').count(),1);
+ assert.equal(await chart.locator('.passport-visit-bar-v595').count(),5);
+ assert.equal(await chart.locator('[data-state=unknown]').count(),6);
+ assert.equal(await chart.locator('.passport-friends-preview,[class*=pie]').count(),0);
+ await tr('#passportVisitYearV595').selectOption('2025');
+ assert.equal(await chart.locator('[data-visit-total-v595]').innerText(),'99');
+ assert.equal(await chart.locator('[data-visit-weekday-v595]').innerText(),'Nezistené');
+ assert.equal(await chart.locator('[data-visit-month-v595="11"]').getAttribute('data-count'),'99');
+ await tr('#passportVisitYearV595').selectOption('2026');
+ assert.equal(await chart.locator('[data-visit-total-v595]').innerText(),'18');
 
  assert.equal(await tr('#supportChatModalV52').isVisible(),false);
  await tr('#navBooking').click();
@@ -2298,8 +2309,8 @@ async function verifyBellinStartup(page,engine,width){
      assert.equal(await wordmark.locator('b').textContent(),'Chvostíkovo');
      assert.equal(await wordmark.evaluate(el=>getComputedStyle(el).textAlign),'left');
      if(mode!=='reduced'){
-       assert.equal(await wordmark.evaluate(el=>getComputedStyle(el).animationDelay),'1.18s');
-       assert.equal(await brand.evaluate(el=>getComputedStyle(el).animationDelay),'1s');
+       assert.equal(await wordmark.evaluate(el=>getComputedStyle(el).animationDelay),'0.49s');
+       assert.equal(await brand.evaluate(el=>getComputedStyle(el).animationDuration),'0.7s');
      }
      assert(await wordmark.evaluate(el=>{
        const [title,line]=el.children;
@@ -2321,7 +2332,7 @@ async function verifyBellinStartup(page,engine,width){
        const [a,right]=ink(title),[b]=ink(line), mark=img.getBoundingClientRect();
        const gap=a-(mark.left+mark.width*162/192);
        const label=el.parentElement.getBoundingClientRect();
-       const crosses=[...document.querySelectorAll('.bellin-trails svg[data-lane=cross]')];
+       const crosses=[...document.querySelectorAll('.customer-boot-paws-v474 svg[data-lane=cross]')];
        return Math.abs(a-b)<=1&&gap>=6&&gap<=11&&a>0&&right<=innerWidth-12&&
          crosses.every(paw=>paw.getBoundingClientRect().bottom<label.top);
      }), 'painted C/p align and sit 6–11px from the visible paw with no clipping or trail overlap');
@@ -2330,11 +2341,15 @@ async function verifyBellinStartup(page,engine,width){
        return gradient.includes('rgb(188, 93, 123)')&&gradient.includes('rgb(238, 154, 96)')&&
          getComputedStyle(document.body).backgroundColor==='rgb(119, 55, 98)';
      }), 'icon palette and flush app-controlled top canvas');
-     const tracks=page.locator('.bellin-intro .bellin-trails');
+     const tracks=page.locator('#loading .customer-boot-paws-v474');
+     assert(await tracks.isVisible(),'existing peripheral paw lanes remain visible');
      assert.equal(await tracks.locator('svg').count(),24);
      assert.equal(await tracks.locator('svg[data-lane=cross]').count(),0);
-     for(const lane of ['up','down'])assert.equal(await tracks.locator('svg[data-lane='+lane+']').count(),12);
+     for(const lane of ['up','down'])assert(await tracks.locator('svg[data-lane='+lane+']').evaluateAll((paws)=>paws.length===12&&paws.every((paw,i)=>!i||((paw.dataset.lane==='up'? -1:1)*(parseFloat(paw.style.top)-parseFloat(paws[i-1].style.top))>0&&parseFloat(paw.style.getPropertyValue('--step'))>parseFloat(paws[i-1].style.getPropertyValue('--step'))))),lane+' sequence moves in original direction');
      assert.equal(await tracks.locator('svg').first().evaluate(el=>getComputedStyle(el).animationName==='none'),mode==='reduced');
+     assert.equal(await tracks.locator('svg').first().evaluate(el=>getComputedStyle(el).fill),'rgb(218, 186, 222)');
+     assert.equal(await page.locator('.customer-boot-aria-v482').isHidden(),true);
+     assert.equal(await page.locator('.bellin-first-mark').count(),0,'no generic launch paw');
      assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#773762');
      assert.deepEqual(await page.evaluate(()=>{const root=document.documentElement;root.style.setProperty('--bellin-launch-safe-top','59px');window.dispatchEvent(new Event('pageshow'));const mask=getComputedStyle(root,'::after');const measured=[getComputedStyle(root).backgroundColor,getComputedStyle(document.body).backgroundColor,mask.backgroundColor,mask.height];root.style.removeProperty('--bellin-launch-safe-top');return measured;}),['rgb(119, 55, 98)','rgb(119, 55, 98)','rgb(119, 55, 98)','59px']);
      if(process.env.BELLA_REVIEW_DIR&&width===390&&engine===webkit&&mode==='ready'){
@@ -2343,12 +2358,13 @@ async function verifyBellinStartup(page,engine,width){
        await page.locator('.bellin-mark').evaluate(el=>Promise.all(el.getAnimations({subtree:true}).map(a=>a.finished)));
        await page.screenshot({path:process.env.BELLA_REVIEW_DIR+'/start.png'});
      }
-   }else assert.equal(await page.locator('.bellin-intro').count(),0);
+   }else assert.equal(await page.locator('.bellin-intro').isVisible(),false);
    if(mode==='slow')await page.waitForTimeout(1450);
+   assert.equal(await page.evaluate(()=>typeof window.deferBellinBootHide==='function'),false,'authenticated bootstrap has no animation hold');
    await page.evaluate(()=>window.__finishBoot());
    await page.locator(['ready','quick','slow','reduced','ordinary-ready'].includes(mode)?'#appView #bookingTab':mode==='login'?'#authView':'#startupRecoveryV359').waitFor({timeout:6000});
    await page.locator('#loading').waitFor({state:'hidden',timeout:4500});
-   assert.equal(await page.locator('.bellin-intro').count(),0);
+   assert.equal(await page.locator('.bellin-intro').isVisible(),false);
    assert.notEqual(await page.locator('meta[name=theme-color]').getAttribute('content'),'#773762');
    const willReveal=['ready','quick','slow'].includes(mode);
    if(willReveal)await page.waitForFunction(()=>window.__bellinOverviewReveals.length===1,null,{timeout:3500});
@@ -2393,10 +2409,10 @@ async function verifyRememberedBellinFirstPaint(page,engine){
   };
  },{id,hintKey,sessionKey});
  const measure=()=>{
-  const root=document.documentElement,el=document.getElementById('loading'),paw=el.querySelector('.bellin-first-mark');
+  const root=document.documentElement,el=document.getElementById('loading'),paw=el.querySelector('.bellin-mark img');
   root.style.setProperty('--bellin-launch-safe-top','59px');
   const css=getComputedStyle(el),mask=getComputedStyle(root,'::after'),pc=getComputedStyle(paw);
-  window.__firstRememberedPaint={gradient:css.backgroundImage,root:getComputedStyle(root).backgroundColor,body:getComputedStyle(document.body).backgroundColor,meta:document.querySelector('meta[name=theme-color]').content,status:document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content,mask:mask.backgroundColor,maskHeight:mask.height,paw:pc.fill,pawWidth:paw.getBoundingClientRect().width,center:pc.display,aria:getComputedStyle(el.querySelector('.customer-boot-aria-v482')).display,pilot:root.hasAttribute('data-bella-redesign'),hint:localStorage.getItem('chvo.customer.boot-art.v1')};
+  const tracks=el.querySelector('.customer-boot-paws-v474');window.__firstTrackNode=tracks;window.__firstTrackAnimation=tracks.querySelector('svg').getAnimations()[0];window.__firstBrandNode=el.querySelector('.bellin-intro');window.__firstRememberedPaint={gradient:css.backgroundImage,root:getComputedStyle(root).backgroundColor,body:getComputedStyle(document.body).backgroundColor,meta:document.querySelector('meta[name=theme-color]').content,status:document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content,mask:mask.backgroundColor,maskHeight:mask.height,paw:paw.getAttribute('src').startsWith('data:image/png;base64,'),pawWidth:paw.offsetWidth,center:getComputedStyle(el.querySelector('.bellin-intro')).display,aria:getComputedStyle(el.querySelector('.customer-boot-aria-v482')).display,tracks:getComputedStyle(tracks.parentElement).display,trackCount:tracks.querySelectorAll('svg').length,trackAnimation:getComputedStyle(tracks.querySelector('svg')).animationName,pilot:root.hasAttribute('data-bella-redesign'),hint:localStorage.getItem('chvo.customer.boot-art.v1')};
   root.style.removeProperty('--bellin-launch-safe-top');
  };
  for(const mode of ['seed','remembered','remembered-dark','mismatch','inline-css','logout-seed','logout']){
@@ -2407,8 +2423,10 @@ async function verifyRememberedBellinFirstPaint(page,engine){
   const first=await page.evaluate(()=>window.__firstRememberedPaint);
   assert(!first.pilot,'launch art is never a presentation entitlement');
   if(brand){
-   assert(first.gradient.includes('rgb(119, 55, 98)')&&first.root==='rgb(119, 55, 98)'&&first.body==='rgb(119, 55, 98)'&&first.meta==='#773762'&&first.mask==='rgb(119, 55, 98)'&&first.maskHeight==='59px'&&first.status==='black-translucent'&&first.paw==='rgb(255, 255, 255)'&&first.pawWidth>=48&&first.center==='block'&&first.aria==='none',JSON.stringify({mode,first}));
+   assert(first.gradient.includes('rgb(119, 55, 98)')&&first.root==='rgb(119, 55, 98)'&&first.body==='rgb(119, 55, 98)'&&first.meta==='#773762'&&first.mask==='rgb(119, 55, 98)'&&first.maskHeight==='59px'&&first.status==='black-translucent'&&first.paw===true&&first.pawWidth>=48&&first.center==='grid'&&first.aria==='none'&&first.tracks==='block'&&first.trackCount===24&&first.trackAnimation==='customer-boot-walk-v474',JSON.stringify({mode,first}));
    await page.locator('#loading .bellin-intro').waitFor({timeout:3800});
+   assert.equal(await page.evaluate(()=>window.__firstBrandNode===document.querySelector('#loading .bellin-intro')),true,'parser and JS use the same brand node');
+   assert.equal(await page.evaluate(()=>window.__firstTrackNode===document.querySelector('#loading .customer-boot-paws-v474')&&window.__firstTrackAnimation===window.__firstTrackNode.querySelector('svg').getAnimations()[0]),true,'the original paw lanes and animation survive parser handoff');
    assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#773762');
    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(119, 55, 98)');
    if(process.env.BELLA_LAUNCH_SHOTS&&mode==='remembered')await page.screenshot({path:process.env.BELLA_LAUNCH_SHOTS+'/'+engine.name()+'-remembered-brand.png'});
@@ -2419,7 +2437,7 @@ async function verifyRememberedBellinFirstPaint(page,engine){
   await page.locator('#loading').waitFor({state:'hidden',timeout:6500});
   assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),dark?'#17131c':'#e1c9e6',mode+' route palette after real loading');
   await page.evaluate(()=>{window.dispatchEvent(new Event('pageshow'));document.dispatchEvent(new Event('visibilitychange'));});
-  assert.equal(await page.locator('#loading .bellin-intro').count(),0,'resume never replays launch');
+  assert.equal(await page.locator('#loading .bellin-intro').isVisible(),false,'resume never replays launch');
   assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),dark?'#17131c':'#e1c9e6');
   if(brand){
    await page.waitForFunction(()=>window.customerBellinBookingPreview?.()===true);
@@ -2460,12 +2478,12 @@ async function verifySignedOutBellinEntry(page){
      assert(await page.locator('#loading').isVisible(),'optional design has not arrived; real watchdog is pending');
      await page.clock.runFor(219);assert(await page.locator('#loading').isVisible(),'watchdog cannot fire before 220ms');
      await page.clock.runFor(1);assert(!await page.locator('#loading').isVisible(),'real 220ms design watchdog reveals auth');
-     release();await page.waitForLoadState('domcontentloaded');assert(await page.locator('#authView').isVisible());assert.equal(await page.locator('#loading .bellin-intro').count(),0,'late optional script cannot replay entry');continue;
+     release();await page.waitForLoadState('domcontentloaded');assert(await page.locator('#authView').isVisible());assert.equal(await page.locator('#loading .bellin-intro').isVisible(),false,'late optional script cannot replay entry');continue;
    }
    if(mode==='standalone'){
      const measure=()=>{
        const el=document.querySelector('#loading');
-       window.__firstLoader=[getComputedStyle(el).backgroundImage.includes('rgb(119, 55, 98)'),getComputedStyle(el.querySelector('.customer-boot-aria-v482')).display,getComputedStyle(el.querySelector('.bellin-first-mark')).display,getComputedStyle(el.querySelector('.bellin-first-mark')).fill,document.querySelector('meta[name=theme-color]').content,getComputedStyle(document.documentElement).backgroundColor];
+       window.__firstLoader=[getComputedStyle(el).backgroundImage.includes('rgb(119, 55, 98)'),getComputedStyle(el.querySelector('.customer-boot-aria-v482')).display,getComputedStyle(el.querySelector('.bellin-intro')).display,el.querySelector('.bellin-mark img').getAttribute('src').startsWith('data:image/png;base64,'),document.querySelector('meta[name=theme-color]').content,getComputedStyle(document.documentElement).backgroundColor];
      };
      await page.route('**/app.js*',r=>r.fulfill({contentType:'text/javascript',body:'('+measure.toString()+')();\n'+fs.readFileSync('app.js','utf8')}),{times:1});
    }
@@ -2477,7 +2495,7 @@ async function verifySignedOutBellinEntry(page){
    if(['standalone','pending-login','go-offline'].includes(mode)){
      await splash.waitFor({timeout:3500});
      assert(await auth.evaluate(el=>el.inert),'auth is shown underneath, but cannot take focus during splash');
-     assert.equal(await splash.locator('svg[data-lane]').count(),24);
+     assert.equal(await page.locator('#loading .customer-boot-paws-v474 svg[data-lane]').count(),24);assert.equal(await page.locator('.customer-boot-v474').isVisible(),true);assert.equal(await page.locator('.customer-boot-aria-v482').isHidden(),true);
      assert.equal(await page.locator('meta[name=apple-mobile-web-app-status-bar-style]').getAttribute('content'),'black-translucent');
      assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#773762');
      assert.equal(await splash.locator('.bellin-mark b').textContent(),'Chvostíkovo');
@@ -2487,18 +2505,18 @@ async function verifySignedOutBellinEntry(page){
    await page.clock.runFor(1500);
    await page.locator('#loading').waitFor({state:'hidden',timeout:3600});
    await auth.waitFor({state:'visible'});
-   assert.equal(await splash.count(),0);
+   assert.equal(await splash.isVisible(),false);
    assert.equal(await auth.evaluate(el=>el.inert),false);
    assert.equal(await auth.getAttribute('data-auth-mode'),'login',mode);
    assert(await page.locator('#loginForm').isVisible(),mode);
    assert(!await page.locator('#signupForm').isVisible(),mode);
    if(mode==='standalone'){
-     assert.deepEqual(await page.evaluate(()=>window.__firstLoader),[true,'none','block','rgb(255, 255, 255)','#773762','rgb(119, 55, 98)'],'gradient, centered paw and native canvas before the app script starts');
+     assert.deepEqual(await page.evaluate(()=>window.__firstLoader),[true,'none','grid',true,'#773762','rgb(119, 55, 98)'],'gradient, centered paw and native canvas before the app script starts');
      await page.locator('#showSignup').click();
      assert(await page.locator('#signupForm').isVisible());
      assert.equal(await auth.getAttribute('data-auth-mode'),'signup');
      await page.evaluate(()=>dispatchEvent(new Event('pageshow')));
-     assert.equal(await splash.count(),0,'resume and changing auth modes never replay the intro');
+     assert.equal(await splash.isVisible(),false,'resume and changing auth modes never replay the intro');
    }
  }
 }

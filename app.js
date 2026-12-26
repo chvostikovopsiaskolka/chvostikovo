@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v594';
-const APP_VERSION='2.0.267';
+const APP_BUILD='v595';
+const APP_VERSION='2.0.268';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -2872,14 +2872,16 @@ function customerLegalDateTime(value){
       const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/portal_owner_terms_history_v256',{method:'POST',headers:headers(),body:JSON.stringify({p_dog_id:dogId}),cache:'no-store'});
       if(!response.ok)throw new Error('Potvrdené verzie sa nepodarilo načítať.');
       const rows=await response.json();if(root.dataset.request!==request||state.session?.user?.id!==account)return;
-      root.innerHTML=rows.length?'<details class="terms-history"><summary><span>Moje potvrdené verzie ('+rows.length+')</span><small>Otvoriť alebo stiahnuť PDF</small></summary>'+rows.map((row,i)=>'<div class="terms-history-row"><strong>Verzia '+esc(termsVersionLabel(row.terms_version))+'</strong><small>✓ Potvrdené dňa '+esc(customerLegalDateTime(row.accepted_at))+'</small><div class="terms-history-actions"><button type="button" class="btn secondary small" data-terms-pdf="'+i+'" data-open="true">Otvoriť PDF</button><button type="button" class="btn small" data-terms-pdf="'+i+'">Stiahnuť PDF</button></div></div>').join('')+'</details>':'<small>Zatiaľ nemáte potvrdenú verziu podmienok.</small>';
+      root.innerHTML=rows.length?'<details class="terms-history"><summary><span>Moje potvrdené verzie ('+rows.length+')</span><small>Otvoriť alebo stiahnuť PDF</small></summary>'+rows.map((row,i)=>'<div class="terms-history-row"><strong>Verzia '+esc(termsVersionLabel(row.terms_version))+'</strong><small>✓ Potvrdené dňa '+esc(customerLegalDateTime(row.accepted_at))+'</small><div class="terms-history-actions"><button type="button" class="btn secondary small" data-terms-pdf="'+i+'" data-open="true"><span class="terms-pdf-open-label">Otvoriť PDF</span><span class="terms-pdf-item-v595"><svg viewBox="0 0 32 36" width="30" height="34" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M6 2h13l7 7v24H6z M19 2v8h7"/><rect x="2" y="17" width="28" height="12" rx="3" fill="currentColor"/><text x="16" y="26" fill="white" text-anchor="middle" font-size="8" font-weight="800">PDF</text></svg><span><strong>'+esc(row.title||'Podmienky škôlky')+'</strong><small>Verzia '+esc(termsVersionLabel(row.terms_version))+'</small><small>✓ Potvrdené dňa '+esc(customerLegalDateTime(row.accepted_at))+'</small></span></span></button><button type="button" class="btn small" data-terms-pdf="'+i+'">Stiahnuť PDF</button></div></div>').join('')+'</details>':'<small>Zatiaľ nemáte potvrdenú verziu podmienok.</small>';
       root.querySelectorAll('[data-terms-pdf]').forEach(btn=>btn.onclick=async()=>{
+        if(root.dataset.request!==request||state.session?.user?.id!==account||Number(selectedDog()?.id||0)!==Number(dogId)||!btn.isConnected)return;
         const row=rows[Number(btn.dataset.termsPdf)],open=btn.dataset.open==='true';
         const preview=open?window.open('about:blank','_blank'):null;
         if(preview)preview.document.body.textContent='Pripravujem PDF potvrdenej verzie…';
         btn.disabled=true;
         try{
           const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(row.body)))).map(x=>x.toString(16).padStart(2,'0')).join('');
+          if(root.dataset.request!==request||state.session?.user?.id!==account||Number(selectedDog()?.id||0)!==Number(dogId)){preview?.close();return;}
           if(hash!==row.document_hash)throw new Error('Kontrola historického dokumentu zlyhala.');
           const blob=window.createCustomerTermsPdf(row),filename='Chvostikovo-podmienky-'+termsVersionLabel(row.terms_version)+'.pdf';
           const file=new File([blob],filename,{type:'application/pdf'});
@@ -2892,7 +2894,7 @@ function customerLegalDateTime(value){
             }
             setTimeout(()=>URL.revokeObjectURL(url),300000);
           }
-        }catch(error){preview?.close();if(error.name!=='AbortError')toast(error.message||'PDF sa nepodarilo vytvoriť.')}finally{btn.disabled=false}
+        }catch(error){preview?.close();if(error.name!=='AbortError')toast(error.message||'PDF sa nepodarilo vytvoriť.')}finally{btn.disabled=false;if(btn.isConnected&&root.dataset.request===request&&state.session?.user?.id===account&&Number(selectedDog()?.id||0)===Number(dogId)&&btn.closest('#schoolRulesModalV55[data-confirmed-sheet]:not(.hidden)'))btn.focus({preventScroll:true})}
       });
     }catch(error){if(root.dataset.request===request)root.textContent=error.message}
   }
@@ -4993,8 +4995,11 @@ async function togglePushDirect(btn){
 
   function ensureRulesUiV55(){
     if(!$('schoolRulesModalV55')){
-      document.body.insertAdjacentHTML('beforeend','<div id="schoolRulesModalV55" class="legal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="schoolRulesTitleV55"><div class="legal-card terms-card"><button id="schoolRulesCloseV55" class="legal-close" type="button" aria-label="Zavrieť">×</button><div class="legal-kicker">Chvostíkovo</div><h2 id="schoolRulesTitleV55">Podmienky škôlky</h2><div class="legal-confirmation-meta school-rules-meta"><span id="schoolRulesVersionV55"></span><span id="schoolRulesAcceptedV55" class="hidden"></span></div><div id="schoolRulesBodyV55" class="legal-body terms-body school-rules-body-v55"></div><div id="schoolRulesHistoryV141" class="terms-history-container"></div><button id="schoolRulesDoneV55" class="btn full" type="button">Zavrieť</button></div></div>');
-      const close=()=>{$('schoolRulesModalV55')?.classList.add('hidden');($('bookingDockSettingsV485')||$('menuRules'))?.focus({preventScroll:true})};
+      document.body.insertAdjacentHTML('beforeend','<div id="schoolRulesModalV55" class="legal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="schoolRulesTitleV55"><div class="legal-card terms-card"><button id="schoolRulesCloseV55" class="legal-close" type="button" aria-label="Zavrieť">×</button><div class="legal-kicker">Chvostíkovo</div><h2 id="schoolRulesTitleV55">Podmienky škôlky</h2><div class="legal-confirmation-meta school-rules-meta"><span id="schoolRulesVersionV55"></span><span id="schoolRulesAcceptedV55" class="hidden"></span></div><div class="school-rules-scroll-v595" tabindex="0"><div id="schoolRulesBodyV55" class="legal-body terms-body school-rules-body-v55"></div><div id="schoolRulesHistoryV141" class="terms-history-container"></div></div><button id="schoolRulesDoneV55" class="btn full" type="button">Zavrieť</button></div></div>');
+      const modal=$('schoolRulesModalV55');
+      const close=()=>{modal.classList.add('hidden');const focusTarget=($('bookingDockSettingsV485')||$('menuRules'));focusTarget?.focus({preventScroll:true})};
+      document.addEventListener('keydown',e=>{if(!modal.hasAttribute('data-confirmed-sheet')||modal.classList.contains('hidden'))return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return}if(e.key!=='Tab')return;const focusable=[...modal.querySelectorAll('button:not([disabled]),summary,[tabindex="0"]')].filter(el=>el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden');const first=focusable[0],last=focusable.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!modal.contains(document.activeElement)||(!e.shiftKey&&document.activeElement===last)){e.preventDefault();first?.focus()}},true);
+      document.addEventListener('focusin',e=>{if(modal.hasAttribute('data-confirmed-sheet')&&!modal.classList.contains('hidden')&&!modal.contains(e.target))$('schoolRulesCloseV55')?.focus({preventScroll:true})});
       $('schoolRulesCloseV55').addEventListener('click',close);
       $('schoolRulesDoneV55').addEventListener('click',close);
       $('schoolRulesModalV55').addEventListener('click',e=>{if(e.target===$('schoolRulesModalV55'))close()});
@@ -5025,7 +5030,7 @@ async function togglePushDirect(btn){
     if(!account||modal.dataset.loading==='true')return;
     modal.dataset.loading='true';
     const trigger=$('menuRules');trigger?.setAttribute('aria-busy','true');
-    body.replaceChildren();history.replaceChildren();version.textContent='';accepted.textContent='';accepted.classList.add('hidden');
+    modal.removeAttribute('data-confirmed-sheet');body.replaceChildren();history.replaceChildren();version.textContent='';accepted.textContent='';accepted.classList.add('hidden');
     const request=String(Number(modal.dataset.request||0)+1);modal.dataset.request=request;
     const current=()=>modal.dataset.request===request&&state.session?.user?.id===account&&Number(selectedDog()?.id||0)===dogId;
     try{
@@ -5045,9 +5050,9 @@ async function togglePushDirect(btn){
       ]);
       if(!current())return;
       const date=customerLegalDateTime(row?.accepted_at);
-      if(date){accepted.textContent='Potvrdené dňa '+date;accepted.classList.remove('hidden')}
+      if(date){accepted.textContent='Potvrdené dňa '+date;accepted.classList.remove('hidden');modal.setAttribute('data-confirmed-sheet','');const list=history.querySelector('details');if(list)list.open=true;}
       modal.classList.remove('hidden');
-      body.scrollTop=0;$('schoolRulesCloseV55')?.focus({preventScroll:true});
+      body.scrollTop=0;modal.querySelector('.school-rules-scroll-v595').scrollTop=0;$('schoolRulesCloseV55')?.focus({preventScroll:true});
     }catch(_){
       if(current()){
         title.textContent='Podmienky škôlky';body.textContent='Pravidlá sa nepodarilo načítať.';

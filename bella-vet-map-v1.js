@@ -106,6 +106,32 @@ function style(){
     L('roads','symbol',{...textInk,'text-opacity':z(12,.6,13,1,17,1)},{id:'street-names',minzoom:12,filter:and(major,named),layout:{...roadLayout,'text-size':z(12,10,14,11,17,12)}})
   ]};
 }
+// Public, verified catalogue coordinates only. These choices never request
+// user location or send any data until the user activates an external link.
+export function makeVetMapLinks(clinic,tr,current=()=>true){
+  if(!clinic||clinic.unverified||!Array.isArray(clinic.point)||clinic.point.length!==2)return null;
+  const [lon,lat]=clinic.point;if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)return null;
+  const spot=lat+','+lon,apple=new URL('https://maps.apple.com/'),google=new URL('https://www.google.com/maps/search/');
+  apple.searchParams.set('ll',spot);apple.searchParams.set('q',clinic.name);
+  google.searchParams.set('api','1');google.searchParams.set('query',spot);
+  const host=document.createElement('div'),button=document.createElement('button'),dialog=document.createElement('dialog'),heading=document.createElement('h2'),menu=document.createElement('div'),close=document.createElement('button');
+  host.className='vet-map-links-v595';button.type='button';button.className='vet-map-open-v595';button.textContent=tr('Otvoriť v mapách','Open in maps');button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');
+  dialog.className='vet-map-choice-v595';dialog.setAttribute('aria-label',tr('Otvoriť v mapách','Open in maps'));dialog.setAttribute('data-swipe-ignore','');
+  heading.textContent=tr('Otvoriť v mapách','Open in maps');menu.className='vet-map-link-options-v595';
+  close.type='button';close.className='vet-map-choice-close-v595';close.textContent=tr('Zrušiť','Cancel');
+  close.onclick=()=>dialog.close();host.closeChooser=()=>{if(dialog.open)dialog.close();};
+  button.onclick=()=>{if(!current()||!host.isConnected||dialog.open)return;dialog.showModal();button.setAttribute('aria-expanded','true');menu.querySelector('a')?.focus({preventScroll:true});};
+  for(const [name,url] of [['Apple Maps',apple],['Google Maps',google]]){
+    const link=document.createElement('a');link.textContent=name;link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
+    link.addEventListener('click',e=>{if(!current()){e.preventDefault();return;}dialog.close();});
+    menu.append(link);
+  }
+  dialog.addEventListener('close',()=>{button.setAttribute('aria-expanded','false');if(current()&&button.isConnected)button.focus({preventScroll:true});});
+  // The dialog stays in its owning map subtree: identity change or parent
+  // dismissal cannot leave a detached chooser in the document top layer.
+  dialog.append(heading,menu,close);host.append(button,dialog);return host;
+}
+
 export async function mountMap(box,tr,select,signal,{preview=false,onFailure=()=>{},canMount=()=>true}={}){
   const {gl,protocol}=await load();
   if(signal.aborted||!canMount())return;
@@ -139,7 +165,12 @@ export async function mountMap(box,tr,select,signal,{preview=false,onFailure=()=
     zoomer.append(button);
   }
   if(!preview)box.append(zoomer);
-  let dead=false,markers=[];
+  let dead=false,markers=[],interactive=!preview;
+  const setInteractive=enabled=>{
+    if(dead||preview)return;interactive=!!enabled;box.toggleAttribute('data-vet-static',!interactive);zoomer.hidden=!interactive;
+    for(const handler of ['scrollZoom','boxZoom','dragPan','keyboard','doubleClickZoom','touchZoomRotate']){const h=map[handler];if(interactive)h?.enable();else h?.disable();}
+    map.touchZoomRotate?.disableRotation();for(const marker of markers)marker.getElement().disabled=!interactive;
+  };
   // Lay out labels in screen space without fetching glyphs or address data.
   function labels(){
     const frame=box.getBoundingClientRect();
@@ -172,7 +203,7 @@ export async function mountMap(box,tr,select,signal,{preview=false,onFailure=()=
   resize.observe(box);
   const destroy=()=>{
     if(dead)return;
-    dead=true;signal.removeEventListener('abort',destroy);lifetime.abort();clearTimeout(timer);resize.disconnect();delete box.dataset.loaded;delete box.dataset.settled;if(!preview)box.hidden=true;zoomer.remove();
+    dead=true;delete box.dataset.vetStatic;signal.removeEventListener('abort',destroy);lifetime.abort();clearTimeout(timer);resize.disconnect();delete box.dataset.loaded;delete box.dataset.settled;if(!preview)box.hidden=true;zoomer.remove();
     markers.forEach(marker=>marker.remove());map.remove();
   };
   const fail=()=>{if(dead)return;destroy();if(!signal.aborted)onFailure();};
@@ -181,7 +212,7 @@ export async function mountMap(box,tr,select,signal,{preview=false,onFailure=()=
   map.once('load',()=>{clearTimeout(timer);box.dataset.loaded='';});
   map.on('error',()=>queueMicrotask(fail));
   map.once('webglcontextlost',fail);
-  return {destroy,resume(){
+  return {destroy,setInteractive,resume(){
     if(dead)return;
     delete box.dataset.settled;
     map.resize();map.triggerRepaint();
@@ -198,7 +229,7 @@ export async function mountMap(box,tr,select,signal,{preview=false,onFailure=()=
       // The adjacent list presents every result, including coincident and offscreen pins.
       const label=document.createElement('span');label.className='vet-pin-name';
       label.textContent=c.name;label.hidden=true;label.setAttribute('aria-hidden','true');pin.append(label);
-      pin.tabIndex=-1;pin.onclick=()=>select(c);
+      pin.tabIndex=-1;pin.disabled=!interactive;pin.onclick=()=>{if(interactive)select(c);};
       return new gl.Marker({element:pin,anchor:'bottom',offset:[0,8]}).setLngLat(c.point).addTo(map);
     });
     delete box.dataset.settled;
