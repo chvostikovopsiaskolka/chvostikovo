@@ -1613,10 +1613,16 @@
         display.textContent=select.selectedOptions[0]?.textContent||'—';
         for(const button of select.parentElement.querySelectorAll('[data-choice]'))button.setAttribute('aria-pressed',String(select.value===button.dataset.choice));
       };
-      for(const button of select.parentElement.querySelectorAll('[data-choice]'))button.onclick=()=>{
-        if(select.disabled)return;
-        select.value=select.value===button.dataset.choice&&select.name==='neutered'?'':button.dataset.choice;draw();
-      };
+      for(const button of select.parentElement.querySelectorAll('[data-choice]')){
+        if(modal){
+          button.onpointerdown=()=>button.setAttribute('data-pointer-focus','');
+          button.onkeydown=button.onblur=()=>button.removeAttribute('data-pointer-focus');
+        }
+        button.onclick=()=>{
+          if(select.disabled)return;
+          select.value=select.value===button.dataset.choice&&select.name==='neutered'?'':button.dataset.choice;draw();
+        };
+      }
       select.onchange=draw;draw();
     }
     bindBellinWeightPicker(form,form.elements.weight_kg,current);
