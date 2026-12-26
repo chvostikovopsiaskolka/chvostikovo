@@ -1,0 +1,91 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{createHash}=require('node:crypto');
+const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
+const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
+const pilot='synthetic-bella-owner',preview='synthetic-overview-owner',ordinary='synthetic-browser';
+const hash=createHash('sha256').update(pilot).digest('hex');
+const design=fs.readFileSync('customer-design.js','utf8');
+assert.match(design,/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64}'/);
+assert.match(design,/BELLA_ASSISTANT_ACCOUNT_SHA256_V457=''/,'no assistant account assigned in production');
+const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64}'/,"BELLA_PILOT_ACCOUNT_SHA256_V450='"+createHash('sha256').update(preview).digest('hex')+"'").replace("BELLA_ASSISTANT_ACCOUNT_SHA256_V457=''","BELLA_ASSISTANT_ACCOUNT_SHA256_V457='"+hash+"'");
+(async()=>{
+ let browser;try{
+ browser=await engine.launch(engine===webkit?{headless:true,executablePath:process.env.WEBKIT_PATH||undefined}:{headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+ for(const dogs of [2])for(const width of [320,390]){
+ const context=await browser.newContext({viewport:{width,height:844},hasTouch:true,serviceWorkers:'block',...(engine===webkit?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'}:{})}),page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(page.url().split('?').at(-1).slice(0,40)+' '+e.message));
+ await page.route('**/*',async route=>{
+ const url=new URL(route.request().url()),f=path.join(process.cwd(),url.pathname==='/'?'index.html':url.pathname);
+ if(url.pathname==='/bella-passport-jakarta.ttf')return route.fulfill({body:fs.readFileSync(f),contentType:'font/ttf'});
+ if(url.pathname.endsWith('/storage/fixture-dog.png')){
+   const actual=process.env.BELLA_APPROVED_PHOTO&&new URL(route.request().url()).searchParams.get('friend')!=='1';
+   return route.fulfill({body:fs.readFileSync(actual?process.env.BELLA_APPROVED_PHOTO:'bella-pilot-v450.webp'),contentType:actual?'image/jpeg':'image/webp'});
+ }
+ if(url.pathname.endsWith('/fixture/notice.png'))return route.fulfill({body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="160"><rect width="100" height="160" fill="pink"/></svg>',contentType:'image/svg+xml'});
+ if(url.hostname==='inbox.fixture'&&fs.existsSync(f))return route.fulfill({body:url.pathname==='/customer-design.js'?syntheticDesign:fs.readFileSync(f),...(url.pathname==='/'?{headers:{'Content-Security-Policy':require(path.join(process.cwd(),'vercel.json')).headers.find(entry=>entry.source!=='/version.json'&&entry.headers?.some(h=>h.key==='Content-Security-Policy')).headers.find(h=>h.key==='Content-Security-Policy').value}}:{}),contentType:/\.m?js$/.test(f)?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':f.endsWith('.svg')?'image/svg+xml':'text/html'});
+ return route.fulfill({body:'[]',contentType:'application/json'});
+ });
+  await page.addInitScript(()=>{const NativeDate=Date;window.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[window.__calendarTestNowV442||NativeDate.now()]));}static now(){return window.__calendarTestNowV442?new NativeDate(window.__calendarTestNowV442).getTime():NativeDate.now();}};sessionStorage.setItem('chvostikovo_install_guide_seen_v1','1');Object.defineProperty(navigator,'serviceWorker',{value:undefined});window.__noticeFixture=[];window.__noticeReads=[];window.__calls=[];window.fetch=async(url,opts={})=>{window.__calls.push(String(url));let data=[];if(String(url).includes('portal_announcements?'))data=window.__noticeFixture;if(String(url).includes('portal_announcement_dismissals?')){if(opts.method==='POST')window.__noticeReads.push(JSON.parse(opts.body).announcement_id);else data=window.__noticeReads.map(announcement_id=>({announcement_id}));}return {ok:true,status:200,json:async()=>data,text:async()=>JSON.stringify(data),headers:{get:()=>''}};};});
+  await page.goto('https://inbox.fixture/');await page.waitForTimeout(400);
+  await page.evaluate(dogs=>{queueCustomerSync=()=>{};window.__assignedRun=window.runCustomerOnboardingV75;window.runCustomerOnboardingV75=()=>{};state.session={user:{id:'synthetic-browser'},access_token:'fixture',expires_at:Date.parse('2100-01-01T00:00:00Z')/1000};state.selectedDogId=1;state.data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:Array.from({length:dogs},(_,i)=>({id:i+1,name:i?'Iris':'Bella',sex:i?'male':'female',default_entry_type:'single',photo_path:'fixture/dog',photo_url:i?null:'https://inbox.fixture/storage/fixture-dog.png',share_name_photo_at:'2026-01-01'})),messages:[],conversation_id:7,vaccinations:Array.from({length:dogs},(_,i)=>['rabies','infectious','kennel_cough'].map(vaccination_type=>({dog_id:i+1,vaccination_type,valid_until:'2099-12-31'}))).flat(),vaccination_proofs:Array.from({length:dogs},(_,i)=>({id:i+1,dog_id:i+1,storage_path:'fixture'})),dog_onboarding:Array.from({length:dogs},(_,i)=>({dog_id:i+1,details_prompt_answered_at:'2026-01-01'})),passes:[],requests:[],reservations:[],visits:[],pass_requests:[],monthly_totals:[],notifications:[],availability:{days:[]}};showApp();renderAll();loading(false);window.__customerOnboardingCompleteV75=true;return loadAnnouncements(true);},dogs);
+
+
+ const open=()=>page.locator('#bookingDockDogV485').click();
+ page.setDefaultTimeout(7500);
+ const close=()=>page.locator('#customerPassportBackV500').click();
+ const field=page.getByLabel('Číslo čipu',{exact:true});
+ const scanLabel=page.locator('label[for="passportChipStickerFile"]');
+ const scanInput=page.locator('#passportChipStickerFile');
+ const count=()=>page.evaluate(()=>window.__extrasCalls.length);
+ await page.evaluate(()=>{
+   window.__extrasCalls=[];window.__extrasMode='denied';window.__extrasData={chip_number:null, prevention:[],writes_enabled:true};
+   state.data.passport_vaccine_pilot_dog_id=1;state.data.passport_classmates_and_name=true;
+   const orig=window.fetch;
+   window.fetch=async (url, opts={})=>{
+     const action=opts.body&&typeof opts.body==='string'&&JSON.parse(opts.body);
+     if(!action&&String(url)===API&&opts.method==='GET'){
+       if(window.__temperamentMode==='error')return new Response('{"error":"fixture missing"}',{status:500});
+       const latest={...state.data,dogs:state.data.dogs.map(d=>({...d}))};
+       if(window.__temperamentMode==='missing')delete latest.dogs[0].temperament;
+       else if(Object.hasOwn(window,'__freshTemperament'))latest.dogs[0].temperament=window.__freshTemperament;
+       return new Response(JSON.stringify(latest),{status:200});
+     }
+     if(action?.action==='save_profile'||action?.action==='save_dog'){
+       window.__profileCalls??=[];window.__profileCalls.push(action);
+       if(window.__holdProfileSave)await new Promise(resolve=>window.__releaseProfileSave=resolve);
+       return new Response(JSON.stringify({data:action}),{status:200});
+     }
+     if(!action||!/(passport_extras|passport_chip|passport_prevention)_pilot|passport_prevention_v2_pilot|passport_prevention_photo_v2/.test(action.action))return orig(url,opts);
+     window.__extrasCalls.push({action,token:opts.headers.Authorization});
+     if(window.__extrasHold&&action.action==='get_passport_extras_pilot')await window.__extrasHold;
+     if(window.__extrasMode==='denied')return new Response('{"error":"unavailable"}',{status:403});
+     if(action.action==='save_passport_chip_pilot')window.__extrasData.chip_number=action.chip_number;
+     if(action.action==='save_passport_prevention_pilot')window.__extrasData.prevention=[action];
+     if(action.action==='get_passport_prevention_photo_v2')return new Response(JSON.stringify({data:{image_data:window.__preventionPhoto||null}}),{status:200});
+     if(action.action==='save_passport_prevention_v2_pilot'){
+       if(window.__preventionFail)return new Response('{"error":"fixture fail"}',{status:503});
+       if(action.image_data)window.__preventionPhoto=action.image_data;
+       window.__extrasData.prevention=[...window.__extrasData.prevention.filter(r=>r.entry_id!==action.entry_id),{entry_id:action.entry_id,kind:action.kind,status:'done',treatment_on:action.treatment_on,next_reminder:action.next_reminder,has_photo:action.photo_mode==='remove'?false:!!window.__preventionPhoto,version:'1870000000:1'}];
+     }
+     return new Response(JSON.stringify({data:window.__extrasData}),{status:200});
+   };
+ });
+
+ // Ordinary account remains denied; synthetic Bellin fixture authorizes V2 explicitly.
+ assert.equal(await page.evaluate(()=>window.customerBellinBookingPreview()),false);
+ await page.evaluate(id=>{state.session.user.id=id;renderAll();},preview);
+ await page.waitForFunction(()=>window.customerBellinBookingPreview(),{timeout:8000});
+ await page.evaluate(()=>{
+  window.__calendarTestNowV442='2026-12-26T14:00:00+01:00';window.__extrasMode='available';
+  window.__extrasData={chip_number:null,writes_enabled:true,prevention_v2_enabled:true,prevention_v2_writes_enabled:true,prevention:[{entry_id:'00000000-0000-4000-8000-000000000001',kind:'deworming',status:'done',treatment_on:'2026-12-12',next_reminder:'2027-01-12',has_photo:false,version:'1797000000:1'},{entry_id:'00000000-0000-4000-8000-000000000002',kind:'deworming',status:'planned',treatment_on:'2027-02-01',remind_on:'2027-01-31',version:'1797000000:0'}]};state.data={...state.data};
+ });
+ await open();const deworm=page.locator('[data-prevention-edit=deworming]');await deworm.waitFor();await deworm.click();const modal=page.locator('#passportPreventionDialog[open]');await modal.waitFor();assert.equal(await modal.locator('.prevention-v2-summary strong').first().textContent(),'12. 12. 2026');assert.equal(await modal.locator('.prevention-v2-summary strong').nth(1).textContent(),'12. 1. 2027');assert.equal(await modal.locator('.prevention-v2-summary progress').count(),1);assert.equal(await modal.locator('[data-passport-prevention-extras]').isVisible(),false);assert.equal(await modal.getByRole('button',{name:'Upraviť',exact:true}).isVisible(),true);assert.equal(await modal.getByText('Staršie a plánované záznamy').isVisible(),true);
+ const shot=async label=>{if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-'+label+'.png'});};
+ await shot('prevention-v2-view');await modal.getByLabel('Zavrieť').click();await modal.waitFor({state:'hidden'});
+ await page.locator('[data-prevention-edit=external_parasites]').click();await modal.waitFor();assert.equal(await modal.locator('#passportPreventionDateV2').isVisible(),true);await modal.locator('#passportPreventionDateV2').fill('2026-12-20');
+ const png=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=80;canvas.height=80;let c=canvas.getContext('2d');c.fillStyle='#be839e';c.fillRect(0,0,80,80);return canvas.toDataURL('image/png').split(',')[1]});
+ await modal.locator('#passportPreventionPhotoV2').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await shot('prevention-v2-step1');await modal.getByRole('button',{name:'Pokračovať'}).click();await modal.locator('#passportPreventionReminderV2').waitFor({state:'attached'});await modal.locator('.prevention-v2-body select').selectOption('manual');await modal.locator('#passportPreventionReminderV2').fill('2027-02-01');await shot('prevention-v2-step2');
+ await page.evaluate(()=>window.__preventionFail=true);await modal.getByRole('button',{name:'Uložiť záznam'}).click();await modal.locator('.prevention-v2-status').getByText(/nepodarilo/).waitFor();await page.evaluate(()=>window.__preventionFail=false);await modal.getByRole('button',{name:'Uložiť záznam'}).click();await modal.locator('.prevention-v2-summary').waitFor();
+ const saves=await page.evaluate(()=>window.__extrasCalls.map(c=>c.action).filter(a=>a.action==='save_passport_prevention_v2_pilot'));assert.equal(saves.length,2);assert.equal(saves[0].operation_id,saves[1].operation_id);assert.equal(saves[0].entry_id,saves[1].entry_id);assert.equal(saves[0].next_reminder,'2027-02-01');assert.match(saves[0].image_data,/^data:image\/jpeg;base64,/);assert.equal(saves[0].photo_mode,'replace');assert.equal(saves[0].dog_id,1);assert.equal(await modal.locator('.prevention-v2-summary strong').nth(1).textContent(),'1. 2. 2027');await modal.getByRole('button',{name:'Zobraziť fotografiu'}).click();await modal.locator('.prevention-v2-photo').waitFor();assert.match(await modal.locator('.prevention-v2-photo').getAttribute('src'),/^data:image\/jpeg;base64,/);await shot('prevention-v2-saved');
+ const geometry=await modal.evaluate(e=>{const r=e.getBoundingClientRect();return {w:r.width,x:r.left,right:r.right,viewport:innerWidth,scroll:e.scrollWidth};});assert(geometry.x>=-1&&geometry.right<=geometry.viewport+1&&geometry.scroll<=geometry.w+2,JSON.stringify(geometry));
+ assert.deepEqual(errors,[]);await context.close();console.log('PASS actual Bellin prevention V2, read-only view, two steps, PNG to JPEG, failure retry same operation, private photo, legacy planned',engine.name(),width);
+ } }finally{await browser?.close()}})().catch(e=>{console.error(e);process.exitCode=1;});
