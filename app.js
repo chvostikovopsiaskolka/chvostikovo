@@ -3923,11 +3923,20 @@ function customerLegalDateTime(value){
     button.style.removeProperty('--booking-swipe-x-v474');button.style.removeProperty('--booking-swipe-fill-v476');
   }
   async function finishBookingV474(){
-    // Keep the accepted result visible until close or a new selection, without a timer.
-    bookingSuccessShowingV474=true;submittingV37=false;
+    // Bellin's overview is the persistent record. A single accessible toast confirms acceptance without leaving a second tray.
+    const pilot=bellinBookingPreview();
+    bookingSuccessShowingV474=!pilot;submittingV37=false;
     customerHapticV476(25);
     selectedDatesV37.clear();selectedTaxiByDateV91.clear();expandedTaxiDateV201=null;
-    renderPickerV37();return true;
+    renderPickerV37();
+    if(pilot){
+      const message=document.documentElement.lang==='en'?'Booking request sent.':'Rezervácia úspešne odoslaná na schválenie.';
+      let live=$('bellinBookingSuccessStatus');
+      if(!live){live=document.createElement('span');live.id='bellinBookingSuccessStatus';live.setAttribute('role','status');live.setAttribute('aria-live','polite');live.setAttribute('aria-atomic','true');$('bookingTab')?.append(live);}
+      live.textContent='';requestAnimationFrame(()=>{if(live.isConnected)live.textContent=message});
+      toast(message);
+    }
+    return true;
   }
   function ensurePickerV37(){
     if($('bookingPickerV37'))return;
@@ -4504,7 +4513,10 @@ function customerLegalDateTime(value){
         const original={title:title.textContent,day:day.textContent,
           description:description?.textContent,hint:hint?.textContent,yes:yes.textContent,later:later.textContent,disclaimer:disclaimer?.textContent};
         const isLast=item.reason==='last';
-        const ariaStyled=expiry||isLast&&window.customerBellinBookingPreview?.()===true;
+        const pilot=window.customerBellinBookingPreview?.()===true;
+        const expiredPass=pilot&&item.reason==='single'&&!isShared?bellinDraftPassForDay(dog,item.date).expired:null;
+        const postExpired=!!expiredPass&&expiredPass.valid_until<bratislavaToday();
+        const ariaStyled=expiry||pilot&&(isLast||postExpired);
         const opener=document.activeElement;
         title.textContent=isShared?'Nová spoločná permanentka: '+sharedNames+'?':isLast?'Posledný vstup z permanentky':expiry?'Termín mimo platnosti permanentky':'Nová permanentka pre '+dog.name+'?';
         day.textContent=isShared
@@ -4519,7 +4531,7 @@ function customerLegalDateTime(value){
         if(expiry&&description)description.textContent='Máte záujem o novú permanentku?';
         if(hint)hint.textContent=isShared
           ?'Ak zvolíte Neskôr, '+lastDog.name+' využije posledný vstup z aktuálnej permanentky a '+dog.name+' zostane na jednorazovom vstupe.'
-          :isLast?'Ak zvolíte Neskôr, rezervácia zostane na aktuálnej permanentke.':expiry?'Ak zvolíte Neskôr, termín ostane jednorazový.':'Ak zvolíte Neskôr, rezervácia pre '+dog.name+' zostane jednorazová.';
+          :isLast?'Ak zvolíte Neskôr, rezervácia zostane na aktuálnej permanentke.':expiry?'Neskôr: ostane jednorazový vstup.':'Ak zvolíte Neskôr, rezervácia pre '+dog.name+' zostane jednorazová.';
         if(ariaStyled&&isLast){
           day.textContent='Touto rezerváciou využijete posledný vstup z permanentky.';
           if(description)description.textContent=renewalTotal===20?'Máte záujem o novú 20-vstupovú permanentku?':'Máte záujem o novú permanentku?';
@@ -4532,8 +4544,16 @@ function customerLegalDateTime(value){
           }
         }
 
-        yes.textContent='Mám záujem o permanentku';
+        if(postExpired){
+          title.textContent='Platnosť permanentky sa skončila';
+          day.textContent='Platnosť predchádzajúcej permanentky sa skončila. Táto rezervácia je preto jednorazová.';
+          if(description)description.textContent='Máte záujem o novú permanentku?';
+          if(hint)hint.textContent='Neskôr: ostane jednorazový vstup.';
+          if(document.documentElement.lang==='en'){title.textContent='Your previous pass expired';day.textContent='Your previous pass expired. This booking is a single visit.';if(description)description.textContent='Are you interested in a new pass?';if(hint)hint.textContent='Later: this remains a single visit.';}
+        }
+        yes.textContent=postExpired||expiry?'Mám záujem':'Mám záujem o permanentku';
         later.textContent='Neskôr';
+        if(postExpired&&document.documentElement.lang==='en'){yes.textContent="I'm interested";later.textContent='Later';}
         if(ariaStyled&&isLast&&document.documentElement.lang==='en'){
           yes.textContent='I’m interested in a pass';later.textContent='Later';
         }
@@ -4543,7 +4563,7 @@ function customerLegalDateTime(value){
           title.textContent='Date outside your pass validity';
           day.textContent=dog.name+'’s pass will no longer be valid on '+date+'. It is currently a single visit.';
           if(description)description.textContent='Are you interested in a new pass?';
-          if(hint)hint.textContent='If you choose Later, the date remains a single visit.';
+          if(hint)hint.textContent='Later: this remains a single visit.';
           if(disclaimer)disclaimer.textContent='Sending interest creates no payment obligation and does not buy a pass.';
           yes.textContent='I’m interested in a pass';
           later.textContent='Later';
@@ -4562,7 +4582,7 @@ function customerLegalDateTime(value){
         const finish=()=>{
           if(done||busy)return;
           done=true;modal.classList.add('hidden');
-          modal.removeAttribute('data-bellin-draft-renewal');
+          modal.removeAttribute('data-bellin-draft-renewal');modal.removeAttribute('data-bellin-expiry-style');
           if(ariaMessage){
             disclaimer.before(...[day,description,hint].filter(Boolean));
             modal.querySelector('.legal-card').append(yes,later);
@@ -4578,7 +4598,7 @@ function customerLegalDateTime(value){
           yes.textContent=original.yes;
           later.textContent=original.later;
           yes.disabled=later.disabled=close.disabled=false;
-          if(ariaStyled&&opener instanceof HTMLElement&&opener.isConnected)opener.focus({preventScroll:true});
+          if(ariaStyled){$('bookingSelectionTrayV498')?.fitBookingTrayV498?.();if(opener instanceof HTMLElement&&opener.isConnected)opener.focus({preventScroll:true});}
           resolve();
         };
         later.onclick=close.onclick=finish;
@@ -4604,11 +4624,11 @@ function customerLegalDateTime(value){
           bubble.append(...[day,description,hint].filter(Boolean));
           const actions=document.createElement('div');actions.className='bellin-renewal-actions';
           actions.append(later,yes);bubble.append(actions);
-          modal.setAttribute('data-bellin-draft-renewal','');
+          modal.setAttribute('data-bellin-draft-renewal','');if(expiry||postExpired)modal.setAttribute('data-bellin-expiry-style','');
           modal.addEventListener('keydown',onDraftKey);
         }
         modal.classList.remove('hidden');
-        if(ariaStyled)later.focus({preventScroll:true});
+        if(ariaStyled){$('bookingSelectionTrayV498')?.clearBellinLayerV604?.();later.focus({preventScroll:true});}
       });
     }
   };
@@ -5071,7 +5091,19 @@ async function togglePushDirect(btn){
       ]);
       if(!current())return;
       const date=customerLegalDateTime(row?.accepted_at);
-      if(date){accepted.textContent='Potvrdené dňa '+date;accepted.classList.remove('hidden');modal.setAttribute('data-confirmed-sheet','');const list=history.querySelector('details');if(list)list.open=true;}
+      if(date){
+        accepted.textContent='Potvrdené dňa '+date;accepted.classList.remove('hidden');modal.setAttribute('data-confirmed-sheet','');
+        const list=history.querySelector('details');if(list){list.open=true;
+          if(window.customerBellinBookingPreview?.()===true){
+            const compact=document.createElement('div');compact.className='terms-history terms-history-compact';
+            for(const item of list.querySelectorAll(':scope>.terms-history-row')){
+              const [heading,confirmation]=item.children;const meta=document.createElement('div');meta.className='terms-history-meta';
+              meta.append(heading,confirmation);item.prepend(meta);compact.append(item);
+            }
+            list.replaceWith(compact);
+          }
+        }
+      }
       modal.classList.remove('hidden');
       body.scrollTop=0;modal.querySelector('.school-rules-scroll-v595').scrollTop=0;$('schoolRulesCloseV55')?.focus({preventScroll:true});
     }catch(_){

@@ -3502,3 +3502,17 @@ html:has(#schoolRulesModalV55[data-confirmed-sheet]:not(.hidden)) .bottom-nav{vi
 @keyframes confirmedTermsSheetV595{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){#schoolRulesModalV55[data-confirmed-sheet] .legal-card{animation:none}}
 @media(min-width:720px) and (hover:hover) and (pointer:fine){html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .legal-card{width:var(--bella-desktop-canvas,400px)!important;max-width:var(--bella-desktop-canvas,400px)!important}}
+
+/* Confirmed Bellin terms history stays complete, compact, and directly accessible. */
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] #schoolRulesAcceptedV55:not(.hidden),
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .terms-history-compact .terms-history-meta small{display:inline-flex;align-items:center;width:fit-content;max-width:100%;padding:3px 7px;border-radius:999px;background:#dcefe1;color:#24643e;font-size:11px;font-weight:700;line-height:1.25}
+html[data-bella-redesign][data-customer-theme=dark] #schoolRulesModalV55[data-confirmed-sheet] :is(#schoolRulesAcceptedV55:not(.hidden),.terms-history-compact .terms-history-meta small){background:#26392e;color:#9cd5ad}
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .terms-history-compact .terms-history-row{padding:7px 8px!important;margin:6px 0!important;border:1px solid var(--theme-border,#e6d9e3)!important;border-radius:14px}
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .terms-history-compact .terms-history-meta{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:3px 8px;margin-bottom:3px}
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .terms-history-compact .terms-history-meta>strong{font-size:12px;line-height:1.25}
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .terms-history-compact .terms-history-actions{border:0!important;padding:0!important;box-shadow:none!important;background:transparent!important}
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .terms-history-compact .terms-history-actions>[data-open]{padding:4px 2px!important}
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .terms-history-compact .terms-pdf-item-v595{grid-template-columns:24px minmax(0,1fr);gap:6px}
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .terms-history-compact .terms-pdf-item-v595 svg{width:24px;height:28px}
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .terms-history-compact .terms-pdf-item-v595 small{display:none!important}
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .terms-history-compact .terms-history-actions>.btn{min-height:44px!important;padding:5px 8px!important}

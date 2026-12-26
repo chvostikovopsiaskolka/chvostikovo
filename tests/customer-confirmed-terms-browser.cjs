@@ -4,7 +4,7 @@ const fixture=require('./liquid-v3-fixture.cjs');
 const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
 const design=fs.readFileSync('customer-design.js','utf8');const pilotHash=createHash('sha256').update('synthetic-browser').digest('hex');
 const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64}'/,`BELLA_PILOT_ACCOUNT_SHA256_V450='${pilotHash}'`);
-const historical=[1,2].map(n=>{const body=`${n}. Synthetic historical terms\n\nPrivacy-safe fixture only.`;return {terms_version:`test-v595-${n}`,accepted_at:`2026-10-${15+n}T19:39:00Z`,title:'Synthetic school terms',body,document_hash:createHash('sha256').update(body).digest('hex')}});
+const historical=[1,2].map(n=>{const body=`${n}. Synthetic historical terms\n\nPrivacy-safe fixture only.`;return {terms_version:`995.${n}`,accepted_at:`2026-10-${15+n}T19:39:00Z`,title:'Synthetic school terms',body,document_hash:createHash('sha256').update(body).digest('hex')}});
 (async()=>{const browser=await engine.launch(engine===chromium?{args:['--no-sandbox'],executablePath:process.env.CHROMIUM_PATH}:{});try{
  for(const width of (process.env.WIDTH?[Number(process.env.WIDTH)]:[320,390,1280])){
   const surface=width<720?browser:{newContext:options=>browser.newContext({...options,hasTouch:false,isMobile:false,userAgent:undefined})};
@@ -12,7 +12,7 @@ const historical=[1,2].map(n=>{const body=`${n}. Synthetic historical terms\n\nP
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await page.locator('html').getAttribute('data-bella-redesign')!==null,process.env.TERMS_ORDINARY!=='1');
   await page.evaluate(rows=>{
-   const version='test-v595-2';let accept=true;window.__termsAccepted=()=>accept;window.__setTermsAccepted=x=>{accept=x};
+   const version='995.2';let accept=true;window.__termsAccepted=()=>accept;window.__setTermsAccepted=x=>{accept=x};
    const body=Array.from({length:12},(_,i)=>`${i+1}. Synthetic heading ${i+1}\n\nSynthetic content for rendering and scrolling only, without any real customer data.`).join('\n\n');
    readActiveCustomerTermsV146=async()=>({version,title:'Podmienky psej \u0161k\u00f4lky Chvost\u00edkovo',body});
    window.readCustomerTermsAcceptance=async()=>accept?{accepted_at:'2026-10-17T19:39:00Z'}:null;
@@ -25,8 +25,8 @@ const historical=[1,2].map(n=>{const body=`${n}. Synthetic historical terms\n\nP
   },historical);
   // The actual delayed onboarding evaluator also reads this document. Its
   // owner-sync RPC must agree with the accepted synthetic menu record, not [].
-  const synchronized=await page.evaluate(()=>syncCustomerOwnerTermsV423('test-v595-2'));
-  assert.equal(synchronized[0]?.dog_id,1);assert.equal(synchronized[0]?.terms_version,'test-v595-2');
+  const synchronized=await page.evaluate(()=>syncCustomerOwnerTermsV423('995.2'));
+  assert.equal(synchronized[0]?.dog_id,1);assert.equal(synchronized[0]?.terms_version,'995.2');
   await page.waitForFunction(()=>performance.now()>1200&&window.__customerOnboardingCompleteV75===true&&document.getElementById('schoolTermsModal').classList.contains('hidden'));
   const menu=page.locator('#bookingDockSettingsV485');await menu.click();
   const row=page.locator('#bookingDockMenuV485').getByText('Podmienky \u0161k\u00f4lky',{exact:true});await row.click();
@@ -34,7 +34,7 @@ const historical=[1,2].map(n=>{const body=`${n}. Synthetic historical terms\n\nP
   assert.equal(await modal.locator('.legal-kicker').isVisible(),false);assert.equal(await modal.locator('#schoolRulesDoneV55').isVisible(),false);assert.equal(await page.locator('.bottom-nav').isVisible(),false);
   const geom=await card.evaluate(e=>{const r=e.getBoundingClientRect(),c=e.querySelector('#schoolRulesCloseV55').getBoundingClientRect(),s=e.querySelector('.school-rules-scroll-v595');return {r:{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width},close:[c.width,c.height],height:innerHeight,width:innerWidth,scroll:[s.scrollHeight,s.clientHeight,s.scrollWidth,s.clientWidth]}});assert.equal(geom.r.width,width>=720?(process.env.TERMS_ORDINARY==='1'?560:400):width);assert(Math.abs(geom.r.bottom-geom.height)<=1&&geom.r.left>=0&&geom.r.right<=geom.width+1&&geom.close.every(n=>n>=44)&&geom.scroll[0]>geom.scroll[1]&&geom.scroll[2]<=geom.scroll[3]+1,JSON.stringify(geom));
   assert.equal(await modal.locator('#schoolRulesCloseV55').evaluate(e=>document.activeElement===e),true);
-  assert.equal(await modal.locator('.terms-history-row').count(),2);assert.equal(await modal.locator('.terms-pdf-item-v595 svg').count(),2);assert.equal(await modal.locator('.terms-history').evaluate(e=>e.open),true);
+  assert.equal(await modal.locator('.terms-history-row').count(),2);assert.equal(await modal.locator('.terms-pdf-item-v595 svg').count(),2);if(process.env.TERMS_ORDINARY==='1')assert.equal(await modal.locator('.terms-history').evaluate(e=>e.open),true);else{assert.equal(await modal.locator('.terms-history-compact>summary').count(),0);assert.deepEqual(await modal.locator('.terms-history-meta>strong').allTextContents(),historical.map(r=>'Verzia '+r.terms_version));assert.equal(await modal.locator('.terms-history-meta small').count(),2);assert(await modal.locator('.terms-history-meta small').evaluateAll(nodes=>nodes.every(e=>getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'&&e.textContent.includes('Potvrdené dňa'))));}
   if(process.env.TERMS_SHOTS){fs.mkdirSync(process.env.TERMS_SHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.TERMS_SHOTS,`${engine.name()}-${width}-top.png`),animations:'disabled'})}
   await scroll.evaluate(e=>e.scrollTop=e.scrollHeight);assert(await modal.locator('.terms-history-row').last().isVisible());
   if(process.env.TERMS_SHOTS)await page.screenshot({path:path.join(process.env.TERMS_SHOTS,`${engine.name()}-${width}-pdf.png`),animations:'disabled'});

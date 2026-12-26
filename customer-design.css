@@ -8288,3 +8288,56 @@ html[data-bella-redesign]:root #customerPassportPageV500 #customerPassportV500 #
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportDogDetails[data-profile-summary]~#customerPassportVaccinesV501 :is(#passportVaccinesTitleV570,[data-passport-prevention-cards]>h4){margin:0 0 8px!important;line-height:1.3!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportDogDetails[data-profile-summary]~#customerPassportVaccinesV501 [data-passport-prevention-cards]{margin-top:5px!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportDogDetails[data-profile-summary]~#customerPassportVaccinesV501 :is(.bellin-vaccine-carousel,.passport-prevention-cards){margin-top:0!important}
+
+/* Bellin selected dates own one flat sheet; no nested cream header plate. */
+html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498:not([hidden]){background:var(--chv-card)!important;background-image:none!important;border:0!important;box-shadow:none!important}
+html[data-bella-redesign]:not([data-customer-theme=dark]) #bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498:not([hidden]){background:#fff!important}
+html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498 :is(#designSelectedDaysTitle,#bookingPickerTaxiSectionV91){background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important}
+html[data-bella-redesign] #bellinBookingSuccessStatus{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+html[data-bella-redesign] #bookingPickerDaysV37:focus:not(:focus-visible){outline:none!important}
+html[data-bella-redesign] #bookingPickerDaysV37:focus-visible{outline:2px solid var(--chv-focus);outline-offset:-3px}
+
+/* Existing reservation rail: direct calendar action in its heading, with the original arrow row when needed. */
+html[data-bella-redesign]:root.customer-design #bookingTab #designNearest[data-bellin-compact-cta]:not([data-bellin-archive])>.design-visits-title{display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;grid-template-rows:auto!important;gap:4px;padding-inline-end:0!important;align-items:center;margin-bottom:0!important}
+html[data-bella-redesign]:root.customer-design #bookingTab #designNearest[data-bellin-compact-cta]:not([data-bellin-archive])>.design-visits-title h2{grid-area:1/1!important;white-space:normal!important;min-width:0}
+html[data-bella-redesign]:root.customer-design #bookingTab #designNearest[data-bellin-compact-cta]:not([data-bellin-archive]) .design-visits-title>#bookingOverviewActionV485{grid-area:1/2!important;min-height:44px!important;justify-self:end;padding-inline:0!important;color:var(--chv-brand-action)!important}
+html[data-bella-redesign]:root.customer-design #bookingTab #designNearest[data-bellin-compact-cta]:not([data-bellin-archive]) .design-visits-title>#bookingOverviewActionV485 .bella-add-face{font-size:clamp(.65rem,2.7vw,.78rem)!important}
+html[data-bella-redesign]:root #bellaOverviewScrollV454>#designNearest[data-bellin-compact-cta]:not([data-bellin-archive])>.bella-visit-arrows:not([hidden]){position:static!important;display:flex!important;justify-content:flex-end;margin:0 -4px 2px 0;inset:auto!important}
+
+/* The existing Aria pass prompt remains a bubble, also for the actual expired post-booking case. */
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .legal-card{background:transparent!important;box-shadow:none!important}
+html[data-bella-redesign][data-customer-theme=dark] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-bubble{background:var(--chv-floating);color:var(--chv-ink)}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-expiry-style] #passRenewalLaterV38{background:transparent!important;border:0!important;box-shadow:none!important;color:var(--chv-ink)!important;text-decoration:none}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-expiry-style] #passRenewalRequestV38{white-space:normal!important}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-expiry-style] .bellin-renewal-actions{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-expiry-style] .pass-renewal-validity-v38{font-size:.77rem!important;line-height:1.35}
+
+
+/* Reservation cards have the same default vertical rhythm as care cards, but a wider rail for classmates. */
+html[data-bella-redesign] #bellaOverviewScrollV454{--bellin-care-card-height:194px;--bellin-reservation-width:clamp(196px,calc(var(--care-width,172px) + 52px),252px)}
+html[data-bella-redesign]:root.customer-design #bookingTab #bellaOverviewScrollV454 #designNearest:not([data-bellin-archive]) .design-overview-carousel{grid-auto-columns:var(--bellin-reservation-width)!important}
+html[data-bella-redesign]:root.customer-design #bookingTab #bellaOverviewScrollV454 #designNearest:not([data-bellin-archive]) .design-overview-carousel .design-visit-card[data-bella-card]:is([data-status=approved],[data-status=pending]){flex:0 0 var(--bellin-reservation-width)!important;inline-size:var(--bellin-reservation-width)!important;max-width:var(--bellin-reservation-width)!important;min-block-size:var(--bellin-care-card-height)!important;block-size:auto!important;box-sizing:border-box;align-self:stretch}
+html[data-bella-redesign] #bellaOverviewScrollV454 #bellaOverviewVaccines .bellin-vaccine-carousel>.care-card{block-size:var(--bellin-care-card-height)!important}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-overview-carousel .design-visit-card[data-bella-card]>.bella-booking-actions{margin-top:auto!important}
+html[data-bella-redesign] #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-friend-strip{justify-content:center}
+
+/* The existing classmates reader enters as one bottom sheet, with original records and no new requests. */
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates]:not(.hidden){align-items:flex-end;justify-content:center;padding:0!important;overflow:hidden}
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] .design-modal-card{box-sizing:border-box;display:flex;flex-direction:column;width:min(100%,520px)!important;max-width:none!important;max-height:calc(100dvh - env(safe-area-inset-top) - 16px)!important;margin:0!important;padding:14px 12px max(14px,env(safe-area-inset-bottom))!important;border:0!important;border-radius:22px 22px 0 0!important;overflow:hidden!important;background:var(--chv-modal,var(--chv-card))!important;animation:bellinClassmatesSheet .22s ease-out both}
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] .design-modal-card>header{flex:0 0 auto;box-shadow:none!important;border-bottom:1px solid var(--chv-edge)}
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] .design-modal-close{min-width:44px;min-height:44px;border:0!important;background:transparent!important;box-shadow:none!important;color:var(--chv-ink)!important}
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] #customerDesignModalBody.design-classmates-v477{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));justify-content:center;align-content:start;gap:8px;width:100%;max-width:280px;margin-inline:auto;padding:12px 4px;overflow-y:auto;min-height:0;overscroll-behavior:contain;box-sizing:border-box}
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] .design-roster-row{gap:4px;padding:6px 3px!important;align-self:start;min-width:0}
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] .design-roster-row:not([data-anonymous=true]) strong{margin:0!important;transform:none!important;padding:3px 4px!important;max-width:100%!important;text-align:center;overflow-wrap:anywhere;box-shadow:none!important}
+@keyframes bellinClassmatesSheet{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] .design-modal-card{animation:none}}
+@media(min-width:720px) and (hover:hover) and (pointer:fine){html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] .design-modal-card{width:var(--bella-desktop-canvas,400px)!important}}
+
+/* One shared Passport link presentation in the Overview, with aligned heading and tap target. */
+html[data-bella-redesign] #bellaOverviewVaccines .overview-vaccine-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 4px}
+html[data-bella-redesign] #bellaOverviewVaccines .overview-vaccine-heading h3{margin:0!important;padding:0!important;font-size:17px;font-weight:800;line-height:1.2}
+html[data-bella-redesign] :is(#bellaOverviewVaccines .care-link,#bellaOverviewVetV589 .overview-vet-passport-v595){position:static!important;min-height:44px;padding:4px 0 4px 8px!important;flex:none;color:var(--chv-brand-action,#9e316f)!important;background:transparent!important;border:0!important;box-shadow:none!important;font-size:13px!important;font-weight:800!important;white-space:nowrap}
+
+
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] #customerDesignModalBody:has(>.design-roster-row:nth-child(4)){max-width:360px}
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] #customerDesignModalBody:has(>.design-roster-row:nth-child(2)):not(:has(>.design-roster-row:nth-child(3))){max-width:194px}
