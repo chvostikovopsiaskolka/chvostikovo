@@ -1279,8 +1279,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  },calendarStateFixture);
  const inlineDate=day=>tr('#bookingTab [data-bellin-inline] .booking-day-v37[data-date="2026-12-'+day+'"]');
  await inlineDate('16').evaluate(day=>day.click());
- assert.deepEqual(await sheetMotion('#bookingSelectionTrayV498',330),[330],'selected days slides and fades at entry');
- await tr('#bookingSelectionTrayV498').evaluate(el=>Promise.all(el.getAnimations().map(anim=>anim.finished.catch(()=>{}))));
+ // The actionable selection tray must remain visible even if WebKit pauses its motion timeline.
+ assert(await tr('#bookingSelectionTrayV498').evaluate(el=>!el.hidden&&!el.inert&&Number(getComputedStyle(el).opacity)===1&&el.getBoundingClientRect().bottom<=innerHeight+1&&el.getAnimations().length===0),'selected days appear immediately with no motion-dependent reservation action');
+ assert.equal(await page.evaluate(()=>window.__bellaSheetMotion.filter(m=>m.target==='bookingSelectionTrayV498').length),0,'only the functional selection tray bypasses sheet motion');
  await inlineDate('14').click();
  const inlineList=tr('#bookingTab #bookingPickerTaxiByDayV91');
  await visible('#bookingTab [data-bellin-inline] #bookingPickerSubmitV37');
@@ -1393,7 +1394,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const remaining=await dateOrder();
  for(const day of remaining.slice(0,-1))await inlineList.locator('[data-bella-remove-day="'+day+'"]').click();
  await inlineList.locator('[data-bella-remove-day="'+remaining[remaining.length-1]+'"]').evaluate(button=>button.click());
- assert.deepEqual(await sheetMotion('#bookingSelectionTrayV498',250),[250],'selected days slides and fades at exit');
+ assert(await tr('#bookingSelectionTrayV498').evaluate(el=>el.hidden&&!el.inert&&el.getAnimations().length===0),'last removed day immediately closes the selection tray and restores the dock');
+ assert.equal(await page.evaluate(()=>window.__bellaSheetMotion.filter(m=>m.target==='bookingSelectionTrayV498').length),0,'selection tray close does not depend on animation completion');
  await tr('#bookingSelectionTrayV498').waitFor({state:'hidden',timeout:4500});
  await inlineDate('28').evaluate(date=>date.click());
  await visible('#passRenewalModalV38[data-bellin-draft-renewal]');
