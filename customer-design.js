@@ -4392,8 +4392,33 @@ function overviewCareSectionsV589(dog){
         const list=byId('bookingPickerTaxiByDayV91');
         list.tabIndex=0;
         list.setAttribute('role','region');list.setAttribute('aria-labelledby',taxiTitle.id);
-        const fit=()=>{
-          if(tray.hidden||tray.hasAttribute('data-bellin-closing'))return;
+        // Keep the original reservation controls under their existing picker for
+        // delegation/styles, but paint the inline sheet in the browser top layer.
+        const layerOpen=()=>tray.hasAttribute('popover')&&tray.matches(':popover-open');
+        const clearLayer=()=>{
+          tray.removeAttribute('data-bellin-tray-painted');
+          if(layerOpen())try{tray.hidePopover();}catch{}
+          tray.removeAttribute('popover');tray.removeAttribute('data-bellin-inline-fallback');
+        };
+        const fallbackLayer=()=>{
+          clearLayer();tray.setAttribute('data-bellin-inline-fallback','');
+        };
+        const wantsLayer=()=>!tray.hidden&&picker.hasAttribute('data-bellin-inline')&&!!passportDogV500()&&!picker.classList.contains('hidden')&&!picker.inert&&!byId('bookingTab')?.classList.contains('hidden')&&!byId('appView')?.classList.contains('hidden')&&!byId('appView')?.inert&&!document.documentElement.hasAttribute('data-dock-screen');
+        const syncLayer=()=>{
+          if(!wantsLayer()){clearLayer();return false;}
+          if(tray.hasAttribute('data-bellin-inline-fallback'))return false;
+          if(typeof tray.showPopover!=='function'){fallbackLayer();return false;}
+          if(!tray.hasAttribute('popover'))tray.setAttribute('popover','manual');
+          if(!layerOpen())try{tray.showPopover();}catch{fallbackLayer();return false;}
+          return layerOpen();
+        };
+        let hitRetry=0;
+        const fit=(retry=false)=>{
+          if(tray.hidden||tray.hasAttribute('data-bellin-closing')){clearLayer();return;}
+          if(picker.hasAttribute('data-bellin-inline')&&!wantsLayer()){clearLayer();return;}
+          const viewport=window.visualViewport;
+          if(picker.hasAttribute('data-bellin-inline'))tray.style.setProperty('--bellin-sheet-visual-bottom',Math.max(0,innerHeight-(viewport?viewport.offsetTop+viewport.height:innerHeight))+'px');
+          const paintedLayer=picker.hasAttribute('data-bellin-inline')&&syncLayer();
           const inline=picker.hasAttribute('data-bellin-inline'),overview=inline?byId('bellaOverviewScrollV454'):null;
           const rows=[...list.children],first=rows[0],second=rows[1],dock=picker.ownerDocument.querySelector('.bottom-nav');
           const bottom=pendingDockBottom(dock);
@@ -4415,10 +4440,25 @@ function overviewCareSectionsV589(dog){
             const cap=Math.max(44,target+20)+'px';
             if(list.style.getPropertyValue('--booking-list-cap-v498')!==cap)list.style.setProperty('--booking-list-cap-v498',cap);
           }
-          if(overview){
-            const reserve=Math.ceil(tray.getBoundingClientRect().height+8)+'px';
-            if(overview.style.getPropertyValue('--bellin-sheet-height')!==reserve)overview.style.setProperty('--bellin-sheet-height',reserve);
-          }
+          if(overview&&paintedLayer){
+            const rect=tray.getBoundingClientRect(),ar=submit.getBoundingClientRect();
+            const bottom=viewport?viewport.offsetTop+viewport.height:innerHeight;
+            const hit=document.elementFromPoint(ar.left+ar.width/2,ar.top+ar.height/2);
+            const painted=rect.height>0&&rect.top>=0&&rect.bottom<=bottom+1&&ar.height>=44&&ar.bottom<=rect.bottom+1&&!!hit&&submit.contains(hit);
+            if(painted){
+              const tab=byId('bookingTab'),reserve=Math.ceil(Math.max(0,tab.getBoundingClientRect().bottom-rect.top+8))+'px';
+              if(overview.style.getPropertyValue('--bellin-sheet-height')!==reserve)overview.style.setProperty('--bellin-sheet-height',reserve);
+              tray.setAttribute('data-bellin-tray-painted','');hitRetry=0;
+            }else{
+              tray.removeAttribute('data-bellin-tray-painted');
+              if(retry){fallbackLayer();return;}if(!hitRetry)hitRetry=requestAnimationFrame(()=>{hitRetry=0;
+                if(!wantsLayer()||tray.hasAttribute('data-bellin-inline-fallback'))return;
+                const ar=submit.getBoundingClientRect(),target=document.elementFromPoint(ar.left+ar.width/2,ar.top+ar.height/2);
+                if(!target||!submit.contains(target)){fallbackLayer();return;}
+                fit(true);
+              });
+            }
+          }else if(overview)tray.removeAttribute('data-bellin-tray-painted');
         };
         function pendingDockBottom(dock){
           const box=dock?.getBoundingClientRect();
@@ -4430,10 +4470,16 @@ function overviewCareSectionsV589(dog){
             if(!picker.hasAttribute('data-bellin-inline')){fit();return;}
             if(!inlineFrame)inlineFrame=requestAnimationFrame(()=>{inlineFrame=0;fit();});
           }),dock=picker.ownerDocument.querySelector('.bottom-nav');
-          observer.observe(card);if(dock)observer.observe(dock);
+          observer.observe(card);observer.observe(tray);observer.observe(list);if(dock)observer.observe(dock);
         }
         taxiTitle.textContent='Vybraté dni';
-        tray.fitBookingTrayV498=fit;
+        tray.fitBookingTrayV498=fit;tray.clearBellinLayerV604=clearLayer;
+        const layerWatch=new MutationObserver(()=>{if(!wantsLayer())clearLayer();else fit();});
+        layerWatch.observe(picker,{attributes:true,attributeFilter:['class','inert','data-bellin-inline']});
+        if(byId('bookingTab'))layerWatch.observe(byId('bookingTab'),{attributes:true,attributeFilter:['class','inert']});
+        if(byId('appView'))layerWatch.observe(byId('appView'),{attributes:true,attributeFilter:['class','inert']});
+        layerWatch.observe(document.documentElement,{attributes:true,attributeFilter:['data-dock-screen','data-bella-redesign']});
+        window.addEventListener('pageshow',fit);window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
       }
       // Keep native controls and handlers; pilot ordering only.
       if(picker.hasAttribute('data-bellin-inline')&&passportDogV500()){
@@ -4449,6 +4495,8 @@ function overviewCareSectionsV589(dog){
       // while the overview had already reserved the sheet's height.
       stopSheetMotion(tray);
       tray.hidden=!visible;
+      if(!visible)tray.clearBellinLayerV604?.();
+      else if(!wasVisible)tray.removeAttribute('data-bellin-inline-fallback');
       tray.inert=false;
       tray.removeAttribute('data-bellin-closing');
       tray.fitBookingTrayV498();
@@ -4556,7 +4604,7 @@ function overviewCareSectionsV589(dog){
   };
   window.customerDesignChatClosed=()=>{setDockMessageV500(false);byId('supportChatModalV52')?.setAttribute('aria-modal','true');const picker=byId('bookingPickerV37');if(chatPickerScroll!==null&&picker&&!picker.classList.contains('hidden')){picker.inert=false;picker.scrollTop=chatPickerScroll;if(!picker.hasAttribute('data-bellin-inline')){document.documentElement.classList.add('design-reservations-open');byId('bookingTab').inert=true;}}chatPickerScroll=null;};
   window.customerDesignPickerOpened=()=>{window.customerDesignPickerRender();if(!byId('bookingPickerV37')?.hasAttribute('data-bellin-inline')){document.documentElement.classList.add('design-reservations-open');byId('bookingTab').inert=true;}syncBellaBookingDock();};
-  window.customerDesignPickerClosed=()=>{if(!byId('bookingTaxiEditV201')?.classList.contains('hidden')){byId('bookingTaxiEditV201')?.classList.add('hidden');window.customerDesignTaxiClosed();}byId('bookingPickerV37').inert=false;document.documentElement.classList.remove('design-reservations-open');byId('bookingTab').inert=false;syncBellaBookingDock();placeBellaInlineCalendar();};
+  window.customerDesignPickerClosed=()=>{byId('bookingSelectionTrayV498')?.clearBellinLayerV604?.();if(!byId('bookingTaxiEditV201')?.classList.contains('hidden')){byId('bookingTaxiEditV201')?.classList.add('hidden');window.customerDesignTaxiClosed();}byId('bookingPickerV37').inert=false;document.documentElement.classList.remove('design-reservations-open');byId('bookingTab').inert=false;syncBellaBookingDock();placeBellaInlineCalendar();};
   customerHooks.afterSwitchTab.push(()=>{const nearest=byId('designNearest');if(nearest?.closest('#bookingPickerV37'))byId('customerInboxV363')?.after(nearest);window.closeBookingPickerV305?.();layout();});
   // Reuse the same gesture owner for document-scrolled sections. Never translate
   // the app/body or its fixed dock, and never fetch/reload for a visual pull.
