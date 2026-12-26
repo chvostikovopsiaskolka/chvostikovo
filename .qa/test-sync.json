@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "113abc825c9f7a3b13889675ca5f479c0b4252a1",
-  "fingerprint": "0cfd375e900621235ad45f84dfc3175f7c1b9cedaff1105ec49ea8021d93c285",
+  "fingerprint": "371ec921544d065be4d58a09760a56f03cdaee35bea5e4e74946cdde4991a604",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared customer design and app runtime, authenticated warm data and UI geometry changes; full fail-closed regression and exact release contract required. Existing Bella pilot gates only, no backend writes, Edge activation, price or global scope changes.",
@@ -234,7 +234,7 @@
     },
     {
       "path": "tests/customer-gradebook-browser-candidate.cjs",
-      "digest": "ab693fbd4cd58be7d5f221e50fad4125fac5d3d70a3a4c9122d30a9781e2873c",
+      "digest": "d303b81c50fe7bfc6b39eca646966c86726b4d0ee6a22c44e2da0e8ae0bc81db",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek explicitly approved 26 Dec v594 card, chip and gradebook prefetch, chat keyboard and veterinarian map/hours UI; no backend, price or global capability changes.",
@@ -243,7 +243,7 @@
         {
           "scenario": "Warm same-session render and token renewal",
           "before": "Reopened report card always inserted a skeleton then awaited a new result.",
-          "after": "Same-task validated result without loading skeleton or extra GET, bounded one retry on same-owner JWT rotation and error retry after second rotation; foreground-only deterministic injection."
+          "after": "Same-task validated result without loading skeleton or extra GET, bounded one retry on same-owner JWT rotation and error retry after second rotation; foreground-only deterministic injection in same browser task as actual visible nav click, before asynchronous overview warm can consume the otherwise valid ready snapshot."
         }
       ],
       "retained": [
