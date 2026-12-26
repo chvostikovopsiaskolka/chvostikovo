@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "525a703044e52d4ab57c76b03ff1bb1aac2800d7",
-  "fingerprint": "3c8a6a4be43a551ada665380a4a03194cb8e53640e9119eae5c94a5496003e90",
+  "fingerprint": "3e47f8b699e0a329fc86ba266af4cceab3baecaa74d515a8585231a3d138dd18",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared customer UI and native modal lifecycle, legal read-only terms, verified appointment scope and actual visits. Full fail-closed regression and exact release contract required; no production backend migrations, price or capability activation.",
@@ -462,9 +462,25 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "bb29250d6b81b777053db3be6515ed498bb8308d6831c0e394617fddbdaa1de4",
-      "status": "current",
-      "evidence": "Exact assertion digest unchanged from approved v594 full review; existing behavior and full regression preserved."
+      "digest": "c7be06ea09fac437819f5031e34150781611ce144cc6fa862c3bf5f29fa0237a",
+      "status": "updated",
+      "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
+      "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Passport data, completed prevention and urgent vaccinations",
+          "before": "Prior portrait size, longer empty allergy prompt, ISO prevention date and neutral missing mark.",
+          "after": "Compact portrait preserving eyes, short empty allergies, completion checkmark and localized date, stable urgency priority, sticky mask and consistent reminders/menu spacing."
+        }
+      ],
+      "retained": [
+        "Existing data scope, actual ISO save, upload, privacy, copy and ordinary account checks retained."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled browser fixtures use synthetic owner/dog and network mocks in isolated browser contexts; explicit scope transitions and teardown; no production writes."
+      }
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
@@ -714,7 +730,7 @@
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "04a2172de5cc4964e9ba92c4737306f2fb5c85056f3e9268b63c49ba27c98906",
+      "digest": "264e1e45c0e4a4f7358bfd3a94d95974f323c467d63ee340abe8fa480e9dc758",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -723,7 +739,7 @@
         {
           "scenario": "Native appointment geometry and full weekly hours",
           "before": "Prior selectable fields/old hours structure.",
-          "after": "Date/time and radio tiles within sheet, existing single-kind capability, conditional other field, verified weekly hours and emergency labels; fixed map."
+          "after": "Date/time and radio tiles within sheet, existing single-kind capability, conditional other field, verified weekly hours, current appropriate contact highlight and confidence label, exact time boundaries, no network on minute tick; fixed map and native chooser close/focus synchronization."
         }
       ],
       "retained": [
@@ -770,9 +786,25 @@
     },
     {
       "path": "tests/customer-vet-overview-call-v1.mjs",
-      "digest": "f7f9f17e8bb58978b12a6a8415dcf668bb2ab43db4404bccd73651cc95ad3e82",
-      "status": "current",
-      "evidence": "Exact assertion digest unchanged from approved v594 full review; existing behavior and full regression preserved."
+      "digest": "cfdbd72614a8dd58025e94e270dd53c5bece05557de7be4f8ae0f18f3bba0f1b",
+      "status": "updated",
+      "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
+      "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Deterministic current contact confidence",
+          "before": "Prior resolver returned generic route without explicit confidence for highlighting.",
+          "after": "41 policy cases verify regular day, night, weekend/holiday and unverified schedule, same verified numbers and no invented open claim."
+        }
+      ],
+      "retained": [
+        "Preserve time zone and fallback, no write or new API."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled browser fixtures use synthetic owner/dog and network mocks in isolated browser contexts; explicit scope transitions and teardown; no production writes."
+      }
     },
     {
       "path": "tests/customer-vet-prompt-policy.mjs",
