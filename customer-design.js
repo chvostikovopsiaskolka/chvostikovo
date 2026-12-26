@@ -1767,7 +1767,7 @@
     const weekdays=common.map(day=>new Intl.DateTimeFormat(locale,{weekday:'long',timeZone:'UTC'}).format(new Date(Date.UTC(2026,0,4+day))));
     const shortDays=tr('Ne Po Ut St Št Pi So','Sun Mon Tue Wed Thu Fri Sat').split(' ');
     const titleCase=word=>word.charAt(0).toLocaleUpperCase(locale)+word.slice(1);
-    const weekday=common.length>1?common.map(day=>shortDays[day]).join(' / '):weekdays.length?titleCase(weekdays[0]):tr('Nezistené','Not known');
+    const weekday=common.length>1?common.map(day=>shortDays[day]).join(' / '):weekdays.length?titleCase(weekdays[0]):'—';
     const max=Math.max(1,...known.map(row=>row.count)),barWidth=15,x=i=>14+26.5*i,base=105;
     const stateLabel=row=>row.future?tr('Budúci mesiac','Future month'):row.count===null?tr('Bez údajov','No data'):String(row.count);
     const bars=data.map((row,i)=>{
@@ -1776,7 +1776,7 @@
       const mark=status==='value'?'<rect class="passport-visit-bar-v595" x="'+(cx-barWidth/2)+'" y="'+(base-h)+'" width="'+barWidth+'" height="'+h+'" rx="2.5"/><text class="passport-visit-count-v595" x="'+cx+'" y="'+(base-h-5)+'" text-anchor="middle">'+row.count+'</text>':status==='zero'?'<line class="passport-visit-zero-v595" x1="'+(cx-barWidth/2)+'" x2="'+(cx+barWidth/2)+'" y1="'+base+'" y2="'+base+'"/>':'<text class="passport-visit-missing-v595" x="'+cx+'" y="'+base+'" text-anchor="middle">'+(status==='future'?'·':'—')+'</text>';
       return '<g data-visit-month-v595="'+(i+1)+'" data-state="'+status+'" data-count="'+(row.count??'')+'"><title>'+esc(titleCase(row.name)+': '+label)+'</title>'+mark+'<text class="passport-visit-month-v595" x="'+cx+'" y="121" text-anchor="middle">'+esc(row.short)+'</text></g>';
     }).join('');
-    return '<div class="passport-visit-metrics-v595"><div><span>'+(unknown?tr('Evidované','Recorded'):tr('Spolu','Total'))+'</span><strong data-visit-total-v595>'+ (known.length?sum:'—')+'</strong></div><div><span>'+tr('Najčastejší deň','Most frequent day')+'</span><strong data-visit-weekday-v595'+(common.length>1?' data-tie="true" aria-label="'+esc(weekdays.map(titleCase).join(' / '))+'"':'')+'>'+esc(weekday)+'</strong></div></div>'+
+    return '<div class="passport-visit-metrics-v595"><div><span>'+(unknown?tr('Evidované','Recorded'):tr('Spolu','Total'))+'</span><strong data-visit-total-v595>'+ (known.length?sum:'—')+'</strong></div><div><span>'+tr('Najčastejší deň','Most frequent day')+'</span><strong data-visit-weekday-v595'+(common.length>1?' data-tie="true" aria-label="'+esc(weekdays.map(titleCase).join(' / '))+'"':common.length?'':' aria-label="'+tr('Nezistené','Not known')+'"')+'>'+esc(weekday)+'</strong></div></div>'+
       '<svg class="passport-visit-chart-v595" viewBox="0 0 320 128" role="img" aria-labelledby="passportYearChartTitle passportYearChartDesc"><title id="passportYearChartTitle">'+tr('Počet návštev podľa mesiaca','Visits by month')+' · '+esc(year)+'</title><desc id="passportYearChartDesc">'+esc(data.map(row=>titleCase(row.name)+': '+stateLabel(row)).join('; '))+'</desc><defs><linearGradient id="passportVisitBarGradientV599" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" class="passport-visit-gradient-light-v599"/><stop offset="48%" class="passport-visit-gradient-mid-v599"/><stop offset="100%" class="passport-visit-gradient-dark-v599"/></linearGradient></defs>'+bars+'</svg>'+
       (!known.length?'<p class="passport-year-empty">'+tr('Mesačné údaje zatiaľ nie sú k dispozícii.','No monthly figures yet.')+'</p>':'');
   }

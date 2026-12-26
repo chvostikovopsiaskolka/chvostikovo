@@ -1979,14 +1979,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await chart.locator('dl.passport-year-counts').count(),0,'no duplicate month list');
  assert.deepEqual(await chart.locator('[data-visit-month-v595]').evaluateAll(rows=>rows.map(r=>r.dataset.count)),['2','0','','','','','','','1','7','5','3']);
  assert.equal(await chart.locator('[data-visit-total-v595]').innerText(),'18');
- assert.equal(await chart.locator('[data-visit-weekday-v595]').innerText(),'Nezistené','aggregated historical visits cannot imply weekdays');
+ assert.equal(await chart.locator('[data-visit-weekday-v595]').innerText(),'—','aggregated historical visits cannot imply weekdays');
  assert.equal(await chart.locator('.passport-visit-zero-v595').count(),1);
  assert.equal(await chart.locator('.passport-visit-bar-v595').count(),5);
  assert.equal(await chart.locator('[data-state=unknown]').count(),6);
  assert.equal(await chart.locator('.passport-friends-preview,[class*=pie]').count(),0);
  await tr('#passportVisitYearV595').selectOption('2025');
  assert.equal(await chart.locator('[data-visit-total-v595]').innerText(),'99');
- assert.equal(await chart.locator('[data-visit-weekday-v595]').innerText(),'Nezistené');
+ assert.equal(await chart.locator('[data-visit-weekday-v595]').innerText(),'—');
  assert.equal(await chart.locator('[data-visit-month-v595="11"]').getAttribute('data-count'),'99');
  await tr('#passportVisitYearV595').selectOption('2026');
  assert.equal(await chart.locator('[data-visit-total-v595]').innerText(),'18');
