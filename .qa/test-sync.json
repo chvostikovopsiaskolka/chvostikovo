@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "525a703044e52d4ab57c76b03ff1bb1aac2800d7",
-  "fingerprint": "e524d3a468f88a1e0eaeb1b05f76beb12c391d9c98b3f83b9648ef86855dadca",
+  "fingerprint": "3a02ee9af86024f7897f126e4c855026b41d516a1cbab223a5a201b9dfb7739a",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared customer UI/native modal lifecycle, authentic brand first paint, scoped warm vet reads, legal terms, actual visits and dormant iOS maintenance presentation. Full fail-closed regression and exact release contract required, no backend migration, price or capability/maintenance activation.",
@@ -242,7 +242,7 @@
     },
     {
       "path": "tests/customer-confirmed-terms-browser.cjs",
-      "digest": "b8c977d89eee474438f4517307e8cd9c730df3c88526f7872e2172301a93327c",
+      "digest": "0f84a4ff610a8a23a2174439cf4c14af7fc8acc8b4d84b38c9b2833f9d13c83e",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -251,7 +251,7 @@
         {
           "scenario": "Confirmed legal menu bottom sheet",
           "before": "No scoped geometric and PDF browser regression.",
-          "after": "Actual bottom dock hidden, X 44px, focus trap/escape restore, two real PDF blobs, unconfirmed gate and ordinary user verified."
+          "after": "Actual bottom dock hidden, X 44px, focus trap/escape restore, two real PDF blobs, unconfirmed gate and ordinary user verified. Corrected inconsistent synthetic owner-sync RPC (previously empty despite accepted menu); explicitly verify scoped dog/version acceptance and wait for real delayed onboarding completion before menu clicks."
         }
       ],
       "retained": [
