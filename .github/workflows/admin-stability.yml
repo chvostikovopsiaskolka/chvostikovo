@@ -725,6 +725,9 @@ jobs:
           qa_lane webkit 61 env V3_ENGINE=webkit WIDTH=320 node tests/customer-overview-care-browser.cjs
           qa_lane other 62 env WIDTH=390 node tests/customer-vet-hours-suggestion-browser.cjs
           qa_lane webkit 63 env V3_ENGINE=webkit WIDTH=320 node tests/customer-vet-hours-suggestion-browser.cjs
+          qa_lane other 64 node tests/customer-confirmed-terms-browser.cjs
+          qa_lane webkit 65 env V3_ENGINE=webkit node tests/customer-confirmed-terms-browser.cjs
+          qa_lane other 66 env WIDTH=390 TERMS_ORDINARY=1 node tests/customer-confirmed-terms-browser.cjs
       - name: Run only proven affected product regressions
         if: steps.impact.outputs.scope == 'scoped' && matrix.lane == 'other'
         env:
