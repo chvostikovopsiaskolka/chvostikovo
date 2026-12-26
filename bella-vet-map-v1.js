@@ -114,16 +114,22 @@ export function makeVetMapLinks(clinic,tr,current=()=>true){
   const spot=lat+','+lon,apple=new URL('https://maps.apple.com/'),google=new URL('https://www.google.com/maps/search/');
   apple.searchParams.set('ll',spot);apple.searchParams.set('q',clinic.name);
   google.searchParams.set('api','1');google.searchParams.set('query',spot);
-  const details=document.createElement('details'),summary=document.createElement('summary'),menu=document.createElement('div');
-  details.className='vet-map-links-v595';summary.textContent=tr('Otvoriť v mapách','Open in maps');menu.className='vet-map-link-options-v595';
-  summary.addEventListener('click',e=>{if(!current())e.preventDefault();});
+  const host=document.createElement('div'),button=document.createElement('button'),dialog=document.createElement('dialog'),heading=document.createElement('h2'),menu=document.createElement('div'),close=document.createElement('button');
+  host.className='vet-map-links-v595';button.type='button';button.className='vet-map-open-v595';button.textContent=tr('Otvoriť v mapách','Open in maps');button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');
+  dialog.className='vet-map-choice-v595';dialog.setAttribute('aria-label',tr('Otvoriť v mapách','Open in maps'));dialog.setAttribute('data-swipe-ignore','');
+  heading.textContent=tr('Otvoriť v mapách','Open in maps');menu.className='vet-map-link-options-v595';
+  close.type='button';close.className='vet-map-choice-close-v595';close.textContent=tr('Zrušiť','Cancel');
+  close.onclick=()=>dialog.close();host.closeChooser=()=>{if(dialog.open)dialog.close();};
+  button.onclick=()=>{if(!current()||!host.isConnected||dialog.open)return;dialog.showModal();button.setAttribute('aria-expanded','true');menu.querySelector('a')?.focus({preventScroll:true});};
   for(const [name,url] of [['Apple Maps',apple],['Google Maps',google]]){
     const link=document.createElement('a');link.textContent=name;link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
-    link.addEventListener('click',e=>{if(!current()){e.preventDefault();return;}details.open=false;summary.focus({preventScroll:true});});
+    link.addEventListener('click',e=>{if(!current()){e.preventDefault();return;}dialog.close();});
     menu.append(link);
   }
-  details.addEventListener('keydown',e=>{if(e.key==='Escape'&&details.open){e.preventDefault();e.stopPropagation();details.open=false;summary.focus({preventScroll:true});}});
-  details.append(summary,menu);return details;
+  dialog.addEventListener('close',()=>{button.setAttribute('aria-expanded','false');if(current()&&button.isConnected)button.focus({preventScroll:true});});
+  // The dialog stays in its owning map subtree: identity change or parent
+  // dismissal cannot leave a detached chooser in the document top layer.
+  dialog.append(heading,menu,close);host.append(button,dialog);return host;
 }
 
 export async function mountMap(box,tr,select,signal,{preview=false,onFailure=()=>{},canMount=()=>true}={}){
