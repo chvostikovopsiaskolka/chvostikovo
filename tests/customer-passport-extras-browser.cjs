@@ -355,6 +355,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{state.selectedDogId=2;renderDog();window.__releaseExtrasHold();window.__extrasHold=null;});await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>window.customerBellinBookingPreview()),false);assert.equal(await page.locator('[data-chip-summary]').count(),0);
  await page.evaluate(id=>{state.session.user.id=id;state.selectedDogId=1;state.data={...state.data};renderAll();},ordinary);await page.waitForFunction(()=>!window.customerBellinBookingPreview());await page.evaluate(()=>window.customerPreloadPassportExtrasV585(state.data));assert.equal(await count(),oldCount+1);assert.equal(await page.locator('[data-chip-summary]').count(),0);
  await page.evaluate(id=>{state.session.user.id=id;state.selectedDogId=1;renderAll();},preview);await page.waitForFunction(()=>window.customerBellinBookingPreview());
+ await verifyPhotoEditor(page,width);
  await verifyAssignedGuide(page,width);
  assert.equal(errors.some(e=>/passport-extras|module script|Content Security/.test(e)),false,errors.join('; '));
  console.log('PASS '+engine.name()+' '+width+' assembled app mount, scoped JWT API, no demo writes and manual chip/prevention');
@@ -442,4 +443,37 @@ async function verifyAssignedGuide(page,width){
  await modal.getByText('Vybrať fotografiu').waitFor();
  await modal.locator('header button').click();await el('#customerPassportBackV500').click();
  console.log('PASS assigned dog, photo failure/slow, single write, deferred proof, booking gate',width);
+}
+
+async function verifyPhotoEditor(page,width){
+ const passport=page.locator('#customerPassportPageV500'),open=()=>page.locator('#bookingDockDogV485').click();
+ const fields=passport.locator('#passportDogDetails'),portrait=fields.locator('.passport-portrait');
+ const edit=fields.getByRole('button',{name:'Upraviť údaje psíka'}),sheet=fields.locator('dialog[data-passport-photo-editor]');
+ const current=()=>portrait.evaluate(e=>{const r=e.getBoundingClientRect(),img=e.querySelector('img');return {width:r.width,height:r.height,fit:getComputedStyle(img).objectFit,pos:getComputedStyle(img).objectPosition,src:img.currentSrc};});
+ const previous=await page.evaluate(()=>document.documentElement.getAttribute('data-customer-theme'));
+ await open();await portrait.locator('img').waitFor();
+ try{for(const theme of ['light','dark']){
+   await page.evaluate(t=>document.documentElement.setAttribute('data-customer-theme',t),theme);
+   const before=await current();await portrait.evaluate(e=>e.dataset.fixtureSamePortrait='');await edit.click();await sheet.waitFor();
+   assert.equal(await sheet.locator('.passport-portrait[data-fixture-same-portrait]').count(),1,'move the actual current photo, not a second decode');
+   const after=await current();assert(Math.abs(before.width-after.width)<=2&&Math.abs(before.height-after.height)<=2&&before.fit===after.fit&&before.pos===after.pos&&before.src===after.src,JSON.stringify({before,after,theme,width}));
+   const choices=await sheet.locator('.passport-pair').evaluateAll(nodes=>nodes.map(n=>({background:getComputedStyle(n).backgroundColor,buttons:[...n.querySelectorAll('button')].map(b=>({picked:b.getAttribute('aria-pressed'),bg:getComputedStyle(b).backgroundColor,box:b.getBoundingClientRect().height}))})));
+   assert.equal(choices.length,2);assert(choices.every(g=>g.background==='rgba(0, 0, 0, 0)'&&g.buttons.every(b=>b.box>=44&&(b.picked==='true'?b.bg!=='rgba(0, 0, 0, 0)':b.bg==='rgba(0, 0, 0, 0)'))),JSON.stringify({theme,choices}));
+   await page.keyboard.press('Tab');await sheet.locator('[data-choice=male]').focus();assert(await sheet.locator('[data-choice=male]').evaluate(e=>e.matches(':focus-visible')&&getComputedStyle(e).outlineStyle!=='none'));
+   await sheet.locator('button[type=submit]').scrollIntoViewIfNeeded();assert(await sheet.evaluate(e=>e.scrollWidth<=e.clientWidth+1&&e.querySelector('button[type=submit]').getBoundingClientRect().bottom<=e.getBoundingClientRect().bottom+1));
+   await sheet.locator('h2').scrollIntoViewIfNeeded();if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-photo-'+theme+'.png'});
+   await page.keyboard.press('Escape');await sheet.waitFor({state:'detached'});assert.equal(await portrait.count(),1);
+ }}finally{await page.evaluate(t=>t===null?document.documentElement.removeAttribute('data-customer-theme'):document.documentElement.setAttribute('data-customer-theme',t),previous);}
+ await page.evaluate(()=>{window.__photoOwner=state.session.user.id;window.__photoCalls=[];window.__photoFail=true;window.__photoBootstrap=0;window.__photoPriorFetch=window.fetch;window.__photoPriorBootstrap=bootstrap;const orig=window.fetch;window.fetch=async(url,opts={})=>{let p;try{p=JSON.parse(opts.body)}catch{};if(p?.action!=='upload_dog_photo')return orig(url,opts);window.__photoCalls.push({dog_id:p.dog_id,photo_scope:p.photo_scope,jpeg:p.image_data.startsWith('data:image/jpeg;base64,'),token:opts.headers.Authorization});return new Response(JSON.stringify(window.__photoFail?{error:'fixture failure'}:{ok:true}),{status:window.__photoFail?403:200});};bootstrap=async()=>{window.__photoBootstrap++;Object.assign(state.data.dogs[0],{photo_path:'fixture/updated',photo_updated_at:'fixture-update'});renderAll();};});
+ const photo=sheet.getByRole('button',{name:'Upraviť fotku'}),actions=page.locator('dialog.passport-photo-layer-v605[open] #photoActionsModalV89'),crop=page.locator('dialog.passport-photo-layer-v605[open] #photoCropModal');
+ const pick=async()=>{await photo.click();await actions.waitFor();assert(await actions.locator('#photoReplaceV89').evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!hit&&el.contains(hit)}));await actions.locator('input[type=file]').setInputFiles({name:'fixture.webp',mimeType:'image/webp',buffer:fs.readFileSync('bella-pilot-v450.webp')});await crop.waitFor();};
+ try{
+   await edit.click();await pick();await crop.locator('#photoCropCancel').click();await crop.waitFor({state:'detached'});assert.equal(await page.evaluate(()=>window.__photoCalls.length),0);assert(await sheet.isVisible());
+   await pick();await crop.locator('#photoCropSave').click();await crop.locator('#photoCropErrorV554').waitFor();assert.equal(await page.evaluate(()=>window.__photoCalls.length),1);assert(await crop.isVisible());
+   await page.evaluate(()=>window.__photoFail=false);await crop.locator('#photoCropSave').click();await crop.waitFor({state:'detached'});await page.waitForFunction(()=>window.__photoBootstrap===1);assert(await sheet.isVisible());assert.deepEqual(await page.evaluate(()=>window.__photoCalls),[1,2].map(()=>({dog_id:1,photo_scope:'account',jpeg:true,token:'Bearer fixture'})));assert(await portrait.locator('img').isVisible());
+   await pick();await page.evaluate(()=>{state.selectedDogId=2;renderDog();});await passport.waitFor({state:'detached'});await crop.waitFor({state:'detached'});assert.equal(await page.evaluate(()=>window.__photoCalls.length),2,'dog change never uploads pending crop');assert.equal(await page.locator('dialog.passport-photo-layer-v605').count(),0);
+   await page.evaluate(()=>{state.selectedDogId=1;renderAll();});await page.waitForFunction(()=>window.customerBellinBookingPreview());await open();await edit.click();await photo.click();await actions.waitFor();
+   await page.evaluate(id=>{state.session.user.id=id;renderAll();},ordinary);await passport.waitFor({state:'detached'});await actions.waitFor({state:'detached'});assert.equal(await page.locator('dialog.passport-photo-layer-v605').count(),0);assert.equal(await page.evaluate(()=>window.__photoCalls.length),2,'account switch never uploads pending selection');
+ }finally{await page.evaluate(()=>{window.fetch=window.__photoPriorFetch;bootstrap=window.__photoPriorBootstrap;state.session.user.id=window.__photoOwner;state.selectedDogId=1;renderAll();});}
+ console.log('PASS actual passport current portrait, segmented controls, photo upload/cancel/retry and owner scope',engine.name(),width);
 }
