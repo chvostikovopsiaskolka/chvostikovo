@@ -8097,8 +8097,8 @@ html[data-bella-redesign].customer-design #customerDesignModal[data-bella-modal=
 #bellaOverviewVetV589 .overview-vet-hours-v595 .overview-care-schedule{font-size:clamp(11px,3.2vw,13px);font-weight:750;line-height:1.2}
 #bellaOverviewVetV589 .overview-care-schedule[data-hours-state=emergency]{color:#a12844}
 html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewVetV589 .overview-care-schedule[data-hours-state=emergency]{color:#ffabc0}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 .passport-prevention-cards>.care-card[data-status=valid] button[data-prevention-edit]{color:#217649!important;border:1.5px solid currentColor!important;background:transparent!important}
-html[data-bella-redesign][data-customer-theme=dark] #customerPassportPageV500 #customerPassportV500 .passport-prevention-cards>.care-card[data-status=valid] button[data-prevention-edit]{color:#b5edc7!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 [data-passport-prevention-cards] .bellin-vaccine-carousel>.care-card[data-status=valid]>button[data-prevention-edit]{color:#217649!important;border:1.5px solid currentColor!important;background:transparent!important}
+html[data-bella-redesign][data-customer-theme=dark] #customerPassportPageV500 #customerPassportV500 [data-passport-prevention-cards] .bellin-vaccine-carousel>.care-card[data-status=valid]>button[data-prevention-edit]{color:#b5edc7!important}
 #customerPassportV500 #passportVet .vet-opening-hours .vet-hours-week-note-v595,#bellaVetDialog .vet-choice-hours-v591 .vet-hours-week-note-v595{text-align:center}
-#customerPassportV500 #passportVet .vet-opening-hours>small.vet-hours-disclaimer-v594,#bellaVetDialog .vet-choice-hours-v591 .vet-hours-disclaimer-v594{font-size:9px;line-height:1.35}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-opening-hours>small.vet-hours-disclaimer-v594,#bellaVetDialog .vet-choice-hours-v591 .vet-hours-disclaimer-v594{font-size:9px;line-height:1.35}
 #customerPassportV500 #passportVet .vet-opening-hours .vet-hours-row>span:last-child,#bellaVetDialog .vet-choice-hours-v591 .vet-hours-row>span:last-child{font-variant-numeric:tabular-nums}
