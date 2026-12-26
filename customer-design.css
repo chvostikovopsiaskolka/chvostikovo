@@ -8190,3 +8190,24 @@ html[data-bella-redesign][data-customer-theme=dark] #customerPassportPageV500 [d
 html[data-bella-redesign][data-customer-theme=dark] #customerPassportPageV500 [data-passport-weight-dialog] .bellin-weight-actions button:last-child,
 html[data-bella-redesign][data-customer-theme=dark] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalRequestV38{background:var(--chv-accent)!important;color:var(--chv-page)!important}
 html[data-bella-redesign][data-customer-theme=dark] :is(#customerBulletinArticleV229,#customerBulletinHistoryV229) .customer-bulletin-head-v229 :is(h2,h3,[id$="Title"]){color:var(--chv-ink)!important}
+
+/* Bellin passport: independent sticky rail, map label contained below it, and fixed canvas. */
+html[data-bella-redesign] #customerPassportPageV500{scrollbar-width:none;background-attachment:fixed!important}
+html[data-bella-redesign] #customerPassportPageV500::-webkit-scrollbar{display:none}
+html[data-bella-redesign] #customerPassportPageV500 .bella-passport-sections{z-index:20}
+html[data-bella-redesign] #customerPassportPageV500 #passportVet .vet-mini-map{isolation:isolate}
+html[data-bella-redesign] #customerPassportPageV500 .vet-map-links-v595{z-index:1}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]{--passport-data-inset:clamp(18px,5.4vw,24px);--passport-data-shift:clamp(4px,calc(8.57vw - 23.43px),10px);padding-inline-start:calc(var(--passport-data-inset) + var(--passport-data-shift))!important;padding-inline-end:calc(var(--passport-data-inset) - var(--passport-data-shift))!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]>dl{grid-template-columns:minmax(0,1fr) minmax(min(clamp(146px,38.7vw,166px),68%),1.1fr)!important;column-gap:9px!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 [data-chip-summary]>span{overflow-wrap:anywhere;min-width:0}
+html[data-bella-redesign] .vet-map-open-v595:focus:not(:focus-visible),html[data-bella-redesign] .vet-map-open-v595[data-pointer-focus]:focus,html[data-bella-redesign] .vet-map-choice-v595[data-pointer-focus] :is(a,button):focus{outline:none!important;box-shadow:none!important}
+html[data-bella-redesign] .vet-map-open-v595:focus-visible:not([data-pointer-focus]),html[data-bella-redesign] .vet-map-choice-v595:not([data-pointer-focus]) :is(a,button):focus-visible{outline:2px solid var(--chv-brand-action,#783158)!important;outline-offset:-3px}
+html[data-bella-redesign] body>.vet-map-choice-v595[open]{inset:auto 0 0!important;position:fixed!important;z-index:2147483647}
+
+html[data-bella-redesign] #customerPassportPageV500::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:url('/vendor/liquidlens/chvostikovo-paws.svg') center/cover no-repeat;opacity:.24}
+@media (forced-colors:active){html[data-bella-redesign] #customerPassportPageV500::before{display:none}}
+
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]>dl.passport-identity-notes[data-chip-allergies-row]{grid-template-columns:minmax(0,1fr) minmax(min(clamp(146px,38.7vw,166px),68%),1.1fr)!important;column-gap:9px!important}
+
+/* The two data tracks retain equal edge insets; only the 44px invisible copy hitbox may use spare inner padding. */
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields] [data-chip-allergies-row]>[data-passport-chip-slot]{min-inline-size:clamp(150px,43vw,180px)!important}

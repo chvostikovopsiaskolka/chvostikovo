@@ -1954,7 +1954,7 @@
           const {mountVetAppointment}=await import('./bella-vet-appointment-v1.mjs');
           if(!current()||miniClosed||appointment)return;
           const details=state.data.passport_vet_appointment_details_pilot===true;
-          appointment=mountVetAppointment({details,root:section,dogId:dog.id,request:api,current:()=>current()&&vetPromptAllowed(dog)&&(state.data?.passport_vet_appointment_details_pilot===true)===details,tr,today:bratislavaToday,onState:(data,clinic)=>vetPromptRemember(dog,data,clinic),
+          appointment=mountVetAppointment({details,decorateReminder:node=>decorateBellinCutout(node,"action"),root:section,dogId:dog.id,request:api,current:()=>current()&&vetPromptAllowed(dog)&&(state.data?.passport_vet_appointment_details_pilot===true)===details,tr,today:bratislavaToday,onState:(data,clinic)=>vetPromptRemember(dog,data,clinic),
             onVaccines:()=>{const vaccineSection=root.querySelector('#customerPassportVaccinesV501');vaccineSection?.scrollIntoView({block:'start'});vaccineSection?.querySelector('button')?.focus({preventScroll:true});}});
           appointment.setContact(contact);await appointment.load();if(current()&&vetPromptIntent?.scope===vetPromptScope(dog)&&vetPromptIntent.action==='appointment'){vetPromptIntent=null;section.scrollIntoView({block:'start'});appointment.openAdd();}
         }catch{/* newer backend or optional module unavailable: old vet card remains functional */}
@@ -2387,6 +2387,7 @@
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     let animation;
     let promoted,active,spyFrame=0;
+    const passportSectionNodes=control=>control.section.id==="passportVet"?[...control.nodes,...root.querySelectorAll(":scope > .vet-appointment-card")]:control.nodes;
     const selectSection=control=>{if(!control||active===control)return;active?.button.setAttribute('aria-pressed','false');control.button.setAttribute('aria-pressed','true');active=control;};
     const switches=[
       ['#passportDogDetails','Psík','Dog'],
@@ -2406,8 +2407,8 @@
         if(control!==promoted){
           animation?.cancel();
           const anchor=originalOrder[originalOrder.indexOf(promoted.nodes.at(-1))+1]||null;
-          for(const node of promoted.nodes)root.insertBefore(node,anchor);
-          if(trialNote)trialNote.after(...nodes);else root.prepend(...nodes);
+          for(const node of passportSectionNodes(promoted))root.insertBefore(node,anchor);
+          if(trialNote)trialNote.after(...passportSectionNodes(control));else root.prepend(...passportSectionNodes(control));
           promoted=control;
           if(section.id==='passportOwnerDetails')section.open=true;
           if(!motion.matches&&typeof section.animate==='function'){
@@ -2436,7 +2437,7 @@
       const remaining=Math.max(0,page.scrollHeight-page.clientHeight-page.scrollTop);
       const readingSpan=Math.max(0,page.getBoundingClientRect().bottom-stickyEdge);
       const marker=stickyEdge+14+Math.max(0,1-remaining/Math.max(1,readingSpan))*readingSpan*.30;
-      const ordered=switches.map(control=>({control,top:Math.min(...control.nodes.filter(n=>n?.getClientRects().length&&!n.hidden).map(n=>n.getBoundingClientRect().top))})).filter(row=>Number.isFinite(row.top)).sort((a,b)=>a.top-b.top);
+      const ordered=switches.map(control=>({control,top:Math.min(...passportSectionNodes(control).filter(n=>n?.getClientRects().length&&!n.hidden).map(n=>n.getBoundingClientRect().top))})).filter(row=>Number.isFinite(row.top)).sort((a,b)=>a.top-b.top);
       if(!ordered.length)return;
       const atEnd=page.scrollTop>1&&remaining<=2;
       const reached=page.scrollTop<=1?ordered[0]:atEnd?ordered.at(-1):ordered.reduce((last,row)=>row.top<=marker?row:last,ordered[0]);
