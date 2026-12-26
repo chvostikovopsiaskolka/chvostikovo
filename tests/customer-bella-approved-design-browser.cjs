@@ -1943,7 +1943,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        (!p||p.left>=box.left+3&&p.right<=box.right-3&&p.top>=detail.bottom-1&&p.bottom<=cta.top&&
          dot.content==='none'&&p.width>0)};
  }));
- assert.deepEqual(vaccineGeometry.map(x=>[x.name,x.value]),[['Besnota',0],['Infekčné ochorenia',100],['Leptospiróza',null],['Kotercový kašeľ',null]]);
+ assert.deepEqual(vaccineGeometry.map(x=>[x.name,x.value]),[['Infekčné ochorenia',100],['Besnota',0],['Leptospiróza',null],['Kotercový kašeľ',null]]);
  for(const key of ['infectious','kennel_cough']){
    assert(await tr('#passportVaccine-'+key+' strong').evaluate(el=>{
      const lines=[...el.querySelectorAll('[data-bellin-two-line]>span')];
