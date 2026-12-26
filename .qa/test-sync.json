@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "525a703044e52d4ab57c76b03ff1bb1aac2800d7",
-  "fingerprint": "400bc0113e761203a91381d0f9d879f8399044154ca2d384f7861f239affc3e7",
+  "fingerprint": "e524d3a468f88a1e0eaeb1b05f76beb12c391d9c98b3f83b9648ef86855dadca",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared customer UI/native modal lifecycle, authentic brand first paint, scoped warm vet reads, legal terms, actual visits and dormant iOS maintenance presentation. Full fail-closed regression and exact release contract required, no backend migration, price or capability/maintenance activation.",
@@ -170,7 +170,7 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "93199c717347d3fb7cb12de8ebb430357d9435be9ad917397271abc3e4abbcbd",
+      "digest": "307216b28e50b823d5c308962f0fba0692b136a680287832aba07dc14ddf376b",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -179,7 +179,7 @@
         {
           "scenario": "Passport scrollspy and yearly visits",
           "before": "Manual scroll left the last clicked tab active; old monthly table.",
-          "after": "Actual visible section becomes sole active tab without reorder; native year selector and real visits; compact 112–160px portrait keeps 20–40px overlap and at least 75% visible. Same existing brand asset in first paint and app loader, original animated down/up paw lanes restored exactly; no authenticated hold, reduced/offline behavior, actual logout/mismatch and opt-in intro cases."
+          "after": "Actual visible section becomes sole active tab without reorder; native year selector and real visits; compact 112–160px portrait keeps 20–40px overlap and at least 75% visible; explicit expired infectious first, valid rabies next, missing cards in original order with progress and geometry intact. Same existing brand asset in first paint and app loader, original animated down/up paw lanes restored exactly; no authenticated hold, reduced/offline behavior, actual logout/mismatch and opt-in intro cases."
         }
       ],
       "retained": [
@@ -214,7 +214,7 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "413d48e33198c67ea53d45e776755e56cc63ad44669d6fe94362d4572a62dbcd",
+      "digest": "6c870493408cc4657de6a78696f8062e93ceffc7157355f7005e1d7e3a655724",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -223,7 +223,7 @@
         {
           "scenario": "Pilot visits",
           "before": "Previous chart markup.",
-          "after": "Twelve valid month labels using approved chart."
+          "after": "Twelve valid month labels using approved chart; measured compact portrait 116.8px, overlap24px, 79.45% visible, exact 112-160px and at least 75% visible preserves notes, opacity, overlap20–40px and owner edit behavior."
         }
       ],
       "retained": [
