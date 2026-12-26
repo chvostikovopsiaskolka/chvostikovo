@@ -1,28 +1,27 @@
 {
   "version": 2,
-  "base": "adfcc5298af245d9b4545f9866289def0ab679e2",
-  "fingerprint": "8da91acf53ef274e7bc46eb6087d9afbd986c99b6262358767b2d848f0368b56",
+  "base": "113abc825c9f7a3b13889675ca5f479c0b4252a1",
+  "fingerprint": "0cfd375e900621235ad45f84dfc3175f7c1b9cedaff1105ec49ea8021d93c285",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "v593 / 2.0.266 Bella-only vet details release above #909. Existing hard-off DB migration verified separately. Update build, cache, labels and scoped editor, preserve legacy routes. Shared SQL, Edge, push and browser changes retain full mandatory CI. No Admin frontend or scheduler changes.",
+  "scopeEvidence": "Shared customer design and app runtime, authenticated warm data and UI geometry changes; full fail-closed regression and exact release contract required. Existing Bella pilot gates only, no backend writes, Edge activation, price or global scope changes.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "02570c0e2f9bdd29056a0fe25670905e01218fc7",
-    "route": "no_route",
-    "fallbackReason": "Follow-up release matched via previous CHV-VACCINES, CHV-PWA and project-specific v583 reminders scope plus v592 release record.",
+    "snapshotSha": "c6ffb5b5260c194222b0d3576a2e496366e4133c",
+    "route": "CHV-PWA",
     "applied": [
       {
-        "reference": "CHV-PWA and APP-01",
-        "decision": "Use the existing bottom sheet, real assembled entry points, scoped lifecycle and narrow and desktop regression."
+        "reference": "APP-01 stable scoped warm render, 26 Dec",
+        "decision": "Retain only same authorized in-memory data under bounded expiry and invalidate owner/dog/session/capability changes. Accurate cold error, no private persistence."
       },
       {
-        "reference": "CHV-VACCINES and backend v85",
-        "decision": "Only the three required kinds, no L4 mutation. Reuse the two-step proof and keep all write/ownership gates."
+        "reference": "CHV-PASSES and UI controls",
+        "decision": "Do not alter pricing or pass use; stable owner-only final design and passive photo/offer card."
       },
       {
-        "reference": "QA-SCOPE-01",
-        "decision": "Retain the complete check inventory and separate real lock evidence from Edge and browser fixtures."
+        "reference": "QA-SCOPE-01 and STABILITY.md",
+        "decision": "Exact production base, existing tests updated only approved behavior, full fallback and browser checks."
       }
     ]
   },
@@ -31,747 +30,773 @@
       "path": "tests/admin-access-v336.cjs",
       "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
       "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
       "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
       "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
       "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
-    },
-    {
-      "path": "tests/admin-existing-v275.cjs",
-      "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
-      "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
       "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
+    },
+    {
+      "path": "tests/admin-existing-v275.cjs",
+      "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
+      "status": "current",
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
       "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
       "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
       "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
       "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
       "digest": "5f1fcdef00b4b6807307e5cb3a09b29d0d7a885b3d5707f1da33fb60ac9311f8",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
       "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-push-v275.cjs",
       "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
       "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
       "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
       "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
       "digest": "d82571f6ebd61c43ede07ac570f97fa84b62674e86d98920edb3e4c4cf362787",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
       "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
       "digest": "fad15c3239017263695c8f842ae81ee723b083ceb0b4349eca11d3df8f254605",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "digest": "dc05549dd36f38a1bd623e0bef6b568a4f32c2c23b204d07051975144406d369",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "82fde6c2559ac2391a556acffb4b5b445c5e377344ac875f12a87d446cb9c627",
-      "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "digest": "6b43729c784bad04e072193fde933dbff0fe04b62285a62e6f8f3a3af5567725",
+      "status": "updated",
+      "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
+      "approvedContract": "Marek explicitly approved 26 Dec v594 card, chip and gradebook prefetch, chat keyboard and veterinarian map/hours UI; no backend, price or global capability changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "No-pass card and keyboard",
+          "before": "Dated raster ad and visible purchase CTA; composer flush to the virtual keyboard edge only in WebKit.",
+          "after": "Native full-size ad without date or actionable purchase CTA; exact savings owner pilot, composer 8-12px inset in continuous card, both engines, resize scroll multiline blur."
+        }
+      ],
+      "retained": [
+        "Retained all other approved design, dock, conversation and booking assertions."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled browser fixtures use synthetic owner/dog and network mocks in isolated browser contexts; explicit scope transitions and teardown; no production writes."
+      }
     },
     {
       "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "170139728d606414bc25c9b755b3222cfc348196fb45d6b08966c49c32c46f4c",
-      "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "digest": "3cb63ce3f79a8b435408233be625e7a8752467f847d8555eca9152f3dc41cc70",
+      "status": "updated",
+      "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
+      "approvedContract": "Marek explicitly approved 26 Dec v594 card, chip and gradebook prefetch, chat keyboard and veterinarian map/hours UI; no backend, price or global capability changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Portrait/banner parity and noninteractive card",
+          "before": "Raster ad/CTA and date marker, no explicit passive tap regression.",
+          "after": "Full native savings art, ten decorative paws, no CTA/date, equal portrait height and SK/EN, passive card taps cannot open old editor, 4px gender frame."
+        }
+      ],
+      "retained": [
+        "Active pass, navigation, vaccine severity, portrait size and mobile/desktop geometry retained."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled browser fixtures use synthetic owner/dog and network mocks in isolated browser contexts; explicit scope transitions and teardown; no production writes."
+      }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "digest": "7a08529920f1f0ebd49751c53425c18aa989f36a72448fe491e0d0fc81f89135",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
       "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-design.cjs",
       "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "digest": "c425d1bea0bce87076a0f18a4fabb55be4ed3ed9fdd8aef4915f9ab36fbb5c7f",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
       "digest": "da06fbb7d8e47d3f270d68a36d244d7b8d9353e05627cee5ea197f902b59938b",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
       "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-gradebook-browser-candidate.cjs",
-      "digest": "f7f97a39f44797810689a80759ec82dcd71f4f03d0c501c99f2838ff00319119",
-      "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "digest": "ab693fbd4cd58be7d5f221e50fad4125fac5d3d70a3a4c9122d30a9781e2873c",
+      "status": "updated",
+      "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
+      "approvedContract": "Marek explicitly approved 26 Dec v594 card, chip and gradebook prefetch, chat keyboard and veterinarian map/hours UI; no backend, price or global capability changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Warm same-session render and token renewal",
+          "before": "Reopened report card always inserted a skeleton then awaited a new result.",
+          "after": "Same-task validated result without loading skeleton or extra GET, bounded one retry on same-owner JWT rotation and error retry after second rotation; foreground-only deterministic injection."
+        }
+      ],
+      "retained": [
+        "Existing denied scope, dog/account/tab switch, cold read errors, mark read and stale response disposal preserved."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled browser fixtures use synthetic owner/dog and network mocks in isolated browser contexts; explicit scope transitions and teardown; no production writes."
+      }
     },
     {
       "path": "tests/customer-gradebook-catalog-correction-db-candidate.mjs",
       "digest": "5c6ef6ba46dfed5fe26dab4ee9a621581da4d96d53f80a1263eb29b4b660b2ad",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-gradebook-db-candidate.mjs",
       "digest": "9dcf5a3864072b8daf8e902438b8cb9ed49654d9bb274cf7c010bebd34a6ed86",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-gradebook-edge-candidate.mjs",
       "digest": "21acf2006f9cae62a4fabbc94154890619b50244baa711ff526b5e9fe8113455",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-gradebook-push-candidate.cjs",
       "digest": "2aa26dbc49c257dd1b9cb12a9f9b2af052d42df089506c600589044d7635bd66",
-      "status": "updated",
-      "evidence": "Numeric notice ID on generic vet URL, no private text",
-      "approvedContract": "Marek, 25 Dec 2026, isolated veterinary appointment detail pilot",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Vet push URL",
-          "before": "Legacy dog, section and recipient only",
-          "after": "Numeric notice ID on generic vet URL, no private text"
-        }
-      ],
-      "retained": [
-        "Existing delivery gates, account, origin and non-vet destinations"
-      ],
-      "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "Each test invocation starts a separate synthetic process with no live services."
-      }
+      "status": "current",
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-gradebook-ui-candidate.mjs",
       "digest": "3f881104a1a5da0a468c8819b798d1f3d595ad54237f649f5baa0b0564be17ab",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
       "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
       "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
       "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
       "digest": "cf77e947133b56ab65703b67b4d5edbc03be6b86fa378f00908ddfa56867b9f6",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
       "digest": "6ee6ff0a7ecbb0643a90fa2ebe3a1e361026be3158c7b4337b29ec0360deb5d6",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
       "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
       "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
       "digest": "f5f2badec5865d962bb89786c3dc6dc7516c5028a647a4a192dfc21e0d54864f",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "digest": "2d99f3ff66d52de100912bce6b071cca30d27d8e524d181d84f371e81639924e",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
       "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
       "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
       "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-locale-v409.cjs",
       "digest": "afca364d2439e11c3d09d018dd27e913290f48d85b00047018c26d1433242cf5",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-login-cutout-preview.cjs",
       "digest": "9f6fb90f7485dd61250140df8079dfa944f4ed29f7be9fcdd1fa198e5b2acf9b",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
       "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
       "digest": "1fc1b20e2cae8383776c74ed9c380ccca2923022e41610e02bf04283c6378c61",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
       "digest": "76b42a33591fafd728e43cafb5a7894be27395450085015770669db98c24d845",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
       "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-native-push-v426-browser.cjs",
       "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
       "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "5eaa3b6ccca7774978de4af2c270f837be3dc361030dfc6ba1dab7dda25e79ac",
+      "digest": "05a2049848f54ed64f01b0b35fd4cd4f2f34c1458030fbc61441ce3f00a1c3eb",
       "status": "updated",
-      "evidence": "Separate VET_DETAILS=1 fixture for conflict, retry, privacy, typed notice and two-step proof",
-      "approvedContract": "Marek, 25 Dec 2026, isolated veterinary appointment detail pilot",
+      "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
+      "approvedContract": "Marek explicitly approved 26 Dec v594 card, chip and gradebook prefetch, chat keyboard and veterinarian map/hours UI; no backend, price or global capability changes.",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Direct and Passport editors",
-          "before": "Legacy generic appointment only",
-          "after": "Separate VET_DETAILS=1 fixture for conflict, retry, privacy, typed notice and two-step proof"
+          "scenario": "Overview passive banner, phone and appointments",
+          "before": "Ad was small, dated, button-driven; call text left, outlined appointment right, generic emergency contact.",
+          "after": "Stable full-size owner-only ad, no date or CTA, passive click, heading/status centered, appointment left and phone right filled; verified UVLF labels and contact time boundaries."
         }
       ],
       "retained": [
-        "Original default overview flow, geometry, ordinary account and pilot coverage"
+        "Original reservation/calendar order, announcements, gradebook current day, vaccine priority, actual appointment save/error and ordinary scope assertions retained."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each test invocation starts a separate synthetic process with no live services."
+        "evidence": "Actual assembled browser fixtures use synthetic owner/dog and network mocks in isolated browser contexts; explicit scope transitions and teardown; no production writes."
       }
-    },
-    {
-      "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "030e6807879bb7117482529f0c1474a6b0db5ed12c0974e86e369991293e06f7",
-      "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
       "digest": "c8f44c39c8a4f9606fc7db86043e3506ad0de98818aadc00ef872ea8b14698a9",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
+    },
+    {
+      "path": "tests/customer-passport-extras-browser.cjs",
+      "digest": "bb29250d6b81b777053db3be6515ed498bb8308d6831c0e394617fddbdaa1de4",
+      "status": "updated",
+      "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
+      "approvedContract": "Marek explicitly approved 26 Dec v594 card, chip and gradebook prefetch, chat keyboard and veterinarian map/hours UI; no backend, price or global capability changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Right chip column and warm verified value",
+          "before": "Chip used different grid and repeat read showed loading.",
+          "after": "Same right-column alignment and copy spacing; validated chip visible in same click, no repeated GET; auth/data scope invalidation on changed dog/account."
+        }
+      ],
+      "retained": [
+        "Photo upload, copy, chip save, prevention, pilot gate, prior editor and viewport assertions retained."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled browser fixtures use synthetic owner/dog and network mocks in isolated browser contexts; explicit scope transitions and teardown; no production writes."
+      }
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "4b34347e783040bcb9336995f0f15e0299cd263483ffd9b6a0e59131cac530c6",
-      "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "digest": "1d4bc3e3e95e43d37f0c5efdfa65eb73728226f12885bd6870a792127bec3213",
+      "status": "updated",
+      "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
+      "approvedContract": "Marek explicitly approved 26 Dec v594 card, chip and gradebook prefetch, chat keyboard and veterinarian map/hours UI; no backend, price or global capability changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Picker search overlay and keyboard lifecycle",
+          "before": "Search panel resized map in layout split.",
+          "after": "Panel overlays stable full map; simulated keyboard shifts panel only, search stays focused and visible; dismissal restores exact bounds."
+        }
+      ],
+      "retained": [
+        "Existing actual vaccination, map selection, zoom, manual form, ownership, file and privacy checks retained."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled browser fixtures use synthetic owner/dog and network mocks in isolated browser contexts; explicit scope transitions and teardown; no production writes."
+      }
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
       "digest": "25442666f64ad720555ec6e3d9f1d99ddd86b20c27b270de7e378e5631e0d29b",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
       "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
       "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
       "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
       "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-proof-delete-v392-browser.cjs",
       "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
       "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
       "digest": "a16ff3fe60ad26ea0d36c58aed37a83f975c8ce0bdff3f86c4c5d00706dbd0f0",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
       "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
       "digest": "fce9083fadcf6ff642c67cc8aec149c4fedc1fbf6a51b9fe779e574c69a73272",
-      "status": "updated",
-      "evidence": "Numeric notice ID on generic vet URL, no private text",
-      "approvedContract": "Marek, 25 Dec 2026, isolated veterinary appointment detail pilot",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Vet push URL",
-          "before": "Legacy dog, section and recipient only",
-          "after": "Numeric notice ID on generic vet URL, no private text"
-        }
-      ],
-      "retained": [
-        "Existing delivery gates, account, origin and non-vet destinations"
-      ],
-      "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "Each test invocation starts a separate synthetic process with no live services."
-      }
+      "status": "current",
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
       "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
       "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-release-contract.cjs",
       "digest": "897aeda41acd0878992e475288c816c42ec148ce51e211a856ac95d0498f9132",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
       "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
       "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
       "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
       "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
       "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
       "digest": "1cdbea7162285a9510ed0db1a5ef843c2927df54bde6e8b9418dc0ebfcf52473",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
       "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
       "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
       "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
       "digest": "117966ad733bdaaa5139d25ca395c95f426530d2676589ab02c0cab028c307d5",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
       "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
       "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-upload-image-guard-v574.mjs",
       "digest": "a1f3e8e6fc05e03ee8076b3756be4f5919bbdd17817e94302d0e25ea5d8469b4",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
       "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
       "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-vaccine-photo-picker-v573.cjs",
       "digest": "0c02094cccde9d896a55738a4f667a0285ab30c790c310daaaeb5e85f0b60366",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
       "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
       "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "319e664954b14f2418e0439df455e32a2f2376237bffc23fe25644a5ed94028c",
-      "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "digest": "99f9a19fffb5ccf8248d97ffb52b32091039c646827aab94f09df9030efe68bf",
+      "status": "updated",
+      "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
+      "approvedContract": "Marek explicitly approved 26 Dec v594 card, chip and gradebook prefetch, chat keyboard and veterinarian map/hours UI; no backend, price or global capability changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Passport hours, day/night routes, reminder copy",
+          "before": "Combined reminder sentence and always daytime reception label, old hours geometry.",
+          "after": "Separate notice with existing bell; inset top/bottom lines, left heading/right verification; verified daytime emergency and night/reception contacts/time boundary, centered rows and EN."
+        }
+      ],
+      "retained": [
+        "All ongoing appointment write/authorization, scheduling, reminder conditions, fallback and map lifecycle checks retained."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled browser fixtures use synthetic owner/dog and network mocks in isolated browser contexts; explicit scope transitions and teardown; no production writes."
+      }
     },
     {
       "path": "tests/customer-vet-appointment-db.mjs",
       "digest": "03c4489c03df2382917071581f3f90782210c501d293ed73182187c95b52a94b",
-      "status": "updated",
-      "evidence": "Typed replay, conflict, private reason, RLS, stale and current notices, kill switch",
-      "approvedContract": "Marek, 25 Dec 2026, isolated veterinary appointment detail pilot",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Private detail revision",
-          "before": "V1 appointment scope and reminders",
-          "after": "Typed replay, conflict, private reason, RLS, stale and current notices, kill switch"
-        }
-      ],
-      "retained": [
-        "V1 cancellation, dedup and owner checks"
-      ],
-      "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "Each test invocation starts a separate synthetic process with no live services."
-      }
+      "status": "current",
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-vet-appointment-edge.mjs",
       "digest": "399770de0efe84606342cacbd16016ffbcf8117cbf27598d11352b8350f834bb",
-      "status": "updated",
-      "evidence": "Reject extra resolver properties and require both gates, dog and notice",
-      "approvedContract": "Marek, 25 Dec 2026, isolated veterinary appointment detail pilot",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Exact resolver body",
-          "before": "Legacy appointment actions only",
-          "after": "Reject extra resolver properties and require both gates, dog and notice"
-        }
-      ],
-      "retained": [
-        "Forged owner, disabled writes and invalid date cases"
-      ],
-      "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "Each test invocation starts a separate synthetic process with no live services."
-      }
+      "status": "current",
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-vet-hours-suggestion-browser.cjs",
       "digest": "c3b5ed2106693ae1c1b31639b1f1260f776c609cc938f06d93bc34d5a72d500c",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-vet-overview-call-v1.mjs",
       "digest": "f7f9f17e8bb58978b12a6a8415dcf668bb2ab43db4404bccd73651cc95ad3e82",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-vet-prompt-policy.mjs",
       "digest": "f8e49c8bdafadbdff4c53fb62881171dd57d280abd06b616ef0b5eef977fb35e",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",
       "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
       "digest": "8d577bdf5b01e9ba9fd652bb92f179e073911f37feb041a27d2f476660126bd9",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
       "digest": "09b3d5ad76d9a2ca7420c5cfcd794a18fb0475544cff2642130bd7a8c61483c5",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
-    },
-    {
-      "path": "tests/opt-in-icon-contract.cjs",
-      "digest": "e1a3f69a3054788f4f9cac024515c11e397caf91b01e4e6867136053ca2e70c6",
-      "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
       "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/security-access-v336.mjs",
       "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
       "digest": "a04909047fc8f38b43216094c12d7fc75b7ba5eb4ee68a87f453d0f46cd35dfa",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
       "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
       "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
       "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/telemetry-browser-v345.cjs",
       "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
       "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
       "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
       "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
       "status": "current",
-      "evidence": "Verified unchanged against v592. Existing assertions retained in required scope."
+      "evidence": "Exact assertion digest unchanged from approved v593 full review; existing behavior and full regression preserved."
     }
   ]
 }
