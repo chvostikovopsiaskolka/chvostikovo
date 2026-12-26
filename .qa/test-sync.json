@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "525a703044e52d4ab57c76b03ff1bb1aac2800d7",
-  "fingerprint": "7e6f13a93dc40fd39fa75ceccdb39204364e89585eb09c83d177f9d176ea9479",
+  "fingerprint": "400bc0113e761203a91381d0f9d879f8399044154ca2d384f7861f239affc3e7",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared customer UI/native modal lifecycle, authentic brand first paint, scoped warm vet reads, legal terms, actual visits and dormant iOS maintenance presentation. Full fail-closed regression and exact release contract required, no backend migration, price or capability/maintenance activation.",
@@ -148,13 +148,29 @@
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
-      "digest": "dc05549dd36f38a1bd623e0bef6b568a4f32c2c23b204d07051975144406d369",
-      "status": "current",
-      "evidence": "Exact assertion digest unchanged from approved v594 full review; existing behavior and full regression preserved."
+      "digest": "879e4dae58c845c6f25ea0ebe4da7d0f3bd0776b4c59a9c16615bac6f5878726",
+      "status": "updated",
+      "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
+      "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Retained white sign-in emblem after unified first paint",
+          "before": "Asserted brand wordmark node absent even when hidden and not painted.",
+          "after": "Assert exact same existing PNG SHA256 and dimensions, same computed CSS source white filter and visible rendered size, hidden branded stage and zero-area wordmark."
+        }
+      ],
+      "retained": [
+        "All remember-login, credentials/session, wrong/denied and existing auth controls unchanged."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled browser fixtures use synthetic owner/dog and network mocks in isolated browser contexts; explicit scope transitions and teardown; no production writes."
+      }
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "6374b7a37072aa6b5870b831e18bb55bf5d5c8fe66702f0e155d484202f66841",
+      "digest": "93199c717347d3fb7cb12de8ebb430357d9435be9ad917397271abc3e4abbcbd",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -163,7 +179,7 @@
         {
           "scenario": "Passport scrollspy and yearly visits",
           "before": "Manual scroll left the last clicked tab active; old monthly table.",
-          "after": "Actual visible section becomes sole active tab without reorder; native year selector and real visits; compact 112–160px portrait keeps 20–40px overlap and at least 75% visible. Same existing brand asset in first paint and app loader; no authenticated hold, reduced/offline behavior, actual logout/mismatch and opt-in intro cases."
+          "after": "Actual visible section becomes sole active tab without reorder; native year selector and real visits; compact 112–160px portrait keeps 20–40px overlap and at least 75% visible. Same existing brand asset in first paint and app loader, original animated down/up paw lanes restored exactly; no authenticated hold, reduced/offline behavior, actual logout/mismatch and opt-in intro cases."
         }
       ],
       "retained": [
@@ -176,7 +192,7 @@
     },
     {
       "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "f7d853d280c737c4fb85e3baae004be8dd7f34e36bf784004523bca9a92d2256",
+      "digest": "079980b3bf7b2f18f7c537cf339c1baddf7875b64fb65adc2a85b98874421dd4",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -185,7 +201,7 @@
         {
           "scenario": "Photo name gradient, savings banner and full photo viewer",
           "before": "Photo name overlay ended before the lower border, the pass art overlapped the sales line; X was placed over photo.",
-          "after": "Continuous caption at original contour, independent 5px gender frame, right-clipped native art has no overlap with sales text, equal card height; plain accessible 44px X in white header outside photo and restores focus."
+          "after": "Continuous caption at original contour, independent 5px gender frame, soft masked right-clipped native art has no overlap with sales text, equal card height; plain accessible 44px X in white header outside photo and restores focus."
         }
       ],
       "retained": [
@@ -404,7 +420,7 @@
     },
     {
       "path": "tests/customer-maintenance-browser.cjs",
-      "digest": "d8913fa2639f5e5704c01400756495c96520382c49b7e38d39f2ff754fb4698d",
+      "digest": "69edabb270f016c575dc7453bff214304fb07da895c18d6744f7a6a3c661d542",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -413,7 +429,7 @@
         {
           "scenario": "Hard-off iOS maintenance presentation",
           "before": "No maintenance presentation or regression.",
-          "after": "Actual Chromium/WebKit fixture shows hard-off unchanged login/remembered flows, synthetic-only enabled view for iOS Safari/PWA, iPadOS; Android/native/desktop unaffected, blocked script does not postpone startup."
+          "after": "Actual Chromium/WebKit fixture shows hard-off unchanged login/remembered flows, synthetic-only enabled view for iOS Safari/PWA, iPadOS; Android/native/desktop unaffected, blocked script does not postpone startup; true existing Aria bubble path, fitted transparent helmet and title/thanks are visible in synthetic iOS; narrow portrait/landscape fit and no helmet request when off or native."
         }
       ],
       "retained": [
@@ -478,7 +494,7 @@
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "4085b53cce8f33b8ca354637650bedd5ad7fa61610bb94254b7851fc7534472c",
+      "digest": "8064e969b1a3bbc51253671b4c425e1332d01cce0aa76bd80e966588ce6299cd",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -830,7 +846,7 @@
     },
     {
       "path": "tests/customer-vet-overview-call-v1.mjs",
-      "digest": "70a54471c0d4bfd43576a4010f0d3def792778e4192a794e7772a798536c6dcd",
+      "digest": "bb5767c5701f380ad52bce75e4fd5032eeec598b6a31dbf0754153e73831f5a4",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -839,7 +855,7 @@
         {
           "scenario": "Deterministic current contact confidence",
           "before": "Prior resolver returned generic route without explicit confidence for highlighting.",
-          "after": "46 policy/context cases verify regular day, night, weekend/holiday and combined label, unverified schedule, same verified numbers and no invented open claim."
+          "after": "46 policy/context cases verify regular day, night, weekend/holiday and plain emergency label, unverified schedule, same verified numbers and no invented open claim."
         }
       ],
       "retained": [
