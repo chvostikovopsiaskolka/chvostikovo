@@ -3783,8 +3783,9 @@
     card.dataset.offer='1';
     const art=make('div','');art.className='banner-offer-art';
     // Decorative example of the existing pass design; no actual entitlement or used visits.
+    const sampleWindow=make('div','');sampleWindow.className='banner-pass-window-v595';sampleWindow.setAttribute('aria-hidden','true');
     const sample=make('div','');sample.className='banner-pass-sample';sample.setAttribute('aria-hidden','true');
-    sample.append(make('strong',tr('Permanentka','Pass')));const paws=make('div','');paws.className='banner-pass-paws';paws.innerHTML=Array.from({length:10},()=>icon('pass-paw')).join('');sample.append(paws);art.append(sample);
+    sample.append(make('strong',tr('Permanentka','Pass')));const paws=make('div','');paws.className='banner-pass-paws';paws.innerHTML=Array.from({length:10},()=>icon('pass-paw')).join('');sample.append(paws);sampleWindow.append(sample);art.append(sampleWindow);
     const copy=make('div','');copy.className='banner-offer-copy';const title=make('strong',tr('S permanentkou ušetríte','Save with a pass'));title.className='banner-offer-title';copy.append(title);
     const amount=make('span','');amount.className='banner-amount';amount.append(make('small',tr('pri 10 vstupoch','on 10 visits')));amount.append(make('b',tr('až 50 €','up to €50')));copy.append(amount);
     if(pending||queued){const status=make('small',pending?tr('Záujem evidujeme','Interest recorded'):tr('Permanentka je pripravená','Pass is prepared'));status.className='banner-pass-status';copy.append(status);}
