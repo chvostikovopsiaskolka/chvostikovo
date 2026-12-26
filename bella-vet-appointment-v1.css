@@ -89,3 +89,7 @@ html[data-bella-redesign] #customerPassportV500 .vet-appointment-intro-notify sv
 #vetAppointmentDialog .vet-appointment-choice-row input:checked+span{background:#603858;color:#fff;border-color:#603858}
 #vetAppointmentDialog .vet-appointment-choice-row input:focus-visible+span{outline:2px solid var(--chv-focus,#783158);outline-offset:2px}
 #vetAppointmentDialog .vet-appointment-choice-row input:disabled+span{opacity:.55}
+
+/* One restrained focus border; keyboard-only navigation retains a distinct visible ring. */
+html[data-bella-redesign] #vetAppointmentDialog #vetAppointmentReason:focus{border:2px solid #603858!important;box-shadow:none!important;outline:0!important;padding:7px 6px}
+html[data-bella-redesign] #vetAppointmentDialog #vetAppointmentReason:focus-visible{outline:2px solid #603858!important;outline-offset:-2px!important;box-shadow:none!important}

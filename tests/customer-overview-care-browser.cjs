@@ -146,7 +146,25 @@ async function testAppointmentDetails(page,width,engine){
   const add=page.locator('#bellaOverviewVetV589 [data-overview-appointment]');
   await add.click();
   await fill();
+  // Native top layer and drafts must survive actual page show + data snapshot refresh.
+  const readSheet=()=>sheet.evaluate(d=>{const r=d.getBoundingClientRect();return {modal:d.matches(':modal'),data:d.querySelector('#vetAppointmentDate').value,time:d.querySelector('#vetAppointmentTime').value,focus:document.activeElement?.id,nav:getComputedStyle(document.querySelector('.bottom-nav')).visibility,bounds:[r.x,r.y,r.width,r.height]};});
+  const before=await readSheet();assert(before.modal&&before.nav==='hidden');
+  await page.evaluate(()=>{Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});document.dispatchEvent(new Event('visibilitychange'));delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'));dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));state.data={...state.data};renderAll();});
+  await page.waitForFunction(()=>document.querySelector('#vetAppointmentDialog[open] [type=submit]')?.disabled===false);
+  assert.deepEqual(await readSheet(),before,'same authority resume keeps native top layer, focus, draft and dock geometry');
   assert.equal(await page.locator('#customerPassportPageV500').count(),0);
+  await sheet.locator('#vetAppointmentPurpose-other').check();await reason.fill('synthetic draft');
+  await page.evaluate(()=>{state.data={...state.data};renderAll();dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));});
+  await page.waitForFunction(()=>document.querySelector('#vetAppointmentDialog[open] [type=submit]')?.disabled===false);
+  assert.equal(await reason.inputValue(),'synthetic draft');assert.equal(await sheet.evaluate(d=>d.matches(':modal')),true);
+  // Revoking typed appointment access disposes the draft, with no write and no leaking value to another scope.
+  const writesBeforeRevoke=(await calls()).length;
+  await page.evaluate(()=>{state.data={...state.data,passport_vet_appointment_pilot:false};renderAll();});
+  await page.locator('#vetAppointmentDialog').waitFor({state:'detached'});assert.equal((await calls()).length,writesBeforeRevoke);
+  assert.equal(await page.locator('.bottom-nav').evaluate(e=>getComputedStyle(e).visibility),'visible');
+  await page.evaluate(()=>{state.data={...state.data,passport_vet_appointment_pilot:true};renderAll();});
+  await add.click();await fill();assert.equal(await reason.inputValue(),'');
+  await sheet.locator('#vetAppointmentPurpose-vaccination').check();
   assert.deepEqual(await vaccine.evaluate(e=>Array.from(e.querySelectorAll('input'),o=>o.value)),['rabies','infectious','kennel_cough']);
   assert(await vaccine.evaluate(e=>e.required&&!e.querySelector('input').validity.valid));
   await save.click();assert.equal((await calls()).length,0);
@@ -235,5 +253,10 @@ async function testAppointmentDetails(page,width,engine){
   const resolves=await page.evaluate(()=>window.__actions.filter(a=>a.action==='resolve_passport_vet_notice_details_v1'));
   assert.deepEqual(resolves,[100,101,102,103,104,105].map(notice_id=>({action:'resolve_passport_vet_notice_details_v1',dog_id:1,notice_id})));
   assert.equal(await page.evaluate(()=>window.__actions.some(a=>a.action.endsWith('vet_appointment_pilot'))),false);
+  await page.locator('#bookingDockDogV485').click();await menu(false);await fill();
+  const writesBeforeClinic=(await calls()).length;
+  await page.evaluate(()=>{window.__fixtureVet={...window.__fixtureVet,name:'Changed clinic'};dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));});
+  await closed();assert.equal((await calls()).length,writesBeforeClinic,'changed clinic cannot retain or submit the previous draft');
+  assert.equal(await sheet.count(),0);
   console.log('PASS assembled overview, Passport, required kind, retry, conflict, private reason, cancel, current/legacy/stale routes and exact proof',engine.name(),width);
 }
