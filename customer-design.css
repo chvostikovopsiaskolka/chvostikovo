@@ -8084,12 +8084,13 @@ html[data-bella-redesign].customer-design #customerDesignModal[data-bella-modal=
 #bellaOverviewVetV589 .overview-vet-hours-v595 .overview-care-schedule{text-align:right;margin:0;overflow-wrap:anywhere}
 
 /* Bellin final polish: keep the existing card dimensions and canonical gender tones. */
-#bellaOverviewSingleV589[data-offer] .banner-pass-window-v595{width:44%;mask-image:linear-gradient(90deg,transparent 0%,transparent 24%,rgba(0,0,0,.36) 40%,rgba(0,0,0,.76) 62%,#000 85%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,transparent 24%,rgba(0,0,0,.36) 40%,rgba(0,0,0,.76) 62%,#000 85%)}
-#bellaOverviewSingleV589[data-offer] .banner-pass-window-v595 .banner-pass-sample{width:145%;right:-50%;bottom:-9%}
-#bellaOverviewSingleV589[data-offer] .banner-offer-art::after{background:linear-gradient(90deg,rgba(132,70,105,.83) 0%,rgba(144,76,112,.69) 58%,rgba(165,91,130,.13) 76%,transparent 100%)}
-#bellaOverviewSingleV589[data-offer] .banner-offer-copy{width:72%;max-width:72%;gap:3px}
+#bellaOverviewSingleV589[data-offer] .banner-pass-window-v595{width:53%;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.05) 12%,rgba(0,0,0,.23) 29%,rgba(0,0,0,.52) 49%,rgba(0,0,0,.81) 72%,#000 96%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.05) 12%,rgba(0,0,0,.23) 29%,rgba(0,0,0,.52) 49%,rgba(0,0,0,.81) 72%,#000 96%)}
+#bellaOverviewSingleV589[data-offer] .banner-pass-window-v595 .banner-pass-sample{width:130%;right:-30%;bottom:-9%}
+#bellaOverviewSingleV589[data-offer] .banner-offer-art::after{background:linear-gradient(90deg,rgba(132,70,105,.83) 0%,rgba(144,76,112,.76) 42%,rgba(150,81,118,.51) 58%,rgba(165,91,130,.13) 82%,transparent 100%)}
+#bellaOverviewSingleV589[data-offer] .banner-offer-copy{width:72%;max-width:72%;gap:5px}
+#bellaOverviewSingleV589[data-offer] .banner-offer-art{padding-block:5px 13px}
 #bellaOverviewSingleV589[data-offer] .banner-offer-title{font-size:clamp(11px,3vw,13px);line-height:1.12;white-space:normal;overflow-wrap:anywhere;letter-spacing:-.25px}
-#bellaOverviewSingleV589[data-offer] .banner-amount{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:3px;min-width:0;font-size:clamp(10px,3.15vw,12px);line-height:1.13}
+#bellaOverviewSingleV589[data-offer] .banner-amount{display:grid;grid-template-columns:minmax(0,1fr);justify-items:start;gap:5px;min-width:0;font-size:clamp(10px,3.15vw,12px);line-height:1.13}
 #bellaOverviewSingleV589[data-offer] .banner-amount small{font-family:"Bella Jakarta",system-ui,sans-serif;font-weight:750;white-space:normal;overflow-wrap:anywhere;letter-spacing:-.28px;max-width:100%}
 #bellaOverviewSingleV589[data-offer] .banner-amount b{font-size:clamp(20px,5.8vw,25px);white-space:normal;overflow-wrap:anywhere;max-width:100%}
 @media(max-width:340px){#bellaOverviewSingleV589[data-offer] .banner-offer-art{padding-inline:7px}#bellaOverviewSingleV589[data-offer] .banner-amount{font-size:9.5px}}
