@@ -470,6 +470,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tile459.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(184, 46, 127)');
  assert.equal(await tile459.locator('.bella-capacity-v450').count(),1);
  assert.match(await tile459.locator('strong').evaluate(el=>getComputedStyle(el,'::before').content),/✓/);
+ const activeTray=page.locator('#bookingSelectionTrayV498');
+ assert(await activeTray.evaluate(el=>!el.hidden&&!el.inert&&Number(getComputedStyle(el).opacity)===1&&el.getBoundingClientRect().bottom<=innerHeight+1&&el.getAnimations().length===0),'selected days action is never hidden behind a paused animation while the dock is unavailable');
  const selected459=page.locator('.selected-day-v459').filter({has:page.locator('[data-taxi-toggle="2026-11-30"]')});
  const taxi459=selected459.locator('[data-taxi-toggle]').first();await taxi459.click();
  const selectedPaint459=el=>{const s=getComputedStyle(el),fill=el.closest('.taxi-switch-v479')?getComputedStyle(el,'::before').backgroundColor:s.backgroundColor;return [fill,s.color,parseFloat(s.webkitTextStrokeWidth)];};

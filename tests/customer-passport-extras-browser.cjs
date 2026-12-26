@@ -184,6 +184,19 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const allergyValue=row.closest('[data-passport-chip-slot]').previousElementSibling.querySelector('dd [data-preview-read]').getBoundingClientRect();const chars=document.createRange();chars.selectNodeContents(text);const ranges=[...chars.getClientRects()];return {rects:{v:v.toJSON(),c:c.toJSON(),title:title.toJSON(),birth:birth.toJSON(),allergy:allergy.toJSON(),svg:svg.toJSON(),ranges:ranges.map(r=>r.toJSON()),allergyValue:allergyValue.toJSON(),tracking:getComputedStyle(text).letterSpacing},ok:text.textContent==='000010000123456'&&c.width>=44&&c.height>=44&&Math.abs(title.top-allergy.top)<=2&&Math.abs(title.left-birth.left)<=1&&svg.width===15&&svg.height===15&&Math.abs(svg.top-v.top)<=3&&ranges.length===1&&ranges.every(r=>r.left>=v.left-1&&r.right<=v.right+1&&r.bottom<=v.bottom+1)&&c.left-v.right>=5&&allergy.right<=title.left+1&&c.right<=row.closest('[data-passport-dog-fields]').getBoundingClientRect().right+1&&svg.left-ranges[0].right>=5&&svg.left-ranges[0].right<=12&&Math.abs((v.top-title.top)-(allergyValue.top-allergy.top))<=1};
  });
  const chipGeometry=await measureChip();await shot('chip-allergy');assert(chipGeometry.ok,JSON.stringify(chipGeometry));
+ // A Linux/fallback tabular font can use wider digit advances than the Windows fixture.
+ // Stress the complete 15-digit range, not a shorter string, while retaining every geometry assertion.
+ const metricTarget={320:107,360:114,390:109,430:115}[width];
+ const chipValue=page.locator('[data-chip-summary]>span');
+ const priorTracking=await chipValue.evaluate((el,target)=>{
+   const old=el.style.letterSpacing,oldWrap=el.style.whiteSpace,spacing=parseFloat(getComputedStyle(el).letterSpacing)||0;
+   el.style.whiteSpace='nowrap';const range=document.createRange();range.selectNodeContents(el);
+   const intrinsic=range.getBoundingClientRect().width;
+   el.style.letterSpacing=`${spacing+Math.max(0,target-intrinsic)/el.textContent.length}px`;el.style.whiteSpace=oldWrap;
+   return old;
+ },metricTarget);
+ try{const stressed=await measureChip();assert(stressed.ok&&stressed.rects.ranges[0].width>=metricTarget-1,`wide digit metrics at ${width}: ${JSON.stringify(stressed)}`);}
+ finally{await chipValue.evaluate((el,old)=>el.style.letterSpacing=old,priorTracking);}
  const assertReadableChipAtLargeText=async()=>{
    const large=await page.locator('[data-chip-summary]').evaluate(row=>{
      const root=document.documentElement,value=row.querySelector('span'),copy=row.querySelector('button'),old=root.style.fontSize;

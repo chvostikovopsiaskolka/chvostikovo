@@ -110,3 +110,21 @@ html[data-bella-redesign][data-customer-theme=dark] .vet-appointment-card:not(.v
 html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog .vet-appointment-fields label{color:var(--chv-ink)!important}
 html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog .vet-appointment-choice-row span{background:var(--chv-raised)!important;color:var(--chv-ink)!important;border-color:var(--chv-control)!important}
 html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog .vet-appointment-choice-row input:checked+span{background:var(--chv-brand-action)!important;color:var(--chv-brand-action-text)!important;border-color:var(--chv-brand-action)!important}
+
+/* A separate visit reminder section. The introductory bell uses the existing plum tone,
+   with a 15% face and dark/light text chosen from the shared semantic palette. */
+html[data-bella-redesign] #customerPassportV500>.vet-appointment-card.vet-appointment-empty{padding:14px!important;margin:0!important;border:1px solid var(--chv-edge,#e1c4d6)!important;background:var(--chv-card,#fff)!important;border-radius:20px!important;color:var(--chv-ink,#42283a)!important}
+html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro:not([hidden]){margin:0;padding:0}
+html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro::before{content:none!important}
+html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro .vet-appointment-intro-notify:not([hidden]){background:color-mix(in srgb,var(--vet-appointment-plum,#783b59) 15%,transparent)!important;color:var(--chv-ink,#42283a)!important;border-color:color-mix(in srgb,var(--vet-appointment-plum,#783b59) 55%,transparent)!important;padding:17px 12px 10px;margin:20px 0 10px}
+html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro .vet-appointment-intro-notify svg{left:20px!important;top:0;background:var(--chv-card,#fff)!important;border-color:var(--vet-appointment-plum,#783b59)!important;color:var(--vet-appointment-plum,#783b59)!important}
+html[data-bella-redesign] #customerPassportV500>.vet-appointment-card.vet-appointment-empty .vet-appointment-actions .vet-appointment-primary:not([hidden]){background:var(--vet-appointment-plum,#783b59)!important;color:var(--vet-appointment-plum-ink,#fff)!important;border-radius:14px!important;width:100%;margin-top:4px}
+
+html[data-bella-redesign] #customerPassportV500>.vet-appointment-card{--vet-appointment-plum:#783b59;--vet-appointment-plum-ink:#fff}
+html[data-bella-redesign][data-customer-theme=dark] #customerPassportV500>.vet-appointment-card{--vet-appointment-plum:var(--chv-progress);--vet-appointment-plum-ink:var(--chv-page)}
+
+/* Reuse the native Bellin cutout vector and 25px badge: no floating ring. */
+html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro .vet-appointment-intro-notify[data-bellin-cutout]{isolation:isolate;border:0!important;background:transparent!important;padding:12px 34px;margin:12px auto 10px;min-height:62px;width:min(100%,288px);font-size:12px;line-height:1.35;text-align:center}
+html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro .vet-appointment-intro-notify>.bellin-cutout-shape{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;z-index:-1;pointer-events:none}
+html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro .vet-appointment-intro-notify>.bellin-cutout-shape>path{fill:color-mix(in srgb,var(--vet-appointment-plum) 15%,transparent);stroke:color-mix(in srgb,var(--vet-appointment-plum) 55%,transparent)}
+html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro .vet-appointment-intro-notify>.vet-appointment-bell{position:absolute;inset:0 auto auto 0!important;transform:none!important;box-sizing:border-box;width:25px;height:25px;padding:4px;margin:0;border:0;border-radius:50%;background:var(--vet-appointment-plum)!important;color:var(--vet-appointment-plum-ink)!important}

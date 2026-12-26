@@ -119,17 +119,37 @@ export function makeVetMapLinks(clinic,tr,current=()=>true){
   dialog.className='vet-map-choice-v595';dialog.setAttribute('aria-label',tr('Otvoriť v mapách','Open in maps'));dialog.setAttribute('data-swipe-ignore','');
   heading.textContent=tr('Otvoriť v mapách','Open in maps');menu.className='vet-map-link-options-v595';
   close.type='button';close.className='vet-map-choice-close-v595';close.textContent=tr('Zrušiť','Cancel');
-  close.onclick=()=>dialog.close();host.closeChooser=()=>{if(dialog.open)dialog.close();};
-  button.onclick=()=>{if(!current()||!host.isConnected||dialog.open)return;dialog.showModal();button.setAttribute('aria-expanded','true');menu.querySelector('a')?.focus({preventScroll:true});};
+  let watch=null,keyboard=false,ownerModal=null;
+  const setPointer=e=>{e.currentTarget.dataset.pointerFocus='';};
+  const setKeyboard=e=>{if(e.key==='Tab'||e.key==='Enter'||e.key===' '){delete e.currentTarget.dataset.pointerFocus;keyboard=true;}};
+  for(const node of [button,dialog]){
+    node.addEventListener('pointerdown',setPointer);node.addEventListener('keydown',setKeyboard);
+  }
+  button.addEventListener('blur',()=>delete button.dataset.pointerFocus);
+  const clean=()=>{watch?.disconnect();watch=null;dialog.remove();button.setAttribute('aria-expanded','false');};
+  const closeChooser=()=>{if(dialog.open)dialog.close();else clean();};
+  close.onclick=closeChooser;host.closeChooser=closeChooser;
+  button.onclick=e=>{
+    if(!current()||!host.isConnected||dialog.open||watch)return;
+    keyboard=e.detail===0;ownerModal=host.closest('dialog');
+    if(!keyboard)dialog.dataset.pointerFocus='';else delete dialog.dataset.pointerFocus;
+    // A fixed modal inside a transformed/paint-contained map can be clipped on
+    // foreground restoration in WebKit. Portal only while open, with owner-bound cleanup.
+    document.body.append(dialog);
+    try{dialog.showModal();}catch{clean();return;}
+    button.setAttribute('aria-expanded','true');
+    watch=new MutationObserver(()=>{if(!host.isConnected||!current()||(ownerModal&&!ownerModal.open))closeChooser();});
+    watch.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open']});
+    if(keyboard)menu.querySelector('a')?.focus({preventScroll:true});
+  };
   for(const [name,url] of [['Apple Maps',apple],['Google Maps',google]]){
     const link=document.createElement('a');link.textContent=name;link.href=url.href;link.target='_blank';link.rel='noopener noreferrer';
     link.addEventListener('click',e=>{if(!current()){e.preventDefault();return;}dialog.close();});
     menu.append(link);
   }
-  dialog.addEventListener('close',()=>{button.setAttribute('aria-expanded','false');if(current()&&button.isConnected)button.focus({preventScroll:true});});
-  // The dialog stays in its owning map subtree: identity change or parent
-  // dismissal cannot leave a detached chooser in the document top layer.
-  dialog.append(heading,menu,close);host.append(button,dialog);return host;
+  dialog.addEventListener('close',()=>{clean();if(current()&&button.isConnected){if(!keyboard)button.dataset.pointerFocus='';button.focus({preventScroll:true});}});
+  // The chooser is detached while closed; owner change closes its open portal.
+  dialog.append(heading,menu,close);host.append(button);return host;
 }
 
 export async function mountMap(box,tr,select,signal,{preview=false,onFailure=()=>{},canMount=()=>true}={}){
