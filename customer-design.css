@@ -8078,3 +8078,7 @@ html[data-bella-redesign].customer-design #customerDesignModal[data-bella-modal=
 html[data-bella-redesign].customer-design #customerDesignModal[data-bella-modal=portrait] .design-modal-card{background:#fff!important;max-height:calc(100dvh - 40px);overflow:auto!important}
 html[data-bella-redesign].customer-design #customerDesignModal[data-bella-modal=portrait] #customerDesignModalBody{padding:0 17px 17px!important;background:#fff!important}
 html[data-bella-redesign].customer-design #customerDesignModal[data-bella-modal=portrait] .bellin-photo-zoom img{max-height:calc(100dvh - 118px);width:100%;height:auto;object-fit:contain}
+/* Current hours share a compact row, with the original actions below. */
+#bellaOverviewVetV589 .overview-vet-hours-v595:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:8px;background:transparent!important;box-shadow:none;border:0;border-bottom:1px solid color-mix(in srgb,currentColor 16%,transparent);border-radius:0;padding:9px 5px}
+#bellaOverviewVetV589 .overview-vet-hours-v595 .overview-care-hours-title-v594{text-align:left;margin:0}
+#bellaOverviewVetV589 .overview-vet-hours-v595 .overview-care-schedule{text-align:right;margin:0;overflow-wrap:anywhere}

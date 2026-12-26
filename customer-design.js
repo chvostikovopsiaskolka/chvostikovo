@@ -1834,7 +1834,8 @@
     const actions=section.querySelector('.passport-vet-header-actions');
     const account=bellaAccountV450(),current=()=>root.isConnected&&account===bellaAccountV450()&&
       (trial?bellinPassportTrial(dog)===trial:passportDogV500()?.id===dog.id&&state.data?.passport_vaccine_pilot_dog_id===dog.id);
-    let contact=trial?.vet||null, loading=false, loaded=!!trial, busy=false;
+    const confirmed=!trial&&vetPromptAllowed(dog)?vetConfirmedSnapshot(dog):null;
+    let contact=trial?.vet||confirmed?.contact||null, loading=false, loaded=!!trial, busy=false;
     const phoneField=form.elements.phone,refined=document.documentElement.hasAttribute('data-bella-redesign');
     const catalogue=!trial&&refined&&Number.isSafeInteger(dog.id);
     const phoneControl=refined&&!catalogue?passportPhoneControl(phoneField,tr):null;
@@ -1849,7 +1850,7 @@
     const load=async()=>{
       if(loading)return false;
       loading=pencil.disabled=true;
-      status.textContent=tr('Načítavam údaje ambulancie…','Loading clinic details…');
+      if(!contact)status.textContent=tr('Načítavam údaje ambulancie…','Loading clinic details…');
       try{
         const result=await api({action:'get_passport_vet',dog_id:dog.id});
         if(!current())return false;
@@ -1946,7 +1947,7 @@
       document.addEventListener('visibilitychange',visibility);
       section.disposeVetPreview=()=>{miniClosed=true;stopCallTimer();refreshCurrentCall=()=>{};closeHoursSuggestion?.();closeHoursSuggestion=null;document.removeEventListener('visibilitychange',visibility);stopMini();appointment?.dispose();};
       const prepareAppointment=async()=>{
-        if(state.data?.passport_vet_appointment_pilot!==true||!contact||!current()||miniClosed)return;
+        if(!loaded||state.data?.passport_vet_appointment_pilot!==true||!contact||!current()||miniClosed)return;
         if(appointment){appointment.setContact(contact);return;}
         try{
           const {mountVetAppointment}=await import('./bella-vet-appointment-v1.mjs');
@@ -2019,9 +2020,10 @@
         void prepareMini();void prepareAppointment();
       };
       const refresh=async()=>{
-        add.hidden=pencil.hidden=box.hidden=true;
+        const before=contactKey();
+        if(contact)update();else add.hidden=pencil.hidden=box.hidden=true;
         await load();
-        if(current()){update();if(loaded&&vetPromptIntent?.scope===vetPromptScope(dog)&&['vet','hours'].includes(vetPromptIntent.action)){const intent=vetPromptIntent.action;vetPromptIntent=null;section.scrollIntoView({block:'start'});if(intent==='hours')section.querySelector('[data-vet-hours-suggestion]')?.click();else (contact?pencil:add).click();}}
+        if(current()){if(!before||before!==contactKey())update();else {pencil.hidden=false;void prepareAppointment();}if(loaded&&vetPromptIntent?.scope===vetPromptScope(dog)&&['vet','hours'].includes(vetPromptIntent.action)){const intent=vetPromptIntent.action;vetPromptIntent=null;section.scrollIntoView({block:'start'});if(intent==='hours')section.querySelector('[data-vet-hours-suggestion]')?.click();else (contact?pencil:add).click();}}
       };
       add.onclick=pencil.onclick=async event=>{
         const opener=event.currentTarget;
@@ -2772,8 +2774,11 @@
   const vetPromptSeenOnDevice=(scope,key,until,stage)=>{const k=vetPromptStorage(scope,key,until,stage);if(vetPromptSeen.has(k))return true;try{return localStorage.getItem(k)==='1';}catch{return false;}};
   const vetPromptDaySeen=(scope,today)=>{if(vetPromptDay.has(scope+':'+today))return true;try{return localStorage.getItem('chvo-vet-prompt-day-v580:'+scope)===today;}catch{return false;}};
   function vetPromptDismiss(scope,entry){const k=vetPromptStorage(scope,entry.key,entry.until,entry.stage),today=bratislavaToday();vetPromptSeen.add(k);vetPromptDay.add(scope+':'+today);try{localStorage.setItem(k,'1');localStorage.setItem('chvo-vet-prompt-day-v580:'+scope,today);}catch{}}
-  function vetPromptRemember(dog,appointment,contact,invalidateOverview=true){if(!vetPromptAllowed(dog))return;vetPromptCache={scope:vetPromptScope(dog),token:state.session?.access_token,at:Date.now(),appointment,contact};
-    if(invalidateOverview){disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();overviewCareStateV589=null;}}
+  const vetCacheAuthority=dog=>({scope:vetPromptScope(dog),token:state.session?.access_token,allowed:vetPromptAllowed(dog),details:state.data?.passport_vet_appointment_details_pilot===true});
+  const vetCacheMatches=(cache,authority)=>!!cache&&!!authority.token&&Object.keys(authority).every(key=>cache[key]===authority[key]);
+  const vetConfirmedSnapshot=dog=>{const authority=vetCacheAuthority(dog),cache=vetPromptCache;if(!vetCacheMatches(cache,authority))return null;return cache.snapshot||(!cache.loading&&!cache.error?cache:null);};
+  function vetPromptRemember(dog,appointment,contact,invalidateOverview=true){if(!vetPromptAllowed(dog))return;const previous=vetConfirmedSnapshot(dog),changed=!previous||JSON.stringify([previous.contact,previous.appointment])!==JSON.stringify([contact,appointment]);vetPromptCache={...vetCacheAuthority(dog),at:Date.now(),appointment,contact};
+    if(invalidateOverview&&changed){disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();overviewCareStateV589=null;}}
   function vetPromptInvalidate(dog){if(vetPromptCache?.scope===vetPromptScope(dog))vetPromptCache=null;disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();overviewCareStateV589=null;}
   function vetPromptGo(dog,action){if(!vetPromptAllowed(dog)||dog.id!==passportDogV500()?.id)return;vetPromptIntent={scope:vetPromptScope(dog),action};openPassportV500();window.openVetAppointmentNoticeV580?.(dog.id,false);}
   function vetPromptChoice(dog,entries){if(!vetPromptAllowed(dog)||!byId('navBooking')?.classList.contains('active')||document.documentElement.dataset.bellaScreen||document.documentElement.dataset.dockScreen)return null;const scope=vetPromptScope(dog),today=bratislavaToday();
@@ -2781,7 +2786,7 @@
     const returning=vetPromptReturnReady&&vetPromptReturn?.scope===scope&&entries.some(e=>e.key===vetPromptReturn.entry.key&&e.until===vetPromptReturn.entry.until&&!e.submitted&&(vetPromptReturn.explicit?proofRevision(dog.id,e.key)===vetPromptReturn.revision:!!vetPromptReturn.entry.until&&e.meter?.days>=0));
     const entry=returning?vetPromptReturn.entry:vetPromptDaySeen(scope,today)?null:vetPromptPolicy(entries,today,(key,until,stage)=>vetPromptSeenOnDevice(scope,key,until,stage));
     if(!entry)return null;
-    if(vetPromptCache?.scope!==scope||vetPromptCache.token!==state.session?.access_token||Date.now()-vetPromptCache.at>60000){void loadOverviewVetV589(dog).then(()=>window.customerRefreshBellinAria?.()).catch(()=>{});return null;}
+    if(!vetCacheMatches(vetPromptCache,vetCacheAuthority(dog))||Date.now()-vetPromptCache.at>60000){void loadOverviewVetV589(dog).then(()=>window.customerRefreshBellinAria?.()).catch(()=>{});return null;}
     if(vetPromptCache.loading||vetPromptCache.error||vetPromptCache.appointment?.writes_enabled!==true)return null;
     const a=vetPromptCache.appointment.appointment;if(a?.status==='planned'&&a.scheduled_on>=today){if(returning){vetPromptReturn=null;vetPromptReturnReady=false;}return null;}
     return {entry,scope,contact:vetPromptCache.contact,returning};
@@ -3738,18 +3743,18 @@
 
   // A single scoped promise shared by overview and the existing 30/7 reminder.
   function loadOverviewVetV589(dog){
-    const scope=vetPromptScope(dog),owner=state.session?.user?.id,token=state.session?.access_token;
-    const isCurrent=()=>state.session?.user?.id===owner&&state.session?.access_token===token&&passportDogV500()?.id===dog.id;
-    if(vetPromptCache?.scope===scope&&vetPromptCache.token===token&&Date.now()-vetPromptCache.at<=60000){
+    const authority=vetCacheAuthority(dog),owner=state.session?.user?.id,token=authority.token;
+    const isCurrent=()=>state.session?.user?.id===owner&&state.session?.access_token===token&&passportDogV500()?.id===dog.id&&vetCacheMatches(authority,vetCacheAuthority(dog));
+    if(vetCacheMatches(vetPromptCache,authority)&&Date.now()-vetPromptCache.at<=60000){
       if(vetPromptCache.promise)return vetPromptCache.promise;
       if(!vetPromptCache.error&&!vetPromptCache.loading)return Promise.resolve({contact:vetPromptCache.contact,appointment:vetPromptCache.appointment});
     }
-    const pending={scope,token,at:Date.now(),loading:true};vetPromptCache=pending;
+    const snapshot=vetConfirmedSnapshot(dog),pending={...authority,at:Date.now(),loading:true,snapshot};vetPromptCache=pending;
     pending.promise=Promise.all([api({action:'get_passport_vet',dog_id:dog.id}),vetPromptAllowed(dog)?api({action:state.data.passport_vet_appointment_details_pilot===true?'get_passport_vet_appointment_details_v1':'get_passport_vet_appointment_pilot',dog_id:dog.id}):Promise.resolve({data:null})]).then(([c,a])=>{
       if(!isCurrent()||vetPromptCache!==pending)throw Error('Stale vet scope');
       if(!(c.data===null||typeof c.data?.name==='string')||vetPromptAllowed(dog)&&(typeof a.data?.writes_enabled!=='boolean'||(!a.data.appointment&&a.data.appointment!==null)))throw Error('Invalid vet response');
-      vetPromptCache={scope,token,at:Date.now(),contact:c.data,appointment:a.data};return {contact:c.data,appointment:a.data};
-    }).catch(error=>{if(vetPromptCache===pending)vetPromptCache={scope,token,at:Date.now(),error:true};throw error;});return pending.promise;
+      vetPromptCache={...authority,at:Date.now(),contact:c.data,appointment:a.data};return {contact:c.data,appointment:a.data};
+    }).catch(error=>{if(vetPromptCache===pending)vetPromptCache={...authority,at:Date.now(),error:true,snapshot};throw error;});return pending.promise;
   }
   let overviewSingleBindingV589;
   function overviewSingleV589(dog){
@@ -3787,18 +3792,21 @@ function restoreOverviewVetFocusV595(){
 }
 
 function disposeOverviewAppointmentV592(){overviewCareStateV589?.disposeAppointment?.();}
-function clearOverviewCareV589(){pendingOverviewVetFocusV595=null;disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();byId('bellaVaccineVisitChoiceV591')?.close();byId('bellaOverviewVetV589')?.remove();byId('bellaOverviewGradeV589')?.remove();byId('bellaOverviewSingleV589')?.remove();overviewSingleBindingV589=null;overviewCareStateV589=null;}
+function clearOverviewCareV589(){const dog=passportDogV500();if(!dog||!vetCacheMatches(vetPromptCache,vetCacheAuthority(dog)))vetPromptCache=null;pendingOverviewVetFocusV595=null;disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();byId('bellaVaccineVisitChoiceV591')?.close();byId('bellaOverviewVetV589')?.remove();byId('bellaOverviewGradeV589')?.remove();byId('bellaOverviewSingleV589')?.remove();overviewSingleBindingV589=null;overviewCareStateV589=null;}
 function overviewCareSectionsV589(dog){
-  if(!dog||!state.data?.passport_classmates_and_name||dog.id!==state.data?.passport_vaccine_pilot_dog_id){clearOverviewCareV589();return [];}
+  if(!dog||!state.data?.passport_classmates_and_name||dog.id!==state.data?.passport_vaccine_pilot_dog_id){vetPromptCache=null;clearOverviewCareV589();return [];}
   const tr=passportCopyV500,make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
-  const scope={owner:state.session?.user?.id,token:state.session?.access_token,data:state.data,dog:dog.id,appointmentAllowed:vetPromptAllowed(dog),details:state.data?.passport_vet_appointment_details_pilot===true,badge:state.data?.gradebook_badge||0};
+  const scope={owner:state.session?.user?.id,token:state.session?.access_token,data:state.data,dog:dog.id,appointmentAllowed:vetPromptAllowed(dog),details:state.data?.passport_vet_appointment_details_pilot===true,hoursSuggestion:state.data?.passport_vet_hours_suggestion_pilot===true,gradeAllowed:!!gradebookPilotDogV1(dog),badge:state.data?.gradebook_badge||0};
   const existing=overviewCareStateV589,prior=existing?.scope;
   if(existing?.appointmentOpen?.()&&prior.owner===scope.owner&&prior.dog===scope.dog&&scope.appointmentAllowed&&prior.appointmentAllowed&&prior.details===scope.details){
     if(prior.token!==scope.token||prior.data!==scope.data){prior.token=scope.token;prior.data=scope.data;void existing.revalidateAppointment?.();}
     return existing.nodes;
   }
   const current=()=>overviewCareStateV589===entry&&state.session?.user?.id===scope.owner&&state.session?.access_token===scope.token&&state.data===scope.data&&passportDogV500()?.id===scope.dog;
-  if(overviewCareStateV589?.scope.owner===scope.owner&&overviewCareStateV589.scope.appointmentAllowed===scope.appointmentAllowed&&overviewCareStateV589.scope.details===scope.details&&overviewCareStateV589.scope.token===scope.token&&overviewCareStateV589.scope.data===scope.data&&overviewCareStateV589.scope.dog===scope.dog&&overviewCareStateV589.scope.badge===scope.badge)return overviewCareStateV589.nodes;
+  if(existing&&prior.owner===scope.owner&&prior.appointmentAllowed===scope.appointmentAllowed&&prior.details===scope.details&&prior.token===scope.token&&prior.dog===scope.dog&&prior.hoursSuggestion===scope.hoursSuggestion&&prior.gradeAllowed===scope.gradeAllowed){
+    if(prior.data!==scope.data||prior.badge!==scope.badge){prior.data=scope.data;prior.badge=scope.badge;existing.refreshData?.();}
+    return existing.nodes;
+  }
   disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();byId('bellaOverviewVetV589')?.remove();byId('bellaOverviewGradeV589')?.remove();
   const vet=make('section',null,'overview-care-card');vet.id='bellaOverviewVetV589';
   const grade=make('section',null,'overview-care-card');grade.id='bellaOverviewGradeV589';
@@ -3808,19 +3816,19 @@ function overviewCareSectionsV589(dog){
   const action=(tag,txt,cls,fn)=>{const b=make(tag,txt,'overview-care-action '+cls);if(tag==='button'){b.type='button';b.onclick=fn;}return b;};
   header(vet,tr('Môj veterinár','My vet'));vet.append(make('p',tr('Načítavam údaje…','Loading details…'),'overview-care-muted'));
   // Share the existing authorized vet and gradebook reads; no new writes or receipts.
-  const vetData=loadOverviewVetV589(dog);
-  vetData.then(async ({contact,appointment})=>{if(!current())return;vet.replaceChildren();header(vet,tr('Môj veterinár','My vet'));
+  let renderedVetKey=null,vetRead=0,gradeRead=0,vetRender=0;
+  const renderVet=async ({contact,appointment})=>{if(!current())return;const key=JSON.stringify([contact,appointment]);if(renderedVetKey===key){vet.querySelector('[data-vet-refresh-error]')?.remove();entry.refreshVetHours?.();return;}renderedVetKey=key;const rendering=++vetRender;entry.disposeVetMap?.();entry.disposeVetMap=entry.pauseVetMap=entry.resumeVetMap=null;vet.replaceChildren();header(vet,tr('Môj veterinár','My vet'));
     const passportLink=action('button',tr('Preukaz psíka','Dog record'),'overview-vet-passport-v595',()=>{if(!current()||passportDogV500()?.id!==dog.id)return;openPassportV500();const page=byId('customerPassportPageV500');if(!page)return;passportReturnV500=passportLink;page.selectPassportSectionV595?.('passportVet');});vet.querySelector('.overview-care-heading').append(passportLink);
     if(pendingOverviewVetFocusV595)requestAnimationFrame(restoreOverviewVetFocusV595);
 
     if(!contact){vet.append(make('p',tr('Zatiaľ nemáte vybraného veterinára.','No vet selected yet.'),'overview-care-muted'));const b=action('button',tr('Pridať veterinára','Add vet'),'primary',()=>vetPromptGo(dog,'vet'));if(vetPromptAllowed(dog))vet.append(b);return;}
     vet.append(make('strong',contact.name,'overview-care-name'),make('p',contact.address,'overview-care-muted'));
 
-    const schedule=make('p',null,'overview-care-schedule'),row=make('div',null,'overview-care-actions'),hoursBox=make('section',null,'vet-hours-box-v595 overview-vet-hours-v595'),hoursHeading=make('p',tr('Ordinačné hodiny','Opening hours'),'overview-care-hours-title-v594');hoursBox.hidden=hoursHeading.hidden=true;
-    hoursBox.append(schedule);vet.append(hoursHeading,hoursBox);
+    const schedule=make('p',null,'overview-care-schedule'),row=make('div',null,'overview-care-actions'),hoursBox=make('section',null,'vet-hours-box-v595 overview-vet-hours-v595'),hoursHeading=make('p',tr('Ordinačné hodiny','Opening hours'),'overview-care-hours-title-v594');hoursBox.hidden=true;
+    hoursBox.append(hoursHeading,schedule);vet.append(hoursBox);
     let clinic=null,resolveTarget=()=>({phone:contact.phone,kind:'reception'}),resolveHours=()=>({status:'missing'}),formatHours=h=>tr('Ordina\u010dn\u00e9 hodiny neoveren\u00e9','Opening hours unverified');
-    try{const [catalogue,policy]=await Promise.all([import('./bella-vet-catalogue-v1.js'),import('./bella-vet-overview-call-v1.mjs?v='+APP_BUILD)]);clinic=catalogue.matchClinicContact(contact);resolveTarget=()=>policy.vetOverviewCall(contact,clinic)||{phone:contact.phone,kind:'reception'};resolveHours=()=>policy.vetOverviewHours(contact,clinic);formatHours=h=>policy.vetHoursSummaryText(h,tr);}catch{}if(!current())return;
-    hoursBox.hidden=hoursHeading.hidden=!clinic?.hours;
+    try{const [catalogue,policy]=await Promise.all([import('./bella-vet-catalogue-v1.js'),import('./bella-vet-overview-call-v1.mjs?v='+APP_BUILD)]);clinic=catalogue.matchClinicContact(contact);resolveTarget=()=>policy.vetOverviewCall(contact,clinic)||{phone:contact.phone,kind:'reception'};resolveHours=()=>policy.vetOverviewHours(contact,clinic);formatHours=h=>policy.vetHoursSummaryText(h,tr);}catch{}if(!current()||rendering!==vetRender)return;
+    hoursBox.hidden=!clinic?.hours;
     if(clinic?.point){
       const frame=make('div',null,'vet-map vet-mini-map vet-overview-map-v595'),canvas=make('div',null,'vet-canvas'),credit=make('span','© Protomaps · © OpenStreetMap contributors','vet-credit'),loading=make('span',null,'vet-map-loading'),spinner=make('span',null,'vet-map-spinner');
       frame.setAttribute('role','group');frame.setAttribute('aria-label',tr('Mapa ambulancie','Clinic map'));loading.setAttribute('role','img');loading.setAttribute('aria-label',tr('Načítavam mapu','Loading map'));spinner.setAttribute('aria-hidden','true');loading.append(spinner);frame.append(canvas,loading,credit);vet.querySelector('.overview-care-heading').after(frame);
@@ -3840,7 +3848,8 @@ function overviewCareSectionsV589(dog){
       };
       const resume=()=>{if(!available()||document.hidden)return;if(map){map.resume();return;}if(controller||observer)return;if(typeof IntersectionObserver==='function'){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))void start();},{root:byId('bellaOverviewScrollV454')||null,rootMargin:'80px'});observer.observe(frame);}else void start();};
       const onVisibility=()=>{if(!document.hidden)resume();};document.addEventListener('visibilitychange',onVisibility);
-      entry.pauseVetMap=pause;entry.resumeVetMap=resume;entry.disposeVetMap=()=>{disposed=true;pause();document.removeEventListener('visibilitychange',onVisibility);};resume();
+      const warm=new AbortController();void import('./bella-vet-map-v1.js').then(m=>{if(current()&&!disposed&&!document.hidden&&!warm.signal.aborted)return m.warmVetMap(warm.signal);}).catch(()=>{});
+      entry.pauseVetMap=pause;entry.resumeVetMap=resume;entry.disposeVetMap=()=>{disposed=true;warm.abort();pause();document.removeEventListener('visibilitychange',onVisibility);};resume();
     }
     if(state.data?.passport_vet_hours_suggestion_pilot===true&&clinic&&!clinic.hours&&typeof clinic.clinic_id==='string'&&vetPromptAllowed(dog)){const b=action('button',tr('Doplni\u0165 ordina\u010dn\u00e9 hodiny','Suggest opening hours'),'vet-hours-suggest-v1',()=>vetPromptGo(dog,'hours'));vet.append(b);}
     let a=null;
@@ -3875,11 +3884,12 @@ function overviewCareSectionsV589(dog){
       }
     };renderAppointment(appointment);
     if(row.children.length)vet.append(row);
-  }).catch(()=>{if(current()){vet.replaceChildren();header(vet,tr('Môj veterinár','My vet'));vet.append(make('p',tr('Údaje ambulancie sa nepodarilo načítať.','Could not load clinic details.'),'overview-care-muted'));}});
-  if(!gradebookPilotDogV1(dog))return entry.nodes;
+  };
+  const refreshVet=()=>{const mine=++vetRead;void loadOverviewVetV589(dog).then(result=>{if(mine===vetRead&&current())return renderVet(result);}).catch(()=>{if(mine===vetRead&&current()&&!vet.querySelector('[data-vet-refresh-error]')){if(!renderedVetKey){vet.replaceChildren();header(vet,tr('Môj veterinár','My vet'));}const error=make('p',tr('Údaje ambulancie sa nepodarilo obnoviť.','Could not refresh clinic details.'),'overview-care-muted');error.dataset.vetRefreshError='';vet.append(error);}});};
+  const refreshGrade=()=>{const mine=++gradeRead;grade.remove();entry.nodes[1]=null;if(!gradebookPilotDogV1(dog))return;
   window.customerPreloadGradebookV585(state.data);
   const warm=gradebookWarmCurrentV585(gradebookWarmV585)?gradebookWarmV585:null;
-  (warm?warm.promise:gradebookFetchV585(dog)).then(async result=>{if(!current())return;if(!result)result=await gradebookFetchV585(dog);if(!current())return;
+  (warm?warm.promise:gradebookFetchV585(dog)).then(async result=>{if(!current()||mine!==gradeRead)return;if(!result)result=await gradebookFetchV585(dog);if(!current()||mine!==gradeRead)return;
     const [m,response]=result,catalog=m.validateCatalog(response.data?.subjects),latest=m.validateEntries(response.data?.entries,catalog)[0];
     if(!latest)return;grade.replaceChildren();grade.dataset.publishedDate=latest.date;header(grade,tr('Žiacka knižka','Report card'),skDate(latest.date));
     const grid=make('div',null,'overview-care-marks');for(const subject of catalog){const v=latest.marks[subject.id];if(!v)continue;const line=make('div',null,'overview-care-mark');line.append(make('span',tr(subject.sk,subject.en)),markImage(v.mark));grid.append(line);}
@@ -3889,6 +3899,8 @@ function overviewCareSectionsV589(dog){
     if(latest.note.trim())grade.append(make('p',latest.note,'overview-care-muted'));for(const subject of catalog){const mark=latest.marks[subject.id];if(mark?.mark==='bee'&&mark.note.trim())grade.append(make('p',tr(subject.sk,subject.en)+': '+mark.note,'overview-care-muted'));}if(pigNotes.length){const tip=make('div',null,'overview-care-note');tip.append(markImage('pig'));const text=make('div');for(const n of pigNotes)text.append(make('p',n.note));tip.append(text);grade.append(tip);}
     entry.nodes[1]=grade;window.customerPlaceBellinSectionsV524?.();
   }).catch(()=>{/* Unknown or failed entry read never renders an empty overview section. */});
+  };
+  entry.refreshData=()=>{refreshVet();refreshGrade();};entry.refreshData();
   return entry.nodes;
 }
 

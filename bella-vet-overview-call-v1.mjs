@@ -86,12 +86,12 @@ export function vetCurrentContact(contact,clinic,now=new Date()){
   if(route.kind==='night'||route.kind==='emergency'||route.kind==='reception'&&hours.status==='open')return {phone:route.phone,certainty:'scheduled'};
   return null;
 }
-export function vetHoursSummaryText(h,tr){
+export function vetHoursSummaryText(h,tr,now=new Date()){
   if(h.status==='open')return tr('Dnes otvoren\u00e9 do ','Open today until ')+h.until;
   if(h.status==='opens')return tr('Dnes otvor\u00ed o ','Opens today at ')+h.from;
   if(h.status==='closed')return h.until?tr('Dnes u\u017e zatvoren\u00e9. Ordinovali do ','Closed for today. Hours ended at ')+h.until:tr('Dnes zatvoren\u00e9','Closed today');
   if(h.status==='appointment')return tr('Len na objedn\u00e1vku','By appointment only');
-  if(h.status==='emergency')return tr('Pohotovostn\u00fd re\u017eim','Emergency service');
+  if(h.status==='emergency'){const p=bratislavaParts(now),reasons=p?[possibleHoliday(p)?tr('sviatok','holiday'):null,['Sat','Sun'].includes(p.weekday)?tr('víkend','weekend'):null].filter(Boolean):[];return tr('Pohotovostný režim','Emergency service')+(reasons.length?' ('+reasons.join(', ')+')':'');}
   if(h.status==='missing')return tr('Ordina\u010dn\u00e9 hodiny neoveren\u00e9','Opening hours unverified');
   return tr('Dne\u0161n\u00e9 hodiny overte telefonicky','Confirm today\u2019s hours by phone');
 }
