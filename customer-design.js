@@ -2587,9 +2587,12 @@
   }
   async function openGradebookPilotV1(){
     const dog=gradebookPilotDogV1(),container=byId('gradebookViewV1');if(!dog||!container)return;
-    const generation=++gradebookGenerationV1,session=state.session,token=session.access_token;
-    const current=()=>generation===gradebookGenerationV1&&state.session===session&&state.session?.access_token===token&&
+    const generation=++gradebookGenerationV1,owner=state.session.user.id;
+    let session=state.session,token=session.access_token,rotated=false;
+    const sameView=()=>generation===gradebookGenerationV1&&state.session?.user?.id===owner&&
       state.activeTab==='gradebook'&&gradebookPilotDogV1()?.id===dog.id;
+    const current=()=>sameView()&&state.session===session&&state.session?.access_token===token;
+    const adoptRotatedSession=()=>{if(!sameView()||current()||rotated)return false;rotated=true;session=state.session;token=session.access_token;return true;};
     switchTab('gradebook');
     const status=document.createElement('p');status.role='status';status.className='gradebook-loading-status-v585';status.textContent=passportCopyV500('Načítava sa žiacka knižka…','Loading report card…');
     const skeleton=document.createElement('div');skeleton.className='gradebook-loading-v585';skeleton.setAttribute('aria-hidden','true');
@@ -2601,11 +2604,18 @@
       let result=ready||null;
       if(!result){
         result=warm?await warm.promise:null;
-        if(!current())return;
-        if(!result||!gradebookWarmCurrentV585(warm))result=await gradebookReadV594(dog).promise;
+        if(!sameView())return;
+        if(!current()){if(!adoptRotatedSession())throw Error('Report card session changed');result=null;}
+        if(!result||!gradebookWarmCurrentV585(warm)){
+          result=await gradebookReadV594(dog).promise;
+          if(!sameView())return;
+          // The API may renew the same owner's JWT during a read. Never use the
+          // old generation's response; authorize one new read under the new token.
+          if(!current()&&adoptRotatedSession())result=await gradebookReadV594(dog).promise;
+        }
       }
-      if(!current())return;
-      if(!result)throw Error('Report card read unavailable');
+      if(!sameView())return;
+      if(!current()||!result)throw Error('Report card read unavailable');
       const [m,response]=result;
       const catalog=m.validateCatalog(response.data?.subjects),entries=m.validateEntries(response.data?.entries,catalog);
       const icon=kind=>()=>{const img=document.createElement('img');img.src='/bella-gradebook-'+kind+'-v1.svg?v='+APP_BUILD;img.alt='';img.width=44;img.height=44;return img;};
@@ -2625,7 +2635,7 @@
       m.renderGradebook(container,entries,{lang:document.documentElement.lang,catalog,icons:{pig:icon('pig'),bee:icon('bee')},onOpenEntry});
       container.removeAttribute('aria-busy');
     }catch{
-      if(!current())return;
+      if(!sameView())return;
       container.removeAttribute('aria-busy');status.className='';status.textContent=passportCopyV500('Žiacku knižku sa nepodarilo načítať.','Could not load the report card.');
       const retry=document.createElement('button');retry.type='button';retry.textContent=passportCopyV500('Skúsiť znova','Try again');retry.onclick=openGradebookPilotV1;container.replaceChildren(status,retry);
     }
