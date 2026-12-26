@@ -449,24 +449,27 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert((await sendArrow.boundingBox()).x>=(await composer.boundingBox()).x+(await composer.boundingBox()).width-1);
  await composer.fill('');
  assert(await sendArrow.isHidden()&&Math.abs((await composer.boundingBox()).width-emptyWidth)<1);
- if(engine===webkit){
+ {
    await composer.focus();
    try{
      await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:innerHeight-270});visualViewport.dispatchEvent(new Event('resize'));});
      await page.waitForFunction(()=>{
        const modal=$('supportChatModalV52'),input=$('supportMessageBodyV52'),bottom=input.getBoundingClientRect().bottom;
        const gap=visualViewport.offsetTop+visualViewport.height-bottom;
-       return modal.dataset.chatKeyboard==='true'&&gap>=-1&&gap<=2;
+       const card=modal.firstElementChild.getBoundingClientRect();return modal.dataset.chatKeyboard==='true'&&gap>=8&&gap<=12&&Math.abs(card.bottom-(visualViewport.offsetTop+visualViewport.height))<=2&&card.top>=visualViewport.offsetTop+7;
      });
      assert(await tr('.bottom-nav').isHidden());
      await composer.fill('Prvý riadok\nDruhý riadok\nTretí riadok');
      await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:innerHeight-324});Object.defineProperty(visualViewport,'offsetTop',{configurable:true,value:25});visualViewport.dispatchEvent(new Event('resize'));visualViewport.dispatchEvent(new Event('scroll'));});
-     await page.waitForFunction(()=>{const f=$('supportMessageBodyV52').getBoundingClientRect();return Math.abs(f.bottom-(visualViewport.offsetTop+visualViewport.height))<=2&&f.height>=66&&f.height<=88;});
-     await composer.fill('Jeden riadok');await page.waitForFunction(()=>{const f=$('supportMessageBodyV52').getBoundingClientRect();return Math.abs(f.bottom-(visualViewport.offsetTop+visualViewport.height))<=2&&f.height>=44&&f.height<=46;});await composer.fill('');
+     await page.waitForFunction(()=>{const f=$('supportMessageBodyV52').getBoundingClientRect();return visualViewport.offsetTop+visualViewport.height-f.bottom>=8&&visualViewport.offsetTop+visualViewport.height-f.bottom<=12&&f.height>=66&&f.height<=88;});
+     await composer.fill('Jeden riadok');await page.waitForFunction(()=>{const f=$('supportMessageBodyV52').getBoundingClientRect();return visualViewport.offsetTop+visualViewport.height-f.bottom>=8&&visualViewport.offsetTop+visualViewport.height-f.bottom<=12&&f.height>=44&&f.height<=46;});await composer.fill('');
    }finally{
      await page.evaluate(()=>{delete visualViewport.height;delete visualViewport.offsetTop;visualViewport.dispatchEvent(new Event('resize'));});
    }
    await page.waitForFunction(()=>$('supportChatModalV52').dataset.chatKeyboard==='false');
+   await composer.evaluate(el=>el.blur());
+   const restored=await page.evaluate(()=>{const modal=$('supportChatModalV52'),card=modal.firstElementChild.getBoundingClientRect();return {top:card.top,bottom:card.bottom,height:visualViewport.height,radius:getComputedStyle(modal.firstElementChild).borderBottomLeftRadius};});
+   assert(restored.top>=10&&restored.bottom<restored.height&&parseFloat(restored.radius)>0,'normal card geometry restored after keyboard resize and blur: '+JSON.stringify(restored));
    assert(await tr('.bottom-nav').isHidden());
  }
  assert.match(await tr('#supportChatStaffAvatarV180 img').getAttribute('src'),/customer-aria-welcome-v478/);
