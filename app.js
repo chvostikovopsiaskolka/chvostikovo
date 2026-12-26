@@ -233,7 +233,7 @@ function box(type,msg){return `<div class="${type}-box">${esc(msg)}</div>`}
 function authMessage(type,msg){$('authMessage').innerHTML=box(type,msg)}
 function currentSession(){for(const s of [localStorage,sessionStorage]){try{const x=JSON.parse(s.getItem(SESSION_KEY)||'null');if(x?.access_token){state.storage=s;return x}}catch(_){}}return null}
 function saveSession(s,remember=true){if(state.session?.user?.id!==s?.user?.id){window.ChvostikovoTheme?.clearBootArt?.();window.customerUsageReadyIdV1=null;window.customerUsageAdapterV1?.clear();window.clearGradebookPilotV1?.();window.ChvoCustomerOwnMediaV474?.release();window.customerBellaPilotClearV450?.();}state.storage=remember?localStorage:sessionStorage;state.storage.setItem(SESSION_KEY,JSON.stringify(s));(remember?sessionStorage:localStorage).removeItem(SESSION_KEY);state.session=s}
-function clearSession(){window.ChvostikovoTheme?.clearBootArt?.();window.clearGradebookPilotV1?.();window.ChvoCustomerOwnMediaV474?.release();document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;window.customerUsageReadyIdV1=null;window.customerUsageAdapterV1?.clear();vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false}
+function clearSession(){window.ChvostikovoTheme?.clearBootArt?.();window.clearGradebookPilotV1?.();window.clearPassportExtrasWarmV594?.();window.ChvoCustomerOwnMediaV474?.release();document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;window.customerUsageReadyIdV1=null;window.customerUsageAdapterV1?.clear();vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false}
 async function authFetch(path,opts={}){const r=await fetch(SUPABASE_URL+path,{...opts,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...(opts.headers||{})}});const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(_){data=txt}if(!r.ok){const error=new Error(data?.msg||data?.error_description||data?.message||'Požiadavka sa nepodarila.');error.status=r.status;error.code=data?.code||data?.error_code||'';if(error.code==='user_banned'||/user is banned/i.test(error.message))error.message='Prístup k účtu je zablokovaný. Kontaktujte Chvostíkovo.';throw error}return data}
 let sessionRefreshInFlight=null,sessionRefreshOwnerV357=null;
 // A suspended tab must adopt the token another tab rotated before using its copy.
@@ -514,6 +514,9 @@ function bootstrapCore(showSpinner=true){
     ]);
     if(!state.session||state.session.user?.id!==account)throw Object.assign(new Error('Účet sa zmenil. Skúste znova.'),{code:'session_changed'});
     showApp();renderAll();dataReadyAtV423=performance.now();
+    // Optional pilot reads start as soon as the authenticated shell has rendered;
+    // never add them to the first-photo/announcement gate.
+    window.customerRefreshPilotWarmV594?.(d,null,false);
     const firstPhotoViewportV581=d.passport_classmates_and_name===true&&
       (d.dogs||[]).some(dog=>dog.id===d.passport_vaccine_pilot_dog_id)
       ?{width:document.documentElement.clientWidth,height:document.documentElement.clientHeight}:null;
@@ -527,8 +530,7 @@ function bootstrapCore(showSpinner=true){
       if(state.session&&state.data===d&&document.visibilityState!=='hidden'){
         void window.ChvoCustomerOwnMediaV474?.warm(d.dogs||[]);
         void preloadFirstScreenFriendsV404(d).catch(()=>{});
-        window.customerPreloadGradebookV585?.(d);
-        window.customerPreloadPassportExtrasV585?.(d);
+        // Pilot reads were launched immediately after renderAll above.
       }
     },0);
     if(typeof ensurePushState==='function')Promise.resolve(ensurePushState()).finally(()=>{
@@ -617,6 +619,7 @@ async function flushCustomerSync(){
     const nextDogs=next.dogs||[];
     if(!state.selectedDogId&&nextDogs.length)state.selectedDogId=Number(nextDogs[0].id);
     if(state.selectedDogId&&!nextDogs.some(d=>Number(d.id)===Number(state.selectedDogId)))state.selectedDogId=nextDogs.length?Number(nextDogs[0].id):null;
+    window.customerRefreshPilotWarmV594?.(next,previousData,!!previousData&&!!previousFingerprint&&previousFingerprint===nextFingerprint);
 
     // Same build + same data = keep the existing DOM exactly as it is.
     if(previousData&&previousFingerprint===nextFingerprint){

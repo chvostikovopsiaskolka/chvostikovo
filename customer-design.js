@@ -2053,32 +2053,49 @@
     show(false);render();if(!trial)void load();
   }
   let passportExtrasWarmV585=null,passportExtrasBootV585=null,passportExtrasWarmTimerV585=0;
-  const passportExtrasLifetimeV585=15000;
+  const passportExtrasLifetimeV585=90000;
   function clearPassportExtrasWarmV585(){clearTimeout(passportExtrasWarmTimerV585);passportExtrasWarmTimerV585=0;passportExtrasWarmV585=null;passportExtrasBootV585=null;}
-  function passportExtrasCurrentV585(entry){return !!entry&&entry.session===state.session&&entry.token===state.session?.access_token&&entry.owner===state.session?.user?.id&&entry.data===state.data&&passportDogV500()?.id===entry.dogId&&state.data?.passport_classmates_and_name===true&&state.data?.passport_vaccine_pilot_dog_id===entry.dogId&&document.visibilityState!=='hidden'&&Date.now()-entry.started<=passportExtrasLifetimeV585;}
+  function passportExtrasCurrentV585(entry){return !!entry&&entry===passportExtrasWarmV585&&entry.session===state.session&&entry.token===state.session?.access_token&&!customerSessionNeedsRefreshV357()&&entry.owner===state.session?.user?.id&&entry.data===state.data&&state.data?.profile?.status==='active'&&passportDogV500()?.id===entry.dogId&&state.data?.passport_classmates_and_name===true&&state.data?.passport_vaccine_pilot_dog_id===entry.dogId&&document.visibilityState!=='hidden'&&Date.now()-entry.started<=passportExtrasLifetimeV585;}
   function startPassportExtrasWarmV585(){
     const dog=passportDogV500(),boot=passportExtrasBootV585;
     if(!dog||!boot||boot.used||boot.session!==state.session||boot.owner!==state.session?.user?.id||boot.data!==state.data||state.data?.passport_classmates_and_name!==true||dog.id!==state.data?.passport_vaccine_pilot_dog_id||document.hidden||navigator.onLine===false||byId('customerPassportPageV500')||bellinPassportTrial(dog))return;
-    boot.used=true;const entry={session:state.session,token:state.session.access_token,owner:state.session.user.id,data:state.data,dogId:dog.id,started:Date.now(),promise:null};
+    boot.used=true;
+    const entry=passportExtrasEntryV594(dog.id);
+    // Load the module and authorized read in parallel; neither is persisted.
+    entry.promise=Promise.all([import('/passport-extras-bella-v1.mjs?v='+encodeURIComponent(APP_BUILD)),api({action:'get_passport_extras_pilot',dog_id:dog.id})]).then(([module,result])=>{
+      if(!passportExtrasCurrentV585(entry))return null;
+      module.validatePassportExtrasResponse(result);entry.module=module;entry.result=result;ensurePassportExtrasStyleV594();return result;
+    }).catch(()=>{if(passportExtrasWarmV585===entry)passportExtrasWarmV585=null;return null;});
+  }
+  function ensurePassportExtrasStyleV594(){
+    if(!byId('passportExtrasV1Style')){
+      const stylesheet=document.createElement('link');
+      stylesheet.id='passportExtrasV1Style';stylesheet.rel='stylesheet';stylesheet.href='/passport-extras-bella-v1.css?v='+encodeURIComponent(APP_BUILD);
+      document.head.append(stylesheet);
+    }
+  }
+  function passportExtrasEntryV594(dogId){
+    clearTimeout(passportExtrasWarmTimerV585);
+    const entry={session:state.session,token:state.session.access_token,owner:state.session.user.id,data:state.data,dogId,started:Date.now(),promise:null,module:null,result:null};
     passportExtrasWarmV585=entry;
-    // Load the existing module and authorized read in parallel; no account or chip data is persisted.
-    void import('/passport-extras-bella-v1.mjs?v='+encodeURIComponent(APP_BUILD)).catch(()=>{});
-    entry.promise=api({action:'get_passport_extras_pilot',dog_id:dog.id}).then(result=>passportExtrasCurrentV585(entry)?result:null).catch(()=>{if(passportExtrasWarmV585===entry)passportExtrasWarmV585=null;return null;});
     passportExtrasWarmTimerV585=setTimeout(()=>{if(passportExtrasWarmV585===entry)passportExtrasWarmV585=null;},passportExtrasLifetimeV585);
+    return entry;
   }
   window.customerPreloadPassportExtrasV585=data=>{
     if(!state.session?.user?.id||state.data!==data||data?.profile?.status!=='active'||data.passport_classmates_and_name!==true||!Number.isSafeInteger(data.passport_vaccine_pilot_dog_id)||document.hidden)return;
-    if(passportExtrasBootV585?.session===state.session&&passportExtrasBootV585?.owner===state.session?.user?.id&&passportExtrasBootV585?.data===data)return;
+    if(passportExtrasCurrentV585(passportExtrasWarmV585)||passportExtrasBootV585?.session===state.session&&passportExtrasBootV585?.owner===state.session?.user?.id&&passportExtrasBootV585?.data===data)return;
     clearPassportExtrasWarmV585();passportExtrasBootV585={session:state.session,owner:state.session.user.id,data,used:false};startPassportExtrasWarmV585();
   };
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)clearPassportExtrasWarmV585();});
+  // A verified, bounded in-memory snapshot can survive a temporary backgrounding.
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!passportExtrasWarmV585?.result)clearPassportExtrasWarmV585();});
   window.addEventListener('pagehide',clearPassportExtrasWarmV585);
+  window.clearPassportExtrasWarmV594=clearPassportExtrasWarmV585;
   function bindBellinPassportExtrasV1(root,dog,trial){
     const dogId=dog?.id, account=bellaAccountV450(),owner=state.session?.user?.id;
     // Require the server-issued exact ID; never use the legacy name fallback or preview.
     if(trial||!Number.isSafeInteger(dogId)||dogId!==state.data?.passport_vaccine_pilot_dog_id)return;
     const valid=id=>root.isConnected&&owner===state.session?.user?.id&&account===bellaAccountV450()&&id===passportDogV500()?.id&&
-      id===state.data?.passport_vaccine_pilot_dog_id;
+      state.data?.profile?.status==='active'&&id===state.data?.passport_vaccine_pilot_dog_id;
     const details=root.querySelector('#passportDogDetails');
     const vaccines=root.querySelector('#customerPassportVaccinesV501');
     const placeholder=vaccines?.querySelector('.passport-prevention-preview');
@@ -2089,34 +2106,42 @@
     chipMount.dataset.passportPrivateChipMount='';
     const inline=details.hasAttribute('data-bellin-passport-fields')&&!!chipPreview;
     if(inline)chipPreview.before(chipMount);else details.after(chipMount);
-    if(inline){chipPreview.querySelector('strong').textContent=passportCopyV500('Načítavam…','Loading…');chipPreview.querySelector('small')?.remove();}
     const warm=passportExtrasCurrentV585(passportExtrasWarmV585)?passportExtrasWarmV585:null;
-    if(warm){passportExtrasWarmV585=null;clearTimeout(passportExtrasWarmTimerV585);passportExtrasWarmTimerV585=0;}
-    let consumed=false;
+    const ready=warm?.result&&warm.module?warm:null;
+    if(inline&&!ready){chipPreview.querySelector('strong').textContent=passportCopyV500('Načítavam…','Loading…');chipPreview.querySelector('small')?.remove();}
+    let consumed=false,module;
     const request=async payload=>{
       if(!valid(dogId))throw Error('Stale passport extras');
       if(!consumed&&payload.action==='get_passport_extras_pilot'&&warm){consumed=true;const result=await warm.promise;if(valid(dogId)&&passportExtrasCurrentV585(warm)&&result)return result;}
       if(!valid(dogId))throw Error('Stale passport extras');
-      return api(payload);
+      // A mutation invalidates the old read. Only a verified server result can replace it.
+      clearPassportExtrasWarmV585();
+      const session=state.session,token=session.access_token,data=state.data;
+      const result=await api(payload);
+      if(valid(dogId)&&session===state.session&&token===state.session?.access_token&&data===state.data&&
+        state.data?.passport_classmates_and_name===true&&!document.hidden&&module){
+        module.validatePassportExtrasResponse(result);
+        const entry=passportExtrasEntryV594(dogId);entry.module=module;entry.result=result;entry.promise=Promise.resolve(result);
+      }
+      return result;
     };
     const unavailable=()=>{if(inline&&valid(dogId))chipPreview.querySelector('strong').textContent=passportCopyV500('Údaj nedostupný','Unavailable');};
     vaccines.append(preventionMount);
-    void import('/passport-extras-bella-v1.mjs?v='+encodeURIComponent(APP_BUILD)).then(({mountPassportExtras})=>{
+    const mount=loadedModule=>{
       if(!valid(dogId))return;
-      mountPassportExtras({root:preventionMount,chipRoot:chipMount,dogId,request,isCurrent:valid,inlineChip:inline,onUnavailable:unavailable,decoratePrevention:inline?card=>decorateBellinCutout(card,"missing"):undefined,
+      module=loadedModule;
+      module.mountPassportExtras({root:preventionMount,chipRoot:chipMount,dogId,request,isCurrent:valid,inlineChip:inline,onUnavailable:unavailable,initialResponse:ready&&passportExtrasCurrentV585(ready)?ready.result:null,decoratePrevention:inline?card=>decorateBellinCutout(card,"missing"):undefined,
         scan:async photo=>(await import('/vendor/chip-scanner-v1/scanner.js')).scanChipPhoto(photo),
         locale:document.documentElement.lang,onAvailable:()=>{
           if(!valid(dogId))return;
-          if(!byId('passportExtrasV1Style')){
-            const stylesheet=document.createElement('link');
-            stylesheet.id='passportExtrasV1Style';stylesheet.rel='stylesheet';stylesheet.href='/passport-extras-bella-v1.css?v='+encodeURIComponent(APP_BUILD);
-            document.head.append(stylesheet);
-          }
+          ensurePassportExtrasStyleV594();
           if(placeholder)placeholder.hidden=true;
           if(chipPreview)chipPreview.hidden=true;
           chipMount.hidden=preventionMount.hidden=false;
         }});
-    }).catch(unavailable);
+    };
+    if(ready){try{mount(ready.module);}catch{unavailable();}}
+    else void import('/passport-extras-bella-v1.mjs?v='+encodeURIComponent(APP_BUILD)).then(mount).catch(unavailable);
     return inline?null:chipMount;
   }
   // Enter only after the existing privacy, assignment, terms and photo
@@ -2491,7 +2516,7 @@
   // Isolated pilot UI; the backend capability and existing account/dog pilot must both pass.
   let gradebookGenerationV1=0,gradebookScopeV1=null;
   let gradebookWarmV585=null,gradebookBootV585=null,gradebookWarmTimerV585=0;
-  const gradebookWarmLifetimeV585=15000;
+  const gradebookWarmLifetimeV585=90000;
   function gradebookPilotDogV1(dog=passportDogV500()){
     return state.session?.user?.id&&state.data?.profile?.status==='active'&&state.data?.gradebook_pilot===true&&dog&&
       dog.id===state.data?.passport_vaccine_pilot_dog_id?dog:null;
@@ -2500,7 +2525,7 @@
     clearTimeout(gradebookWarmTimerV585);gradebookWarmTimerV585=0;gradebookWarmV585=null;gradebookBootV585=null;
   }
   function gradebookWarmCurrentV585(entry){
-    return !!entry&&entry.session===state.session&&entry.token===state.session?.access_token&&entry.owner===state.session?.user?.id&&
+    return !!entry&&entry===gradebookWarmV585&&entry.session===state.session&&entry.token===state.session?.access_token&&!customerSessionNeedsRefreshV357()&&entry.owner===state.session?.user?.id&&
       entry.data===state.data&&gradebookPilotDogV1()?.id===entry.dogId&&entry.badge===(state.data.gradebook_badge||0)&&
       document.visibilityState!=='hidden'&&Date.now()-entry.started<=gradebookWarmLifetimeV585;
   }
@@ -2509,19 +2534,28 @@
     const dog=gradebookPilotDogV1(),boot=gradebookBootV585;
     if(!dog||!boot||boot.used||boot.session!==state.session||boot.data!==state.data||document.visibilityState==='hidden'||navigator.onLine===false||state.activeTab==='gradebook')return;
     boot.used=true;
-    const entry={session:state.session,token:state.session.access_token,owner:state.session.user.id,data:state.data,dogId:dog.id,badge:state.data.gradebook_badge||0,started:Date.now(),promise:null};
+    gradebookReadV594(dog);
+  }
+  function gradebookReadV594(dog){
+    clearTimeout(gradebookWarmTimerV585);
+    const entry={session:state.session,token:state.session.access_token,owner:state.session.user.id,data:state.data,dogId:dog.id,badge:state.data.gradebook_badge||0,started:Date.now(),promise:null,result:null};
     gradebookWarmV585=entry;
-    entry.promise=gradebookFetchV585(dog).then(result=>gradebookWarmCurrentV585(entry)?result:null).catch(()=>{if(gradebookWarmV585===entry)gradebookWarmV585=null;return null;});
+    entry.promise=gradebookFetchV585(dog).then(result=>{
+      if(!gradebookWarmCurrentV585(entry))return null;
+      const [m,response]=result,catalog=m.validateCatalog(response.data?.subjects);m.validateEntries(response.data?.entries,catalog);
+      entry.result=result;return result;
+    }).catch(()=>{if(gradebookWarmV585===entry)gradebookWarmV585=null;return null;});
     gradebookWarmTimerV585=setTimeout(()=>{if(gradebookWarmV585===entry)gradebookWarmV585=null;},gradebookWarmLifetimeV585);
+    return entry;
   }
   // Called only by the optional background warmup branch of a successful bootstrap.
   // No local storage, receipts, extra writes, or loading delay. Scope may be confirmed asynchronously.
   window.customerPreloadGradebookV585=data=>{
     if(!state.session?.user?.id||state.data!==data||data?.profile?.status!=='active'||data.gradebook_pilot!==true||!Number.isSafeInteger(data.passport_vaccine_pilot_dog_id)||document.visibilityState==='hidden')return;
-    if(gradebookBootV585?.session===state.session&&gradebookBootV585?.data===data)return;
+    if(gradebookWarmCurrentV585(gradebookWarmV585)||gradebookBootV585?.session===state.session&&gradebookBootV585?.data===data)return;
     gradebookClearWarmV585();gradebookBootV585={session:state.session,data,used:false};gradebookStartWarmV585();
   };
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)gradebookClearWarmV585();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&!gradebookWarmV585?.result)gradebookClearWarmV585();});
   window.addEventListener('pagehide',gradebookClearWarmV585);
   function paintGradebookBadgeV1(value){
     const badge=byId('gradebookBadgeV1'),count=Number(value);
@@ -2560,14 +2594,18 @@
     const status=document.createElement('p');status.role='status';status.className='gradebook-loading-status-v585';status.textContent=passportCopyV500('Načítava sa žiacka knižka…','Loading report card…');
     const skeleton=document.createElement('div');skeleton.className='gradebook-loading-v585';skeleton.setAttribute('aria-hidden','true');
     skeleton.innerHTML='<i></i><div><i></i><i></i></div><i></i><i></i>';
-    container.replaceChildren(status,skeleton);container.setAttribute('aria-busy','true');
     const warm=gradebookWarmCurrentV585(gradebookWarmV585)?gradebookWarmV585:null;
-    clearTimeout(gradebookWarmTimerV585);gradebookWarmTimerV585=0;gradebookWarmV585=null;
+    const ready=warm?.result;
+    if(!ready){container.replaceChildren(status,skeleton);container.setAttribute('aria-busy','true');}
     try {
-      let result=warm?await warm.promise:null;
+      let result=ready||null;
+      if(!result){
+        result=warm?await warm.promise:null;
+        if(!current())return;
+        if(!result||!gradebookWarmCurrentV585(warm))result=await gradebookReadV594(dog).promise;
+      }
       if(!current())return;
-      if(!result||!gradebookWarmCurrentV585(warm))result=await gradebookFetchV585(dog);
-      if(!current())return;
+      if(!result)throw Error('Report card read unavailable');
       const [m,response]=result;
       const catalog=m.validateCatalog(response.data?.subjects),entries=m.validateEntries(response.data?.entries,catalog);
       const icon=kind=>()=>{const img=document.createElement('img');img.src='/bella-gradebook-'+kind+'-v1.svg?v='+APP_BUILD;img.alt='';img.width=44;img.height=44;return img;};
@@ -2578,7 +2616,7 @@
         try {
           const seen=await api({action:'mark_gradebook_read',dog_id:dog.id,visit_ids:[visitId]});
           if(!current())return;
-          if(Number.isSafeInteger(seen.data?.badge)&&seen.data.badge>=0){acknowledged.add(visitId);state.data.gradebook_badge=seen.data.badge;paintGradebookBadgeV1(seen.data.badge);
+          if(Number.isSafeInteger(seen.data?.badge)&&seen.data.badge>=0){acknowledged.add(visitId);const cached=gradebookWarmCurrentV585(gradebookWarmV585)?gradebookWarmV585:null;state.data.gradebook_badge=seen.data.badge;if(cached)cached.badge=seen.data.badge;paintGradebookBadgeV1(seen.data.badge);
             const stamp=new Date().toISOString();for(const notice of state.data.notifications||[])if(notice.notification_type==='gradebook_entry'&&Number(notice.entity_id)===visitId)notice.read_at=stamp;
             syncCustomerAppBadgeV186();
           }
@@ -2593,6 +2631,20 @@
     }
   }
   window.openGradebookPilotV1=openGradebookPilotV1;
+  // Only an actual successful bootstrap/resync can retarget an identical
+  // authorized response. A changed capability/data generation gets a fresh read.
+  window.customerRefreshPilotWarmV594=(data,previous,identical=false)=>{
+    if(!state.session?.user?.id||state.data!==data)return;
+    const safeRetarget=(entry,boot)=>{
+      if(!identical||!entry||entry.data!==previous||entry.session!==state.session||
+        entry.token!==state.session?.access_token||entry.owner!==state.session?.user?.id)return false;
+      entry.data=data;if(boot?.data===previous)boot.data=data;return true;
+    };
+    safeRetarget(passportExtrasWarmV585,passportExtrasBootV585);
+    safeRetarget(gradebookWarmV585,gradebookBootV585);
+    if(!passportExtrasCurrentV585(passportExtrasWarmV585)){clearPassportExtrasWarmV585();window.customerPreloadPassportExtrasV585(data);}
+    if(!gradebookWarmCurrentV585(gradebookWarmV585)){gradebookClearWarmV585();window.customerPreloadGradebookV585(data);}
+  };
   addCustomerHook('afterSwitchTab',tab=>{
     if(tab!=='gradebook'){gradebookGenerationV1++;byId('gradebookViewV1')?.replaceChildren();byId('gradebookViewV1')?.removeAttribute('aria-busy');}
     syncBellaBookingDock();
@@ -2600,7 +2652,7 @@
 
   function syncBellaShell(dog){
     syncGradebookPilotV1(dog);
-    if(!dog||dog.id!==state.data?.passport_vaccine_pilot_dog_id)clearPassportExtrasWarmV585();else startPassportExtrasWarmV585();
+    if(!dog||state.data?.passport_classmates_and_name!==true||dog.id!==state.data?.passport_vaccine_pilot_dog_id)clearPassportExtrasWarmV585();else startPassportExtrasWarmV585();
     purgeProofs(!dog);
     const proof=byId('passportVaccineDialogV503');
     if(proof&&(!dog||proof.open&&proof.proofCurrent&&!proof.proofCurrent()))disposeProofDialog(proof);

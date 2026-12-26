@@ -250,6 +250,26 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(commands.length,5);assert(commands.every(r=>r.action.dog_id===1&&r.token==='Bearer fixture'));
  assert.equal(commands[3].action.chip_number,'000010000123456');
  assert.match(commands[4].action.entry_id,/^[0-9a-f-]{36}$/);
+ // A confirmed chip from the same authorized scope must already be readable on reopening.
+ await close();
+ const beforeWarmSync=await count();
+ await page.evaluate(async()=>{
+   Object.defineProperty(document,'hidden',{configurable:true,value:true});Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});
+   document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'));
+   customerPendingScopes.add('all');await flushCustomerSync();
+ });
+ assert.equal(await count(),beforeWarmSync);
+ const warmChip=await page.evaluate(()=>{
+   window.__extrasHold=new Promise(resolve=>window.__releaseExtrasHold=resolve);
+   const started=performance.now(),reads=window.__extrasCalls.length;
+   document.getElementById('bookingDockDogV485').click();
+   const summary=document.querySelector('[data-chip-summary] span');
+   return {ms:performance.now()-started,reads,ready:summary?.textContent,loading:[...document.querySelectorAll('[data-passport-chip-preview] strong')].some(n=>!n.closest('[hidden]')&&n.textContent.includes('Načítavam'))};
+ });
+ assert.equal(warmChip.ready,'000010000123456');assert.equal(warmChip.loading,false);
+ assert.equal(await count(),warmChip.reads,'ready reopened chip does not re-read');
+ console.log('PERF ready passport repeat',engine.name(),width,warmChip.ms);
+ await page.evaluate(()=>{window.__releaseExtrasHold();window.__extrasHold=null;});
  await fields.getByRole('button',{name:'Upraviť údaje psíka'}).click();
  await field.fill('123456789012345');
  await fields.locator('[name=breed]').fill('Fixture breed');
