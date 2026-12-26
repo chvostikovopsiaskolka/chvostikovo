@@ -570,7 +570,7 @@ async function customerBootstrap(user: Json, token: string) {
   return {
     profile,
     dogs,
-    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId,passport_classmates_and_name:true,passport_vet_appointment_pilot:Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED') === 'true'} : {}),
+    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId,passport_classmates_and_name:true,passport_vet_appointment_pilot:Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED') === 'true',passport_vet_hours_suggestion_pilot:await vetHoursSuggestionCapability(user,passportDogId),passport_vet_appointment_details_pilot:await vetAppointmentDetailsCapability(user,passportDogId)} : {}),
     gradebook_pilot: await gradebookCapability,
     gradebook_badge: await gradebookBadge,
     submissions,
@@ -861,6 +861,40 @@ async function passportVet(user: Json, payload: Json, action: string) {
   }})});
 }
 
+
+// Private pilot suggestions. Never writes the public catalogue or a dog's stored clinic contact.
+async function passportVetHoursSuggestion(user: Json, payload: Json, action: string) {
+  const dogId=payload.dog_id;
+  if (!await authorizedPassportDog(user,dogId)) return fail('Doplnenie hodín nie je dostupné.',403);
+  const scope={p_user_id:String(user.id),p_dog_id:dogId};
+  const clinic=payload.clinic_id;
+  const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
+  if(typeof clinic!=='string'||clinic.length>64||! /^(registry:[A-Za-z0-9]+|clinic:[a-z0-9-]+)$/.test(clinic))return fail('Skontrolujte ambulanciu.');
+  try {
+    if(action==='get_passport_vet_hours_suggestion')return json({data:await rest('rpc/portal_vet_hours_state_v1',{method:'POST',body:{...scope,p_clinic_id:clinic,p_action:'get'}})});
+    if(action==='withdraw_passport_vet_hours_suggestion'){
+      if(!uuid(payload.id))return fail('Skontrolujte návrh.');
+      return json({data:await rest('rpc/portal_vet_hours_state_v1',{method:'POST',body:{...scope,p_clinic_id:clinic,p_action:'withdraw',p_id:payload.id}})});
+    }
+    if(action!=='submit_passport_vet_hours_suggestion')return fail('Neznáma akcia.',404);
+    if(Deno.env.get('PASSPORT_VET_HOURS_SUGGESTION_PILOT_ENABLED')!=='true')return fail('Doplnenie hodín je pozastavené.',403);
+    if(!uuid(payload.operation_id)||!Array.isArray(payload.weekly)||payload.weekly.length!==7||JSON.stringify(payload.weekly).length>6000||!['yes','no','unknown'].includes(String(payload.emergency))||typeof payload.emergency_hours!=='string'||payload.emergency_hours.length>120||typeof payload.note!=='string'||payload.note.length>500||!['official','phone','personal'].includes(String(payload.source_kind))||!(payload.source_url===null||typeof payload.source_url==='string'&&payload.source_url.length<=500))return fail('Skontrolujte ordinačné hodiny a zdroj.');
+    const data=await rest('rpc/portal_vet_hours_submit_v1',{method:'POST',body:{...scope,p_clinic_id:clinic,p_operation_id:payload.operation_id,p_weekly:payload.weekly,p_emergency:payload.emergency,p_emergency_hours:payload.emergency_hours,p_note:payload.note,p_source_kind:payload.source_kind,p_source_url:payload.source_url}});
+    return json({data});
+  }catch(error){
+    const message=error instanceof Error?error.message:'';
+    if(message==='Suggestion unavailable')return fail('Doplnenie hodín nie je dostupné.',403);
+    if(message==='A pending suggestion already exists'||message==='Operation already used for a different suggestion'||message==='Suggestion already reviewed')return fail('Návrh už evidujeme alebo sa medzitým zmenil. Obnovte údaje.',409);
+    if(message==='Too many requests'||message==='Too many suggestions today')return fail('Príliš veľa požiadaviek. Skúste neskôr.',429);
+    if(/^(Invalid|Seven weekdays|Duplicate weekday|Provide known|Clinic hours are not open)/.test(message))return fail('Skontrolujte ordinačné hodiny a zdroj.',400);
+    return fail('Návrh sa nepodarilo spracovať. Skúste neskôr.',503);
+  }
+}
+async function vetHoursSuggestionCapability(user:Json,dogId:number|null){
+  if(!dogId||Deno.env.get('PASSPORT_VET_HOURS_SUGGESTION_PILOT_ENABLED')!=='true')return false;
+  try{const data=await rest('rpc/portal_vet_hours_state_v1',{method:'POST',body:{p_user_id:String(user.id),p_dog_id:dogId,p_clinic_id:null,p_action:'capability'}}) as Json;return data?.enabled===true;}catch{return false;}
+}
+
 // Separate pilot storage: no changes to the ordinary passport, vaccines or bookings.
 function passportExtrasDate(value: unknown): string | null {
   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
@@ -955,33 +989,59 @@ async function gradebookPilotEntries(user: Json, payload: Json) {
   }catch{return fail('Gradebook could not load.',503);}
 }
 
+function vetAppointmentDetailsFlag(){return Deno.env.get('PASSPORT_VET_APPOINTMENT_DETAILS_ENABLED')==='true' && Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED')==='true';}
+async function vetAppointmentDetailsCapability(user:Json,dogId:unknown){
+  if(!vetAppointmentDetailsFlag())return false;
+  try{return await rest('rpc/portal_passport_vet_details_capability_v1',{method:'POST',body:{p_user:String(user.id),p_dog:dogId}})===true;}catch{return false;}
+}
+async function vetAppointmentNoticeDetails(user:Json,payload:Json){
+ const dogId=payload.dog_id;
+ if(!vetAppointmentDetailsFlag()||Deno.env.get('PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED')!=='true'||!await authorizedPassportDog(user,dogId)||!await vetAppointmentDetailsCapability(user,dogId))return fail('Appointment unavailable',403);
+ if(Object.keys(payload).some(key=>!['action','dog_id','notice_id'].includes(key))||!Number.isSafeInteger(payload.notice_id)||Number(payload.notice_id)<=0)return fail('Invalid notice',400);
+ try{
+  const result=await rest('rpc/portal_passport_vet_notice_details_v1',{method:'POST',body:{p_user:String(user.id),p_dog:dogId,p_notice:payload.notice_id}});
+  return json({data:result});
+ }catch{return fail('Appointment unavailable',503);}
+}
 // Bella-only private appointment; no booking/reservation, no direct clinic communication.
 async function passportVetAppointment(user: Json, payload: Json, action: string) {
   const dogId=payload.dog_id;
   if (Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED')!=='true' || !await authorizedPassportDog(user,dogId))
     return fail('Termín nie je dostupný.',403);
+  const details=action.endsWith('_details_v1');
+  if(details&&!await vetAppointmentDetailsCapability(user,dogId))return fail('Appointment unavailable',403);
   const writes=Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_WRITES_ENABLED')==='true';
   const reminders=Deno.env.get('PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED')==='true';
   const scope={p_user_id:String(user.id),p_dog_id:dogId};
   let input:Json={...scope,p_action:'get'};
-  if (action!=='get_passport_vet_appointment_pilot') {
+  if (!action.startsWith('get_')) {
     if(!writes)return fail('Ukladanie termínov je pozastavené.',403);
     const {appointment_id,expected_revision}=payload;
     if(typeof appointment_id!=='string'||!/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(appointment_id)||
        !Number.isSafeInteger(expected_revision)||Number(expected_revision)<0)return fail('Skontrolujte údaje termínu.');
-    input={...scope,p_action:action==='cancel_passport_vet_appointment_pilot'?'cancel':'save',p_appointment_id:appointment_id,p_expected_revision:expected_revision};
-    if(action==='save_passport_vet_appointment_pilot'){
+    input={...scope,p_action:action.startsWith('cancel_')?'cancel':'save',p_appointment_id:appointment_id,p_expected_revision:expected_revision};
+    if(action.startsWith('save_')){
       const date=passportExtrasDate(payload.scheduled_on),time=payload.scheduled_time,purpose=payload.purpose;
       if(!date||date<localDateIso()||typeof time!=='string'||!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)||
           (purpose!=='vaccination'&&purpose!=='other'))return fail('Skontrolujte dátum a čas termínu.');
       input={...input,p_scheduled_on:date,p_scheduled_time:time,p_purpose:purpose};
+      if(details){
+        const kind=payload.vaccination_type??null, raw=payload.other_reason??null;
+        if((raw!==null&&(typeof raw!=='string'||Array.from(raw).length>200||/[\u0000-\u001f\u007f-\u009f]/.test(raw)))||
+          (purpose==='vaccination'&&(!['rabies','infectious','kennel_cough'].includes(String(kind))||kind!==String(kind)||(typeof raw==='string'&&raw.trim()!=='')))||
+          (purpose==='other'&&kind!==null))return fail('Invalid appointment details',400);
+        input={...input,p_vaccination_type:kind,p_other_reason:typeof raw==='string'?raw.trim()||null:null};
+      }
     }
   }
   try {
-    const data=await rest('rpc/portal_passport_vet_appointment_v1',{method:'POST',body:input});
+    const data=await rest(details?'rpc/portal_passport_vet_appointment_details_v1':'rpc/portal_passport_vet_appointment_v1',{method:'POST',body:input});
     return json({data:{appointment:data,writes_enabled:writes,reminders_enabled:reminders}});
   }catch(error){
     const message=error instanceof Error?error.message:'';
+    if(details&&message==='Appointment unavailable')return fail(message,403);
+    if(details&&message==='Appointment changed')return fail(message,409);
+    if(details&&message==='Invalid appointment details')return fail(message,400);
     if(message==='Termín nie je dostupný.')return fail(message,403);
     if(message==='Termín sa zmenil. Znova otvorte preukaz.')return fail(message,409);
     if(message==='Skontrolujte dátum a čas termínu.'||message==='Najprv pridajte svojho veterinára.')return fail(message,400);
@@ -1572,7 +1632,9 @@ Deno.serve(async (req: Request) => {
     if (action === 'mark_gradebook_read') return await gradebookPilotRead(user,body);
     if (action === 'get_passport_pending_classmates') return await pendingPassportClassmates(user, body);
     if (action === 'get_passport_vet' || action === 'save_passport_vet') return await passportVet(user, body, action);
-    if (['get_passport_vet_appointment_pilot','save_passport_vet_appointment_pilot','cancel_passport_vet_appointment_pilot'].includes(action)) return await passportVetAppointment(user,body,action);
+    if (['get_passport_vet_hours_suggestion','submit_passport_vet_hours_suggestion','withdraw_passport_vet_hours_suggestion'].includes(action)) return await passportVetHoursSuggestion(user,body,action);
+    if (['get_passport_vet_appointment_pilot','save_passport_vet_appointment_pilot','cancel_passport_vet_appointment_pilot','get_passport_vet_appointment_details_v1','save_passport_vet_appointment_details_v1','cancel_passport_vet_appointment_details_v1'].includes(action)) return await passportVetAppointment(user,body,action);
+    if (action === 'resolve_passport_vet_notice_details_v1') return await vetAppointmentNoticeDetails(user,body);
     if (action === 'get_passport_extras_pilot' || action === 'save_passport_chip_pilot' || action === 'save_passport_prevention_pilot') {
       return await passportExtrasPilot(user, body, action);
     }

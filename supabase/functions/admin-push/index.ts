@@ -94,8 +94,11 @@ function customerNotificationUrlV363(record: Json): string {
   const suffix = "&recipient=" + encodeURIComponent(recipient);
   if (type === "staff_message_customer" && record.entity_type === "conversation")
     return "/?open=messages&conversation=" + id + suffix;
-  if (['vet_appointment_before','vet_appointment_vaccination'].includes(type) && record.entity_type === 'dog')
-    return '/?open=vet-appointment&dog=' + id + '&section=' + (type === 'vet_appointment_vaccination' ? 'vaccines' : 'vet') + suffix;
+  if (['vet_appointment_before','vet_appointment_vaccination'].includes(type) && record.entity_type === 'dog') {
+    const notice = Number(record.id);
+    return '/?open=vet-appointment&dog=' + id + '&section=' + (type === 'vet_appointment_vaccination' ? 'vaccines' : 'vet')
+      + (Number.isSafeInteger(notice) && notice > 0 ? '&notice=' + notice : '') + suffix;
+  }
   if (type === "gradebook_entry" && record.entity_type === "gradebook_visit") return '/?open=gradebook&visit=' + id + suffix;
   if (type === "announcement_push" && record.entity_type === "announcement")
     return "/?open=announcement&announcement=" + id + suffix;
