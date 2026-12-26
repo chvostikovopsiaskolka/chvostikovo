@@ -171,11 +171,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      root.dataset.customerTheme=mode;
      const css=getComputedStyle(root),v=k=>css.getPropertyValue('--chv-'+k).trim().toUpperCase();
      const text=[['ink','page'],['ink','card'],['muted','card'],['brand-action-text','brand-action'],['book-text','book'],['selected-text','selected'],['warning','warning-bg'],['error','error-bg'],['success','success-bg'],['warning-emphasis-text','warning-emphasis']];
+     if(mode==='dark')text.push(['ink','modal'],['muted','modal'],['secondary-text','modal'],['accent','page'],['page','error']);
      const controls=[['focus','page'],['control','card'],['progress','track']];
      return {mode,page:v('page'),book:v('book'),brand:v('purple-500'),minText:Math.min(...text.map(([a,b])=>ratio(v(a),v(b)))),minControl:Math.min(...controls.map(([a,b])=>ratio(v(a),v(b))))};
    });}finally{if(prior===null)root.removeAttribute('data-customer-theme');else root.setAttribute('data-customer-theme',prior);}
  });
- assert.deepEqual(palette.map(x=>[x.page,x.book,x.brand]),[['#FFF9F5','#FF7416','#B82E7F'],['#211923','#FF7416','#B82E7F']]);
+ assert.deepEqual(palette.map(x=>[x.page,x.book,x.brand]),[['#FFF9F5','#FF7416','#B82E7F'],['#131216','#FF822E','#B82E7F']]);
  assert(palette.every(x=>x.minText>=4.5&&x.minControl>=3),JSON.stringify(palette));
 
  assert.equal(await tr('#bookingDogProfile #bellaOverviewMessages').count(),1);
@@ -2435,10 +2436,10 @@ async function verifyRememberedBellinFirstPaint(page,engine){
   }
   await page.evaluate(()=>window.__releaseLaunch());
   await page.locator('#loading').waitFor({state:'hidden',timeout:6500});
-  assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),dark?'#17131c':'#e1c9e6',mode+' route palette after real loading');
+  assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),dark?'#131216':'#e1c9e6',mode+' route palette after real loading');
   await page.evaluate(()=>{window.dispatchEvent(new Event('pageshow'));document.dispatchEvent(new Event('visibilitychange'));});
   assert.equal(await page.locator('#loading .bellin-intro').isVisible(),false,'resume never replays launch');
-  assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),dark?'#17131c':'#e1c9e6');
+  assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),dark?'#131216':'#e1c9e6');
   if(brand){
    await page.waitForFunction(()=>window.customerBellinBookingPreview?.()===true);
    const hint=await page.evaluate(k=>localStorage.getItem(k),hintKey);assert.match(hint,/^[a-f0-9]{16}$/);assert(!hint.includes(id)&&!hint.includes('fixture'),'no raw account or credential persisted in artwork hint');
