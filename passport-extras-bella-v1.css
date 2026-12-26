@@ -82,3 +82,25 @@ html[data-customer-theme=dark] #passportPreventionDialog{color:#f7eaf3;backgroun
 #passportPreventionDialog .prevention-v2-history .prevention-v2-pair{padding:7px}
 #passportPreventionDialog .prevention-v2-body progress,[data-passport-prevention-cards] .passport-progress>progress{width:100%;height:6px;accent-color:#a82d76;display:block}
 html[data-customer-theme=dark] #passportPreventionDialog button.prevention-v2-primary{color:#221824;background:#e6a3cd;border-color:#e6a3cd}
+#passportPreventionDialog .prevention-v2-header-edit[hidden]{display:none!important}
+#passportPreventionDialog[data-prevention-v2] header{gap:4px}
+#passportPreventionDialog[data-prevention-v2] header h2{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+#passportPreventionDialog[data-prevention-v2] header button.prevention-v2-header-edit{flex:0 0 auto;width:auto;min-width:44px;min-height:44px;padding:0 8px;font:750 13px/1.2 "Bella Jakarta",system-ui,sans-serif;background:transparent;color:inherit;border:0;box-shadow:none}
+#passportPreventionDialog[data-prevention-v2] header button.prevention-v2-close{background:transparent;color:inherit;border:0;box-shadow:none}
+#passportPreventionDialog .prevention-v2-history,#passportPreventionDialog .prevention-v2-history-record{display:block}
+#passportPreventionDialog .prevention-v2-history summary{gap:8px;list-style:none}
+#passportPreventionDialog .prevention-v2-history summary::-webkit-details-marker{display:none}
+#passportPreventionDialog .prevention-v2-history summary::after{content:'';border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;width:7px;height:7px;transform:rotate(45deg);margin:0 8px 4px auto;flex:0 0 7px}
+#passportPreventionDialog .prevention-v2-history[open]>summary::after,#passportPreventionDialog .prevention-v2-history-record[open]>summary::after{transform:rotate(225deg);margin-bottom:0}
+#passportPreventionDialog .prevention-v2-history-record{border-top:1px solid var(--chv-border,#e1d3df);padding:0 6px}
+#passportPreventionDialog .prevention-v2-history-record summary span{color:var(--chv-muted,#705362);font-weight:550;margin-left:auto}
+#passportPreventionDialog .prevention-v2-history-record .prevention-v2-photo{margin:8px 0}
+/* Same vaccine wizard picker / image treatment, scoped to prevention V2 only. */
+#passportPreventionDialog[data-prevention-v2] .vacc-wizard-add-v470{display:flex;justify-content:center;align-items:center;gap:8px;min-height:62px;border:1px dashed #c985ad;border-radius:12px;color:#92245d;background:#fcf1f8;text-decoration:none}
+#passportPreventionDialog[data-prevention-v2] .vacc-wizard-add-v470 span:first-child{font-size:24px}
+#passportPreventionDialog[data-prevention-v2] .proof-choice{position:relative;margin:0 auto;width:fit-content;max-width:100%}
+#passportPreventionDialog[data-prevention-v2] .proof-choice:has(img[hidden]){display:none}
+#passportPreventionDialog[data-prevention-v2] .proof-choice img{display:block;width:auto;height:auto;max-width:100%;max-height:34dvh;margin:0 auto;border-radius:12px;object-fit:contain}
+#passportPreventionDialog[data-prevention-v2] .proof-choice .bella-replace{position:absolute;inset:2px 2px auto auto;display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:0;background:radial-gradient(circle,#fff 48%,transparent 51%);color:#ad223d;box-shadow:none;font-size:24px}
+html[data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] .vacc-wizard-add-v470{color:#e6a3cd;background:var(--chv-raised,#302e35);border-color:#b980ad}
+#passportPreventionDialog .prevention-v2-history:not([open])>:not(summary),#passportPreventionDialog .prevention-v2-history-record:not([open])>:not(summary){display:none!important}
