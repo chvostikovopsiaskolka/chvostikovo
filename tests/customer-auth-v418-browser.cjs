@@ -162,7 +162,13 @@ async function rememberLoginProof(browser,engine){
      const loader=page.locator('#loading.auth-signin-v558');
      await loader.waitFor({state:'visible'});
      assert(await loader.locator('.customer-boot-aria-v482').isHidden(),'old Aria is absent from the sign-in loader');
-     assert(await loader.evaluate(el=>getComputedStyle(el).backgroundImage.includes('linear-gradient')&&getComputedStyle(el.querySelector('.customer-boot-v474'),'::after').backgroundImage.includes('data:image/png')&&!el.querySelector('.bellin-mark div')),'sign-in uses the white paw without a wordmark');
+     const artwork=await loader.evaluate(async el=>{
+      const img=el.querySelector('.bellin-mark img'),wordmark=el.querySelector('.bellin-mark div'),stage=el.querySelector('.bellin-intro');
+      const paw=getComputedStyle(el.querySelector('.customer-boot-v474'),'::after');await img.decode();
+      return {source:img.getAttribute('src'),sameAsset:paw.backgroundImage.includes(img.getAttribute('src')),natural:[img.naturalWidth,img.naturalHeight],width:parseFloat(paw.width),height:parseFloat(paw.height),white:/brightness\(0(?:%|\.0+)?\).*invert\(1(?:\.0+)?\)|brightness\(0(?:%|\.0+)?\).*invert\(100%\)/.test(paw.filter),gradient:getComputedStyle(el).backgroundImage.includes('linear-gradient'),stageHidden:getComputedStyle(stage).display==='none',wordmarkHidden:wordmark.getBoundingClientRect().width===0&&wordmark.getBoundingClientRect().height===0};
+     });
+     assert.equal(require('node:crypto').createHash('sha256').update(Buffer.from(artwork.source.split(',')[1],'base64')).digest('hex'),'1306ce0f4bff9e6f5c0bf16782638e2e1940dd74d61a8f988f3b7ec44e16cbb5','same existing exact branded PNG');
+     assert(artwork.sameAsset&&artwork.natural[0]===192&&artwork.natural[1]===192&&artwork.width>=64&&artwork.width<=94&&Math.abs(artwork.width-artwork.height)<=1&&artwork.white&&artwork.gradient&&artwork.stageHidden&&artwork.wordmarkHidden,'sign-in paints the same white paw without a visible wordmark');
     }finally{releaseAuth()}
    }
 
