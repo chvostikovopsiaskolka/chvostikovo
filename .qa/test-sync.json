@@ -1,16 +1,16 @@
 {
   "version": 2,
   "base": "adfcc5298af245d9b4545f9866289def0ab679e2",
-  "fingerprint": "1ca674638d1b25b18a1104e2f330cb2922cf8036d73b623d1773077d21173ecf",
+  "fingerprint": "8da91acf53ef274e7bc46eb6087d9afbd986c99b6262358767b2d848f0368b56",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Local candidate against checked v592 #909. Existing appointment sheet, server-gated exact types, private optional reason, owned notice, conflict and legacy behavior. Shared auth, notification and SQL changes retain the full required CI scope. Local synthetic tests are separate from CI and release.",
+  "scopeEvidence": "v593 / 2.0.266 Bella-only vet details release above #909. Existing hard-off DB migration verified separately. Update build, cache, labels and scoped editor, preserve legacy routes. Shared SQL, Edge, push and browser changes retain full mandatory CI. No Admin frontend or scheduler changes.",
   "context": {
-    "source": "local-router",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "e14ea72c1a23f2549cadd40389366e88808b9ef9",
-    "route": "CHV-VACCINES",
-    "fallbackReason": "Connector wiki_refresh_failed. Fresh wiki main via Git and exact task CLI.",
+    "snapshotSha": "02570c0e2f9bdd29056a0fe25670905e01218fc7",
+    "route": "no_route",
+    "fallbackReason": "Follow-up release matched via previous CHV-VACCINES, CHV-PWA and project-specific v583 reminders scope plus v592 release record.",
     "applied": [
       {
         "reference": "CHV-PWA and APP-01",
