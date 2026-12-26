@@ -97,3 +97,16 @@ html[data-bella-redesign] #vetAppointmentDialog #vetAppointmentReason:focus-visi
 /* A short informational plum card with a notch-style bell, not a second CTA. */
 html[data-bella-redesign] #customerPassportV500 .vet-appointment-intro .vet-appointment-intro-notify:not([hidden]){position:relative;box-sizing:border-box;margin:20px auto 10px;padding:17px 12px 10px;border:1px solid #783b59;border-radius:12px;background:#783b59;color:#fff;text-align:center;line-height:1.4}
 html[data-bella-redesign] #customerPassportV500 .vet-appointment-intro .vet-appointment-intro-notify svg{position:absolute;inset:auto;top:0;left:50%;transform:translate(-50%,-50%);box-sizing:content-box;width:15px;height:15px;padding:5px;margin:0;border:1px solid #783b59;border-radius:50%;background:#faf0f5;color:#783b59;stroke:currentColor}
+/* Bellin dark elevation: match the modal and controls to the shared semantic roles. */
+html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog{background:var(--chv-modal)!important;color:var(--chv-ink)!important;box-shadow:var(--chv-shadow)}
+html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog::backdrop{background:var(--chv-overlay)}
+html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog :is(input,select,textarea){background:var(--chv-raised)!important;color:var(--chv-ink)!important;border-color:var(--chv-control)!important}
+html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog .vet-appointment-native-control[data-empty] input{color:transparent!important}
+html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog :is(.vet-appointment-note,.vet-appointment-native-hint){color:var(--chv-muted)!important}
+html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog :is(.vet-appointment-close,.vet-appointment-notify,button:not(.vet-appointment-primary)){color:var(--chv-ink)!important}
+html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog .vet-appointment-primary{background:var(--chv-brand-action)!important;color:var(--chv-brand-action-text)!important}
+html[data-bella-redesign][data-customer-theme=dark] .vet-appointment-card:not(.vet-appointment-empty){background:var(--chv-raised);color:var(--chv-ink);border-color:var(--chv-edge)}
+
+html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog .vet-appointment-fields label{color:var(--chv-ink)!important}
+html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog .vet-appointment-choice-row span{background:var(--chv-raised)!important;color:var(--chv-ink)!important;border-color:var(--chv-control)!important}
+html[data-bella-redesign][data-customer-theme=dark] #vetAppointmentDialog .vet-appointment-choice-row input:checked+span{background:var(--chv-brand-action)!important;color:var(--chv-brand-action-text)!important;border-color:var(--chv-brand-action)!important}
