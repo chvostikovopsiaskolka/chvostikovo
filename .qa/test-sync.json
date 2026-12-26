@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "92c5a22d9bb284e998bd3685262c01e585001765",
-  "fingerprint": "1a293daff964b5b4f32f33ea266efab54811e592ff2eb6849254b4b20a9110fe",
+  "fingerprint": "b9ae8671edc5ff93e2db110b12399b32af5d5642b3f32f5d68e28266632f2187",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Verified exact LIVE v603 base; UI-only v604 changes scoped to Bellin passport editor/photo top layer, segmented control, vet reminder and inactive contact border. Shared customer app.js/css/cache stamp requires full fallback; preserve all 73 numbered mandatory lanes, broaden existing two affected browser fixtures and retain prior assertions. No SQL, Edge, cron, flags, backend authorization, pricing or reservation logic changed.",
@@ -428,9 +428,9 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "a7e461a517a045fd77e5c5648b6fc4b5a5a637bc2a195980298be8d18a28fd67",
+      "digest": "3cfedd398ec4ed8ce48a6fa8f93ba9c05cf1995907a8f9c081d46614dd37ad4e",
       "status": "updated",
-      "evidence": "Same assembled app fixture, full 15-digit chip at 320/360/390/430, original measureChip unchanged plus independently widened glyph advance stress, reset after scenario; no production API/write. Existing assembled browser adds actual current node move, dark/light choice styling and hit-tested authorized photo pipeline, synthetic permission denial/cancel/retry and dog/account switch teardown.",
+      "evidence": "Same assembled app fixture, full 15-digit chip at 320/360/390/430, original measureChip unchanged plus independently widened glyph advance stress, reset after scenario; no production API/write. Existing assembled browser adds actual current node move, dark/light choice styling and hit-tested authorized photo pipeline, synthetic permission denial/cancel/retry and dog/account switch teardown. Computed legacy wrapper background and edge must both be transparent in light and dark.",
       "approvedContract": "Marek-approved passport alignment and single-line 15-digit chip with 44px copy hitbox. Linux CI exposed insufficient intrinsic sizing; preserve all geometry and functional assertions.; current Marek-approved current photo/crop within native bottom sheet and transparent unselected segments.",
       "securityPreserved": true,
       "assertions": [
@@ -448,6 +448,11 @@
           "scenario": "Segmented choice and focus",
           "before": "Mint segment container with colored fill; prior keyboard focus could persist on touch.",
           "after": "Both themes transparent unselected and only selected plum, 44px targets, keyboard focus visible, touch cancels persistent outline, save remains reachable."
+        },
+        {
+          "scenario": "Transparent underlying choice wrapper",
+          "before": "Choice group and unselected buttons transparent, but legacy field wrapper retained tinted surface and border.",
+          "after": "Computed wrapper background and top border are transparent in both themes; actual choices stay 44px with only selected plum and pointer/keyboard focus checks retained."
         }
       ],
       "retained": [
