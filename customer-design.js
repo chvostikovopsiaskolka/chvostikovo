@@ -3775,7 +3775,7 @@
     const sample=make('div','');sample.className='banner-pass-sample';sample.setAttribute('aria-hidden','true');
     sample.append(make('strong',tr('Permanentka','Pass')));const paws=make('div','');paws.className='banner-pass-paws';paws.innerHTML=Array.from({length:10},()=>icon('pass-paw')).join('');sample.append(paws);sampleWindow.append(sample);art.append(sampleWindow);
     const copy=make('div','');copy.className='banner-offer-copy';const title=make('strong',tr('S permanentkou','With a pass'));title.className='banner-offer-title';copy.append(title);
-    const amount=make('span','');amount.className='banner-amount';amount.append(make('small',tr('Ušetríte pri 10 vstupoch','Save on 10 visits')));amount.append(make('b',tr('až 50 €','up to €50')));copy.append(amount);
+    const amount=make('span','');amount.className='banner-amount';amount.append(make('small',tr('ušetríte pri 10 vstupoch','Save on 10 visits')));amount.append(make('b',tr('až 50 €','up to €50')));copy.append(amount);
     if(pending||queued){const status=make('small',pending?tr('Záujem evidujeme','Interest recorded'):tr('Permanentka je pripravená','Pass is prepared'));status.className='banner-pass-status';copy.append(status);}
     art.append(copy);card.append(art);
     profile.append(card);
