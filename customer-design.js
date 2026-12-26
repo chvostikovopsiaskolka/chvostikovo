@@ -1355,7 +1355,7 @@
     if(home?.classList.contains('active')&&dockRootV500.dataset.bellaScreen!=='reservations')home.setAttribute('aria-current','page');
     syncBellaBookingDock();
     const returnOverviewVet=restoreFocus&&passportReturnV500?.classList.contains('overview-vet-passport-v595');
-    if(returnOverviewVet&&!overviewCareStateV589)pendingOverviewVetFocusV595={owner:state.session?.user?.id,token:state.session?.access_token,dog:passportDogV500()?.id};
+    if(returnOverviewVet){pendingOverviewVetFocusV595={owner:state.session?.user?.id,token:state.session?.access_token,dog:passportDogV500()?.id};requestAnimationFrame(restoreOverviewVetFocusV595);}
     if(restoreFocus&&passportReturnV500?.isConnected)passportReturnV500.focus({preventScroll:true});
     passportReturnV500=null;
     page.onGuideClose?.();vetPromptIntent=null;
@@ -3742,6 +3742,16 @@
   }
 
 let overviewCareStateV589,pendingOverviewVetFocusV595;
+function restoreOverviewVetFocusV595(){
+  const wanted=pendingOverviewVetFocusV595;if(!wanted)return;
+  if(wanted.owner!==state.session?.user?.id||wanted.token!==state.session?.access_token||wanted.dog!==passportDogV500()?.id){pendingOverviewVetFocusV595=null;return;}
+  if(byId('customerPassportPageV500')||!byId('navBooking')?.classList.contains('active'))return;
+  const entry=overviewCareStateV589,button=entry?.nodes[0]?.querySelector('.overview-vet-passport-v595');
+  if(!entry||entry.scope.owner!==wanted.owner||entry.scope.token!==wanted.token||entry.scope.dog!==wanted.dog||!button?.isConnected)return;
+  button.focus({preventScroll:true});
+  if(document.activeElement===button)pendingOverviewVetFocusV595=null;
+}
+
 function disposeOverviewAppointmentV592(){overviewCareStateV589?.disposeAppointment?.();}
 function clearOverviewCareV589(){pendingOverviewVetFocusV595=null;disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();byId('bellaVaccineVisitChoiceV591')?.close();byId('bellaOverviewVetV589')?.remove();byId('bellaOverviewGradeV589')?.remove();byId('bellaOverviewSingleV589')?.remove();overviewSingleBindingV589=null;overviewCareStateV589=null;}
 function overviewCareSectionsV589(dog){
@@ -3767,7 +3777,7 @@ function overviewCareSectionsV589(dog){
   const vetData=loadOverviewVetV589(dog);
   vetData.then(async ({contact,appointment})=>{if(!current())return;vet.replaceChildren();header(vet,tr('Môj veterinár','My vet'));
     const passportLink=action('button',tr('Preukaz psíka','Dog record'),'overview-vet-passport-v595',()=>{if(!current()||passportDogV500()?.id!==dog.id)return;openPassportV500();const section=byId('customerPassportPageV500')?.querySelector('#passportVet');if(!section)return;passportReturnV500=passportLink;section.scrollIntoView({block:'start'});const heading=section.querySelector('h2,h3,h4');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}});vet.querySelector('.overview-care-heading').append(passportLink);
-    const focus=pendingOverviewVetFocusV595;if(focus){pendingOverviewVetFocusV595=null;if(focus.owner===scope.owner&&focus.token===scope.token&&focus.dog===scope.dog)requestAnimationFrame(()=>{if(current()&&passportLink.isConnected&&!byId('customerPassportPageV500'))passportLink.focus({preventScroll:true});});}
+    if(pendingOverviewVetFocusV595)requestAnimationFrame(restoreOverviewVetFocusV595);
 
     if(!contact){vet.append(make('p',tr('Zatiaľ nemáte vybraného veterinára.','No vet selected yet.'),'overview-care-muted'));const b=action('button',tr('Pridať veterinára','Add vet'),'primary',()=>vetPromptGo(dog,'vet'));if(vetPromptAllowed(dog))vet.append(b);return;}
     vet.append(make('strong',contact.name,'overview-care-name'),make('p',contact.address,'overview-care-muted'));

@@ -552,7 +552,7 @@ try{
         assert(await pin.locator('svg').evaluate(svg=>svg.getBoundingClientRect().width>=28));
         assert(await pin.isDisabled(),'selected map pin is inert');assert(await picker.locator('.vet-zoom').isHidden(),'selected map has no zoom controls');
         const staticCamera=()=>page.evaluate(()=>{const m=window.__fixtureVetMap;return [...m.getCenter().toArray(),m.getZoom()].map(n=>n.toFixed(5));});
-        const fixed=await staticCamera(),mapRect=await picker.locator('.vet-map').boundingBox();await page.mouse.move(mapRect.x+mapRect.width/2,mapRect.y+mapRect.height/2);await page.mouse.wheel(0,-150);assert.deepEqual(await staticCamera(),fixed,'selected static map cannot zoom via gesture');
+        const fixed=await staticCamera(),mapRect=await picker.locator('.vet-map').boundingBox();assert(await page.evaluate(()=>{const m=window.__fixtureVetMap;return !m.dragPan.isEnabled()&&!m.scrollZoom.isEnabled()&&!m.touchZoomRotate.isEnabled()&&!m.keyboard.isEnabled();}),'selected static map handlers are disabled');if(engine===chromium){await page.mouse.move(mapRect.x+mapRect.width/2,mapRect.y+mapRect.height/2);await page.mouse.wheel(0,-150);}else await picker.locator('.vet-canvas').dispatchEvent('wheel',{deltaY:-150,bubbles:true,cancelable:true});assert.deepEqual(await staticCamera(),fixed,'selected static map cannot zoom via gesture');
         await picker.locator('.vet-pin-name:visible').waitFor({timeout:12000});
         await verifyFrame('choice');
         const canvas=await picker.locator('.vet-canvas canvas').elementHandle();
@@ -630,7 +630,7 @@ try{
       await confirm.click();
       await vet.locator('a[href="tel:+442079460958"]').waitFor();
       assert(await vet.locator('.vet-mini-map').isHidden(),'an unmatched manual clinic has no invented pin or mini map');
-      await vet.locator('.vet-opening-hours small').waitFor();
+      await vet.locator('.vet-opening-hours .vet-hours-unknown-v595').waitFor();assert.match(await vet.locator('.vet-hours-unknown-v595').innerText(),/Nepodarilo sa overiť ordinačné hodiny/);assert.equal(await vet.locator('.vet-map-links-v595').count(),0);
       assert.equal(await vet.locator('.vet-hours-row').count(),0,'manual contact never inherits another clinic hours');
       assert.equal(await page.evaluate(()=>window.__geoCalls),0,'map search and selected preview never request location');
       const editManual=async()=>{
