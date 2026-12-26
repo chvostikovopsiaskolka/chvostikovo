@@ -92,9 +92,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{window.__releaseExtrasHold();window.__extrasHold=null;});
  await page.locator('[data-chip-summary]').waitFor();const afterChip=await chipSlot();assert(beforeChip.every((x,i)=>Math.abs(x-afterChip[i])<=1),JSON.stringify({beforeChip,afterChip}));
  assert.equal(await count(),3,'one warm read reused by opening');assert.equal(await page.locator('[name=temperament]').count(),0);await shot('read');
- assert.equal(await page.locator('#passportDogDetails [data-passport-identity-note] [data-preview-read]').textContent(),'Neuvedené · Doplniť');
+ assert.equal(await page.locator('#passportDogDetails [data-passport-identity-note] [data-preview-read]').textContent(),'Neuvedené');
  assert.equal(await page.locator('.passport-reminders h3').textContent(),'Pripomienky');
- const photoHeight=await page.locator('#passportDogDetails .passport-portrait').evaluate(e=>e.getBoundingClientRect().height);assert(photoHeight>=110&&photoHeight<=161,'compact portrait '+photoHeight);
+ const photoHeight=await page.locator('#passportDogDetails .passport-portrait').evaluate(e=>e.getBoundingClientRect().height);assert(photoHeight>=170&&photoHeight<=221,'larger passport portrait '+photoHeight);
  assert.equal(await page.locator('#customerPassportVaccinesV501 .bellin-vaccine-carousel').first().locator('.passport-vaccine').first().getAttribute('id'),'passportVaccine-kennel_cough');
  await page.evaluate(()=>document.getElementById('customerPassportPageV500').scrollTop=160);
  await page.waitForFunction(()=>document.querySelector('.bella-passport-sections').hasAttribute('data-passport-sticky-v595'));
@@ -256,6 +256,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.getByRole('button',{name:'Uložiť záznam'}).click();await page.getByRole('dialog',{name:'Odčervenie'}).waitFor({state:'hidden'});
  await cards.first().getByText('16. 12. 2026').waitFor();
  assert.equal(await cards.first().getAttribute('data-bellin-cutout'),'valid');
+ assert.equal(await cards.first().locator('button[data-prevention-edit]').evaluate(e=>getComputedStyle(e).color),'rgb(33, 118, 73)','completed prevention has a green action');
  assert.equal(await cards.first().locator('.bellin-state-icon svg path').getAttribute('d'),'m4 10 4 4 8-8');
  assert.equal(await cards.last().getAttribute('data-bellin-cutout'),'missing');
  const commands=await page.evaluate(()=>window.__extrasCalls);

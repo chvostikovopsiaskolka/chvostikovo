@@ -401,7 +401,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        &&Math.abs(p.portrait.top+p.portrait.bottom-p.pass.top-p.pass.bottom)<=2,JSON.stringify(p));
    }else{assert(!p.pass,JSON.stringify(p));passPortraits.set(0,p.portrait);}
    if(dogs===1&&count)assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));
-   if(dogs===1&&!count){assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));const single=await tr('#bellaOverviewSingleV589').evaluate(e=>{const r=e.getBoundingClientRect(),art=e.querySelector('.banner-offer-art'),a=art.getBoundingClientRect();return {x:r.x,height:r.height,artHeight:a.height,artWidth:a.width,width:r.width,title:art.querySelector('.banner-offer-title').textContent,hasAction:!!e.querySelector('button,a'),hasSavings:!!art.querySelector('.banner-amount b')};});assert(single.x>=p.portrait.right-1&&Math.abs(single.height-p.portrait.height)<=3&&Math.abs(single.artHeight-p.portrait.height)<=3&&Math.abs(single.artWidth-single.width)<=1&&single.title==='S permanentkou ušetríte'&&!single.hasAction&&single.hasSavings,JSON.stringify({single,p}));}
+   if(dogs===1&&!count){assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));const single=await tr('#bellaOverviewSingleV589').evaluate(e=>{const r=e.getBoundingClientRect(),art=e.querySelector('.banner-offer-art'),a=art.getBoundingClientRect();return {x:r.x,height:r.height,artHeight:a.height,artWidth:a.width,width:r.width,title:art.querySelector('.banner-offer-title').textContent,hasAction:!!e.querySelector('button,a'),hasSavings:!!art.querySelector('.banner-amount b')};});assert(single.x>=p.portrait.right-1&&Math.abs(single.height-p.portrait.height)<=3&&Math.abs(single.artHeight-p.portrait.height)<=3&&Math.abs(single.artWidth-single.width)<=1&&single.title==='S permanentkou'&&!single.hasAction&&single.hasSavings,JSON.stringify({single,p}));}
  }
  if(dogs===1){
    const ten=passPortraits.get(10),twenty=passPortraits.get(20),single=passPortraits.get(0);
@@ -1870,7 +1870,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const data=fields.getBoundingClientRect(),img=portrait.querySelector('img'),original=getComputedStyle(img);
    const form=el.closest('form'),shell=getComputedStyle(el,'::before'),title=el.querySelector('.passport-details-heading');
    const overlap=photo.bottom-data.top;
-   return photo.height>=112&&photo.height<=160&&overlap>=20&&overlap<=40&&data.top>=photo.top+photo.height*.75&&Math.abs(data.left-photo.left)<1&&Math.abs(data.right-photo.right)<1&&
+   return photo.height>=170&&photo.height<=221&&overlap>=20&&overlap<=40&&data.top>=photo.top+photo.height*.75&&Math.abs(data.left-photo.left)<1&&Math.abs(data.right-photo.right)<1&&
      fields.querySelectorAll('dl>div').length===8&&getComputedStyle(fields).backgroundColor==='rgb(255, 253, 253)'&&
      shell.maskImage.includes('data:image/svg+xml')&&getComputedStyle(title,'::before').content==='none'&&form.dataset.passportTone==='female'&&
      getComputedStyle(portrait).borderTopWidth==='0px'&&getComputedStyle(portrait,'::before').content==='none'&&

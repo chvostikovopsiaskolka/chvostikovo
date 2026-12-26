@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import fs from 'node:fs';import {vetOverviewCall,vetOverviewHours,vetCurrentContact,vetHoursSummaryText} from '../bella-vet-overview-call-v1.mjs';
+import assert from 'node:assert/strict';import fs from 'node:fs';import {vetOverviewCall,vetOverviewHours,vetCurrentContact,vetDaytimeEmergency,vetHoursSummaryText} from '../bella-vet-overview-call-v1.mjs';
 const src=fs.readFileSync(new URL('../bella-vet-catalogue-v1.js',import.meta.url));const {default:catalog}=await import('data:text/javascript;base64,'+src.toString('base64'));const cass=catalog[0],uvlf=catalog[1],t=x=>new Date(x);
 const cases=[
 [cass,'2026-12-28T16:59:00Z','reception'],[cass,'2026-12-28T17:00:00Z','emergency'],[cass,'2026-12-27T14:59:00Z','reception'],[cass,'2026-12-27T15:00:00Z','emergency'],[cass,'2026-12-25T18:00:00Z','reception'],
@@ -29,3 +29,14 @@ const sk=(a,b)=>a;const en=(a,b)=>b;
 for(const [date,expected] of [['2026-12-26T09:16:00Z','Pohotovostný režim'],['2026-12-27T09:16:00Z','Pohotovostný režim'],['2026-12-25T09:16:00Z','Pohotovostný režim'],['2026-12-28T19:16:00Z','Pohotovostný režim']]){const now=t(date);assert.equal(vetHoursSummaryText(vetOverviewHours(uvlf,uvlf,now),sk,now),expected);}
 assert.equal(vetHoursSummaryText(vetOverviewHours(uvlf,uvlf,t('2026-12-26T09:16:00Z')),en,t('2026-12-26T09:16:00Z')),'Emergency service');
 console.log('PASS 5 emergency labels remain plain across holiday/weekend contexts');
+
+// Compact overview states preserve actual timetable intervals and the emergency route.
+assert.equal(vetHoursSummaryText(vetOverviewHours(uvlf,uvlf,t('2026-12-28T10:00:00Z')),sk),'Otvoren\u00e9 do 12:00');
+assert.equal(vetHoursSummaryText(vetOverviewHours(uvlf,uvlf,t('2026-12-28T11:00:00Z')),sk),'Otvor\u00ed o 13:00');
+assert.equal(vetHoursSummaryText(vetOverviewHours(cass,cass,t('2026-12-28T17:00:00Z')),sk),'Dnes zatvoren\u00e9');
+assert.equal(vetHoursSummaryText(vetOverviewHours(cass,cass,t('2026-12-25T15:00:00Z')),sk),'Overte telefonicky');
+
+assert.equal(vetDaytimeEmergency(uvlf,uvlf,t('2026-12-26T19:00:00Z')),true,'weekend daytime label stays emergency at night');
+assert.equal(vetDaytimeEmergency(uvlf,uvlf,t('2026-12-28T10:00:00Z')),false);
+assert.equal(vetDaytimeEmergency(uvlf,uvlf,t('2026-12-28T18:00:00Z')),true);
+assert.equal(vetDaytimeEmergency({...uvlf,phone:'+421123456789'},uvlf,t('2026-12-26T19:00:00Z')),false);
