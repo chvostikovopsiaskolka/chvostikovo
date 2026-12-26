@@ -104,3 +104,13 @@ html[data-customer-theme=dark] #passportPreventionDialog button.prevention-v2-pr
 #passportPreventionDialog[data-prevention-v2] .proof-choice .bella-replace{position:absolute;inset:2px 2px auto auto;display:grid;place-items:center;width:44px;height:44px;min-width:44px;border:0;background:radial-gradient(circle,#fff 48%,transparent 51%);color:#ad223d;box-shadow:none;font-size:24px}
 html[data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] .vacc-wizard-add-v470{color:#e6a3cd;background:var(--chv-raised,#302e35);border-color:#b980ad}
 #passportPreventionDialog .prevention-v2-history:not([open])>:not(summary),#passportPreventionDialog .prevention-v2-history-record:not([open])>:not(summary){display:none!important}
+/* V600 shared Bellin elevation roles; apply only to the independently gated V2 sheet. */
+html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2]{color:var(--chv-ink)!important;background:var(--chv-modal)!important;border-color:var(--chv-edge-strong)!important;--chv-border:var(--chv-divider)}
+html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2]::backdrop{background:var(--chv-overlay)}
+html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] .prevention-v2-summary{background:var(--chv-raised);color:var(--chv-ink);border-color:var(--chv-edge-strong)}
+html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] .prevention-v2-body :is(input:not([type=file]),select){background:var(--chv-raised);color:var(--chv-ink);border-color:var(--chv-control)}
+html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] button.prevention-v2-primary{color:var(--chv-brand-action-text);background:var(--chv-brand-action);border-color:var(--chv-brand-action)}
+html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] .vacc-wizard-add-v470{color:var(--chv-secondary-text);background:var(--chv-raised);border-color:var(--chv-secondary-text)}
+html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] .prevention-v2-status{color:var(--chv-error)}
+html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] progress,html[data-bella-redesign][data-customer-theme=dark] [data-passport-prevention-cards] .passport-progress>progress{accent-color:var(--chv-progress)}
+html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] .prevention-v2-body{background:transparent!important;color:var(--chv-ink)!important;border-color:var(--chv-edge-strong)!important}
