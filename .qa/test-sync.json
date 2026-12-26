@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "a6a71604bbe4fba27f3fe6d505b6a0316db084ce",
-  "fingerprint": "8bd7d514d79c9e56bf1c92de2d7efad0d37eaadfc020cebbd6b2275cb4172649",
+  "fingerprint": "25acd43c34c3fd5939059e82ac1b068aff0a7ea151accbb5d9af8df1ff916ae2",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared customer design and map scheduling, so exact production release preflight and full fail-closed regression remain required. Existing Bella pilot, no authorization, pricing, schema, push, maintenance or feature flag changes.",
