@@ -26,6 +26,6 @@ assert.equal(vetCurrentContact(uvlf,null,t('2026-12-25T19:00:00Z')),null);
 console.log('PASS '+(cases.length+4+checks.length+2+selectedCases.length+2)+' verified call/timetable cases');
 
 const sk=(a,b)=>a;const en=(a,b)=>b;
-for(const [date,expected] of [['2026-12-26T09:16:00Z','Pohotovostný režim (sviatok, víkend)'],['2026-12-27T09:16:00Z','Pohotovostný režim (víkend)'],['2026-12-25T09:16:00Z','Pohotovostný režim (sviatok)'],['2026-12-28T19:16:00Z','Pohotovostný režim']]){const now=t(date);assert.equal(vetHoursSummaryText(vetOverviewHours(uvlf,uvlf,now),sk,now),expected);}
-assert.equal(vetHoursSummaryText(vetOverviewHours(uvlf,uvlf,t('2026-12-26T09:16:00Z')),en,t('2026-12-26T09:16:00Z')),'Emergency service (holiday, weekend)');
-console.log('PASS 5 explicit emergency context labels');
+for(const [date,expected] of [['2026-12-26T09:16:00Z','Pohotovostný režim'],['2026-12-27T09:16:00Z','Pohotovostný režim'],['2026-12-25T09:16:00Z','Pohotovostný režim'],['2026-12-28T19:16:00Z','Pohotovostný režim']]){const now=t(date);assert.equal(vetHoursSummaryText(vetOverviewHours(uvlf,uvlf,now),sk,now),expected);}
+assert.equal(vetHoursSummaryText(vetOverviewHours(uvlf,uvlf,t('2026-12-26T09:16:00Z')),en,t('2026-12-26T09:16:00Z')),'Emergency service');
+console.log('PASS 5 emergency labels remain plain across holiday/weekend contexts');
