@@ -8181,3 +8181,12 @@ html[data-bella-redesign][data-customer-theme=dark].customer-design.booking-dock
 html[data-bella-redesign][data-customer-theme=dark] #bookingDockMenuV485 .booking-dock-row>b{color:var(--chv-secondary-text)}
 html[data-bella-redesign][data-customer-theme=dark] #bookingDockMenuV485[data-bella-menu] [data-dock-action=menuLogout],
 html[data-bella-redesign][data-customer-theme=dark] #bookingDockMenuV485[data-bella-menu] [data-dock-action=menuLogout] :is(b,svg){color:var(--chv-error)!important}
+html[data-bella-redesign][data-customer-theme=dark][data-bella-screen=reservations] #bookingTab #designNearest{border:0!important;margin-block-end:10px!important}
+html[data-bella-redesign][data-customer-theme=dark].customer-design #supportChatModalV52[data-bellin-aria-chat] .support-chat-card-v52{background:var(--chv-modal)!important;color:var(--chv-ink)!important}
+html[data-bella-redesign][data-customer-theme=dark] :is(#customerBulletinArticleV229,#customerBulletinHistoryV229){--theme-panel:var(--chv-modal)}
+html[data-bella-redesign][data-customer-theme=dark] #customerPassportPageV500 [data-passport-weight-dialog],
+html[data-bella-redesign][data-customer-theme=dark] #passRenewalModalV38[data-bellin-draft-renewal] .legal-card{background:var(--chv-modal)!important;color:var(--chv-ink)!important}
+html[data-bella-redesign][data-customer-theme=dark] #customerPassportPageV500 [data-passport-weight-dialog] .bellin-weight-actions button{background:var(--chv-raised);color:var(--chv-ink)}
+html[data-bella-redesign][data-customer-theme=dark] #customerPassportPageV500 [data-passport-weight-dialog] .bellin-weight-actions button:last-child,
+html[data-bella-redesign][data-customer-theme=dark] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalRequestV38{background:var(--chv-accent)!important;color:var(--chv-page)!important}
+html[data-bella-redesign][data-customer-theme=dark] :is(#customerBulletinArticleV229,#customerBulletinHistoryV229) .customer-bulletin-head-v229 :is(h2,h3,[id$="Title"]){color:var(--chv-ink)!important}
