@@ -7603,7 +7603,7 @@ html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV
 
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-catalogue-details>div:has(.passport-vet-contact){display:none!important}
 html[data-bella-redesign] #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-opening-hours>strong{text-align:center;font-size:17px;font-weight:750;line-height:1.3}
-html[data-bella-redesign] #customerPassportV500 [data-chip-allergies-row] [data-chip-summary]>span{white-space:normal;letter-spacing:clamp(.05px,.055vw,.27px);font-size:clamp(.66rem,3.05vw,.76rem)}
+html[data-bella-redesign] #customerPassportV500 [data-chip-allergies-row] [data-chip-summary]>span{white-space:normal;letter-spacing:clamp(.05px,.055vw,.27px);font-size:clamp(.66rem,3.05vw,.6875rem)}
 
 /* Bella menu is the active sheet, not a second layer above the dock. */
 html[data-bella-redesign]:has(#bookingDockMenuV485[data-bella-menu][open]) .bottom-nav{visibility:hidden!important;pointer-events:none!important}
@@ -8197,8 +8197,8 @@ html[data-bella-redesign] #customerPassportPageV500::-webkit-scrollbar{display:n
 html[data-bella-redesign] #customerPassportPageV500 .bella-passport-sections{z-index:20}
 html[data-bella-redesign] #customerPassportPageV500 #passportVet .vet-mini-map{isolation:isolate}
 html[data-bella-redesign] #customerPassportPageV500 .vet-map-links-v595{z-index:1}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]{--passport-data-inset:clamp(18px,5.4vw,24px);--passport-data-shift:clamp(4px,calc(8.57vw - 23.43px),10px);padding-inline-start:calc(var(--passport-data-inset) + var(--passport-data-shift))!important;padding-inline-end:calc(var(--passport-data-inset) - var(--passport-data-shift))!important}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]>dl{grid-template-columns:minmax(0,1fr) minmax(min(clamp(146px,38.7vw,166px),68%),1.1fr)!important;column-gap:9px!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]{--passport-data-inset:clamp(18px,5.4vw,24px);--passport-data-shift:clamp(4px,calc(8.57vw - 23.43px),10px);--passport-right-track:clamp(146px,38.7vw,166px);padding-inline-start:calc(var(--passport-data-inset) + var(--passport-data-shift))!important;padding-inline-end:calc(var(--passport-data-inset) - var(--passport-data-shift))!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]>dl{grid-template-columns:minmax(0,1fr) minmax(min(var(--passport-right-track),68%),1.1fr)!important;column-gap:9px!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 [data-chip-summary]>span{overflow-wrap:anywhere;min-width:0}
 html[data-bella-redesign] .vet-map-open-v595:focus:not(:focus-visible),html[data-bella-redesign] .vet-map-open-v595[data-pointer-focus]:focus,html[data-bella-redesign] .vet-map-choice-v595[data-pointer-focus] :is(a,button):focus{outline:none!important;box-shadow:none!important}
 html[data-bella-redesign] .vet-map-open-v595:focus-visible:not([data-pointer-focus]),html[data-bella-redesign] .vet-map-choice-v595:not([data-pointer-focus]) :is(a,button):focus-visible{outline:2px solid var(--chv-brand-action,#783158)!important;outline-offset:-3px}
@@ -8207,10 +8207,10 @@ html[data-bella-redesign] body>.vet-map-choice-v595[open]{inset:auto 0 0!importa
 html[data-bella-redesign] #customerPassportPageV500::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:url('/vendor/liquidlens/chvostikovo-paws.svg') center/cover no-repeat;opacity:.24}
 @media (forced-colors:active){html[data-bella-redesign] #customerPassportPageV500::before{display:none}}
 
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]>dl.passport-identity-notes[data-chip-allergies-row]{grid-template-columns:minmax(0,1fr) minmax(min(clamp(146px,38.7vw,166px),68%),1.1fr)!important;column-gap:9px!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]>dl.passport-identity-notes[data-chip-allergies-row]{grid-template-columns:minmax(0,1fr) minmax(min(var(--passport-right-track),68%),1.1fr)!important;column-gap:9px!important}
 
 /* The two data tracks retain equal edge insets; only the 44px invisible copy hitbox may use spare inner padding. */
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields] [data-chip-allergies-row]>[data-passport-chip-slot]{min-inline-size:clamp(150px,43vw,180px)!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields] [data-chip-allergies-row]>[data-passport-chip-slot]{min-inline-size:0!important;inline-size:calc(100% + var(--passport-data-inset) - var(--passport-data-shift) - 1px)!important}
 
 /* Bellin only: the native manual popover is outside the scrollport's clipping
    and compositing chain without reparenting any controls or changing handlers. */
@@ -8221,3 +8221,6 @@ html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] #bookingSelectio
 html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498[data-bellin-inline-fallback]:not([hidden]){position:relative!important;inset:auto!important;margin:10px 0 0!important;transform:none!important;max-height:none!important;width:100%!important;overflow:visible!important;z-index:auto!important}
 html[data-bella-redesign].customer-design #bookingPickerV37[data-bellin-inline]:has(#bookingSelectionTrayV498[data-bellin-inline-fallback]){overflow:visible!important}
 html[data-bella-redesign].customer-design #bookingPickerV37[data-bellin-inline]:has(#bookingSelectionTrayV498[data-bellin-inline-fallback]) .booking-picker-card-v37{height:auto!important}
+
+/* Reserve the full chip row through the unused edge inset, without moving the card or desktop column. */
+@media (min-width:351px) and (max-width:375px){html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]{--passport-right-track:155px}}
