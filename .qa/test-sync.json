@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "083504bd8d023d133e769ff42e273c33853aae86",
-  "fingerprint": "f2413d3b9d6db94e627fb210fc6d9a75126fdc396cf8f1083a30f29991d7dc6a",
+  "fingerprint": "4dbfe6e9160ecb71760616c4c28f58bb13cf91b1dc1698ac785dfb643d8d0026",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared Bellin passport and selected-day tray styling/runtime require full fallback. Exact LIVE v602 base, unchanged 73 registered browser lanes; strengthened existing calendar lane and prior passport appointment lane. No database, booking business rules, auth, prices or feature flags changed.",
+  "scopeEvidence": "Shared Bellin passport and selected-day tray styling/runtime require full fallback. Exact LIVE v602 base, unchanged 73 registered browser lanes; strengthened existing calendar lane and prior passport appointment lane. No database, booking business rules, auth, prices or feature flags changed. Existing passport lane strengthened with Linux cross-platform digit-metric stress; no regression removed.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -26,6 +26,10 @@
       {
         "reference": "APP-01 stable viewport and v602 calendar evidence",
         "decision": "Controlled transformed overflow ancestor reproduced wrong tray viewport bottom and intercepted second selection despite opacity=1. Use manual top layer retaining existing DOM and handlers, hide nav/reserve viewport only after actual hittable CTA, inline fallback with nav visible, cleanup by picker/app/owner lifecycle. Preserve actual v602 selection business flow."
+      },
+      {
+        "reference": "APP-01 UI controls and exact #919 Linux Chromium failure",
+        "decision": "At 360 px Linux fallback digits occupied 107.98px against 103.80px; reserve actual space through unused invisible copy-target inset, tune 351–375px track, retain 390px right-column position, and cap normal chip font in rem so large-text mode still wraps without overlap."
       }
     ]
   },
@@ -416,9 +420,27 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "580e2e9ba0fafa2cf3c5541e0d4090ead978f1b74c11e0ff86a87f4bdd1a119f",
-      "status": "current",
-      "evidence": "Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "digest": "92edcd0ea26994c8fa482e1f7db32672fb60e41aabc39ef401c0297ead297ea2",
+      "status": "updated",
+      "evidence": "Same assembled app fixture, full 15-digit chip at 320/360/390/430, original measureChip unchanged plus independently widened glyph advance stress, reset after scenario; no production API/write.",
+      "approvedContract": "Marek-approved passport alignment and single-line 15-digit chip with 44px copy hitbox. Linux CI exposed insufficient intrinsic sizing; preserve all geometry and functional assertions.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Linux fallback font widths",
+          "before": "Normal platform-specific tabular metrics only; 360px Linux actual 107.98px wrapped against 103.80px current grid.",
+          "after": "Normal 15-digit geometry still asserted; widen letter advance to stress 107/114/109/115px at 320/360/390/430 and re-run every existing geometry check, then restore tracking."
+        }
+      ],
+      "retained": [
+        "Original single-line range and alignment tests, 44px copy target, 15px icon and 5–12px separation",
+        "Large text wraps without overlap and still grows",
+        "Original synthetic account and API security, scoped write and copy checks"
+      ],
+      "isolation": {
+        "strategy": "reset",
+        "evidence": "Fresh browser context per viewport, restore inline spacing/nowrap state immediately after synthetic metrics check before original large text, clipboard and persistence tests."
+      }
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
