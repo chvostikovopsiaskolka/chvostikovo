@@ -326,20 +326,41 @@ try{
       await search.focus();
       assert.equal(await picker.locator('.vet-results:visible').count(),0);
       const height=await picker.evaluate(d=>d.offsetHeight);
+      const mapBounds=()=>picker.locator('.vet-map').boundingBox();
+      const beforeMap=await mapBounds();
       await search.fill('a');
       assert.equal(await picker.evaluate(d=>d.offsetHeight),height);
+      assert.deepEqual(await mapBounds(),beforeMap,'filtering or expanding the panel never resizes the map');
       assert(await picker.evaluate(d=>{
-        const map=d.querySelector('.vet-map'),q=d.querySelector('.vet-query'),list=d.querySelector('.vet-results');
-        const a=map.getBoundingClientRect(),b=q.getBoundingClientRect(),c=list.getBoundingClientRect();
-        return a.height>0&&a.bottom<=b.top+1&&b.bottom<=c.top+1;
-      }),'map remains above search and list in the fixed dialog');
+        const map=d.querySelector('.vet-map'),q=d.querySelector('.vet-query'),list=d.querySelector('.vet-results'),panel=d.querySelector('.vet-panel');
+        const a=map.getBoundingClientRect(),b=q.getBoundingClientRect(),c=list.getBoundingClientRect(),p=panel.getBoundingClientRect();
+        return a.height>0&&p.top>a.top&&p.bottom<=a.bottom+1&&a.bottom>b.top&&b.bottom<=c.top+1;
+      }),'search sheet overlays the stable full map with visible search/list');
+      const keyboardHeight=290;
+      await page.evaluate(h=>{
+        const vv=window.visualViewport;
+        window.__vetKeyboardOriginalHeight=vv.height;
+        Object.defineProperty(vv,'height',{configurable:true,get:()=>window.__vetKeyboardOriginalHeight-h});
+        vv.dispatchEvent(new Event('resize'));
+      },keyboardHeight);
+      await page.waitForFunction(()=>parseInt(document.querySelector('#bellaVetDialog .vet-panel').style.getPropertyValue('--vet-keyboard-bottom'))>=280);
+      assert.deepEqual(await mapBounds(),beforeMap,'simulated visual keyboard must not resize or pan map');
+      const geometry=await picker.evaluate(d=>{
+        const v=visualViewport,query=d.querySelector('#vetSearch').getBoundingClientRect(),p=d.querySelector('.vet-panel').getBoundingClientRect(),body=d.querySelector('.vet-body');
+        return {panel:p.bottom,viewport:v.offsetTop+v.height,query:query.bottom,scroll:body.scrollTop,focus:document.activeElement?.id};
+      });
+      assert(geometry.panel<=geometry.viewport+1&&geometry.query<=geometry.viewport+1&&geometry.scroll===0&&geometry.focus==='vetSearch',JSON.stringify(geometry));
+      if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-vet-keyboard.png'});
+      await page.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'));});
+      await page.waitForFunction(()=>parseInt(document.querySelector('#bellaVetDialog .vet-panel').style.getPropertyValue('--vet-keyboard-bottom'))===0);
+      assert.deepEqual(await mapBounds(),beforeMap,'keyboard dismissal leaves map geometry stable');
       const handle=picker.locator('.vet-panel-handle');
       assert(await handle.evaluate(b=>b.offsetWidth>=44&&b.offsetHeight>=44&&b.getAttribute('aria-expanded')==='true'));
       await handle.click();
       assert.equal(await handle.getAttribute('aria-expanded'),'false');
       await handle.click();
       assert.equal(await handle.getAttribute('aria-expanded'),'true');
-      assert.equal(await picker.evaluate(d=>d.offsetHeight),height,'sliding panel changes only the interior map/list split');
+      assert.equal(await picker.evaluate(d=>d.offsetHeight),height,'sliding panel changes only its overlay; fixed dialog and map remain stable');
 
       const combo=picker.getByRole('combobox',{name:'Hľadať ambulanciu alebo obec'});
       const list=picker.getByRole('listbox',{name:'Ambulancie'}),count=picker.locator('#vetCount');

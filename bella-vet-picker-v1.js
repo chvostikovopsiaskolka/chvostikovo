@@ -63,6 +63,26 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
   const alive=()=>dialog.open&&current();
   suggestHours.onclick=async()=>{if(!alive()||busy||!selected||selected.hours||!canSuggestHours?.(selected)||!onSuggestHours||closeSuggestion)return;const picked=selected;try{const opened=await onSuggestHours(picked,suggestHours,()=>alive()&&selected===picked,()=>{closeSuggestion=null;});if(opened)closeSuggestion=opened;}catch{if(alive())status.textContent=tr('Návrh sa nepodarilo otvoriť. Skúste znova.','Could not open the suggestion. Try again.');}};
   let dragged=false,dragStart=null,mapWasVisible=true;
+  // Search sheet rides above the visual keyboard, not inside the map layout.
+  // Read a fresh absolute boundary on each change; never accumulate camera offsets.
+  const body=el('.vet-body'),viewport=window.visualViewport;
+  let viewportFrame=0;
+  function syncSearchViewport(){
+    cancelAnimationFrame(viewportFrame);
+    viewportFrame=requestAnimationFrame(()=>{
+      if(!alive())return;
+      const browseMode=form.hidden&&choice.hidden;
+      const bottom=browseMode&&viewport?Math.max(0,body.getBoundingClientRect().bottom-(viewport.offsetTop+viewport.height)):0;
+      // Do not resize or pan the map; only move its independent overlay.
+      panel.style.setProperty('--vet-keyboard-bottom',Math.round(bottom)+'px');
+    });
+  }
+  viewport?.addEventListener('resize',syncSearchViewport);
+  viewport?.addEventListener('scroll',syncSearchViewport);
+  window.addEventListener('resize',syncSearchViewport);
+  search.addEventListener('focus',syncSearchViewport);
+  search.addEventListener('blur',syncSearchViewport);
+
   const setExpanded=value=>{
     panel.dataset.expanded=String(value);
     handle.setAttribute('aria-expanded',String(value));
@@ -112,13 +132,13 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
     if(!info?.source||!info.checked){add('small',tr('Ordina\u010dn\u00e9 hodiny nie s\u00fa overen\u00e9. Overte ich telefonicky.','Opening hours are not verified. Confirm by phone.'));return;}
     const table=add('div','','vet-hours-table');table.setAttribute('role','table');table.setAttribute('aria-label',tr('Cel\u00fd rozpis ordina\u010dn\u00fdch hod\u00edn','Full opening hours'));
     for(const [sk,en,time,englishTime] of info.rows||[]){const row=document.createElement('div'),day=document.createElement('span'),value=document.createElement('span');row.className='vet-hours-row';row.setAttribute('role','row');day.setAttribute('role','cell');value.setAttribute('role','cell');day.textContent=tr(sk,en);value.textContent=tr(time,englishTime||time);row.append(day,value);table.append(row);}
-    if(info.notice)add('small',tr(...info.notice));
+    if(info.notice)add('small',tr(...info.notice),'vet-hours-disclaimer-v594');
     const emergency=info.emergency;
     if(emergency?.source&&emergency.checked&&/^\+[1-9]\d{7,14}$/.test(emergency.phone||'')){
-      if(emergency.daytimeHours&&/^\+[1-9]\d{7,14}$/.test(emergency.daytimePhone||''))add('small',tr('Pohotovos\u0165 '+emergency.daytimeHours+': '+emergency.daytimePhone,'Emergency '+emergency.daytimeHours+': '+emergency.daytimePhone));
-      add('small',tr('Pohotovos\u0165 '+emergency.hours+': '+emergency.phone,'Emergency '+(emergency.hoursEn||emergency.hours)+': '+emergency.phone));
+      if(emergency.daytimeHours&&/^\+[1-9]\d{7,14}$/.test(emergency.daytimePhone||''))add('small',tr('Pohotovos\u0165 '+emergency.daytimeHours+': '+emergency.daytimePhone,'Emergency '+emergency.daytimeHours+': '+emergency.daytimePhone),'vet-hours-emergency-v594');
+      add('small',tr('Pohotovos\u0165 '+emergency.hours+': '+emergency.phone,'Emergency '+(emergency.hoursEn||emergency.hours)+': '+emergency.phone),'vet-hours-emergency-v594');
     }
-    add('small',tr('Overen\u00e9 '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'));
+    add('small',tr('Overen\u00e9 '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'),'vet-hours-disclaimer-v594');
   }
   function choose(clinic,focus=false){
     selected=clinic;
@@ -139,7 +159,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
         el('.vet-body').scrollTop=0;
       }
     }
-    map?.update(items,selected);
+    map?.update(items,selected);syncSearchViewport();
   }
   function filter(){
     const term=normalize(search.value);
@@ -189,7 +209,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
       if(query===undefined){if(saved)choose(saved);else filter();}
       else expand(!selected);
     }
-    label();el('.vet-body').scrollTop=0;
+    label();el('.vet-body').scrollTop=0;syncSearchViewport();
   }
   async function submit(data){
     if(busy||!alive()||!data)return;
@@ -258,12 +278,13 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
   close.onclick=()=>dialog.close();
   dialog.oncancel=event=>{if(busy)event.preventDefault();};
   dialog.onclose=()=>{
+    cancelAnimationFrame(viewportFrame);viewport?.removeEventListener('resize',syncSearchViewport);viewport?.removeEventListener('scroll',syncSearchViewport);window.removeEventListener('resize',syncSearchViewport);
     closeSuggestion?.();closeSuggestion=null;stopMap();document.removeEventListener('visibilitychange',visibility);dialog.remove();
     if(current()){focusAfter?.focus({preventScroll:true});onClose?.();}
   };
   document.body.append(dialog);
   mode(false);
-  dialog.showModal();
+  dialog.showModal();syncSearchViewport();
   // Keep the list and manual form usable while WebGL and the first ranges load.
   let started=false,attempt;
   const retry=el('.vet-map-retry');

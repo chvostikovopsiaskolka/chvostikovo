@@ -1,5 +1,12 @@
 // Separate fixture-ready module; callers supply the existing authenticated portal RPC.
-export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chipRoot = root, inlineChip = false, decoratePrevention, onAvailable = () => {}, onUnavailable = () => {}, locale = "sk" }) {
+export function validatePassportExtrasResponse(result) {
+  const data=result?.data;
+  if(!data||typeof data.writes_enabled!=="boolean"||
+     !(data.chip_number===null||typeof data.chip_number==="string"&&/^[0-9]{15}$/.test(data.chip_number))||
+     !Array.isArray(data.prevention))throw Error("Invalid pilot response");
+  return data;
+}
+export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chipRoot = root, inlineChip = false, decoratePrevention, onAvailable = () => {}, onUnavailable = () => {}, locale = "sk", initialResponse = null }) {
   const en = locale === "en";
   const l = (sk, english) => en ? english : sk;
   let alive = true, operation = 0, pending = false, snapshot;
@@ -169,10 +176,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
     try {
       const result=await request({action,dog_id:dogId,...args});
       if(!valid())return false;
-      const data=result?.data;
-      if(!data||typeof data.writes_enabled!=="boolean"||
-         !(data.chip_number===null||typeof data.chip_number==="string"&&/^[0-9]{15}$/.test(data.chip_number))||
-         !Array.isArray(data.prevention))throw Error("Invalid pilot response");
+      const data=validatePassportExtrasResponse(result);
       draw(data,{renderChip:action!=="save_passport_prevention_pilot"}); statusNode.textContent=done; return true;
     } catch { if(valid()){if(snapshot)statusNode.textContent=error;else onUnavailable();} return false; }
     finally { pending=false;if(valid())toggle(); }
@@ -205,6 +209,9 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
   if(!dialog)fieldset.append(editorTitle);
   fieldset.append(list,typeLabel,textBox(l("Stav","Status"),state),textBox(l("Dátum","Date"),date),add,notice);
   if(rail)root.append(title,rail);
-  chipRoot.append(chipSet);root.append(dialog||fieldset);toggle();void run("get_passport_extras_pilot");
+  chipRoot.append(chipSet);root.append(dialog||fieldset);
+  if(initialResponse&&valid()){try{draw(validatePassportExtrasResponse(initialResponse));}catch{void run("get_passport_extras_pilot");}}
+  else void run("get_passport_extras_pilot");
+  toggle();
   return ()=>{alive=false;operation++;(dialog||fieldset).remove();chipSet.remove();title?.remove();rail?.remove();if(cardMode)delete root.dataset.passportPreventionCards;};
 }

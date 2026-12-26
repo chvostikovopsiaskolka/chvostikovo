@@ -34,8 +34,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const ordinaryTheme=await page.locator('meta[name=theme-color]').getAttribute('content');assert.equal(ordinaryTheme,'#e1c9e6');
  const ordinaryCalls=await page.evaluate(()=>window.__calls.length);await page.evaluate(()=>window.customerPreloadGradebookV585(state.data));assert.equal(await page.evaluate(()=>window.__calls.length),ordinaryCalls,'nonpilot never preloads gradebook');
  await page.evaluate(({id,subjects})=>{state.session.user.id=id;state.data.passport_vaccine_pilot_dog_id=1;state.data.passport_classmates_and_name=true;state.data.gradebook_pilot=true;state.data.gradebook_badge=2;state.data.notifications=[{id:77,notification_type:"gradebook_entry",entity_id:42,read_at:null,created_at:"2026-12-24T10:00:00Z"}];window.__gradebookCalls=[];window.__gradebookFail=false;window.__gradebookDelay=false;window.__gradebookEmpty=false;window.__gradebookHold=new Promise(resolve=>window.__releaseGradebookHold=resolve);const original=window.fetch;
- window.fetch=async (url,opts={})=>{let p;try{p=JSON.parse(opts.body)}catch{};if(p?.action==='mark_gradebook_read'){window.__gradebookCalls.push(p);return new Response(JSON.stringify({data:{badge:0}}));}if(!p||p.action!=='get_gradebook_pilot')return original(url,opts);
+ window.fetch=async (url,opts={})=>{let p;try{p=JSON.parse(opts.body)}catch{};if(!p&&String(url)===API&&opts.method==='GET')return new Response(JSON.stringify(state.data));if(p?.action==='mark_gradebook_read'){window.__gradebookCalls.push(p);return new Response(JSON.stringify({data:{badge:0}}));}if(!p||p.action!=='get_gradebook_pilot')return original(url,opts);
+ const activeGradeRead=state.activeTab==='gradebook';if(activeGradeRead)window.__gradebookActiveReads=(window.__gradebookActiveReads||0)+1;
  window.__gradebookCalls.push(p);if(window.__gradebookHold)await window.__gradebookHold;else if(window.__gradebookDelay)await new Promise(r=>setTimeout(r,350));if(window.__gradebookFail)return new Response('{"error":"fixture failure"}',{status:503});
+ if(activeGradeRead&&window.__gradebookRotate>0){window.__gradebookRotate--;state.session={...state.session,access_token:'fixture-rotated-'+window.__gradebookCalls.length};return new Response(JSON.stringify({data:{subjects,entries:[]}}));}
  return new Response(JSON.stringify({data:{subjects,entries:window.__gradebookEmpty?[]:[{date:'2026-12-24',visit_id:42,revision:2,marks:{civics:{mark:'pig',note:'Synthetic comment'}},note:'Synthetic note',day_bee:false}]}}));};renderAll();},{id:preview,subjects:defaultCatalog});
  await page.waitForFunction(()=>window.customerBellinBookingPreview());await page.locator('#navGradebook').waitFor();assert.equal(await page.locator('#gradebookBadgeV1').innerText(),'2');
  const nav=page.locator('.bottom-nav'),grade=page.locator('#navGradebook'),before=await nav.boundingBox();
@@ -73,7 +75,28 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await assertGradebookDock(true);
  const after=await nav.boundingBox();assert.ok(Math.abs(before.y-after.y)<2&&Math.abs(before.height-after.height)<2);assert.equal(await page.evaluate(()=>window.__gradebookCalls[0].dog_id),1);
  await page.locator('#gb-tab-report').click();await page.locator('#gb-panel-report .gradebook-report-result-v2').first().waitFor();await page.locator('#navBooking').click();await publishedNote.waitFor({state:'visible'});assert.equal(await publishedNote.count(),1,'one latest published note in overview');assert.equal(await page.locator('#gradebookTab').isVisible(),false);assert.equal(await page.locator('#gradebookViewV1').innerText(),'');await assertGradebookDock();
- await page.evaluate(()=>window.__gradebookFail=true);await grade.click();await page.getByText('Žiacku knižku sa nepodarilo načítať.',{exact:true}).waitFor();await page.evaluate(()=>window.__gradebookFail=false);await page.getByRole('button',{name:'Skúsiť znova'}).click();await page.locator('.gradebook-day-v2 summary').click();await entryNote.waitFor();await page.locator('#navBooking').click();
+ // Resume and an identical authenticated live resync must not discard the verified warm result.
+ const beforeWarmSync=await page.evaluate(()=>window.__gradebookCalls.filter(c=>c.action==='get_gradebook_pilot').length);
+ await page.evaluate(async()=>{
+   Object.defineProperty(document,'hidden',{configurable:true,value:true});Object.defineProperty(document,'visibilityState',{configurable:true,value:'hidden'});
+   document.dispatchEvent(new Event('visibilitychange'));delete document.hidden;delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'));
+   customerPendingScopes.add('all');await flushCustomerSync();
+ });
+ assert.equal(await page.evaluate(()=>window.__gradebookCalls.filter(c=>c.action==='get_gradebook_pilot').length),beforeWarmSync);
+ // Reopen a resolved, authorized snapshot while the fixture's server is slow.
+ const warmReopen=await page.evaluate(()=>{
+   window.__gradebookHold=new Promise(resolve=>window.__releaseGradebookHold=resolve);
+   const started=performance.now(),reads=window.__gradebookCalls.filter(c=>c.action==='get_gradebook_pilot').length;
+   document.getElementById('navGradebook').click();
+   return {ms:performance.now()-started,reads,ready:!!document.querySelector('#gb-panel-entries .gradebook-day-v2'),skeleton:!!document.querySelector('.gradebook-loading-v585')};
+ });
+ assert.ok(warmReopen.ready&&!warmReopen.skeleton,JSON.stringify(warmReopen));
+ assert.equal(await page.evaluate(()=>window.__gradebookCalls.filter(c=>c.action==='get_gradebook_pilot').length),warmReopen.reads,'ready reopen does not re-read');
+ console.log('PERF ready gradebook repeat',engine.name(),width,warmReopen);
+ await page.evaluate(()=>{window.__releaseGradebookHold();window.__gradebookHold=null;});
+ await page.locator('#navBooking').click();
+ // Error test explicitly introduces a new authoritative data generation.
+ await page.evaluate(()=>{window.__gradebookFail=true;state.data={...state.data};});await grade.click();await page.getByText('Žiacku knižku sa nepodarilo načítať.',{exact:true}).waitFor();await page.evaluate(()=>window.__gradebookFail=false);await page.getByRole('button',{name:'Skúsiť znova'}).click();await page.locator('.gradebook-day-v2 summary').click();await entryNote.waitFor();await page.locator('#navBooking').click();
  // A new bootstrap snapshot, dog change and account change must invalidate the unused warm payload.
  await page.evaluate(()=>{window.__gradebookDelay=true;state.data={...state.data};window.customerPreloadGradebookV585(state.data);});
  await page.waitForFunction(()=>window.__gradebookCalls.filter(c=>c.action==='get_gradebook_pilot').length>=4);
@@ -90,7 +113,18 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const priorEmptyRead=await page.evaluate(()=>window.__gradebookCalls.filter(c=>c.action==='get_gradebook_pilot').length);await page.evaluate(()=>{window.__gradebookEmpty=true;state.data={...state.data};renderAll();window.customerPreloadGradebookV585(state.data);});await page.waitForFunction(n=>window.__gradebookCalls.filter(c=>c.action==='get_gradebook_pilot').length>n,priorEmptyRead);await page.locator('#bellaOverviewGradeV589').waitFor({state:'detached'});assert.equal(await grade.isVisible(),true,'empty overview must not remove the gradebook navigation');
  await page.evaluate(()=>document.querySelector('#customerLocaleInMenuV409 button[data-customer-locale="en"]')?.click());await page.waitForFunction(()=>document.querySelector('#navGradebook .gradebook-dock-label')?.textContent==='Report\ncard');await assertGradebookDock(false,'en');
  await page.evaluate(()=>document.querySelector('#customerLocaleInMenuV409 button[data-customer-locale="sk"]')?.click());await page.waitForFunction(()=>document.querySelector('#navGradebook .gradebook-dock-label')?.textContent==='Žiacka\nknižka');await assertGradebookDock();
- assert.equal(errors.length,0,errors.join('\n'));console.log('PASS actual PWA pilot nav and content, gated scope, mobile geometry, retry, tab switch and stale response disposal',engine.name(),width);await context.close();
+ // A fresh data read may trigger token renewal. Drop its old-scope response and make one fresh read.
+ const readCount=()=>page.evaluate(()=>window.__gradebookActiveReads||0);
+ // Invalidate and dispatch the actual dock handler in the same task. Otherwise an
+ // asynchronous overview prefetch can legitimately finish before Playwright's
+ // actionability wait, making this a ready-cache hit instead of a renewal test.
+ assert.equal(await grade.isVisible(),true);let beforeRead=await readCount();await page.evaluate(()=>{window.__gradebookEmpty=false;window.__gradebookRotate=1;state.data={...state.data};document.getElementById('navGradebook').click();});
+ await page.locator('.gradebook-day-v2 summary').waitFor();assert.equal(await readCount(),beforeRead+2,'exactly one same-owner reauthorized read');assert.equal(await page.locator('.gradebook-loading-v585').count(),0);
+ await page.locator('#navBooking').click();
+ assert.equal(await grade.isVisible(),true);beforeRead=await readCount();await page.evaluate(()=>{window.__gradebookRotate=2;state.data={...state.data};document.getElementById('navGradebook').click();});
+ await page.getByText('Žiacku knižku sa nepodarilo načítať.',{exact:true}).waitFor();assert.equal(await readCount(),beforeRead+2,'second rotation is bounded and offers retry');assert.equal(await page.locator('.gradebook-loading-v585').count(),0);
+ await page.getByRole('button',{name:'Skúsiť znova'}).click();await page.locator('.gradebook-day-v2 summary').waitFor();
+ assert.equal(errors.length,0,errors.join('\n'));console.log('PASS actual PWA pilot nav and content, gated scope, mobile geometry, retry, tab switch, JWT rotation and stale response disposal',engine.name(),width);await context.close();
  }
  }finally{await browser?.close()}
 })().catch(e=>{console.error(e);process.exitCode=1;});

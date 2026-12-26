@@ -401,7 +401,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
        &&Math.abs(p.portrait.top+p.portrait.bottom-p.pass.top-p.pass.bottom)<=2,JSON.stringify(p));
    }else{assert(!p.pass,JSON.stringify(p));passPortraits.set(0,p.portrait);}
    if(dogs===1&&count)assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));
-   if(dogs===1&&!count){assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));const single=await tr('#bellaOverviewSingleV589').evaluate(e=>{const r=e.getBoundingClientRect(),date=e.querySelector('.banner-offer-date'),image=e.querySelector('.banner-offer-art'),cta=e.querySelector('button');return {x:r.x,height:r.height,date:date?.textContent,art:image?.getAttribute('src'),ctaHeight:cta?.getBoundingClientRect().height||0};});assert(single.x>=p.portrait.right-1&&single.height<=p.portrait.height+16&&single.date==='Od 1. 1. 2027'&&single.art==='./bella-pass-offer-sk.png'&&single.ctaHeight>=44,JSON.stringify({single,p}));}
+   if(dogs===1&&!count){assert(p.caption.width>0&&p.caption.left>=p.portrait.left&&p.caption.right<=p.portrait.right&&p.caption.top>p.portrait.top+p.portrait.height/2&&p.caption.bottom<=p.portrait.bottom,JSON.stringify(p));const single=await tr('#bellaOverviewSingleV589').evaluate(e=>{const r=e.getBoundingClientRect(),art=e.querySelector('.banner-offer-art'),a=art.getBoundingClientRect();return {x:r.x,height:r.height,artHeight:a.height,artWidth:a.width,width:r.width,title:art.querySelector('.banner-offer-title').textContent,hasAction:!!e.querySelector('button,a'),hasSavings:!!art.querySelector('.banner-amount b')};});assert(single.x>=p.portrait.right-1&&Math.abs(single.height-p.portrait.height)<=3&&Math.abs(single.artHeight-p.portrait.height)<=3&&Math.abs(single.artWidth-single.width)<=1&&single.title==='S permanentkou ušetríte'&&!single.hasAction&&single.hasSavings,JSON.stringify({single,p}));}
  }
  if(dogs===1){
    const ten=passPortraits.get(10),twenty=passPortraits.get(20),single=passPortraits.get(0);
@@ -449,24 +449,27 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert((await sendArrow.boundingBox()).x>=(await composer.boundingBox()).x+(await composer.boundingBox()).width-1);
  await composer.fill('');
  assert(await sendArrow.isHidden()&&Math.abs((await composer.boundingBox()).width-emptyWidth)<1);
- if(engine===webkit){
+ {
    await composer.focus();
    try{
      await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:innerHeight-270});visualViewport.dispatchEvent(new Event('resize'));});
      await page.waitForFunction(()=>{
        const modal=$('supportChatModalV52'),input=$('supportMessageBodyV52'),bottom=input.getBoundingClientRect().bottom;
        const gap=visualViewport.offsetTop+visualViewport.height-bottom;
-       return modal.dataset.chatKeyboard==='true'&&gap>=-1&&gap<=2;
+       const card=modal.firstElementChild.getBoundingClientRect();return modal.dataset.chatKeyboard==='true'&&gap>=8&&gap<=12&&Math.abs(card.bottom-(visualViewport.offsetTop+visualViewport.height))<=2&&card.top>=visualViewport.offsetTop+7;
      });
      assert(await tr('.bottom-nav').isHidden());
      await composer.fill('Prvý riadok\nDruhý riadok\nTretí riadok');
      await page.evaluate(()=>{Object.defineProperty(visualViewport,'height',{configurable:true,value:innerHeight-324});Object.defineProperty(visualViewport,'offsetTop',{configurable:true,value:25});visualViewport.dispatchEvent(new Event('resize'));visualViewport.dispatchEvent(new Event('scroll'));});
-     await page.waitForFunction(()=>{const f=$('supportMessageBodyV52').getBoundingClientRect();return Math.abs(f.bottom-(visualViewport.offsetTop+visualViewport.height))<=2&&f.height>=66&&f.height<=88;});
-     await composer.fill('Jeden riadok');await page.waitForFunction(()=>{const f=$('supportMessageBodyV52').getBoundingClientRect();return Math.abs(f.bottom-(visualViewport.offsetTop+visualViewport.height))<=2&&f.height>=44&&f.height<=46;});await composer.fill('');
+     await page.waitForFunction(()=>{const f=$('supportMessageBodyV52').getBoundingClientRect();return visualViewport.offsetTop+visualViewport.height-f.bottom>=8&&visualViewport.offsetTop+visualViewport.height-f.bottom<=12&&f.height>=66&&f.height<=88;});
+     await composer.fill('Jeden riadok');await page.waitForFunction(()=>{const f=$('supportMessageBodyV52').getBoundingClientRect();return visualViewport.offsetTop+visualViewport.height-f.bottom>=8&&visualViewport.offsetTop+visualViewport.height-f.bottom<=12&&f.height>=44&&f.height<=46;});await composer.fill('');
    }finally{
      await page.evaluate(()=>{delete visualViewport.height;delete visualViewport.offsetTop;visualViewport.dispatchEvent(new Event('resize'));});
    }
    await page.waitForFunction(()=>$('supportChatModalV52').dataset.chatKeyboard==='false');
+   await composer.evaluate(el=>el.blur());
+   const restored=await page.evaluate(()=>{const modal=$('supportChatModalV52'),card=modal.firstElementChild.getBoundingClientRect();return {top:card.top,bottom:card.bottom,height:visualViewport.height,radius:getComputedStyle(modal.firstElementChild).borderBottomLeftRadius};});
+   assert(restored.top>=10&&restored.bottom<restored.height&&parseFloat(restored.radius)>0,'normal card geometry restored after keyboard resize and blur: '+JSON.stringify(restored));
    assert(await tr('.bottom-nav').isHidden());
  }
  assert.match(await tr('#supportChatStaffAvatarV180 img').getAttribute('src'),/customer-aria-welcome-v478/);
