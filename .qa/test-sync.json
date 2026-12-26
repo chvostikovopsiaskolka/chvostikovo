@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "9c1b4188c7e62eaedc2015fa28b79f0009f33369",
-  "fingerprint": "2cd70cacfdf8bec3ddcb0f17d9014b2baf63440e0aaeb4c8dac18ad9839c4924",
+  "fingerprint": "253a1c91c51a03ffacec0503841c2d924cf09ed07eda6bf4ee13581704fff1ce",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Shared customer design and cache version change, exact production release preflight and fail-closed required CI. Existing Bella pilot, no authorization, pricing, schema, push, maintenance or feature flag changes.",
