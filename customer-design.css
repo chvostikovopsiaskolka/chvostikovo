@@ -7947,3 +7947,49 @@ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passp
 html[data-bella-redesign] #bellaOverviewVetV589 .overview-care-action[data-overview-appointment]{border:0!important;background:transparent!important;box-shadow:none!important;color:var(--chv-brand-action,#9e316f)}
 html[data-bella-redesign] #bellaOverviewVetV589 .overview-care-actions a.overview-care-action{border:0!important;background:var(--chv-brand-action,#b82e7f)!important;color:#fff!important;box-shadow:none}
 html[data-bella-redesign] #bellaOverviewVetV589 .overview-care-actions a.overview-care-action:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
+
+/* Bellin selected-clinic map previews and explicit external map choices.
+   No browser geolocation or automatic external navigation. */
+#bellaVetDialog .vet-map[data-vet-static] .vet-canvas,
+#bellaVetDialog .vet-map[data-vet-static] .vet-pin{pointer-events:none}
+#bellaVetDialog .vet-map[data-vet-static] .vet-pin:disabled{opacity:1}
+#bellaVetDialog .vet-map[data-vet-static] .vet-zoom[hidden]{display:none!important}
+#customerPassportV500 #passportVet .vet-mini-open[hidden]{display:none!important}
+.vet-map-links-v595{position:absolute;z-index:7;top:6px;right:6px;max-width:calc(100% - 12px);color:#54283e;font-size:12px;line-height:1.2}
+.vet-map-links-v595>summary{list-style:none;display:flex;align-items:center;justify-content:center;min-height:44px;padding:7px 12px;box-sizing:border-box;border:1px solid #fff9;border-radius:12px;background:#fffef8f5;box-shadow:0 2px 6px #39253a26;color:#54283e;font-weight:750;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vet-map-links-v595>summary::-webkit-details-marker{display:none}
+.vet-map-links-v595>summary::after{content:'';width:7px;height:7px;margin-left:7px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(45deg) translateY(-2px)}
+.vet-map-link-options-v595{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;border-radius:11px;background:#fff;box-shadow:0 4px 12px #39253a3a}
+.vet-map-links-v595:not([open]) .vet-map-link-options-v595{display:none}
+.vet-map-link-options-v595>a{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:4px 7px;border-radius:8px;color:#54283e;font-weight:750;text-decoration:none;background:#f9edf3}
+.vet-map-links-v595 :is(summary,a):focus-visible{outline:2px solid #783158;outline-offset:-2px}
+html[data-bella-redesign] #bellaOverviewVetV589 .vet-overview-map-v595{position:relative;height:clamp(125px,36vw,170px);overflow:hidden;border-radius:14px;margin:6px 0 12px;background:#eceae2;box-shadow:0 3px 12px #362b3520}
+html[data-bella-redesign] #bellaOverviewVetV589 .vet-overview-map-v595 .vet-canvas{position:absolute;inset:0;pointer-events:none}
+#bellaOverviewVetV589 .vet-overview-map-v595 .vet-map-loading{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:#54283e}
+#bellaOverviewVetV589 .vet-overview-map-v595[data-loaded] .vet-map-loading{display:none}
+#bellaOverviewVetV589 .vet-overview-map-v595:not([data-loaded]) :is(.vet-pin,.vet-credit){visibility:hidden}
+#bellaOverviewVetV589 .vet-overview-map-v595 .vet-credit{position:absolute;bottom:0;right:0;font:10px/1.5 system-ui;background:#fffffff0;color:#322331;padding:1px 5px;border-top-left-radius:7px;pointer-events:none}
+#bellaOverviewVetV589 .vet-overview-map-v595 .vet-pin{width:44px;height:44px;position:absolute;pointer-events:none;border:0!important;background:transparent!important;box-shadow:none;padding:0;opacity:1}
+#bellaOverviewVetV589 .vet-overview-map-v595 .vet-pin svg{width:28px;height:35px;color:#b3092d;display:block;margin:auto}
+#bellaOverviewVetV589 .vet-overview-map-v595 .vet-pin-name{display:none}
+#bellaOverviewVetV589 .overview-care-heading{align-items:center;margin-bottom:4px}
+#bellaOverviewVetV589 .overview-vet-passport-v595{min-height:44px;padding:4px 0 4px 8px;flex:none;color:var(--chv-brand-action,#9e316f);background:transparent;border:0;box-shadow:none}
+.vet-hours-box-v595{box-sizing:border-box;min-width:0;border-radius:14px;background:color-mix(in srgb,var(--chv-card,#fff) 90%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 8%,transparent);padding:10px 12px;color:inherit}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-box-v595{padding:9px 10px}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px;align-items:start}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-row>span:first-child{text-align:left}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-row+.vet-hours-row{border-top:1px solid color-mix(in srgb,currentColor 12%,transparent);padding-top:7px;margin-top:3px}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-week-note-v595{margin-top:5px;text-align:right;font-size:10px;font-weight:500;opacity:.82}
+#bellaVetDialog .vet-choice-hours-v591 .vet-emergency-box-v595{display:grid;gap:2px}
+#bellaVetDialog .vet-emergency-row-v595{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:6px;align-items:center;font-size:12px;font-weight:700}
+#bellaVetDialog .vet-emergency-row-v595+.vet-emergency-row-v595{border-top:1px solid color-mix(in srgb,currentColor 12%,transparent)}
+#bellaVetDialog .vet-emergency-row-v595>a{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-height:44px;color:#9e316f;font-size:11px;font-weight:750;text-decoration:none;overflow-wrap:anywhere;white-space:normal}
+#bellaVetDialog .vet-emergency-row-v595>a svg{width:14px;height:14px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bellaVetDialog .vet-emergency-row-v595>a:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-opening-hours:not([hidden]){background:color-mix(in srgb,var(--chv-card,#fff) 90%,transparent)!important;border:0!important;border-radius:14px!important;padding:10px 12px!important;margin:10px 0!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,currentColor 8%,transparent)!important}
+#customerPassportV500 #passportVet .vet-hours-unknown-v595{text-align:center}
+#bellaOverviewVetV589 .overview-vet-hours-v595{margin-top:8px}
+#bellaOverviewVetV589 .overview-vet-hours-v595[hidden]{display:none!important}
+#bellaOverviewVetV589 .overview-vet-hours-v595 .overview-care-hours-title-v594{margin:0}
+#bellaOverviewVetV589 .overview-vet-hours-v595 .overview-care-schedule{margin:0}
+html[data-customer-theme=dark] #bellaVetDialog .vet-choice-hours-v591 .vet-hours-box-v595{background:#fffafc;color:#42283a}

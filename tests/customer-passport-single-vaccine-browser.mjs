@@ -550,7 +550,9 @@ try{
         const pin=picker.locator('.vet-pin');
         assert.equal(await pin.getAttribute('aria-pressed'),'true');
         assert(await pin.locator('svg').evaluate(svg=>svg.getBoundingClientRect().width>=28));
-        await pin.click({timeout:5000});
+        assert(await pin.isDisabled(),'selected map pin is inert');assert(await picker.locator('.vet-zoom').isHidden(),'selected map has no zoom controls');
+        const staticCamera=()=>page.evaluate(()=>{const m=window.__fixtureVetMap;return [...m.getCenter().toArray(),m.getZoom()].map(n=>n.toFixed(5));});
+        const fixed=await staticCamera(),mapRect=await picker.locator('.vet-map').boundingBox();await page.mouse.move(mapRect.x+mapRect.width/2,mapRect.y+mapRect.height/2);await page.mouse.wheel(0,-150);assert.deepEqual(await staticCamera(),fixed,'selected static map cannot zoom via gesture');
         await picker.locator('.vet-pin-name:visible').waitFor({timeout:12000});
         await verifyFrame('choice');
         const canvas=await picker.locator('.vet-canvas canvas').elementHandle();

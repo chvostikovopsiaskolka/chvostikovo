@@ -1,4 +1,5 @@
 import clinics,{matchClinicContact} from './bella-vet-catalogue-v1.js';
+import {makeVetMapLinks} from './bella-vet-map-v1.js';
 
 const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const index=clinics.map(c=>normalize([c.name,c.alias,c.address].join(' ')));
@@ -130,13 +131,26 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
     add('strong',tr('Ordina\u010dn\u00e9 hodiny','Opening hours'));
     const info=clinic.hours;
     if(!info?.source||!info.checked){add('small',tr('Ordina\u010dn\u00e9 hodiny nie s\u00fa overen\u00e9. Overte ich telefonicky.','Opening hours are not verified. Confirm by phone.'));return;}
-    const table=add('div','','vet-hours-table');table.setAttribute('role','table');table.setAttribute('aria-label',tr('Cel\u00fd rozpis ordina\u010dn\u00fdch hod\u00edn','Full opening hours'));
-    for(const [sk,en,time,englishTime] of info.rows||[]){const row=document.createElement('div'),day=document.createElement('span'),value=document.createElement('span');row.className='vet-hours-row';row.setAttribute('role','row');day.setAttribute('role','cell');value.setAttribute('role','cell');day.textContent=tr(sk,en);value.textContent=tr(time,englishTime||time);row.append(day,value);table.append(row);}
-    if(info.notice)add('small',tr(...info.notice),'vet-hours-disclaimer-v594');
+    const weekly=add('div','','vet-hours-box-v595'),table=document.createElement('div');table.className='vet-hours-table';weekly.append(table);table.setAttribute('role','table');table.setAttribute('aria-label',tr('Cel\u00fd rozpis ordina\u010dn\u00fdch hod\u00edn','Full opening hours'));
+    for(const [sk,en,time,englishTime] of info.rows||[]){
+      const row=document.createElement('div'),day=document.createElement('span'),value=document.createElement('span');
+      row.className='vet-hours-row';row.setAttribute('role','row');day.setAttribute('role','cell');value.setAttribute('role','cell');day.textContent=tr(sk,en);
+      const intervals=tr(time,englishTime||time).split(/,\s*(?=\d{1,2}:\d{2})/);intervals.forEach((v,i)=>{if(i)value.append(document.createElement('br'));value.append(document.createTextNode(v));});
+      row.append(day,value);table.append(row);
+    }
+    if(info.notice){const note=document.createElement('small');note.className='vet-hours-week-note-v595';note.textContent=tr(...info.notice);weekly.append(note);}
     const emergency=info.emergency;
     if(emergency?.source&&emergency.checked&&/^\+[1-9]\d{7,14}$/.test(emergency.phone||'')){
-      if(emergency.daytimeHours&&/^\+[1-9]\d{7,14}$/.test(emergency.daytimePhone||''))add('small',tr('Pohotovos\u0165 '+emergency.daytimeHours+': '+emergency.daytimePhone,'Emergency '+emergency.daytimeHours+': '+emergency.daytimePhone),'vet-hours-emergency-v594');
-      add('small',tr('Pohotovos\u0165 '+emergency.hours+': '+emergency.phone,'Emergency '+(emergency.hoursEn||emergency.hours)+': '+emergency.phone),'vet-hours-emergency-v594');
+      add('strong',tr('Pohotovostné čísla','Emergency numbers'));
+      const emergencyBox=add('div','','vet-hours-box-v595 vet-emergency-box-v595');
+      const emergencyRow=(time,phone)=>{
+        const row=document.createElement('div'),label=document.createElement('span'),link=document.createElement('a');
+        row.className='vet-emergency-row-v595';label.textContent=time;link.href='tel:'+phone;link.textContent=phone;link.addEventListener('click',e=>{if(!alive()||selected!==clinic)e.preventDefault();});
+        const icon=document.createElementNS('http://www.w3.org/2000/svg','svg'),path=document.createElementNS('http://www.w3.org/2000/svg','path');icon.setAttribute('aria-hidden','true');icon.setAttribute('viewBox','0 0 24 24');path.setAttribute('d','M7 3H4a1 1 0 0 0-1 1 17 17 0 0 0 17 17 1 1 0 0 0 1-1v-3l-5-2-2 2c-3-1-6-4-7-7l2-2z');icon.append(path);link.prepend(icon);
+        row.append(label,link);emergencyBox.append(row);
+      };
+      if(emergency.daytimeHours&&/^\+[1-9]\d{7,14}$/.test(emergency.daytimePhone||''))emergencyRow(emergency.daytimeHours,emergency.daytimePhone);
+      emergencyRow(tr(emergency.hours,emergency.hoursEn||emergency.hours),emergency.phone);
     }
     add('small',tr('Overen\u00e9 '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'),'vet-hours-disclaimer-v594');
   }
@@ -159,7 +173,10 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
         el('.vet-body').scrollTop=0;
       }
     }
-    map?.update(items,selected);syncSearchViewport();
+    mapBox.querySelector('.vet-map-links-v595')?.remove();
+    const links=makeVetMapLinks(clinic,tr,()=>alive()&&selected===clinic);
+    if(links)mapBox.append(links);
+    map?.setInteractive(!selected);map?.update(items,selected);syncSearchViewport();
   }
   function filter(){
     const term=normalize(search.value);
@@ -304,7 +321,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
       const mounted=await mountMap(mapBox,tr,c=>{if(alive()&&!busy)choose(c,true);},active.signal,{canMount:()=>alive()&&form.hidden&&active===attempt,onFailure:()=>failMap(active)});
       if(!alive()||active.signal.aborted||active!==attempt){mounted?.destroy();return;}
       if(!mounted){started=false;return;}
-      map=mounted;map.update(items,selected);
+      map=mounted;map.setInteractive(!selected);map.update(items,selected);
     }catch{failMap(active);}
   }
   if(form.hidden)startMap();
