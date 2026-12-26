@@ -8103,3 +8103,13 @@ html[data-bella-redesign][data-customer-theme=dark] #customerPassportPageV500 #c
 #customerPassportV500 #passportVet .vet-opening-hours .vet-hours-week-note-v595,#bellaVetDialog .vet-choice-hours-v591 .vet-hours-week-note-v595{text-align:center}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-opening-hours>small.vet-hours-disclaimer-v594,#bellaVetDialog .vet-choice-hours-v591 .vet-hours-disclaimer-v594{font-size:9px;line-height:1.35}
 #customerPassportV500 #passportVet .vet-opening-hours .vet-hours-row>span:last-child,#bellaVetDialog .vet-choice-hours-v591 .vet-hours-row>span:last-child{font-variant-numeric:tabular-nums}
+
+/* Bellin passport polishing: consistent inner gutters; accessible public contact emphasis. */
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]{padding-inline:15px 8px!important}
+@media(max-width:340px){html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]{padding-inline:12px 8px!important}}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-call-actions[data-separate-emergency] .vet-emergency-call:not([data-vet-current-route]){border:1.5px solid color-mix(in srgb,var(--chv-brand-action,#9e316f) 62%,var(--chv-card,#fff))!important}
+#customerPassportV500 #passportVet .vet-emergency-row-v595>a{font-size:clamp(11px,3.35vw,13px);font-variant-numeric:tabular-nums}
+html[data-bella-redesign] #passportVisitsV503 .passport-visit-bar-v595{fill:url(#passportVisitBarGradientV599);filter:drop-shadow(1px 1.6px 1px rgb(75 27 60 / .22))}
+html[data-bella-redesign] #passportVisitsV503 .passport-visit-gradient-light-v599{stop-color:color-mix(in srgb,var(--passport-chart,#a32f73) 75%,white)}
+html[data-bella-redesign] #passportVisitsV503 .passport-visit-gradient-mid-v599{stop-color:var(--passport-chart,#a32f73)}
+html[data-bella-redesign] #passportVisitsV503 .passport-visit-gradient-dark-v599{stop-color:color-mix(in srgb,var(--passport-chart,#a32f73) 85%,#492039)}
