@@ -115,10 +115,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>document.querySelector('#customerLocaleInMenuV409 button[data-customer-locale="sk"]')?.click());await page.waitForFunction(()=>document.querySelector('#navGradebook .gradebook-dock-label')?.textContent==='Žiacka\nknižka');await assertGradebookDock();
  // A fresh data read may trigger token renewal. Drop its old-scope response and make one fresh read.
  const readCount=()=>page.evaluate(()=>window.__gradebookActiveReads||0);
- let beforeRead=await readCount();await page.evaluate(()=>{window.__gradebookEmpty=false;window.__gradebookRotate=1;state.data={...state.data};});await grade.click();
+ // Invalidate and dispatch the actual dock handler in the same task. Otherwise an
+ // asynchronous overview prefetch can legitimately finish before Playwright's
+ // actionability wait, making this a ready-cache hit instead of a renewal test.
+ assert.equal(await grade.isVisible(),true);let beforeRead=await readCount();await page.evaluate(()=>{window.__gradebookEmpty=false;window.__gradebookRotate=1;state.data={...state.data};document.getElementById('navGradebook').click();});
  await page.locator('.gradebook-day-v2 summary').waitFor();assert.equal(await readCount(),beforeRead+2,'exactly one same-owner reauthorized read');assert.equal(await page.locator('.gradebook-loading-v585').count(),0);
  await page.locator('#navBooking').click();
- beforeRead=await readCount();await page.evaluate(()=>{window.__gradebookRotate=2;state.data={...state.data};});await grade.click();
+ assert.equal(await grade.isVisible(),true);beforeRead=await readCount();await page.evaluate(()=>{window.__gradebookRotate=2;state.data={...state.data};document.getElementById('navGradebook').click();});
  await page.getByText('Žiacku knižku sa nepodarilo načítať.',{exact:true}).waitFor();assert.equal(await readCount(),beforeRead+2,'second rotation is bounded and offers retry');assert.equal(await page.locator('.gradebook-loading-v585').count(),0);
  await page.getByRole('button',{name:'Skúsiť znova'}).click();await page.locator('.gradebook-day-v2 summary').waitFor();
  assert.equal(errors.length,0,errors.join('\n'));console.log('PASS actual PWA pilot nav and content, gated scope, mobile geometry, retry, tab switch, JWT rotation and stale response disposal',engine.name(),width);await context.close();
