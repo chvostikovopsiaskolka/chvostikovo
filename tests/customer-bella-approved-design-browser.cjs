@@ -2332,7 +2332,7 @@ async function verifyBellinStartup(page,engine,width){
        const [a,right]=ink(title),[b]=ink(line), mark=img.getBoundingClientRect();
        const gap=a-(mark.left+mark.width*162/192);
        const label=el.parentElement.getBoundingClientRect();
-       const crosses=[...document.querySelectorAll('.bellin-trails svg[data-lane=cross]')];
+       const crosses=[...document.querySelectorAll('.customer-boot-paws-v474 svg[data-lane=cross]')];
        return Math.abs(a-b)<=1&&gap>=6&&gap<=11&&a>0&&right<=innerWidth-12&&
          crosses.every(paw=>paw.getBoundingClientRect().bottom<label.top);
      }), 'painted C/p align and sit 6–11px from the visible paw with no clipping or trail overlap');
@@ -2341,8 +2341,14 @@ async function verifyBellinStartup(page,engine,width){
        return gradient.includes('rgb(188, 93, 123)')&&gradient.includes('rgb(238, 154, 96)')&&
          getComputedStyle(document.body).backgroundColor==='rgb(119, 55, 98)';
      }), 'icon palette and flush app-controlled top canvas');
-     assert.equal(await page.locator('.bellin-intro .bellin-trails').count(),0);
-     assert.equal(await page.locator('.customer-boot-v474').isHidden(),true);
+     const tracks=page.locator('#loading .customer-boot-paws-v474');
+     assert(await tracks.isVisible(),'existing peripheral paw lanes remain visible');
+     assert.equal(await tracks.locator('svg').count(),24);
+     assert.equal(await tracks.locator('svg[data-lane=cross]').count(),0);
+     for(const lane of ['up','down'])assert(await tracks.locator('svg[data-lane='+lane+']').evaluateAll((paws)=>paws.length===12&&paws.every((paw,i)=>!i||((paw.dataset.lane==='up'? -1:1)*(parseFloat(paw.style.top)-parseFloat(paws[i-1].style.top))>0&&parseFloat(paw.style.getPropertyValue('--step'))>parseFloat(paws[i-1].style.getPropertyValue('--step'))))),lane+' sequence moves in original direction');
+     assert.equal(await tracks.locator('svg').first().evaluate(el=>getComputedStyle(el).animationName==='none'),mode==='reduced');
+     assert.equal(await tracks.locator('svg').first().evaluate(el=>getComputedStyle(el).fill),'rgb(218, 186, 222)');
+     assert.equal(await page.locator('.customer-boot-aria-v482').isHidden(),true);
      assert.equal(await page.locator('.bellin-first-mark').count(),0,'no generic launch paw');
      assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#773762');
      assert.deepEqual(await page.evaluate(()=>{const root=document.documentElement;root.style.setProperty('--bellin-launch-safe-top','59px');window.dispatchEvent(new Event('pageshow'));const mask=getComputedStyle(root,'::after');const measured=[getComputedStyle(root).backgroundColor,getComputedStyle(document.body).backgroundColor,mask.backgroundColor,mask.height];root.style.removeProperty('--bellin-launch-safe-top');return measured;}),['rgb(119, 55, 98)','rgb(119, 55, 98)','rgb(119, 55, 98)','59px']);
@@ -2406,7 +2412,7 @@ async function verifyRememberedBellinFirstPaint(page,engine){
   const root=document.documentElement,el=document.getElementById('loading'),paw=el.querySelector('.bellin-mark img');
   root.style.setProperty('--bellin-launch-safe-top','59px');
   const css=getComputedStyle(el),mask=getComputedStyle(root,'::after'),pc=getComputedStyle(paw);
-  window.__firstBrandNode=el.querySelector('.bellin-intro');window.__firstRememberedPaint={gradient:css.backgroundImage,root:getComputedStyle(root).backgroundColor,body:getComputedStyle(document.body).backgroundColor,meta:document.querySelector('meta[name=theme-color]').content,status:document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content,mask:mask.backgroundColor,maskHeight:mask.height,paw:paw.getAttribute('src').startsWith('data:image/png;base64,'),pawWidth:paw.offsetWidth,center:getComputedStyle(el.querySelector('.bellin-intro')).display,aria:getComputedStyle(el.querySelector('.customer-boot-aria-v482')).display,pilot:root.hasAttribute('data-bella-redesign'),hint:localStorage.getItem('chvo.customer.boot-art.v1')};
+  const tracks=el.querySelector('.customer-boot-paws-v474');window.__firstTrackNode=tracks;window.__firstTrackAnimation=tracks.querySelector('svg').getAnimations()[0];window.__firstBrandNode=el.querySelector('.bellin-intro');window.__firstRememberedPaint={gradient:css.backgroundImage,root:getComputedStyle(root).backgroundColor,body:getComputedStyle(document.body).backgroundColor,meta:document.querySelector('meta[name=theme-color]').content,status:document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]').content,mask:mask.backgroundColor,maskHeight:mask.height,paw:paw.getAttribute('src').startsWith('data:image/png;base64,'),pawWidth:paw.offsetWidth,center:getComputedStyle(el.querySelector('.bellin-intro')).display,aria:getComputedStyle(el.querySelector('.customer-boot-aria-v482')).display,tracks:getComputedStyle(tracks.parentElement).display,trackCount:tracks.querySelectorAll('svg').length,trackAnimation:getComputedStyle(tracks.querySelector('svg')).animationName,pilot:root.hasAttribute('data-bella-redesign'),hint:localStorage.getItem('chvo.customer.boot-art.v1')};
   root.style.removeProperty('--bellin-launch-safe-top');
  };
  for(const mode of ['seed','remembered','remembered-dark','mismatch','inline-css','logout-seed','logout']){
@@ -2417,9 +2423,10 @@ async function verifyRememberedBellinFirstPaint(page,engine){
   const first=await page.evaluate(()=>window.__firstRememberedPaint);
   assert(!first.pilot,'launch art is never a presentation entitlement');
   if(brand){
-   assert(first.gradient.includes('rgb(119, 55, 98)')&&first.root==='rgb(119, 55, 98)'&&first.body==='rgb(119, 55, 98)'&&first.meta==='#773762'&&first.mask==='rgb(119, 55, 98)'&&first.maskHeight==='59px'&&first.status==='black-translucent'&&first.paw===true&&first.pawWidth>=48&&first.center==='grid'&&first.aria==='none',JSON.stringify({mode,first}));
+   assert(first.gradient.includes('rgb(119, 55, 98)')&&first.root==='rgb(119, 55, 98)'&&first.body==='rgb(119, 55, 98)'&&first.meta==='#773762'&&first.mask==='rgb(119, 55, 98)'&&first.maskHeight==='59px'&&first.status==='black-translucent'&&first.paw===true&&first.pawWidth>=48&&first.center==='grid'&&first.aria==='none'&&first.tracks==='block'&&first.trackCount===24&&first.trackAnimation==='customer-boot-walk-v474',JSON.stringify({mode,first}));
    await page.locator('#loading .bellin-intro').waitFor({timeout:3800});
    assert.equal(await page.evaluate(()=>window.__firstBrandNode===document.querySelector('#loading .bellin-intro')),true,'parser and JS use the same brand node');
+   assert.equal(await page.evaluate(()=>window.__firstTrackNode===document.querySelector('#loading .customer-boot-paws-v474')&&window.__firstTrackAnimation===window.__firstTrackNode.querySelector('svg').getAnimations()[0]),true,'the original paw lanes and animation survive parser handoff');
    assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#773762');
    assert.equal(await page.locator('html').evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(119, 55, 98)');
    if(process.env.BELLA_LAUNCH_SHOTS&&mode==='remembered')await page.screenshot({path:process.env.BELLA_LAUNCH_SHOTS+'/'+engine.name()+'-remembered-brand.png'});
@@ -2488,7 +2495,7 @@ async function verifySignedOutBellinEntry(page){
    if(['standalone','pending-login','go-offline'].includes(mode)){
      await splash.waitFor({timeout:3500});
      assert(await auth.evaluate(el=>el.inert),'auth is shown underneath, but cannot take focus during splash');
-     assert.equal(await splash.locator('svg[data-lane]').count(),0);assert.equal(await page.locator('.customer-boot-v474').isHidden(),true);
+     assert.equal(await page.locator('#loading .customer-boot-paws-v474 svg[data-lane]').count(),24);assert.equal(await page.locator('.customer-boot-v474').isVisible(),true);assert.equal(await page.locator('.customer-boot-aria-v482').isHidden(),true);
      assert.equal(await page.locator('meta[name=apple-mobile-web-app-status-bar-style]').getAttribute('content'),'black-translucent');
      assert.equal(await page.locator('meta[name=theme-color]').getAttribute('content'),'#773762');
      assert.equal(await splash.locator('.bellin-mark b').textContent(),'Chvostíkovo');

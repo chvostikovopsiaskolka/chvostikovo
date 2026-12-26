@@ -14,8 +14,15 @@
     /* One brand node and one animation for both parser and authenticated paint. */
     html:is([data-bellin-first-paint],[data-bellin-splash]) #loading.loading-screen.loading-concept:not(.in-app):not(.hidden){background:linear-gradient(173deg,#773762 0%,#994575 27%,#bc5d7b 47%,#dc806a 69%,#ee9a60 100%)!important}
     #loading>.bellin-intro{display:none}
-    html:is([data-bellin-first-paint],[data-bellin-splash]) #loading.loading-screen.loading-concept:not(.in-app):not(.hidden)>.bellin-intro{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none}
-    html:is([data-bellin-first-paint],[data-bellin-splash]) #loading.loading-screen.loading-concept:not(.in-app):not(.hidden)>:is(.customer-boot-v474,.concept-paws,.concept-watermark,.concept-center){display:none!important}
+    html:is([data-bellin-first-paint],[data-bellin-splash]) #loading.loading-screen.loading-concept:not(.in-app):not(.hidden)>.bellin-intro{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;pointer-events:none;z-index:1}
+    html:is([data-bellin-first-paint],[data-bellin-splash]) #loading.loading-screen.loading-concept:not(.in-app):not(.hidden)>:is(.concept-paws,.concept-watermark,.concept-center){display:none!important}
+    /* The original two paw lanes stay mounted and animate across handoff. */
+    html:is([data-bellin-first-paint],[data-bellin-splash]) #loading.loading-screen.loading-concept:not(.in-app):not(.hidden)>.customer-boot-v474{display:block!important;position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    html:is([data-bellin-first-paint],[data-bellin-splash]) #loading.loading-concept .customer-boot-paws-v474{position:absolute;inset:0;overflow:hidden}
+    html:is([data-bellin-first-paint],[data-bellin-splash]) #loading.loading-concept .customer-boot-paws-v474 svg{position:absolute;fill:#dabade;width:clamp(18px,6.6vw,29px);height:auto;opacity:0;transform:translate(-50%,-50%) rotate(var(--angle));animation:customer-boot-walk-v474 3.8s linear infinite;animation-delay:calc(var(--step) - .30s)}
+    html:is([data-bellin-first-paint],[data-bellin-splash]) #loading.loading-concept .customer-boot-paws-v474 svg:nth-child(even){fill:#ffd1a8}
+    @keyframes customer-boot-walk-v474{0%{opacity:0}6%,34%{opacity:.75}57%,100%{opacity:0}}
+    @media(prefers-reduced-motion:reduce){html:is([data-bellin-first-paint],[data-bellin-splash]) #loading.loading-concept .customer-boot-paws-v474 svg{animation:none;opacity:.18}}
     html:is([data-bellin-first-paint],[data-bellin-splash]) #loading .customer-boot-aria-v482{display:none!important}
     #loading .bellin-mark{display:grid;place-items:center;position:relative;color:white;--bellin-mark-shift:clamp(34px,10.5vw,46px)}
     #loading .bellin-mark img{filter:brightness(0) invert(1);display:block;width:clamp(48px,15vw,64px);height:auto;transform:translateX(calc(0px - var(--bellin-mark-shift)))}
