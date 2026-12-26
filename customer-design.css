@@ -8168,3 +8168,7 @@ html[data-bella-redesign][data-customer-theme=dark] #customerPassportPageV500 #c
 html[data-bella-redesign][data-customer-theme=dark].customer-design.booking-dock-v485 .bottom-nav button:not([aria-current=page]){background:var(--chv-raised)!important;color:var(--chv-ink)!important}
 html[data-bella-redesign][data-customer-theme=dark] #bookingDockMenuV485[data-bella-menu] .booking-dock-card{background:var(--chv-modal)!important;color:var(--chv-ink)!important}
 html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingTab #bellinOverviewBook .booking-overview-cta{background:var(--chv-accent)!important;color:var(--chv-page)!important}
+
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewVetV589 .overview-care-actions a.overview-care-action{color:var(--chv-brand-action-text)!important}
+html[data-bella-redesign][data-customer-theme=dark] #bookingTab #customerNoticeOverviewV376 .customer-bulletin-new-v229{color:var(--chv-secondary-text)!important}
+html[data-bella-redesign][data-customer-theme=dark] #customerPassportPageV500 #customerPassportV500 [data-passport-top-card] .passport-details-heading h3{background:transparent}
