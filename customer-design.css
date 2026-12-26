@@ -4725,7 +4725,7 @@ html[data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav:has(#nav
  -webkit-backdrop-filter:saturate(115%) blur(4px);backdrop-filter:saturate(115%) blur(4px);
 }
 html[data-bella-redesign][data-customer-theme=dark].customer-design.booking-dock-v485 .bottom-nav:has(#navBookAddV220) button:not([aria-current=page]){
- background:rgba(43,32,49,.86)!important;
+ background:color-mix(in srgb,var(--chv-raised) 86%,transparent)!important;
 }
 @media (prefers-contrast:more),(prefers-reduced-transparency:reduce){
  html[data-bella-redesign].customer-design.booking-dock-v485 .bottom-nav:has(#navBookAddV220) button:not([aria-current=page]){background:var(--chv-card)!important}
@@ -6574,7 +6574,7 @@ html[data-bella-redesign] #bookingPickerV37[data-bellin-inline] .bellin-calendar
  width:22px;height:12px;background:inherit;clip-path:path("M 22 0 H 15 C 15 5 9 10 0 11 C 6 12 13 12 22 12 Z");pointer-events:none
 }
 html[data-bella-redesign][data-customer-theme=dark] #bookingPickerV37[data-bellin-inline] .bellin-calendar-swipe-hint span {
- background:#f7d8e9;color:#482740
+ background:var(--chv-floating);color:var(--chv-ink)
 }
 
 /* Bellin pilot — only the upper dog record. */
@@ -8162,3 +8162,9 @@ html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingPick
 html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37.booked[data-own-status=pending]{background:var(--chv-warning-bg)!important;border-color:var(--chv-warning)!important;color:var(--chv-warning)!important}
 html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingPickerV37 #bookingPickerDaysV37 .calendar-row-v438 .booking-day-v37.booked[data-own-status=pending] :is(strong,span,small){color:var(--chv-warning)!important}
 html[data-bella-redesign][data-customer-theme=dark] body>dialog#bellaAriaDock .bella-aria-bubble{background:var(--chv-floating)!important;color:var(--chv-ink)!important}
+
+html[data-bella-redesign][data-customer-theme=dark] #gradebookTab .gradebook-note-count-v2{color:var(--chv-muted)}
+html[data-bella-redesign][data-customer-theme=dark] #customerPassportPageV500 #customerPassportV500 #customerPassportVaccinesV501{background:var(--chv-card)!important;color:var(--chv-ink)!important;border-color:var(--chv-edge)!important}
+html[data-bella-redesign][data-customer-theme=dark].customer-design.booking-dock-v485 .bottom-nav button:not([aria-current=page]){background:var(--chv-raised)!important;color:var(--chv-ink)!important}
+html[data-bella-redesign][data-customer-theme=dark] #bookingDockMenuV485[data-bella-menu] .booking-dock-card{background:var(--chv-modal)!important;color:var(--chv-ink)!important}
+html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingTab #bellinOverviewBook .booking-overview-cta{background:var(--chv-accent)!important;color:var(--chv-page)!important}
