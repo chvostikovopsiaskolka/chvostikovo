@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "525a703044e52d4ab57c76b03ff1bb1aac2800d7",
-  "fingerprint": "3e47f8b699e0a329fc86ba266af4cceab3baecaa74d515a8585231a3d138dd18",
+  "fingerprint": "7e6f13a93dc40fd39fa75ceccdb39204364e89585eb09c83d177f9d176ea9479",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared customer UI and native modal lifecycle, legal read-only terms, verified appointment scope and actual visits. Full fail-closed regression and exact release contract required; no production backend migrations, price or capability activation.",
+  "scopeEvidence": "Shared customer UI/native modal lifecycle, authentic brand first paint, scoped warm vet reads, legal terms, actual visits and dormant iOS maintenance presentation. Full fail-closed regression and exact release contract required, no backend migration, price or capability/maintenance activation.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -154,7 +154,7 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "5c8c0e29e566948fc0d7ad4bcb201263ab9d1211af3044428f59cf07e887f399",
+      "digest": "6374b7a37072aa6b5870b831e18bb55bf5d5c8fe66702f0e155d484202f66841",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -163,11 +163,33 @@
         {
           "scenario": "Passport scrollspy and yearly visits",
           "before": "Manual scroll left the last clicked tab active; old monthly table.",
-          "after": "Actual visible section becomes sole active tab without reorder. Native year selector, bars, historic counts and unknown weekdays checked."
+          "after": "Actual visible section becomes sole active tab without reorder; native year selector and real visits; compact 112–160px portrait keeps 20–40px overlap and at least 75% visible. Same existing brand asset in first paint and app loader; no authenticated hold, reduced/offline behavior, actual logout/mismatch and opt-in intro cases."
         }
       ],
       "retained": [
         "Preserve all other pilot navigation, keyboard, dark/resize, layout and booking assertions."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled browser fixtures use synthetic owner/dog and network mocks in isolated browser contexts; explicit scope transitions and teardown; no production writes."
+      }
+    },
+    {
+      "path": "tests/customer-bella-desktop-browser.cjs",
+      "digest": "f7d853d280c737c4fb85e3baae004be8dd7f34e36bf784004523bca9a92d2256",
+      "status": "updated",
+      "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
+      "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Photo name gradient, savings banner and full photo viewer",
+          "before": "Photo name overlay ended before the lower border, the pass art overlapped the sales line; X was placed over photo.",
+          "after": "Continuous caption at original contour, independent 5px gender frame, right-clipped native art has no overlap with sales text, equal card height; plain accessible 44px X in white header outside photo and restores focus."
+        }
+      ],
+      "retained": [
+        "Existing pilot scope, ordinary profile, portrait size and mobile/desktop geometry retained."
       ],
       "isolation": {
         "strategy": "fresh-context",
@@ -381,6 +403,28 @@
       "evidence": "Exact assertion digest unchanged from approved v594 full review; existing behavior and full regression preserved."
     },
     {
+      "path": "tests/customer-maintenance-browser.cjs",
+      "digest": "d8913fa2639f5e5704c01400756495c96520382c49b7e38d39f2ff754fb4698d",
+      "status": "updated",
+      "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
+      "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Hard-off iOS maintenance presentation",
+          "before": "No maintenance presentation or regression.",
+          "after": "Actual Chromium/WebKit fixture shows hard-off unchanged login/remembered flows, synthetic-only enabled view for iOS Safari/PWA, iPadOS; Android/native/desktop unaffected, blocked script does not postpone startup."
+        }
+      ],
+      "retained": [
+        "No auth or session change, no actual maintenance activation, no URL or date/config switch, no production data, no server enforcement claimed."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled browser fixtures use synthetic owner/dog and network mocks in isolated browser contexts; explicit scope transitions and teardown; no production writes."
+      }
+    },
+    {
       "path": "tests/customer-mobile-v393-browser.cjs",
       "digest": "1fc1b20e2cae8383776c74ed9c380ccca2923022e41610e02bf04283c6378c61",
       "status": "current",
@@ -434,7 +478,7 @@
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "1b219b587a55baae5c3b351ff3e64eca577e1207458ae0b7ebc24bd3080b2fe3",
+      "digest": "4085b53cce8f33b8ca354637650bedd5ad7fa61610bb94254b7851fc7534472c",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -443,7 +487,7 @@
         {
           "scenario": "Fixed map, status and appointment resume",
           "before": "Prior map/action placement; appointment sheet replaced on rerender.",
-          "after": "Overview status alone inside white box, unknown hidden, map shortcut to passport with focus, actual same-authority native modal/draft remains; stale scope closes without write."
+          "after": "Overview current schedule row left/right, unknown hidden, same actual vet DOM retained on held background refresh and known passport snapshot instantly visible with writes disabled until fresh; map shortcut with focus, native modal/draft same authority; stale scope closes without write."
         }
       ],
       "retained": [
@@ -730,7 +774,7 @@
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "264e1e45c0e4a4f7358bfd3a94d95974f323c467d63ee340abe8fa480e9dc758",
+      "digest": "ee8a0f9cd14ecd31414ec1bc4045472eaf2235db82a0a5c171fd94d7a3be8b87",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -739,7 +783,7 @@
         {
           "scenario": "Native appointment geometry and full weekly hours",
           "before": "Prior selectable fields/old hours structure.",
-          "after": "Date/time and radio tiles within sheet, existing single-kind capability, conditional other field, verified weekly hours, current appropriate contact highlight and confidence label, exact time boundaries, no network on minute tick; fixed map and native chooser close/focus synchronization."
+          "after": "Date/time and radio tiles within sheet, existing single-kind capability, conditional other field, verified weekly hours, current appropriate contact highlight and confidence label, exact time boundaries, no network on minute tick; fixed map, centered reminder, public map warm asset reuse and native chooser close/focus synchronization."
         }
       ],
       "retained": [
@@ -786,7 +830,7 @@
     },
     {
       "path": "tests/customer-vet-overview-call-v1.mjs",
-      "digest": "cfdbd72614a8dd58025e94e270dd53c5bece05557de7be4f8ae0f18f3bba0f1b",
+      "digest": "70a54471c0d4bfd43576a4010f0d3def792778e4192a794e7772a798536c6dcd",
       "status": "updated",
       "evidence": "Exact assertion diff reviewed against Marek approved current pilot UI and scoped warm behavior.",
       "approvedContract": "Marek approved 26 Dec v595 map, appointment, terms, visits and section navigation UI; existing pilot and typed gate only, no backend migration or flag changes.",
@@ -795,7 +839,7 @@
         {
           "scenario": "Deterministic current contact confidence",
           "before": "Prior resolver returned generic route without explicit confidence for highlighting.",
-          "after": "41 policy cases verify regular day, night, weekend/holiday and unverified schedule, same verified numbers and no invented open claim."
+          "after": "46 policy/context cases verify regular day, night, weekend/holiday and combined label, unverified schedule, same verified numbers and no invented open claim."
         }
       ],
       "retained": [
