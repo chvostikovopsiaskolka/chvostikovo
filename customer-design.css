@@ -7902,3 +7902,48 @@ html[data-bella-redesign] #bookingDogProfile :is(#bookingDogAvatar,.dual-dog-pho
 html[data-bella-redesign] #bookingDogProfile :is(#bookingDogAvatar,.dual-dog-photo-v254)[data-frame=male]{outline:4px solid #3268a6!important;outline-offset:-4px}
 /* Share the chip's existing wider right track with all read-only passport fields. */
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-passport-top-card][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-passport-dog-fields]>dl{grid-template-columns:minmax(0,1fr) minmax(min(170px,68%),1.1fr)!important;column-gap:9px!important}
+/* Bellin vet picker: the search sheet overlays a stable full map; only the
+   sheet moves with visualViewport, keeping the underlying map/camera intact. */
+#bellaVetDialog .vet-body:has(form[hidden]):has(.vet-choice[hidden]){
+  position:relative;display:block;padding:0;gap:0;overflow:hidden;
+}
+#bellaVetDialog .vet-body:has(form[hidden]):has(.vet-choice[hidden])>.vet-map:not([hidden]){
+  position:absolute;inset:0;min-height:0;border-radius:0;margin:0;
+}
+#bellaVetDialog .vet-body:has(form[hidden]):has(.vet-choice[hidden])>.vet-panel{
+  position:absolute;inset:auto 0 var(--vet-keyboard-bottom,0px);z-index:5;
+  max-height:calc(100% - var(--vet-keyboard-bottom,0px) - 40px);
+  padding:0 12px 10px;background:#fffafb;border-radius:20px 20px 0 0;
+  box-shadow:0 -4px 18px #3a183326;overflow:hidden;
+}
+#bellaVetDialog .vet-body:has(form[hidden]):has(.vet-choice[hidden]) .vet-credit{
+  top:5px;bottom:auto;left:5px;right:auto;border-radius:5px;
+  max-width:calc(100% - 65px);white-space:normal;
+}
+#bellaVetDialog .vet-body:has(form[hidden]):has(.vet-choice[hidden]) .vet-map-retry:not([hidden]){top:26%}
+#bellaVetDialog .vet-panel:has(.vet-choice:not([hidden])){overflow-y:auto;overscroll-behavior:contain}
+#bellaVetDialog .vet-panel:has(.vet-choice:not([hidden])) .vet-browse{display:block;overflow:visible}
+#bellaVetDialog .vet-choice-hours-v591{padding-inline:12px}
+#bellaVetDialog .vet-choice-hours-v591>strong{text-align:left}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-table{border:0;padding:0}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-row{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-row>span:first-child{font-weight:750;text-align:center}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-row>span:last-child{text-align:left;font-weight:500}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-emergency-v594{text-align:center;font-size:12px}
+#bellaVetDialog .vet-choice-hours-v591 .vet-hours-disclaimer-v594{text-align:right;font-size:10px}
+#customerPassportV500 #passportVet .vet-opening-hours:not([hidden]){padding-inline:12px}
+#customerPassportV500 #passportVet .vet-opening-hours>strong{text-align:left}
+#customerPassportV500 #passportVet .vet-opening-hours>small{text-align:right;font-size:10px}
+
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-opening-hours:not([hidden]){
+  border-block:1px solid color-mix(in srgb,currentColor 14%,transparent)!important;
+  border-inline:0!important;margin:12px 12px 10px!important;padding:10px 0!important;
+}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-opening-hours>strong{text-align:left}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-opening-hours>small{text-align:right;font-size:10px}
+
+#bellaOverviewVetV589 .overview-care-hours-title-v594{margin:8px 0 0;text-align:center;font-size:13px;font-weight:750}
+#bellaOverviewVetV589 .overview-care-schedule{text-align:center;margin:0 0 6px}
+html[data-bella-redesign] #bellaOverviewVetV589 .overview-care-action[data-overview-appointment]{border:0!important;background:transparent!important;box-shadow:none!important;color:var(--chv-brand-action,#9e316f)}
+html[data-bella-redesign] #bellaOverviewVetV589 .overview-care-actions a.overview-care-action{border:0!important;background:var(--chv-brand-action,#b82e7f)!important;color:#fff!important;box-shadow:none}
+html[data-bella-redesign] #bellaOverviewVetV589 .overview-care-actions a.overview-care-action:focus-visible{outline:2px solid currentColor;outline-offset:-3px}

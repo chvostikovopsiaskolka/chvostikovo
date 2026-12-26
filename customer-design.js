@@ -1906,7 +1906,15 @@
             const overnight=emergency.overnight===true;
             emergencyCall.href='tel:'+emergency.phone;callLabel(emergencyCall,overnight?tr('Nočná pohotovosť','Night emergency'):tr('Pohotovosť','Emergency vet'),tr(emergency.hours,emergency.hoursEn||emergency.hours));emergencyCall.hidden=false;
             const reception=callContact.querySelector('a[href^="tel:"]');
-            if(reception){callActions.dataset.separateEmergency='';callLabel(reception,tr('Denná recepcia','Daytime reception'),null);}
+            if(reception){
+              callActions.dataset.separateEmergency='';
+              const route=policy?.vetOverviewCall(contact,clinic);
+              const sameDaytime=emergency.daytimePhone===clinic.phone&&route?.phone===clinic.phone;
+              // The published daytime emergency line shares the reception number.
+              // On holidays the existing printed disclaimer still distinguishes schedule from availability.
+              const label=sameDaytime&&['emergency','emergency_contact'].includes(route.kind)?tr('Denná pohotovosť','Daytime emergency'):tr('Denná recepcia','Daytime reception');
+              callLabel(reception,label,null);
+            }
           }
         }
         const note=document.createElement('small');note.textContent=info?tr('Overené '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'):tr('Ordinačné hodiny nie sú overené. Overte ich telefonicky.','Opening hours are not verified. Confirm by phone.');hours.append(note);
@@ -3753,17 +3761,17 @@ function overviewCareSectionsV589(dog){
     vet.append(make('strong',contact.name,'overview-care-name'),make('p',contact.address,'overview-care-muted'));
 
     const schedule=make('p',null,'overview-care-schedule'),row=make('div',null,'overview-care-actions');
-    vet.append(schedule,make('hr',null,'overview-care-divider-v592'));
+    vet.append(make('p',tr('Ordinačné hodiny','Opening hours'),'overview-care-hours-title-v594'),make('hr',null,'overview-care-divider-v592'),schedule);
     let clinic=null,resolveTarget=()=>({phone:contact.phone,kind:'reception'}),resolveHours=()=>({status:'missing'}),formatHours=h=>tr('Ordina\u010dn\u00e9 hodiny neoveren\u00e9','Opening hours unverified');
     try{const [catalogue,policy]=await Promise.all([import('./bella-vet-catalogue-v1.js'),import('./bella-vet-overview-call-v1.mjs?v='+APP_BUILD)]);clinic=catalogue.matchClinicContact(contact);resolveTarget=()=>policy.vetOverviewCall(contact,clinic)||{phone:contact.phone,kind:'reception'};resolveHours=()=>policy.vetOverviewHours(contact,clinic);formatHours=h=>policy.vetHoursSummaryText(h,tr);}catch{}if(!current())return;
     if(state.data?.passport_vet_hours_suggestion_pilot===true&&clinic&&!clinic.hours&&typeof clinic.clinic_id==='string'&&vetPromptAllowed(dog)){const b=action('button',tr('Doplni\u0165 ordina\u010dn\u00e9 hodiny','Suggest opening hours'),'vet-hours-suggest-v1',()=>vetPromptGo(dog,'hours'));vet.append(b);}
-    let a=null,hint=null;
+    let a=null;
     if(/^\+[1-9]\d{7,14}$/.test(contact.phone||'')){
-      a=action('a','','secondary');hint=make('small',null,'overview-care-muted');vet.append(hint);row.append(a);
+      a=action('a','','primary');row.append(a);
     }
     const refreshCallTarget=event=>{if(!current()){event?.preventDefault();return;}const target=resolveTarget(),h=resolveHours();
       schedule.textContent=formatHours(h);
-      if(a){a.href='tel:'+target.phone;a.textContent=target.kind==='night'?tr('No\u010dn\u00e1 pohotovos\u0165','Night emergency'):target.kind==='emergency'?tr('Pohotovos\u0165','Emergency vet'):target.kind==='emergency_contact'?tr('Pohotovos\u0165 \u2013 kontakt','Emergency contact'):tr('Zavola\u0165 na recepciu','Call reception');hint.textContent=tr('Pod\u013ea zverejnen\u00fdch hod\u00edn. Dostupnos\u0165 overte telefonicky.','Based on published hours. Confirm availability by phone.');hint.hidden=target.kind==='reception'&&h.status!=='emergency';}
+      if(a){a.href='tel:'+target.phone;const uvlf=clinic?.clinic_id==='registry:13460733';a.textContent=target.kind==='night'?tr('Nočná pohotovosť','Night emergency'):uvlf&&['emergency','emergency_contact'].includes(target.kind)?tr('Denná pohotovosť','Daytime emergency'):target.kind==='emergency'?tr('Pohotovosť','Emergency vet'):target.kind==='emergency_contact'?tr('Pohotovosť – kontakt','Emergency contact'):tr('Zavolať na recepciu','Call reception');}
     };
     entry.refreshVetHours=refreshCallTarget;refreshCallTarget();if(a)for(const type of ['pointerdown','focus','click'])a.addEventListener(type,refreshCallTarget);
     const renderAppointment=(data,focus=false)=>{
@@ -3771,7 +3779,7 @@ function overviewCareSectionsV589(dog){
       if(data?.appointment?.status==='planned'&&data.appointment.scheduled_on>=bratislavaToday()){
         const a=data.appointment,stamp=skDate(a.scheduled_on)+' • '+a.scheduled_time,summary=make('p',tr('Termín: ','Appointment: ')+stamp,'overview-care-appointment');summary.tabIndex=-1;vet.insertBefore(summary,row.parentElement===vet?row:null);if(focus)summary.focus({preventScroll:true});
       }else if(data?.writes_enabled===true&&vetPromptAllowed(dog)){
-        const add=action('button',tr('Pridať termín','Add appointment'),'primary',async()=>{
+        const add=action('button',tr('Pridať termín','Add appointment'),'secondary',async()=>{
           if(!current()||!vetPromptAllowed(dog)||entry.disposeAppointment||byId('vetAppointmentDialog')||byId('customerPassportPageV500'))return;
           add.disabled=true;let editor=null,closed=false,latest=data;
           const valid=()=>!closed&&current()&&vetPromptAllowed(dog)&&vet.isConnected&&!byId('customerPassportPageV500')&&byId('navBooking')?.classList.contains('active');
@@ -3784,7 +3792,7 @@ function overviewCareSectionsV589(dog){
             editor.setContact(clinic?{...contact,name:clinic.name}:contact);await editor.load();if(!valid()){dispose();return;}
             if(!editor.openAdd()){finish(latest);if(latest?.appointment?.status!=='planned'||latest.appointment.scheduled_on<bratislavaToday())toast(tr('Termín momentálne nemožno pridať.','Cannot add an appointment right now.'));}
           }catch{if(valid())toast(tr('Termín sa nepodarilo otvoriť. Skúste znova.','Could not open appointment. Try again.'));dispose();}
-        });add.dataset.overviewAppointment='';row.append(add);if(focus)add.focus({preventScroll:true});
+        });add.dataset.overviewAppointment='';row.prepend(add);if(focus)add.focus({preventScroll:true});
       }
     };renderAppointment(appointment);
     if(row.children.length)vet.append(row);
