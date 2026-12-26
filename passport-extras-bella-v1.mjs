@@ -9,6 +9,7 @@ export function validatePassportExtrasResponse(result) {
 export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chipRoot = root, inlineChip = false, decoratePrevention, onAvailable = () => {}, onUnavailable = () => {}, locale = "sk", initialResponse = null }) {
   const en = locale === "en";
   const l = (sk, english) => en ? english : sk;
+  const dateLabel=value=>{const parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value??"");return parts?`${Number(parts[3])}. ${Number(parts[2])}. ${parts[1]}`:"-";};
   let alive = true, operation = 0, pending = false, snapshot;
   const valid = () => alive && root.isConnected && isCurrent(dogId);
   const el = (tag, text, attrs = {}) => {
@@ -106,7 +107,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
   function history(){
     const items=(snapshot?.prevention??[]).filter(row=>!cardMode||row.kind===kind.value);
     list.replaceChildren(...items.map(row=>{
-      const li=el("li",`${kinds[row.kind]} · ${row.treatment_on} · ${states[row.status]}`);
+      const li=el("li",`${kinds[row.kind]} · ${dateLabel(row.treatment_on)} · ${states[row.status]}`);
       if(snapshot.writes_enabled)li.append(button(l("Upraviť","Edit"),()=>{if(pending)return;entry=row.entry_id;kind.value=row.kind;state.value=row.status;date.value=row.treatment_on;date.focus();}));
       return li;
     }));
@@ -160,9 +161,10 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
         .reduce((latest,row)=>!latest||row.treatment_on>latest.treatment_on?row:latest,null);
       const copy=today?(data.writes_enabled?l("Zobraziť a upraviť","View and edit"):l("Zobraziť záznamy","View records")):l("Doplniť údaje","Add details");
       c.status.textContent=today?states[today.status]:l("Zatiaľ bez záznamu","No entry yet");
-      c.details.replaceChildren(el("span",l("Dátum ošetrenia","Treatment date")),el("b",today?.treatment_on??"—"));
+      c.details.replaceChildren(el("span",l("Dátum ošetrenia","Treatment date")),el("b",dateLabel(today?.treatment_on)));
       c.action.textContent=copy;c.action.setAttribute("aria-label",copy+" · "+c.title);
-      decoratePrevention(c.card);
+      const tone=today?.status==="done"?"valid":today?.status==="planned"?"pending":"missing";
+      c.card.dataset.status=tone;decoratePrevention(c.card,tone);
     }
   }
   function toggle(){

@@ -796,7 +796,7 @@
   }
   function vaccineRail(entries,overview){
     const tr=passportCopyV500;
-    return `<div class="bellin-vaccine-carousel" role="region" aria-label="${tr('Očkovania','Vaccinations')}" tabindex="0">${entries.filter(e=>!overview||e.key!=='lepto_l4'||e.primary||e.submitted).map(entry=>{
+    return `<div class="bellin-vaccine-carousel" role="region" aria-label="${tr('Očkovania','Vaccinations')}" tabindex="0">${entries.filter(e=>!overview||e.key!=='lepto_l4'||e.primary||e.submitted).sort((a,b)=>(a.meter?.days??Infinity)-(b.meter?.days??Infinity)).map(entry=>{
       const {key,label,meter,until,submitted}=entry,view=key!=='lepto_l4'&&!submitted&&meter?.days>14;
       const tone=submitted?'submitted':entry.tone;
       const urgentAction=!submitted&&!view&&key!=='lepto_l4'&&meter&&meter.days<=7;
@@ -1551,6 +1551,7 @@
   function passportNoteHint(key){
     return key==='allergies'?passportCopyV500('Ak má psík alergie alebo iné zdravotné obmedzenia, napíšte nám ich sem.','Tell us about any allergies or other health restrictions your dog has.'):passportCopyV500('Zatiaľ nešpecifikované','Not specified yet');
   }
+  function passportNoteReadHint(key,fieldsPilot){return fieldsPilot&&key==='allergies'?passportCopyV500('Neuveden\u00e9 · Doplni\u0165','Not specified · Add details'):passportNoteHint(key);}
   function bindPassportDogEditV508(root,dog){
     const tr=passportCopyV500,form=root.querySelector('.passport-identity-preview-form');
     if(!form||form.dataset.editing==='true')return;
@@ -1570,7 +1571,7 @@
         if(summary){
           summary.textContent=values[el.name]||'—';
           for(const pill of read.querySelectorAll('[data-pair-value]'))pill.dataset.selected=String(pill.dataset.pairValue===el.value);
-        }else read.textContent=values[el.name]||(note?passportNoteHint(el.name):'—');
+        }else read.textContent=values[el.name]||(note?passportNoteReadHint(el.name,form.hasAttribute('data-bellin-passport-fields')):'—');
       }
     });
     const renderDate=()=>{const el=form.querySelector('input[type=date]');form.querySelector('[data-preview-date-label]').textContent=el.value?skDate(el.value):'—';};
@@ -1745,7 +1746,7 @@
     form.onsubmit=event=>{event.preventDefault();
       if(!root.isConnected||account!==bellaAccountV450()||passportDogV500()?.id!==dog.id)return;
       try{if(textarea.value.replace(/[•\s]/g,''))localStorage.setItem(key,textarea.value.slice(0,1000));else localStorage.removeItem(key);}
-      catch{notice.textContent=tr('Na tomto zariadení sa poznámku nepodarilo uložiť.','Could not save the note on this device.');return;}
+      catch{notice.textContent=tr('Na tomto zariadení sa pripomienku nepodarilo uložiť.','Could not save the reminder on this device.');return;}
       writeList();edit(false);toggle.focus({preventScroll:true});
     };
   }
@@ -2166,7 +2167,7 @@
     const mount=loadedModule=>{
       if(!valid(dogId))return;
       module=loadedModule;
-      module.mountPassportExtras({root:preventionMount,chipRoot:chipMount,dogId,request,isCurrent:valid,inlineChip:inline,onUnavailable:unavailable,initialResponse:ready&&passportExtrasCurrentV585(ready)?ready.result:null,decoratePrevention:inline?card=>decorateBellinCutout(card,"missing"):undefined,
+      module.mountPassportExtras({root:preventionMount,chipRoot:chipMount,dogId,request,isCurrent:valid,inlineChip:inline,onUnavailable:unavailable,initialResponse:ready&&passportExtrasCurrentV585(ready)?ready.result:null,decoratePrevention:inline?(card,tone)=>decorateBellinCutout(card,tone||"missing"):undefined,
         scan:async photo=>(await import('/vendor/chip-scanner-v1/scanner.js')).scanChipPhoto(photo),
         locale:document.documentElement.lang,onAvailable:()=>{
           if(!valid(dogId))return;
@@ -2307,7 +2308,7 @@
       const inlineSelect=refined&&type==='select';
       const choices=inlineSelect?'<span class="passport-pair" role="group" aria-label="'+esc(label)+'">'+options.filter(([v])=>v).map(([v,copy])=>'<button type="button" data-choice="'+v+'">'+esc(copy)+'</button>').join('')+'</span>':'';
       const presentation=inlineSelect?`<span class="passport-select-face" aria-hidden="true"><span data-preview-selected>${txt(value)}</span>${compactChevron}</span>`:'';
-      const readValue=fieldsPilot&&inlineSelect?txt(value):!value&&type==='textarea'?passportNoteHint(key):txt(value);
+      const readValue=fieldsPilot&&inlineSelect?txt(value):!value&&type==='textarea'?passportNoteReadHint(key,fieldsPilot):txt(value);
       return `<div class="passport-preview-data-tile"${inlineSelect?' data-passport-inline-select':''}${refined&&type==='textarea'?' data-passport-identity-note':''}><dt><label for="${id}">${label}</label></dt><dd><span data-preview-read${refined&&type==='textarea'?' tabindex="0"'+(!value?' data-note-empty':''):''}>${readValue}</span><span class="passport-preview-field" data-preview-edit hidden>${type==='date'?'<span data-preview-date-label aria-hidden="true">'+txt(value)+'</span>':''}${presentation}${editor}${choices}</span></dd></div>`;
     };
     const vetField=(key,sk,en,type,max)=>`<div><dt><label for="passportVet-${key}">${tr(sk,en)}</label></dt><dd>
@@ -2356,9 +2357,9 @@
         ${refined?'':`<section class="passport-extra-preview"><dl class="passport-notes">${detailNotes}</dl></section>`}
         <small role="status" data-passport-dog-status></small>
       </form>
-      <section class="passport-reminders"><div class="passport-heading"><h3>${tr('Vlastné pripomienky','Personal reminders')}</h3>${edit('reminders',fieldsPilot?'Pridať pripomienku':'Upraviť pripomienky',fieldsPilot?'Add reminder':'Edit reminders')}${headerActions('notes','passportRemindersForm','')}</div>
-        <p class="passport-reminder-empty">${tr('Zatiaľ bez poznámok.','No notes yet.')}</p><ul class="passport-reminder-list"></ul>
-        <form id="passportRemindersForm" hidden><label><textarea aria-label="${tr('Vlastné pripomienky','Personal reminders')}" rows="2" maxlength="1000"></textarea></label>
+      <section class="passport-reminders"><div class="passport-heading"><h3>${tr('Pripomienky','Reminders')}</h3>${edit('reminders',fieldsPilot?'Pridať pripomienku':'Upraviť pripomienky',fieldsPilot?'Add reminder':'Edit reminders')}${headerActions('notes','passportRemindersForm','')}</div>
+        <p class="passport-reminder-empty">${tr('Zatiaľ bez pripomienok.','No reminders yet.')}</p><ul class="passport-reminder-list"></ul>
+        <form id="passportRemindersForm" hidden><label><textarea aria-label="${tr('Pripomienky','Reminders')}" rows="2" maxlength="1000"></textarea></label>
           <p role="status"></p></form>
       </section>
       <details id="passportOwnerDetails" class="passport-contact"${refined?'':' open'}><summary><h3><strong><svg class="passport-owner-outline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="4"/><path d="M4 21a8 7 0 0 1 16 0"/></svg>${tr('Kontaktné údaje majiteľa','Owner contact details')}</strong></h3></summary>
@@ -2444,7 +2445,9 @@
     function updateSectionSpy(){
       spyFrame=0;
       if(!page.isConnected||sections.hidden||document.hidden||spyAccount!==bellaAccountV450()||passportDogV500()?.id!==dog.id)return;
-      const stickyEdge=sections.getBoundingClientRect().bottom;
+      const stickyRect=sections.getBoundingClientRect(),pageRect=page.getBoundingClientRect();
+      sections.toggleAttribute('data-passport-sticky-v595',page.scrollTop>1&&stickyRect.top<=pageRect.top+(parseFloat(getComputedStyle(page).paddingTop)||0)+1);
+      const stickyEdge=stickyRect.bottom;
       const remaining=Math.max(0,page.scrollHeight-page.clientHeight-page.scrollTop);
       const readingSpan=Math.max(0,page.getBoundingClientRect().bottom-stickyEdge);
       const marker=stickyEdge+14+Math.max(0,1-remaining/Math.max(1,readingSpan))*readingSpan*.30;
