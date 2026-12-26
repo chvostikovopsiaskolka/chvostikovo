@@ -1,0 +1,72 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{createHash}=require('node:crypto');
+const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
+const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
+const pilot='synthetic-bella-owner',preview='synthetic-overview-owner',ordinary='synthetic-browser';
+const hash=createHash('sha256').update(pilot).digest('hex');
+const design=fs.readFileSync(process.env.CALENDAR_SOURCE||'customer-design.js','utf8');
+assert.match(design,/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64}'/);
+assert.match(design,/BELLA_ASSISTANT_ACCOUNT_SHA256_V457=''/,'no assistant account assigned in production');
+const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64}'/,"BELLA_PILOT_ACCOUNT_SHA256_V450='"+createHash('sha256').update(preview).digest('hex')+"'").replace("BELLA_ASSISTANT_ACCOUNT_SHA256_V457=''","BELLA_ASSISTANT_ACCOUNT_SHA256_V457='"+hash+"'");
+(async()=>{
+ let browser;try{
+ browser=await engine.launch(engine===webkit?{headless:true,executablePath:process.env.WEBKIT_PATH||undefined}:{headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
+ for(const dogs of [1])for(const width of [320,390,430]){
+ const context=await browser.newContext({viewport:{width,height:844},colorScheme:'light',reducedMotion:'no-preference',hasTouch:true,serviceWorkers:'block',...(engine===webkit?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'}:{})}),page=await context.newPage(),errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',async route=>{
+ const url=new URL(route.request().url()),f=path.join(process.cwd(),url.pathname==='/'?'index.html':url.pathname);
+ if(url.pathname==='/bella-passport-jakarta.ttf')return route.fulfill({body:fs.readFileSync(f),contentType:'font/ttf'});
+ if(url.pathname.endsWith('/storage/fixture-dog.png'))return route.fulfill({body:fs.readFileSync('bella-pilot-v450.webp'),contentType:'image/webp'});
+ if(url.pathname.endsWith('/fixture/notice.png'))return route.fulfill({body:'<svg xmlns="http://www.w3.org/2000/svg" width="100" height="160"><rect width="100" height="160" fill="pink"/></svg>',contentType:'image/svg+xml'});
+ if(url.hostname==='inbox.fixture'&&fs.existsSync(f))return route.fulfill({body:url.pathname==='/customer-design.js'?syntheticDesign:fs.readFileSync(f),contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':'text/html'});
+ return route.fulfill({body:'[]',contentType:'application/json'});
+ });
+  await page.addInitScript(()=>{const NativeDate=Date;window.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[window.__calendarTestNowV442||NativeDate.now()]));}static now(){return window.__calendarTestNowV442?new NativeDate(window.__calendarTestNowV442).getTime():NativeDate.now();}};sessionStorage.setItem('chvostikovo_install_guide_seen_v1','1');Object.defineProperty(navigator,'serviceWorker',{value:undefined});window.__noticeFixture=[];window.__noticeReads=[];window.__calls=[];window.fetch=async(url,opts={})=>{window.__calls.push(String(url));let data=[];if(String(url).includes('portal_announcements?'))data=window.__noticeFixture;if(String(url).includes('portal_announcement_dismissals?')){if(opts.method==='POST')window.__noticeReads.push(JSON.parse(opts.body).announcement_id);else data=window.__noticeReads.map(announcement_id=>({announcement_id}));}return {ok:true,status:200,json:async()=>data,text:async()=>JSON.stringify(data),headers:{get:()=>''}};};});
+  await page.goto('https://inbox.fixture/');await page.waitForTimeout(400);
+  await page.evaluate(dogs=>{queueCustomerSync=()=>{};window.runCustomerOnboardingV75=()=>{};state.session={user:{id:'synthetic-browser'},access_token:'fixture',expires_at:Date.parse('2100-01-01T00:00:00Z')/1000};state.selectedDogId=1;state.data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:Array.from({length:dogs},(_,i)=>({id:i+1,name:i?'Iris':'Bella',sex:i?'male':'female',default_entry_type:'single',photo_path:'fixture/dog',photo_url:i?null:'https://inbox.fixture/storage/fixture-dog.png',share_name_photo_at:'2026-01-01'})),messages:[],conversation_id:7,vaccinations:Array.from({length:dogs},(_,i)=>['rabies','infectious','kennel_cough'].map(vaccination_type=>({dog_id:i+1,vaccination_type,valid_until:'2099-12-31'}))).flat(),vaccination_proofs:Array.from({length:dogs},(_,i)=>({id:i+1,dog_id:i+1,storage_path:'fixture'})),dog_onboarding:Array.from({length:dogs},(_,i)=>({dog_id:i+1,details_prompt_answered_at:'2026-01-01'})),passes:[],requests:[],reservations:[],visits:[],pass_requests:[],monthly_totals:[],notifications:[],availability:{days:[]}};showApp();renderAll();loading(false);window.__customerOnboardingCompleteV75=true;return loadAnnouncements(true);},dogs);
+
+ await page.evaluate(()=>{
+  window.__calendarTestNowV442='2026-12-26T17:50:00+01:00';
+  state.session.user.id='synthetic-overview-owner';state.data.passport_vaccine_pilot_dog_id=1;
+  state.data.vaccinations=state.data.vaccinations.map(v=>({...v,valid_until:v.vaccination_type==='kennel_cough'?'2026-12-31':'2027-01-31'}));
+  state.data.availability.days=['2026-12-28','2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-04','2027-01-05'].map((date,i)=>({date,capacity:8,occupied:i===1||i===2?1:0,available:i===1||i===2?7:8,bookings_open:i!==3&&i!==4}));
+  renderAll();
+ });
+ const day29=page.locator('.booking-day-v37[data-date="2026-12-29"]'),day30=page.locator('.booking-day-v37[data-date="2026-12-30"]');
+ await day29.waitFor({state:'visible'});
+ await page.evaluate(()=>{const s=document.getElementById('bellaOverviewScrollV454'),c=document.getElementById('bookingPickerDaysV37');s.scrollTop=Math.max(0,c.offsetTop-200);});
+ await day29.scrollIntoViewIfNeeded();
+ const shot=async label=>{if(process.env.CALENDAR_SHOTS)await page.screenshot({path:process.env.CALENDAR_SHOTS+'/'+engine.name()+'-'+width+'-'+label+'.png'});};
+ const tray=page.locator('#bookingSelectionTrayV498');
+ const inspect=()=>page.evaluate(()=>{
+   const t=document.getElementById('bookingSelectionTrayV498'),s=document.getElementById('bellaOverviewScrollV454'),action=document.getElementById('bookingPickerSubmitV37'),nav=document.querySelector('.bottom-nav'),r=t.getBoundingClientRect(),ar=action.getBoundingClientRect(),style=getComputedStyle(t);
+   const hit=document.elementFromPoint(ar.left+ar.width/2,ar.top+ar.height/2);
+   return {opacity:Number(style.opacity),hidden:t.hidden,inert:t.inert,top:r.top,bottom:r.bottom,viewport:innerHeight,reservedBottom:s.getBoundingClientRect().bottom,actionHeight:ar.height,actionBottom:ar.bottom,actionHit:!!hit&&action.contains(hit),nav:getComputedStyle(nav).visibility,selected:[...document.querySelectorAll('.booking-day-v37.selected')].map(e=>e.dataset.date).sort(),paused:window.__pausedTrayAnimation===true};
+ });
+ const assertVisible=async(label,dates)=>{
+   const d=await inspect();assert.deepEqual(d.selected,dates,label+' date state');
+   assert(d.opacity===1&&!d.hidden&&!d.inert&&d.top>=0&&d.bottom<=d.viewport+1&&d.reservedBottom<=d.top+1&&d.actionHeight>=44&&d.actionBottom<=d.viewport+1&&d.actionHit&&d.nav==='hidden',label+' selection action must be painted, in viewport and hittable while dock is hidden: '+JSON.stringify(d));
+   return d;
+ };
+ await shot('before');
+ // Synthetic interruption of the actual light-mode WebKit animation at its first
+ // frame. On v600 this exactly reproduces the reported blank paw-gradient area.
+ // Do not simulate external styles or replace reservation controls.
+ await page.evaluate(()=>{document.querySelector('[data-date="2026-12-29"]').addEventListener('click',()=>requestAnimationFrame(()=>{
+    const t=document.getElementById('bookingSelectionTrayV498'),a=t?.getAnimations()[0];if(a){a.pause();a.currentTime=0;window.__pausedTrayAnimation=true;}
+ }),{once:true});});
+ await day29.tap();await day30.tap();await page.waitForTimeout(100);
+ await shot('selected');
+ await assertVisible('interrupted opening',['2026-12-29','2026-12-30']);
+ for(const height of [780,680,550,844]){
+   await page.setViewportSize({width,height});await page.waitForTimeout(120);
+   await assertVisible('viewport '+height,['2026-12-29','2026-12-30']);
+ }
+ await page.evaluate(()=>{window.dispatchEvent(new Event('pagehide'));window.dispatchEvent(new Event('pageshow'));window.dispatchEvent(new Event('focus'));document.dispatchEvent(new Event('visibilitychange'));});await page.waitForTimeout(200);
+ await assertVisible('resume',['2026-12-29','2026-12-30']);await shot('resume');
+ await tray.locator('[data-bella-remove-day="2026-12-29"]').tap();await assertVisible('one date remaining',['2026-12-30']);
+ await tray.locator('[data-bella-remove-day="2026-12-30"]').tap();
+ assert.equal(await tray.evaluate(el=>el.hidden),true);assert.equal(await page.locator('.bottom-nav').evaluate(el=>getComputedStyle(el).visibility),'visible');
+ assert.equal(await page.locator('.booking-day-v37.selected').count(),0);
+ assert.deepEqual(errors,[]);
+ await context.close();console.log('PASS actual Bellin selection tray, interrupted opening, two dates, viewport/foreground, remove dates restores nav',engine.name(),width); }}finally{await browser?.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

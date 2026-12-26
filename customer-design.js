@@ -4442,17 +4442,14 @@ function overviewCareSectionsV589(dog){
       const wasVisible=picker.classList.contains('booking-tray-open-v498');
       const previousScroll=wasVisible?calendarScroll.scrollTop:picker.scrollTop;
       picker.classList.toggle('booking-tray-open-v498',visible);
-      const animated=picker.hasAttribute('data-bellin-inline')&&lightPilotMotion(tray);
-      if(visible){
-        tray.hidden=false;tray.inert=false;tray.removeAttribute('data-bellin-closing');
-        if(animated&&!wasVisible)animateSheet(tray,true);
-      }else if(wasVisible&&animated){
-        // Functional state closes immediately; the fading surface cannot take focus.
-        tray.inert=true;tray.setAttribute('data-bellin-closing','');
-        animateSheet(tray,false,()=>{tray.hidden=true;tray.inert=false;tray.removeAttribute('data-bellin-closing');});
-      }else if(!tray.hasAttribute('data-bellin-closing')){
-        stopSheetMotion(tray);tray.hidden=true;tray.inert=false;
-      }
+      // The selected-days tray owns the only reservation action while the dock
+      // is hidden. It must paint synchronously with selection state: an
+      // interrupted WebKit opening animation could leave opacity=0 indefinitely
+      // while the overview had already reserved the sheet's height.
+      stopSheetMotion(tray);
+      tray.hidden=!visible;
+      tray.inert=false;
+      tray.removeAttribute('data-bellin-closing');
       tray.fitBookingTrayV498();
       if(visible&&!wasVisible){picker.scrollTop=0;calendarScroll.scrollTop=previousScroll;}
       else if(!visible&&wasVisible)picker.scrollTop=previousScroll;
