@@ -68,11 +68,11 @@ html[data-bella-redesign] #customerPassportV500 .vet-appointment-card.vet-appoin
 #vetAppointmentDialog :is(#vetAppointmentKind,#vetAppointmentReason){font-size:16px}
 
 html[data-bella-redesign] #customerPassportV500 .vet-appointment-intro .vet-appointment-intro-notify:not([hidden]){
-  display:flex;gap:7px;align-items:center;justify-content:center;text-align:center;margin:8px 0 10px;
+  display:block;text-align:center;margin:8px auto 10px;max-width:100%;
 }
 html[data-bella-redesign] #customerPassportV500 .vet-appointment-intro .vet-appointment-intro-notify[hidden]{display:none!important}
 html[data-bella-redesign] #customerPassportV500 .vet-appointment-intro-notify svg{
-  width:16px;height:16px;flex:none;margin-top:1px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+  width:15px;height:15px;display:inline-block;vertical-align:-2px;margin:0 5px 0 0;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
 }
 
 /* Purpose and vaccine choices share the compact native input row, not a dropdown. */

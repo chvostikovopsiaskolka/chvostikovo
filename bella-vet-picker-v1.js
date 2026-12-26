@@ -14,7 +14,7 @@ export function renderVetHours(box,clinic,tr,current,{combined=false,append=fals
     for(const [sk,en,time,englishTime] of info.rows||[]){
       const row=document.createElement('div'),day=document.createElement('span'),value=document.createElement('span');
       row.className='vet-hours-row';row.setAttribute('role','row');day.setAttribute('role','cell');value.setAttribute('role','cell');day.textContent=tr(sk,en);
-      const intervals=tr(time,englishTime||time).split(/,\s*(?=\d{1,2}:\d{2})/);intervals.forEach((v,i)=>{if(i)value.append(document.createElement('br'));value.append(document.createTextNode(v));});
+      const intervals=tr(time,englishTime||time).split(/,\s*(?=\d{1,2}:\d{2})/);intervals.forEach((v,i)=>{if(i)value.append(document.createElement('br'));value.append(document.createTextNode(v.replace(/\b(\d):(?=\d{2})/g,'0$1:')));});
       row.append(day,value);table.append(row);
     }
     if(info.notice){const note=document.createElement('small');note.className='vet-hours-week-note-v595';note.textContent=tr(...info.notice);weekly.append(note);}

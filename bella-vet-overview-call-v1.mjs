@@ -78,6 +78,11 @@ export function vetOverviewCall(contact,clinic,now=new Date()){
 
 // A recommended contact is based only on the already-published timetable
 // and verified clinic identity, never on a claim that someone will answer.
+export function vetDaytimeEmergency(contact,clinic,now=new Date()){
+  if(!sameVerifiedClinic(contact,clinic)||!exactUvlf(clinic))return false;
+  const p=bratislavaParts(now);if(!p)return false;
+  return possibleHoliday(p)||['Sat','Sun'].includes(p.weekday)||p.minute>=915&&p.minute<1200;
+}
 export function vetCurrentContact(contact,clinic,now=new Date()){
   if(!sameVerifiedClinic(contact,clinic))return null;
   const route=vetOverviewCall(contact,clinic,now),hours=vetOverviewHours(contact,clinic,now);
@@ -87,11 +92,11 @@ export function vetCurrentContact(contact,clinic,now=new Date()){
   return null;
 }
 export function vetHoursSummaryText(h,tr){
-  if(h.status==='open')return tr('Dnes otvoren\u00e9 do ','Open today until ')+h.until;
-  if(h.status==='opens')return tr('Dnes otvor\u00ed o ','Opens today at ')+h.from;
-  if(h.status==='closed')return h.until?tr('Dnes u\u017e zatvoren\u00e9. Ordinovali do ','Closed for today. Hours ended at ')+h.until:tr('Dnes zatvoren\u00e9','Closed today');
+  if(h.status==='open')return tr('Otvoren\u00e9 do ','Open until ')+h.until;
+  if(h.status==='opens')return tr('Otvor\u00ed o ','Opens at ')+h.from;
+  if(h.status==='closed')return tr('Dnes zatvoren\u00e9','Closed today');
   if(h.status==='appointment')return tr('Len na objedn\u00e1vku','By appointment only');
   if(h.status==='emergency')return tr('Pohotovostný režim','Emergency service');
   if(h.status==='missing')return tr('Ordina\u010dn\u00e9 hodiny neoveren\u00e9','Opening hours unverified');
-  return tr('Dne\u0161n\u00e9 hodiny overte telefonicky','Confirm today\u2019s hours by phone');
+  return tr('Overte telefonicky','Confirm by phone');
 }
