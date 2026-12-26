@@ -8063,3 +8063,14 @@ html[data-bella-redesign] #passportVisitsV503 .passport-visit-count-v595{fill:va
 html[data-bella-redesign] #passportVisitsV503 .passport-visit-month-v595{fill:var(--passport-muted,#705b6f);font-size:10px;font-weight:500}
 html[data-bella-redesign] #passportVisitsV503 .passport-visit-missing-v595{fill:var(--passport-muted,#705b6f);font-size:10px;opacity:.72}
 html[data-bella-redesign] #passportVisitsV503 .passport-visit-legend-v595{margin:3px 0 0;font-size:11px;line-height:1.25;color:var(--passport-muted,#705b6f);overflow-wrap:anywhere}
+
+/* Only the contact supported by the current verified timetable is emphasized.
+   Other public contacts stay available; a holiday gap explicitly asks to verify. */
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-call-actions[data-separate-emergency] :is(.vet-emergency-call,.vet-catalogue-call a.passport-phone-read){
+  color:var(--chv-ink,#54354e)!important;background:transparent!important;
+  border:1px solid var(--chv-edge,#9e718f)!important;box-shadow:none!important;
+}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-call-actions[data-separate-emergency] :is(.vet-emergency-call,.vet-catalogue-call a.passport-phone-read)[data-vet-current-route]{
+  background:#b82e7f!important;color:#fff!important;border-color:#b82e7f!important;
+}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #passportVet[data-vet-catalogue-card] .vet-current-contact-v596{font-size:10px;font-weight:650;color:inherit!important}

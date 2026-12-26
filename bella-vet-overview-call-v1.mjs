@@ -76,6 +76,16 @@ export function vetOverviewCall(contact,clinic,now=new Date()){
   return normal;
 }
 
+// A recommended contact is based only on the already-published timetable
+// and verified clinic identity, never on a claim that someone will answer.
+export function vetCurrentContact(contact,clinic,now=new Date()){
+  if(!sameVerifiedClinic(contact,clinic))return null;
+  const route=vetOverviewCall(contact,clinic,now),hours=vetOverviewHours(contact,clinic,now);
+  if(!route)return null;
+  if(route.kind==='emergency_contact')return {phone:route.phone,certainty:'verify'};
+  if(route.kind==='night'||route.kind==='emergency'||route.kind==='reception'&&hours.status==='open')return {phone:route.phone,certainty:'scheduled'};
+  return null;
+}
 export function vetHoursSummaryText(h,tr){
   if(h.status==='open')return tr('Dnes otvoren\u00e9 do ','Open today until ')+h.until;
   if(h.status==='opens')return tr('Dnes otvor\u00ed o ','Opens today at ')+h.from;

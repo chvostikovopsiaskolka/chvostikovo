@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';import fs from 'node:fs';import {vetOverviewCall,vetOverviewHours} from '../bella-vet-overview-call-v1.mjs';
+import assert from 'node:assert/strict';import fs from 'node:fs';import {vetOverviewCall,vetOverviewHours,vetCurrentContact} from '../bella-vet-overview-call-v1.mjs';
 const src=fs.readFileSync(new URL('../bella-vet-catalogue-v1.js',import.meta.url));const {default:catalog}=await import('data:text/javascript;base64,'+src.toString('base64'));const cass=catalog[0],uvlf=catalog[1],t=x=>new Date(x);
 const cases=[
 [cass,'2026-12-28T16:59:00Z','reception'],[cass,'2026-12-28T17:00:00Z','emergency'],[cass,'2026-12-27T14:59:00Z','reception'],[cass,'2026-12-27T15:00:00Z','emergency'],[cass,'2026-12-25T18:00:00Z','reception'],
@@ -10,4 +10,17 @@ const checks=[
 [uvlf,'2026-12-25T18:22:00Z',{status:'emergency'}],[uvlf,'2026-12-28T10:00:00Z',{status:'open',until:'12:00'}],[uvlf,'2026-12-28T11:00:00Z',{status:'opens',from:'13:00'}],[uvlf,'2026-12-28T12:30:00Z',{status:'open',until:'15:15'}],[uvlf,'2026-12-28T14:15:00Z',{status:'emergency'}],
 [cass,'2026-12-25T15:00:00Z',{status:'unknown'}],[cass,'2026-12-28T15:00:00Z',{status:'open',until:'18:00'}],[cass,'2026-12-28T17:00:00Z',{status:'closed',until:'18:00'}]
 ];for(const [c,time,expect] of checks)assert.deepEqual(vetOverviewHours(c,c,t(time)),expect,time);
-assert.deepEqual(vetOverviewHours(uvlf,null,t('2026-12-25T22:00:00Z')),{status:'missing'});assert.deepEqual(vetOverviewHours({...uvlf,phone:'+421123456789'},uvlf),{status:'missing'});console.log('PASS '+(cases.length+4+checks.length+2)+' verified call/timetable cases');
+assert.deepEqual(vetOverviewHours(uvlf,null,t('2026-12-25T22:00:00Z')),{status:'missing'});assert.deepEqual(vetOverviewHours({...uvlf,phone:'+421123456789'},uvlf),{status:'missing'});const selectedCases=[
+[uvlf,'2026-12-26T09:16:00Z',{phone:'+421915991474',certainty:'verify'}],
+[uvlf,'2026-12-26T11:30:00Z',{phone:'+421915991474',certainty:'verify'}],
+[uvlf,'2026-12-25T18:59:00Z',{phone:'+421915991474',certainty:'scheduled'}],
+[uvlf,'2026-12-25T19:00:00Z',{phone:'+421905579559',certainty:'scheduled'}],
+[uvlf,'2026-12-28T09:00:00Z',{phone:'+421915991474',certainty:'scheduled'}],
+[uvlf,'2026-12-28T11:30:00Z',null],
+[uvlf,'2026-12-28T14:15:00Z',{phone:'+421915991474',certainty:'verify'}],
+[cass,'2026-12-25T18:00:00Z',null],
+[cass,'2026-12-28T17:00:00Z',{phone:cass.hours.emergency.phone,certainty:'scheduled'}]
+];for(const [c,time,expect] of selectedCases)assert.deepEqual(vetCurrentContact(c,c,t(time)),expect,time);
+assert.equal(vetCurrentContact({...uvlf,phone:'+421123456789'},uvlf,t('2026-12-25T19:00:00Z')),null);
+assert.equal(vetCurrentContact(uvlf,null,t('2026-12-25T19:00:00Z')),null);
+console.log('PASS '+(cases.length+4+checks.length+2+selectedCases.length+2)+' verified call/timetable cases');

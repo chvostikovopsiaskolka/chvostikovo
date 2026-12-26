@@ -1891,8 +1891,19 @@
       const callActions=document.createElement('div');callActions.className='vet-call-actions';hours.after(callActions);
       const callContact=document.createElement('span');callContact.className='passport-vet-contact vet-catalogue-call';callContact.hidden=true;
       const emergencyCall=document.createElement('a');emergencyCall.className='vet-emergency-call';emergencyCall.hidden=true;callActions.append(emergencyCall,callContact);
-      const clearEmergency=()=>{delete callActions.dataset.separateEmergency;emergencyCall.hidden=true;emergencyCall.removeAttribute('href');emergencyCall.replaceChildren();if(contact)passportPhoneRead(callContact,contact.phone,'');};
+      let callTimer=0,refreshCurrentCall=()=>{};
+      const stopCallTimer=()=>{clearTimeout(callTimer);callTimer=0;};
+      const clearEmergency=()=>{stopCallTimer();refreshCurrentCall=()=>{};delete callActions.dataset.separateEmergency;emergencyCall.hidden=true;emergencyCall.removeAttribute('href');emergencyCall.removeAttribute('data-vet-current-route');emergencyCall.removeAttribute('aria-current');emergencyCall.replaceChildren();if(contact)passportPhoneRead(callContact,contact.phone,'');};
       const callLabel=(link,text,detail)=>{const label=document.createElement('span');label.textContent=text;link.replaceChildren(label);if(detail){const time=document.createElement('small');time.textContent=detail;link.append(time);}};
+      const markCurrentCall=(link,choice)=>{
+        const selected=choice&&link.getAttribute('href')==='tel:'+choice.phone?choice.certainty:null;
+        if(link.getAttribute('data-vet-current-route')===selected)return;
+        link.querySelector('.vet-current-contact-v596')?.remove();
+        if(!selected){link.removeAttribute('data-vet-current-route');link.removeAttribute('aria-current');return;}
+        link.dataset.vetCurrentRoute=selected;link.setAttribute('aria-current','true');
+        const note=document.createElement('small');note.className='vet-current-contact-v596';note.textContent=selected==='verify'?tr('Overte dostupnosť','Confirm availability'):tr('Podľa rozpisu','According to schedule');link.append(note);
+      };
+      for(const type of ['focusin','pointerdown'])callActions.addEventListener(type,()=>refreshCurrentCall());
       let closeHoursSuggestion=null,openingHoursSuggestion=false;
       const canSuggestHours=clinic=>state.data?.passport_vet_hours_suggestion_pilot===true&&!!clinic&&!clinic.hours&&typeof clinic.clinic_id==='string';
       const openHoursSuggestion=async(clinic,opener,scopeCurrent=current,onClose)=>{
@@ -1915,12 +1926,19 @@
             const reception=callContact.querySelector('a[href^="tel:"]');
             if(reception){
               callActions.dataset.separateEmergency='';
-              const route=policy?.vetOverviewCall(contact,clinic);
-              const sameDaytime=emergency.daytimePhone===clinic.phone&&route?.phone===clinic.phone;
-              // The published daytime emergency line shares the reception number.
-              // On holidays the existing printed disclaimer still distinguishes schedule from availability.
-              const label=sameDaytime&&['emergency','emergency_contact'].includes(route.kind)?tr('Denná pohotovosť','Daytime emergency'):tr('Denná recepcia','Daytime reception');
-              callLabel(reception,label,null);
+              callLabel(reception,tr('Denná recepcia','Daytime reception'),null);
+              refreshCurrentCall=()=>{
+                stopCallTimer();if(!current()||contactKey()!==hoursKey||!reception.isConnected)return;
+                const now=new Date(),route=policy?.vetOverviewCall(contact,clinic,now),choice=policy?.vetCurrentContact?.(contact,clinic,now);
+                const sameDaytime=emergency.daytimePhone===clinic.phone&&route?.phone===clinic.phone;
+                // Weekend morning is published emergency service with a contact
+                // to confirm; only the official daytime/night phone intervals are explicit.
+                const label=sameDaytime&&['emergency','emergency_contact'].includes(route.kind)?tr('Denná pohotovosť','Daytime emergency'):tr('Denná recepcia','Daytime reception');
+                if(reception.firstElementChild?.textContent!==label)reception.firstElementChild.textContent=label;
+                markCurrentCall(reception,choice);markCurrentCall(emergencyCall,choice);
+                if(!document.hidden)callTimer=setTimeout(refreshCurrentCall,Math.max(1000,60000-(Date.now()%60000)));
+              };
+              refreshCurrentCall();
             }
           }
         }
@@ -1939,11 +1957,11 @@
       let appointment;
       const visibility=()=>{
         // Backgrounding alone is not a new identity or a new map.
-        if(!current()||miniClosed){stopMini();return;}
-        if(!document.hidden&&!byId('bellaVetDialog')?.open)void prepareMini();
+        if(!current()||miniClosed){stopCallTimer();stopMini();return;}
+        if(document.hidden)stopCallTimer();else{refreshCurrentCall();if(!byId('bellaVetDialog')?.open)void prepareMini();}
       };
       document.addEventListener('visibilitychange',visibility);
-      section.disposeVetPreview=()=>{miniClosed=true;closeHoursSuggestion?.();closeHoursSuggestion=null;document.removeEventListener('visibilitychange',visibility);stopMini();appointment?.dispose();};
+      section.disposeVetPreview=()=>{miniClosed=true;stopCallTimer();refreshCurrentCall=()=>{};closeHoursSuggestion?.();closeHoursSuggestion=null;document.removeEventListener('visibilitychange',visibility);stopMini();appointment?.dispose();};
       const prepareAppointment=async()=>{
         if(state.data?.passport_vet_appointment_pilot!==true||!contact||!current()||miniClosed)return;
         if(appointment){appointment.setContact(contact);return;}
