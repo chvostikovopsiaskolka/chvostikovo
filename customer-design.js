@@ -1325,6 +1325,7 @@
   function closePassportV500(restoreFocus=true){
     purgeProofs(!passportDogV500());
     const page=byId('customerPassportPageV500');if(!page)return;
+    page.querySelector('#passportDogDetails')?.disposePhotoEditorV605?.();
     page.disposeSectionSpyV595?.();
     page.querySelectorAll('[data-passport-vaccine]').forEach(button=>button.stopPreload?.());
     disposeProofDialog(byId('passportVaccineDialogV503'));
@@ -1570,7 +1571,15 @@
       pencil.setAttribute('aria-expanded',String(show));pencil.hidden=show;
       if(show&&modal){
         const fields=form.querySelector('[data-passport-dog-fields]');
-        const dismiss=passportEditor(fields.parentElement,tr('Údaje psíka','Dog details'),form.querySelector('.passport-header-actions'),[fields,message]);
+        const portrait=form.querySelector('.passport-portrait'),tools=form.querySelector('.passport-portrait-tools');
+        const bounds=portrait.getBoundingClientRect(),placeholder=document.createElement('div');
+        placeholder.className='passport-editor-portrait-placeholder';placeholder.setAttribute('aria-hidden','true');
+        placeholder.style.height=bounds.height+'px';portrait.before(placeholder);
+        const dismiss=passportEditor(fields.parentElement,tr('Údaje psíka','Dog details'),form.querySelector('.passport-header-actions'),[portrait,tools,fields,message]);
+        const dialog=fields.closest('dialog');dialog.dataset.passportPhotoEditor='';
+        dialog.style.setProperty('--passport-editor-photo-width',bounds.width+'px');
+        dialog.style.setProperty('--passport-editor-photo-ratio',String(bounds.width/bounds.height));
+        form.disposePhotoEditorV605=()=>closePassportPhotoLayersV605(dialog);
         // Keep both notes in the dialog's scroll flow, including long placeholders.
         const notes=fields.querySelectorAll('textarea');
         const fit=event=>{
@@ -1591,7 +1600,8 @@
         closeEditor=()=>{
           observer.disconnect();
           fields.removeEventListener('input',fit);
-          dismiss();
+          form.disposePhotoEditorV605?.();delete form.disposePhotoEditorV605;
+          dismiss();placeholder.remove();
         };
       }
       animatePassportIcon(show?save:pencil);
@@ -1603,10 +1613,16 @@
         display.textContent=select.selectedOptions[0]?.textContent||'—';
         for(const button of select.parentElement.querySelectorAll('[data-choice]'))button.setAttribute('aria-pressed',String(select.value===button.dataset.choice));
       };
-      for(const button of select.parentElement.querySelectorAll('[data-choice]'))button.onclick=()=>{
-        if(select.disabled)return;
-        select.value=select.value===button.dataset.choice&&select.name==='neutered'?'':button.dataset.choice;draw();
-      };
+      for(const button of select.parentElement.querySelectorAll('[data-choice]')){
+        if(modal){
+          button.onpointerdown=()=>button.setAttribute('data-pointer-focus','');
+          button.onkeydown=button.onblur=()=>button.removeAttribute('data-pointer-focus');
+        }
+        button.onclick=()=>{
+          if(select.disabled)return;
+          select.value=select.value===button.dataset.choice&&select.name==='neutered'?'':button.dataset.choice;draw();
+        };
+      }
       select.onchange=draw;draw();
     }
     bindBellinWeightPicker(form,form.elements.weight_kg,current);
@@ -2475,7 +2491,9 @@
       if(action==='contact'){passportEditFields(root,dog,action);return;}
       if(action==='photo'){
         const account=bellaAccountV450();
-        showPhotoActionsV89(dog,{dogId:dog.id,current:()=>root.isConnected&&account===bellaAccountV450()&&passportDogV500()?.id===dog.id});
+        const editor=btn.closest('dialog[data-passport-photo-editor]');
+        const target={dogId:dog.id,editor,current:()=>root.isConnected&&account===bellaAccountV450()&&passportDogV500()?.id===dog.id&&(!editor||editor.open&&editor.isConnected)};
+        if(target.current())showPhotoActionsV89(passportDogV500(),target);
         return;
       }
     }));
