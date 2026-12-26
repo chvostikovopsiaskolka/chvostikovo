@@ -371,6 +371,11 @@ async function messageForWebhook(body: Json) {
         recipientUserId:String(record.recipient_user_id),audience:'customer',customerUrl:customerNotificationUrlV363(record)};
     }
 
+    if(record.notification_type==='prevention_repeat'){
+      if(Deno.env.get('PASSPORT_PREVENTION_V2_REMINDERS_ENABLED')!=='true'||body.type!=='INSERT'||record.entity_type!=='dog')return null;
+      try{const allowed=await rest('rpc/portal_prevention_push_current_v2',{method:'POST',body:JSON.stringify({p_user:record.recipient_user_id,p_dog:record.entity_id,p_event:record.event_key})});if(allowed!==true)return null;}catch{return null;}
+      return {title:'Chvostíkovo',body:'Máte pripomienku k preukazu psíka.',tag:'portal-'+id,recipientUserId:String(record.recipient_user_id),audience:'customer',customerUrl:'/'};
+    }
     if (["vet_appointment_before","vet_appointment_vaccination"].includes(String(record.notification_type))) {
       if (Deno.env.get("PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED") !== "true" || body.type!=="INSERT" || record.entity_type!=="dog") return null;
       try {

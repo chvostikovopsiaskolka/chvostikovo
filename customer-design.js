@@ -2140,6 +2140,7 @@
       clearPassportExtrasWarmV585();
       const session=state.session,token=session.access_token,data=state.data;
       const result=await api(payload);
+      if(payload.action==='get_passport_prevention_photo_v2')return result;
       if(valid(dogId)&&session===state.session&&token===state.session?.access_token&&data===state.data&&
         state.data?.passport_classmates_and_name===true&&!document.hidden&&module){
         module.validatePassportExtrasResponse(result);
@@ -2153,6 +2154,7 @@
       if(!valid(dogId))return;
       module=loadedModule;
       module.mountPassportExtras({root:preventionMount,chipRoot:chipMount,dogId,request,isCurrent:valid,inlineChip:inline,onUnavailable:unavailable,initialResponse:ready&&passportExtrasCurrentV585(ready)?ready.result:null,decoratePrevention:inline?(card,tone)=>decorateBellinCutout(card,tone||"missing"):undefined,
+        preparePreventionPhoto:async photo=>(await v105PrepareProof(photo)).dataUrl,today:bratislavaToday,
         scan:async photo=>(await import('/vendor/chip-scanner-v1/scanner.js')).scanChipPhoto(photo),
         locale:document.documentElement.lang,onAvailable:()=>{
           if(!valid(dogId))return;
