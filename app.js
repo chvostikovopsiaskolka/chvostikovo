@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v604';
-const APP_VERSION='2.0.277';
+const APP_BUILD='v605';
+const APP_VERSION='2.0.278';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -1884,8 +1884,27 @@ function ensurePhotoActionsV89(){
   direct.addEventListener('change',openPhotoEditor);
   direct.addEventListener('cancel',()=>{direct.__passportPhotoPressedV506=null;window.__customerPhotoPickerV88=false;});
 }
+// A native passport sheet is in the top layer; existing photo dialogs must be above it, not behind it.
+function showPassportPhotoLayerV605(node,target,close){
+  if(!target?.editor)return;
+  if(!target.current())return;
+  const host=document.createElement('dialog');host.className='passport-photo-layer-v605';
+  host.setAttribute('aria-label',node.querySelector('.photo-modal-head strong')?.textContent||'Fotka psíka');
+  host.__passportPhotoEditorV605=target.editor;node.__passportPhotoLayerV605=host;
+  document.body.append(host);host.append(node);
+  host.addEventListener('cancel',e=>{e.preventDefault();close();});host.showModal();
+}
+function releasePassportPhotoLayerV605(node){
+  const host=node?.__passportPhotoLayerV605;if(!host)return;
+  delete node.__passportPhotoLayerV605;
+  if(host.open)host.close();document.body.append(node);host.remove();
+}
+function closePassportPhotoLayersV605(editor){
+  if($('photoActionsModalV89')?.__passportPhotoLayerV605?.__passportPhotoEditorV605===editor)closePhotoActionsV89();
+  if($('photoCropModal')?.__passportPhotoLayerV605?.__passportPhotoEditorV605===editor)closePhotoEditor();
+}
 function closePhotoActionsV89(){
-  $('photoActionsModalV89')?.classList.add('hidden');
+  $('photoActionsModalV89')?.classList.add('hidden');releasePassportPhotoLayerV605($('photoActionsModalV89'));
   const direct=$('dogPhotoReplaceNativeV302');if(direct)direct.__passportPhotoTargetV506=null;
 }
 function selectNewDogPhotoV89(){
@@ -1900,6 +1919,7 @@ function showPhotoActionsV89(dog,passportTarget=null){
   $('photoEditCurrentV89').onclick=()=>{closePhotoActionsV89();openExistingPhotoEditorV89(dog,passportTarget)};
   $('photoDeleteV89').onclick=()=>deleteCurrentDogPhotoV89(dog,passportTarget);
   $('photoActionsModalV89').classList.remove('hidden');
+  showPassportPhotoLayerV605($('photoActionsModalV89'),passportTarget,closePhotoActionsV89);
 }
 function fileDataUrlV88(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(reader.error||new Error('read failed'));reader.readAsDataURL(file)})}
 function imageFromDataUrlV88(dataUrl){return new Promise((resolve,reject)=>{const img=new Image();let done=false;const finish=(ok)=>{if(done)return;done=true;clearTimeout(timer);ok?resolve(img):reject(new Error('decode failed'))};const timer=setTimeout(()=>finish(false),15000);img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=dataUrl})}
@@ -1920,6 +1940,7 @@ function beginPhotoEditV89(img,options={}){
   clampPhotoOffset(true);
   drawPhotoCrop();
   $('photoCropModal').classList.remove('hidden');
+  showPassportPhotoLayerV605($('photoCropModal'),options.passportTarget,closePhotoEditor);
 }
 async function openPhotoEditor(e){
   const file=e.target.files?.[0];
@@ -1973,7 +1994,7 @@ async function deleteCurrentDogPhotoV89(dog,passportTarget=null){
 }
 function clampPhotoOffset(reset=false){const e=state.photoEdit;if(!e)return;const base=Math.max(640/e.img.width,640/e.img.height),scale=base*e.zoom,w=e.img.width*scale,h=e.img.height*scale;if(reset){e.ox=(640-w)/2;e.oy=(640-h)/2}e.ox=Math.min(0,Math.max(640-w,e.ox));e.oy=Math.min(0,Math.max(640-h,e.oy))}
 function drawPhotoCrop(){const e=state.photoEdit;if(!e)return;const c=$('photoCropCanvas'),ctx=c.getContext('2d'),base=Math.max(640/e.img.width,640/e.img.height),scale=base*e.zoom;ctx.clearRect(0,0,640,640);ctx.drawImage(e.img,e.ox,e.oy,e.img.width*scale,e.img.height*scale)}
-function closePhotoEditor(){$('photoCropErrorV554')?.classList.add('hidden');$('photoCropCanvas')?.resetPhotoGestures?.();if(state.photoEdit?.url)URL.revokeObjectURL(state.photoEdit.url);try{state.photoEdit?.img?.close?.()}catch(_){}state.photoEdit=null;$('photoCropModal')?.classList.add('hidden')}
+function closePhotoEditor(){$('photoCropErrorV554')?.classList.add('hidden');$('photoCropCanvas')?.resetPhotoGestures?.();if(state.photoEdit?.url)URL.revokeObjectURL(state.photoEdit.url);try{state.photoEdit?.img?.close?.()}catch(_){}state.photoEdit=null;$('photoCropModal')?.classList.add('hidden');releasePassportPhotoLayerV605($('photoCropModal'))}
 function photoJpegData(){const c=$('photoCropCanvas');for(const q of [.9,.84,.78,.72]){const data=c.toDataURL('image/jpeg',q),bytes=Math.ceil((data.length-data.indexOf(',')-1)*3/4);if(bytes<900000)return data}return c.toDataURL('image/jpeg',.68)}
 let customerPhotoUploadingV554=false;
 async function saveCroppedPhoto(e){
