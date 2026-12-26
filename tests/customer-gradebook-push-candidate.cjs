@@ -1,16 +1,18 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict'),{stripTypeScriptTypes}=require('node:module');
-const dir='supabase/functions/admin-push/',sent=[],queries=[],native=[];let handler,vetEnabled=false,vetCurrent=false,gbEnabled=false,gbCurrent=false;
+const dir='supabase/functions/admin-push/',sent=[],queries=[],native=[];let handler,vetEnabled=false,vetCurrent=false,gbEnabled=false,gbCurrent=false,countEnabled=false,reviewEnabled=false,reviewCurrent=false,summary=null;
 const source=fs.readFileSync(process.env.ADMIN_PUSH_SOURCE||dir+'index.ts','utf8').replace(/^import[^\n]+\n/gm,'');
 const helper=fs.readFileSync(dir+'security-v336.ts','utf8').replace(/^export /gm,'');
 const ctx={Request,Response,URL,console,crypto,async dispatchNative(message){native.push(message);return {sent:0}},fetch:async(url)=>{const u=new URL(url);queries.push(u.pathname+u.search);
  if(u.pathname.endsWith('/rpc/portal_vet_appointment_push_current_v1'))return Response.json(vetCurrent);
  if(u.pathname.endsWith('/rpc/portal_gradebook_push_current_v1'))return Response.json(gbCurrent);
+ if(u.pathname.endsWith('/rpc/portal_gradebook_push_summary_v3'))return Response.json(summary);
+ if(u.pathname.endsWith('/rpc/admin_gradebook_review_push_current_v3'))return Response.json(reviewCurrent);
  if(u.pathname.endsWith('/rpc/admin_push_runtime_config'))return Response.json({vapid_public_key:'fixture',vapid_private_key:'fixture',webhook_secret:'fixture-secret'});
  if(u.pathname.endsWith('/portal_push_subscriptions')||u.pathname.endsWith('/admin_push_subscriptions'))return Response.json([{endpoint:'https://synthetic.invalid/device',p256dh:'fake',auth:'fake'}]);
  if(u.pathname.endsWith('/portal_conversations'))return Response.json([{id:7}]);
  if(u.pathname.endsWith('/portal_messages')||u.pathname.endsWith('/portal_notifications'))return Response.json([]);
  throw Error('Unexpected query '+u.pathname);
- },webpush:{setVapidDetails(){},async sendNotification(device,payload){sent.push(JSON.parse(payload));}},Deno:{env:{get:k=>({SUPABASE_URL:'https://synthetic.invalid',SUPABASE_SERVICE_ROLE_KEY:'fixture-service',PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED:String(vetEnabled),GRADEBOOK_PILOT_NOTIFICATIONS_ENABLED:String(gbEnabled)}[k])},serve:h=>handler=h}};
+ },webpush:{setVapidDetails(){},async sendNotification(device,payload){sent.push(JSON.parse(payload));}},Deno:{env:{get:k=>({SUPABASE_URL:'https://synthetic.invalid',SUPABASE_SERVICE_ROLE_KEY:'fixture-service',PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED:String(vetEnabled),GRADEBOOK_PILOT_NOTIFICATIONS_ENABLED:String(gbEnabled),GRADEBOOK_DEFAULT_BEES_PUSH_ENABLED:String(countEnabled),GRADEBOOK_REVIEW_REMINDER_PILOT_ENABLED:String(reviewEnabled)}[k])},serve:h=>handler=h}};
 vm.createContext(ctx);vm.runInContext(stripTypeScriptTypes(helper+'\n'+source,{mode:'transform'}),ctx);
 (async()=>{
  for(const [type,entity,id,expected] of [['staff_message_customer','conversation',7,'/?open=messages&conversation=7&recipient=synthetic-user'],['announcement_push','announcement',9,'/?open=announcement&announcement=9&recipient=synthetic-user'],['staff_message_customer','conversation',-1,'/'],['staff_message_customer','announcement',9,'/'],['dog_approved','dog',1,'/'],['customer_message_admin','conversation',7,'/']]){
@@ -32,6 +34,10 @@ vm.createContext(ctx);vm.runInContext(stripTypeScriptTypes(helper+'\n'+source,{m
  assert.equal(await dispatchGradebook(false,true),0);assert.equal(await dispatchGradebook(true,false),0);assert.equal(await dispatchGradebook(true,true,'UPDATE'),0);assert.equal(await dispatchGradebook(true,true,'INSERT','dog'),0);assert.equal(await dispatchGradebook(true,true,'INSERT','gradebook_visit',-1),0);
  assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].title,'Chvostíkovo');assert.equal(sent[0].body,'V žiackej knižke pribudol nový zápis.');assert.equal(sent[0].data.url,'/?open=gradebook&visit=42&recipient=synthetic-user');
 
+ countEnabled=true;summary={bees:7,pigs:1};assert.equal(await dispatchGradebook(true,true),1);assert.match(sent[0].body,/Včielky: 7 · Prasiatka: 1/);assert(!sent[0].body.includes('Private note'));assert.equal(await dispatchGradebook(true,false),0);
+ summary={bees:-1,pigs:1};assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].body,'V žiackej knižke pribudol nový zápis.');
+ const review=async(enabled,current,schema='private',type='INSERT')=>{reviewEnabled=enabled;reviewCurrent=current;sent.length=0;const r=await handler(new Request('https://synthetic.invalid/push',{method:'POST',headers:{'x-push-secret':'fixture-secret'},body:JSON.stringify({table:'gradebook_review_notice_v3',schema,type,record:{id:123,recipient_user_id:'synthetic-staff',body:'private text'}})}));assert.equal(r.status,200);return sent.length;};
+ assert.equal(await review(false,true),0);assert.equal(await review(true,false),0);assert.equal(await review(true,true,'public'),0);assert.equal(await review(true,true,'private','UPDATE'),0);assert.equal(await review(true,true),1);assert.equal(native.at(-1).audience,'admin');assert.equal(native.at(-1).recipientUserId,'synthetic-staff');assert.equal(native.at(-1).ttl,900);assert.equal(sent[0].data.url,'/');assert(!sent[0].body.includes('private text'));
  const handlers={},navigations=[],opens=[];
  const self={location:{origin:'https://app.fixture'},navigator:{},addEventListener:(k,f)=>handlers[k]=f,clients:{matchAll:async()=>[],openWindow:async url=>opens.push(url)},registration:{showNotification:async()=>{}}};
  vm.runInNewContext(fs.readFileSync(process.env.SW_SOURCE||'sw.js','utf8'),{self,URL,Response,Headers,console});
