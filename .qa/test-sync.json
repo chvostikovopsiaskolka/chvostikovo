@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "3b845ecd35b5f8eb164f24435cce3f786d7b001f",
-  "fingerprint": "0bd9ead64410923bfed03c1471305382e89361763978bb75ea0858f2c815d3e9",
+  "fingerprint": "07b6b04547472db7d19963922aeb701560b3addc01fe107974663927b5436eb5",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact verified LIVE v607 base; candidate v608 has shared app/runtime, Edge and isolated SQL changes. Full fallback required; preserve every existing mandatory workflow lane and all 119 previously reviewed physical test rows (116 current adapter inventory plus 3 reviewed physical fixtures), with 117 unchanged by exact digest and 2 semantic reviews. No test removal or workflow narrowing. Browser design and vet checks independently run against candidate; focused local L4 entry does not replace full required CI. No production migration/flag/push or actual customer data; stage checks and deployment remain separately controlled. Existing map static frame and 90s extras unchanged; concurrent contact read dedupe only, explicit Passport open remains fresh. No general timing claim.",
+  "scopeEvidence": "Exact verified LIVE v607 base; candidate v608 has shared app/runtime, Edge and isolated SQL changes. Full fallback required; preserve every existing mandatory workflow lane and all 119 previously reviewed physical test rows (116 current adapter inventory plus 3 reviewed physical fixtures), with 116 unchanged by exact digest and 3 semantic reviews. No test removal or workflow narrowing. Browser design and vet checks independently run against candidate; focused local L4 entry does not replace full required CI. No production migration/flag/push or actual customer data; stage checks and deployment remain separately controlled. Existing map static frame and 90s extras unchanged; concurrent contact read dedupe only, explicit Passport open remains fresh. No general timing claim. Current incremental re-review compared exact previous receipt 831e10cb: 118 test digests retained and only strengthened vet fixture newly reviewed; no inventory or mandatory workflow change. Release-contract auth CSS local font cache-key v607→v608 only, same path/font/style and no login behavior change. Public map warm header starts independently of runtime under same initial authorization/visibility gate; controlled browser evidence and retained regression checks recorded.",
   "context": {
     "source": "github-fallback",
     "fallbackReason": "Combined Hive route CHV-VACCINES; narrower ordinary Aria notice/cache tasks returned no_route. Manually applied canonical contracts and repo skills at exact current snapshot; automatic skill discovery unproven.",
@@ -27,6 +27,10 @@
       {
         "reference": "QA-SCOPE-01 / bellaris-qa-release",
         "decision": "Review actual changed assertion semantics and use previous exact-digest inventory only when equal. Shared runtime+Edge+SQL impact demands full fallback and every mandatory existing CI lane; optional local focused run never replaces release gating."
+      },
+      {
+        "reference": "APP-01 / PERF-UX-01 / QA-SCOPE-01 / release-contract-v608",
+        "decision": "Use actual failing line and controlled matching test rather than arbitrary rerun or weakened assertion: prove serial runtime dependency in standalone+combined, parallelize only independent public 16KB header and runtime, retain original route/abort/access/canvas checks. Stamp the one stale auth font reference to exact v608 after release-contract failure; preserve all auth behavior and retest required CI."
       }
     ]
   },
@@ -680,9 +684,31 @@
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "d1b565a7bb4b7a93d05f4a46c8f93f4524c1472a2cea23d1f32b3147aaa1a2ea",
-      "status": "current",
-      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Same assembled synthetic appointment and map runner, no real external navigation; preserves existing save/retry/edit/cancel/access/warm-map/cleanup assertions. Actual SVG fill-only/no stroke/no shadow/lip in both themes and exact computed 2px night contact deeper plum outline vs solid active route, original href and time logic retained. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior."
+      "digest": "60d7c44ad36ae4a03d985c0cfa35e676238f4deeb58192af114f0ef7c5ba5334",
+      "status": "updated",
+      "approvedContract": "Marek explicitly approved scoped cache/map performance improvement and existing map interaction. Preserve actual contacts, fresh explicit reopen, no private requests, no hidden live map or cross-user state.",
+      "securityPreserved": true,
+      "evidence": "Exact source and fixture hashes match isolated 831e code test. Normal 390 combined/standalone warm step passed with identical y=1622.796875,h=140.390625; controlled 4500ms MapLibre asset hold reproduced missing header in both unpatched variants (3.48/3.52s, runtime not ready). Concurrent public-header+runtime fix requested bounded header at +14ms while GL false; held diagnostic passed, then full normal Chromium and strengthened Chromium/WebKit 320/390 passed. Existing public header only 16KB, no hidden GL. Original uncontrolled failure mechanism not measured in that run; deterministic reproduction proves latent serial dependency, no broad speed claim.",
+      "assertions": [
+        {
+          "scenario": "Warm public header independent of runtime script",
+          "before": "Header must arrive before viewport entry with runtime normally completed; original warm-up serially awaited script/CSS/PMTiles load.",
+          "after": "At 390 the fixture holds only maplibre-gl-csp.js; same original 3s header and range assertion, plus held-runtime function must still exist when header is observed. Releases script after assertion; no hidden canvas and original one context remain mandatory."
+        },
+        {
+          "scenario": "Runtime delay isolation",
+          "before": "Fixture routed runtime assets immediately.",
+          "after": "Delay gate only 390, releases immediately when independent header observed, 8s failure cleanup; 320 unchanged. No slow arbitrary retry or relaxed threshold."
+        }
+      ],
+      "retained": [
+        "Original first/changed clinic telephone, appointment save/retry/access gate, no warm on manual/no-vet contact, exact header range bytes=0-16383, one map context, map pending/resume, cleanup on account change and all existing viewport/CTAs/API assertions intact.",
+        "No credentials/cookies in archive requests and exact bounded range checks retained; initial abort/hidden and lifecycle gates unchanged; no private cache or GL mount introduced."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each width uses fresh synthetic browser context with service workers blocked, local fixture routing and new mapRuntimeRelease state. Only 390 script response is held; exact header assertion releases it before existing map interaction. Eight-second route timeout only releases on failure, and missing release function fails strengthened assertion."
+      }
     },
     {
       "path": "tests/customer-vet-appointment-db.mjs",
