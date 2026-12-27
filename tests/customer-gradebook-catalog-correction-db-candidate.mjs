@@ -62,7 +62,19 @@ try{
  await v3.exec(fixtureSchema);
  // Isolated trigger double: records staff dispatch count only, never actual push.
  await v3.exec(`create table private.fixture_dispatches(table_name text);create function private.dispatch_admin_push() returns trigger language plpgsql as $$begin insert into private.fixture_dispatches values (tg_table_name);return new;end$$;`);
- for(const name of ['gradebook-pilot-v1-CANDIDATE.sql','gradebook-catalog-correction-v2-CANDIDATE.sql','gradebook-default-bees-v3-CANDIDATE.sql'])await v3.exec(fs.readFileSync('supabase/changes/'+name,'utf8'));
+ const migration=name=>fs.readFileSync('supabase/changes/'+name,'utf8').replace(/\r\n/g,'\n');
+ const functionState=async()=> (await v3.query("select proname,md5(prosrc) body_hash,proacl::text acl,prosecdef,proconfig from pg_proc where oid in ('public.admin_gradebook_day_v1(bigint,text,integer,jsonb,text)'::regprocedure,'private.gradebook_enqueue_published_v1(timestamptz)'::regprocedure) order by proname")).rows;
+ for(const name of ['gradebook-pilot-v1-CANDIDATE.sql','gradebook-catalog-correction-v2-CANDIDATE.sql'])await v3.exec(migration(name));
+ const exactBefore=await functionState();
+ assert.deepEqual(exactBefore.map(x=>x.body_hash),['b3a33263de8871687764ad5cbcaee574','e7c4fcc1708fd855b16034d988af2f04'],'exact LIVE V1/V2 baseline definitions');
+ const forward=migration('gradebook-default-bees-v3-CANDIDATE.sql'),rollback=migration('gradebook-default-bees-v3-rollback-CANDIDATE.sql');
+ await v3.exec(forward);
+ const hardOff=(await v3.query("select count(*)::int enabled from private.gradebook_pilot_scope_v1 where default_subject_bees_from is not null or review_reminder_enabled")).rows[0];assert.equal(hardOff.enabled,0);
+ await v3.exec(rollback);
+ assert.deepEqual(await functionState(),exactBefore,'preactivation rollback restores exact V1/V2 function hashes, ACL, security and configuration');
+ assert.equal((await v3.query("select to_regclass('private.gradebook_review_notice_v3') as removed")).rows[0].removed,null);
+ assert.equal((await v3.query("select count(*)::int columns from information_schema.columns where table_schema='private' and table_name='gradebook_pilot_scope_v1' and column_name in ('default_subject_bees_from','review_reminder_enabled')")).rows[0].columns,0);
+ await v3.exec(forward);
  // The SQL fixture is dated in its original native regression. Map only those
  // two synthetic calendar dates to the current Bratislava day so the real
  // clock-bound staff get() capability assertion cannot be skipped in CI.
@@ -75,5 +87,11 @@ try{
  const confirmations=outcomes.flatMap(r=>r.rows||[]).flatMap(Object.values).filter(x=>typeof x==='string'&&x.startsWith('PASS'));
  assert.equal(confirmations.length,2,'both native V3 fixture completion checks must execute');
  assert.equal((await v3.query('select count(*)::int as dispatches from private.fixture_dispatches')).rows[0].dispatches,1);
+ const preserved=(await v3.query('select to_jsonb(d) from private.gradebook_day_v1 d order by dog_id,visit_date')).rows;
+ await assert.rejects(v3.exec(rollback),/Gradebook V3 rollback refused: activation or records exist/);
+ await v3.exec('rollback');
+ assert.deepEqual((await v3.query('select to_jsonb(d) from private.gradebook_day_v1 d order by dog_id,visit_date')).rows,preserved,'rollback refusal preserves all actual synthetic grade records');
+ assert.equal((await v3.query('select count(*)::int as dispatches from private.fixture_dispatches')).rows[0].dispatches,1);
+ console.log('PASS exact preactivation rollback and post-activation refusal without deleting data');
  console.log('PASS isolated V3 default bees, scoped exception, review and quiet window, actual count, duplicate guard, safe disable, exactly one mocked staff dispatch');
 }finally{await v3.close();}

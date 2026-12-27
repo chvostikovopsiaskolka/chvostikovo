@@ -1,6 +1,21 @@
 -- CANDIDATE ONLY: additive, inactive by default, no historical backfill.
 -- Separate approval before any production migration or activation.
 begin;
+-- Fail closed if either replaced LIVE definition or its authorization boundary drifted.
+-- No scope is enabled by this migration.
+do $guard$
+begin
+  if not exists(select 1 from pg_proc where oid='public.admin_gradebook_day_v1(bigint,text,integer,jsonb,text)'::regprocedure
+    and md5(prosrc)='b3a33263de8871687764ad5cbcaee574' and prosecdef and proconfig=array['search_path=""'])
+    or not exists(select 1 from pg_proc where oid='private.gradebook_enqueue_published_v1(timestamptz)'::regprocedure
+    and md5(prosrc)='e7c4fcc1708fd855b16034d988af2f04' and not prosecdef and proconfig=array['search_path=""'])
+    or has_function_privilege('anon','public.admin_gradebook_day_v1(bigint,text,integer,jsonb,text)','execute')
+    or not has_function_privilege('authenticated','public.admin_gradebook_day_v1(bigint,text,integer,jsonb,text)','execute')
+    or has_function_privilege('authenticated','private.gradebook_enqueue_published_v1(timestamptz)','execute')
+    or has_function_privilege('service_role','private.gradebook_enqueue_published_v1(timestamptz)','execute') then
+    raise exception 'Unexpected gradebook V1/V2 baseline; do not activate V3';
+  end if;
+end $guard$;
 alter table private.gradebook_pilot_scope_v1
  add column default_subject_bees_from date,
  add column review_reminder_enabled boolean not null default false;
