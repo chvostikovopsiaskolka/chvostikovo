@@ -2113,19 +2113,19 @@
           // Keep the frame while retrying the very same verified location.
           if(miniKey!==null)stopMini({keepFrame:true});
           const version=miniVersion;miniKey=key;mini.hidden=false;
-          const mapModule=await import('./bella-vet-map-v1.js');if(version!==miniVersion||key!==contactKey()||!current()||miniClosed||byId('bellaVetDialog')?.open)return;
+          const mapModule=await import('./bella-vet-map-v1.js?v='+encodeURIComponent(APP_BUILD));if(version!==miniVersion||key!==contactKey()||!current()||miniClosed||byId('bellaVetDialog')?.open)return;
           const links=mapModule.makeVetMapLinks(clinic,tr,()=>current()&&!miniClosed&&key===contactKey());if(links)mini.append(links);
           if(document.hidden)return;
           const warm=warmController=new AbortController();
           // Warm public map assets only after an authorized mapped contact resolves.
-          void import('./bella-vet-map-v1.js').then(({warmVetMap})=>{if(!warm.signal.aborted&&version===miniVersion&&current()&&!document.hidden)return warmVetMap(warm.signal);}).catch(()=>{});
+          void import('./bella-vet-map-v1.js?v='+encodeURIComponent(APP_BUILD)).then(({warmVetMap})=>{if(!warm.signal.aborted&&version===miniVersion&&current()&&!document.hidden)return warmVetMap(warm.signal);}).catch(()=>{});
           const showMiniError=()=>{if(version!==miniVersion||!current()||miniClosed)return;miniMap?.destroy();miniMap=null;miniController=null;mini.hidden=false;mini.dataset.mapError='';miniOpen.hidden=false;miniOpen.textContent=tr('Mapa je nedostupná. Otvoriť mapu','Map unavailable. Open map');};
           const start=async()=>{
             if(version!==miniVersion||!current()||miniClosed||document.hidden||miniController)return;
             miniObserver?.disconnect();miniObserver=null;
             const controller=miniController=new AbortController();
             try{
-              const {mountMap}=await import('./bella-vet-map-v1.js');
+              const {mountMap}=await import('./bella-vet-map-v1.js?v='+encodeURIComponent(APP_BUILD));
               if(controller.signal.aborted||version!==miniVersion||!current())return;
               const mounted=await mountMap(mini,tr,()=>{},controller.signal,{preview:true,onFailure:showMiniError,canMount:()=>version===miniVersion&&current()&&!miniClosed&&!byId('bellaVetDialog')?.open});
               if(!mounted)return;
@@ -4128,7 +4128,7 @@ function overviewCareSectionsV589(dog){
         if(!available()||document.hidden||controller||staticFrame)return;
         observer?.disconnect();observer=null;const mine=++version,active=controller=new AbortController();delete frame.dataset.mapError;loading.replaceChildren(spinner);
         try{
-          mapModule??=await import('./bella-vet-map-v1.js');if(!available()||active.signal.aborted||mine!==version)return;
+          mapModule??=await import('./bella-vet-map-v1.js?v='+encodeURIComponent(APP_BUILD));if(!available()||active.signal.aborted||mine!==version)return;
           if(!frame.querySelector('.vet-map-links-v595')){const links=mapModule.makeVetMapLinks(clinic,tr,available);if(links)frame.append(links);}
           const mounted=await mapModule.mountMap(frame,tr,()=>{},active.signal,{preview:true,retainStaticFrame:true,canMount:()=>available()&&mine===version&&controller===active,onFailure:()=>{if(mine===version)fail();}});
           if(!mounted)return;if(!available()||active.signal.aborted||mine!==version){mounted.destroy();return;}map=mounted;mounted.update([clinic],clinic);
@@ -4136,7 +4136,7 @@ function overviewCareSectionsV589(dog){
       };
       const resume=()=>{if(!available()||document.hidden)return;if(staticFrame){const rect=frame.getBoundingClientRect();if(Math.abs(rect.width-staticFrame.width)<=2&&Math.abs(rect.height-staticFrame.height)<=2)return;clearStatic();}if(map){map.resume();return;}if(controller||observer)return;if(typeof IntersectionObserver==='function'){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))void start();},{root:byId('bellaOverviewScrollV454')||null,rootMargin:'800px 0px'});observer.observe(frame);}else void start();};
       const onVisibility=()=>{if(!document.hidden)resume();};document.addEventListener('visibilitychange',onVisibility);
-      const warm=new AbortController();void import('./bella-vet-map-v1.js').then(m=>{if(current()&&!disposed&&!document.hidden&&!warm.signal.aborted)return m.warmVetMap(warm.signal);}).catch(()=>{});
+      const warm=new AbortController();void import('./bella-vet-map-v1.js?v='+encodeURIComponent(APP_BUILD)).then(m=>{if(current()&&!disposed&&!document.hidden&&!warm.signal.aborted)return m.warmVetMap(warm.signal);}).catch(()=>{});
       entry.pauseVetMap=pause;entry.resumeVetMap=resume;entry.disposeVetMap=()=>{disposed=true;warm.abort();pause();document.removeEventListener('visibilitychange',onVisibility);};resume();
     }
     if(state.data?.passport_vet_hours_suggestion_pilot===true&&clinic&&!clinic.hours&&typeof clinic.clinic_id==='string'&&vetPromptAllowed(dog)){const b=action('button',tr('Doplni\u0165 ordina\u010dn\u00e9 hodiny','Suggest opening hours'),'vet-hours-suggest-v1',()=>vetPromptGo(dog,'hours'));vet.append(b);}
