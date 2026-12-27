@@ -8508,3 +8508,7 @@ html.customer-design #passportVaccineDialogV503 form fieldset .proof-slide::befo
 #passportVaccineDialogV503 .proof-submitted-confirmation{display:grid;justify-items:center;gap:10px;text-align:center}
 #passportVaccineDialogV503 .proof-submitted-confirmation .proof-submitted-badge{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#775772;color:white}
 #passportVaccineDialogV503 .proof-submitted-badge svg{width:24px;height:24px;stroke:currentColor;fill:none}
+/* A pending review has no validity countdown. A solid strip denotes state, not measured progress. */
+#passportVaccineDialogV503 .proof-review-pending{display:grid;justify-items:center;gap:12px;padding:12px 0;text-align:center}
+#passportVaccineDialogV503 .proof-review-strip{width:100%;height:5px;border-radius:20px;background:#775772}
+html[data-customer-theme=dark] #passportVaccineDialogV503 .proof-review-strip{background:#b980ad}

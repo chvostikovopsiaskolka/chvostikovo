@@ -1218,8 +1218,13 @@
     photo.onerror=()=>{if(current()&&photo.hasAttribute('src')){
       discardProof(entry.key);finishPhoto();photo.hidden=true;unavailable.setAttribute('role','status');photo.after(unavailable);
     }};
-    function showSubmission(data){
+    function showSubmission(data,reopened=false){
       expiry.remove();stop(data.pending_until);
+      if(reopened){
+        const status=document.createElement('strong');status.textContent=tr('Očkovanie čaká na kontrolu','Vaccination pending review');
+        const strip=document.createElement('span');strip.className='proof-review-strip';strip.setAttribute('aria-hidden','true');
+        message.replaceChildren(strip,status);message.classList.add('proof-review-pending');
+      }
       form.classList.add('care-read');
       photo.hidden=true;
       // The production API signs only the approved proof. Never pair it with the proposed date.
@@ -1234,7 +1239,7 @@
       if(revision!==proofRevision(dog.id,entry.key)){dialog.close();return;}
       if(!readOnly||!data.proof_url||data.pending_until)finishPhoto();
       if(data.pending_until){
-        showSubmission(data);
+        showSubmission(data,true);
         return;
       }
       if(entry.submitted){

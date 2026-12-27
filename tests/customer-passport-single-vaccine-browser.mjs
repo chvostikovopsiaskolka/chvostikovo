@@ -1042,7 +1042,9 @@ try{
     await assert.rejects(db.query('select portal_staff_mark_vaccine_review_v234($1)',[staffRows[0].event_id]),/passport_review_fields/);
     await close();
     await card('rabies').click();
-    await dialog.getByText(/Čaká na kontrolu.*31.*12.*2099/).waitFor();
+    await dialog.getByText('Očkovanie čaká na kontrolu',{exact:true}).waitFor();
+    assert(await dialog.locator('.proof-review-strip').isVisible(),'pending state strip is displayed without representing validity');
+    assert.doesNotMatch(await dialog.innerText(),/Navrhovaná platnosť|2099|Zostáva/,'pending modal does not show proposed expiry or countdown');
     assert.equal(await dialog.locator('form > img').getAttribute('src'),null);
     assert.equal(await dialog.locator('fieldset:visible,progress:visible').count(),0);
     assert.equal(await card('rabies').innerText(),'Doklad uložený');
