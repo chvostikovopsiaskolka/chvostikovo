@@ -776,13 +776,18 @@
     const n=Math.max(0,days);
     return passportCopyV500(n+' '+(n===1?'deň':n>=2&&n<=4?'dni':'dní'),n+' '+(n===1?'day':'days'));
   }
+  // The server exposes this separately from the already active three-type
+  // pilot. A local name, preview URL or cached profile is not authorization.
+  function passportL4AllowedV607(dog=passportDogV500()){
+    return !!dog&&dog.id===passportDogV500()?.id&&dog.id===state.data?.passport_vaccine_pilot_dog_id&&state.data?.passport_vaccine_l4_pilot===true;
+  }
   function vaccineRail(entries,overview){
     const tr=passportCopyV500;
     return `<div class="bellin-vaccine-carousel" role="region" aria-label="${tr('Očkovania','Vaccinations')}" tabindex="0">${entries.filter(e=>!overview||e.key!=='lepto_l4'||e.primary||e.submitted).sort((a,b)=>(a.meter?.days??Infinity)-(b.meter?.days??Infinity)).map(entry=>{
-      const {key,label,meter,until,submitted}=entry,view=key!=='lepto_l4'&&!submitted&&meter?.days>14;
+      const {key,label,meter,until,submitted}=entry,active=key!=='lepto_l4'||passportL4AllowedV607(),view=active&&!submitted&&meter?.days>14;
       const tone=submitted?'submitted':entry.tone;
-      const urgentAction=!submitted&&!view&&key!=='lepto_l4'&&meter&&meter.days<=7;
-      const cta=submitted?tr('Doklad uložený','Record saved'):view?tr('Platné','Valid'):key==='lepto_l4'?tr('Doplniť','Add details'):tr('Aktualizovať','Update');
+      const urgentAction=!submitted&&!view&&active&&meter&&meter.days<=7;
+      const cta=submitted?tr('Doklad uložený','Record saved'):view?tr('Platné','Valid'):key==='lepto_l4'&&(!active||!meter)?tr('Doplniť','Add details'):tr('Aktualizovať','Update');
       const value=submitted||until;
       const note=submitted?tr('Navrhovaná platnosť do','Proposed expiry'):meter?tr('Platné do:','Valid until:'):tr('Bez dátumu','No date');
       const split=!overview&&document.documentElement.lang!=='en'&&['infectious','kennel_cough'].includes(key);
@@ -833,7 +838,7 @@
     const session=state.session,account=bellaAccountV450(),token=session?.access_token,id=dog.id;
     const revision=proofRevision(id,key),expires=Date.now()+45000;
     const authorized=()=>!!token&&session===state.session&&session.access_token===token&&account===bellaAccountV450()&&
-      id===passportDogV500()?.id&&id===state.data?.passport_vaccine_pilot_dog_id&&revision===proofRevision(id,key)&&!bellinPassportTrial(dog);
+      id===passportDogV500()?.id&&id===state.data?.passport_vaccine_pilot_dog_id&&(key!=='lepto_l4'||passportL4AllowedV607(dog))&&revision===proofRevision(id,key)&&!bellinPassportTrial(dog);
     const cached=proofIntents.get(key);
     if(cached?.valid())return cached.request;
     discardProof(key);
@@ -857,7 +862,7 @@
     root.querySelectorAll('.passport-vaccine[data-view-only=true] button').forEach(button=>{
       const key=button.dataset.passportVaccine||button.dataset.overviewVaccine;
       const prepare=()=>{
-        if(!button.isConnected||document.hidden||!state.session?.access_token||!['rabies','infectious','kennel_cough'].includes(key)||
+        if(!button.isConnected||document.hidden||!state.session?.access_token||!(['rabies','infectious','kennel_cough'].includes(key)||key==='lepto_l4'&&passportL4AllowedV607(dog))||
           dog.id!==passportDogV500()?.id||dog.id!==state.data?.passport_vaccine_pilot_dog_id||bellinPassportTrial(dog))return;
         // Throttle speculative reads even on a failed or empty response. An explicit
         // open always retries a miss and still enforces the full mutation revision.
@@ -891,7 +896,7 @@
   }
   function bellinUrgentVaccines(dog,entries){
     if(dog?.id!==state.data?.passport_vaccine_pilot_dog_id)return [];
-    return entries.filter(entry=>entry.key!=='lepto_l4'&&!entry.submitted&&entry.meter&&entry.meter.days<=7);
+    return entries.filter(entry=>(entry.key!=='lepto_l4'||passportL4AllowedV607(dog))&&!entry.submitted&&entry.meter&&entry.meter.days<=7);
   }
   function overviewVaccines(){
     const dog=passportDogV500();
@@ -902,7 +907,7 @@
     const block=byId('bellaOverviewVaccines')||document.createElement('section');
     block.id='bellaOverviewVaccines';
     block.toggleAttribute('data-bellin-vaccine-urgent',bellinUrgentVaccines(dog,entries).length>0);
-    const key=JSON.stringify([dog.id,document.documentElement.lang,entries]);
+    const key=JSON.stringify([dog.id,document.documentElement.lang,entries,passportL4AllowedV607(dog)]);
     if(block.renderKey!==key){
       block.renderKey=key;
       block.innerHTML='<div class="overview-care-heading overview-vaccine-heading"><h3>'+passportCopyV500('Očkovania','Vaccinations')+'</h3><button type="button" class="care-link">'+passportCopyV500('Preukaz psíka','Dog record')+'</button></div>'+vaccineRail(entries,true);
@@ -1060,7 +1065,7 @@
     const session=state.session,token=session?.access_token;
     let revision=proofRevision(dog.id,entry.key);
     const current=()=>dialog.isConnected&&dialog.open&&session===state.session&&token===session?.access_token&&account===bellaAccountV450()&&dog.id===passportDogV500()?.id&&
-      (trial?bellinPassportTrial(dog)===trial:dog.id===state.data?.passport_vaccine_pilot_dog_id);
+      (entry.key!=='lepto_l4'||passportL4AllowedV607(dog))&&(trial?bellinPassportTrial(dog)===trial:dog.id===state.data?.passport_vaccine_pilot_dog_id);
     const request=(action,fields={})=>api({action,dog_id:dog.id,vaccination_type:entry.key,...fields});
     const form=document.createElement('form');
     form.innerHTML=`<img class="passport-vaccine-proof" alt="${tr('Priradený doklad','Linked record')}" hidden>
@@ -1280,7 +1285,7 @@
     if(!dog||!entry||byId('passportVaccineDialogV503'))return;
     if(proofOpening?.valid())return;
     const trial=bellinPassportTrial(dog);
-    const enabled=entry.key!=='lepto_l4'&&(!!trial||dog.id===state.data?.passport_vaccine_pilot_dog_id);
+    const enabled=(entry.key!=='lepto_l4'||passportL4AllowedV607(dog))&&(!!trial||dog.id===state.data?.passport_vaccine_pilot_dog_id);
     if(enabled&&!trial&&!fromAppointment&&entry.meter?.days>14&&!entry.submitted){
       const session=state.session,token=session?.access_token,revision=proofRevision(dog.id,entry.key),opening={valid:()=>session===state.session&&token===state.session?.access_token&&dog.id===passportDogV500()?.id};
       proofOpening=opening;

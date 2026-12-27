@@ -1,5 +1,50 @@
 # Pilot aktualizácie jedného očkovania
 
+## Samostatná leptospiróza (L4) — kandidát nad v607
+
+Nejde o novú tabuľku, vakcínu v kalendári ani prepísanie historického DHPPi+L.
+Bežné hromadné ukladanie už pozná `lepto_l4`. Individuálny pilot mal však tri
+výslovné typy v SQL, Edge a UI. Kandidát iba dopĺňa `lepto_l4` do existujúcej
+jednotlivej cesty; spoločný doklad, ostatné dátumy, pravidlo platnosti, staff
+kontrola a história zostávajú. Nové samostatné L4 možno zadať bez predchádzajúceho
+L4 dátumu, no skutočná platnosť sa zmení až autorizovaným staff schválením.
+Ak bola vakcína kombinovaná, majiteľ ďalej použije kartu Infekčné ochorenia.
+
+**Hranica uvoľnenia:** `PASSPORT_VACCINE_L4_PILOT_ENABLED` je samostatný hard-off
+Edge prepínač (iba presná hodnota `true`), nezávislý od už existujúceho
+`PASSPORT_VACCINE_PILOT_WRITES_ENABLED`. Bootstrap poskytne schopnosť
+`passport_vaccine_l4_pilot` iba overenej pilotnej dvojici, nie podľa mena psa.
+Každý detail, upload a submit stále overí existujúcu autorizáciu a príslušné
+serverové brány; ostatným účtom sa samostatný editor neotvorí. Nahratie fotografie
+samo o sebe nepridáva očkovanie. Existujúci staff renderer používa typový label
+L4 a rovnaké review RPC; nie je potrebná nová staff obrazovka.
+
+**Samostatne schvaľovaná aktivácia:** najprv porovnať metadáta skutočnej schémy,
+nasadeného Edge bundle, grantov, existujúcich proof triggerov/retencie a
+zmluvy staff review s overeným zdrojom. Pri rozpore zastaviť, nie vypnúť guard.
+Pri vypnutom L4 prepínači aplikovať `supabase/changes/passport-single-lepto-l4-pilot.sql`
+po schválení databázovej zmeny; migrácia mení iba dva existujúce typové CHECK
+invarianty a allowlist existujúcej detail RPC s presným baseline guardom,
+bez backfillu, dátovej mutácie, nového grantu či zmeny RLS. Readback meta-dôkaz,
+checked deploy aktuálneho Edge a zákazníckeho kandidáta, ponechať aplikáciu
+pre ostatných klientov bez zmeny. Samostatný súhlas na otvorenie flagu len pre
+už autorizovanú Bellu a fyzické overenie musí vykonať vlastník. Nevyžaduje sa
+žiadne testovacie produkčné očkovanie ani push.
+
+**Rollback:** najprv vypnúť iba nový L4 prepínač (zvyšok existujúceho pilotu
+ponechať), prípadne vrátiť kompatibilný frontend/Edge. Ak už existuje samostatný
+pilotný L4 návrh, rozhodnutie alebo typový proof, zachovať rozšírenie aj všetky
+údaje; SQL rollback ich nesmie zmazať. `passport-single-lepto-l4-pilot-rollback.sql`
+odmietne návrat pri takomto stave. Rozhodnúť o už prijatých návrhoch osobitne cez
+aktuálny oprávnený staff postup; starý hromadný editor nesmie rozhodnúť namiesto neho.
+
+**Izolovaná regresia:** existujúce `tests/customer-passport-single-vaccine-browser.mjs`
+pridáva fiktívny prvý L4 upload, staff approval, opätovné nahratie a obnovu L4,
+overenie oddeleného súkromného proofu, nezmeneného DHPPi+L/historických dokladov,
+hard-off, owner/dog hranice a bezpečný rollback. `PASSPORT_L4_ONLY=1` je iba
+lokálna cielená voľba; povinný plný browser test zachováva všetky pôvodné prípady.
+Žiadny produkčný údaj ani fyzický iPhone sa v tomto kandidáte netestuje.
+
 Lokálny kandidát používa zákaznícku PWA v504 a existujúcu staff kontrolu zo samostatného repozitára `chvostikovopsiaskolka/chvostikovo-admin/main`. Admin základ je `08987890f39da1f18cce22d912f92f10b0348039`. Vercel projekt `chvostikovo-app` publikuje administráciu zo zostaveného `dist/`. Zdroj `src/admin.html` zostal pripnutý kontrolným súčtom. Oddelený lokálny admin patch mení iba zostavenie existujúceho renderera kontroly.
 
 ## Tok používateľa a personálu

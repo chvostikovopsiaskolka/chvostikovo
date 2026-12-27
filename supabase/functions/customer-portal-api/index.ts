@@ -570,7 +570,7 @@ async function customerBootstrap(user: Json, token: string) {
   return {
     profile,
     dogs,
-    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId,passport_classmates_and_name:true,passport_vet_appointment_pilot:Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED') === 'true',passport_vet_hours_suggestion_pilot:await vetHoursSuggestionCapability(user,passportDogId),passport_vet_appointment_details_pilot:await vetAppointmentDetailsCapability(user,passportDogId)} : {}),
+    ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId,passport_vaccine_l4_pilot:passportL4PilotEnabled(),passport_classmates_and_name:true,passport_vet_appointment_pilot:Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED') === 'true',passport_vet_hours_suggestion_pilot:await vetHoursSuggestionCapability(user,passportDogId),passport_vet_appointment_details_pilot:await vetAppointmentDetailsCapability(user,passportDogId)} : {}),
     gradebook_pilot: await gradebookCapability,
     gradebook_badge: await gradebookBadge,
     submissions,
@@ -1090,12 +1090,16 @@ async function passportVetAppointment(user: Json, payload: Json, action: string)
     return fail('Termín sa nepodarilo načítať alebo uložiť.',503);
   }
 }
+function passportL4PilotEnabled() {
+  return Deno.env.get('PASSPORT_VACCINE_L4_PILOT_ENABLED') === 'true';
+}
 async function passportVaccine(user: Json, payload: Json, action: string) {
   const userId=String(user.id);
   const dogId=payload.dog_id;
   if (!await authorizedPassportDog(user, dogId)) return fail('Táto úprava nie je dostupná.', 403);
   const kind = payload.vaccination_type;
-  if (kind !== 'rabies' && kind !== 'infectious' && kind !== 'kennel_cough') return fail('Vyberte očkovanie.');
+  if (kind !== 'rabies' && kind !== 'infectious' && kind !== 'kennel_cough' && kind !== 'lepto_l4') return fail('Vyberte očkovanie.');
+  if (kind === 'lepto_l4' && !passportL4PilotEnabled()) return fail('Táto úprava nie je dostupná.',403);
   const scope = {p_user_id:userId,p_dog_id:dogId,p_type:kind};
   const details = () => rest('rpc/portal_passport_vaccine_detail', {method:'POST',body:scope}) as Promise<Json>;
   const canWrite = Deno.env.get('PASSPORT_VACCINE_PILOT_WRITES_ENABLED') === 'true';

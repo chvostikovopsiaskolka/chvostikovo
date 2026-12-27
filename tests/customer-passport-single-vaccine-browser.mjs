@@ -92,6 +92,11 @@ const staffRollback=fs.readFileSync('supabase/changes/passport-single-vaccine-st
 await db.exec(staffMigration);
 await db.exec(staffRollback);
 await db.exec(staffMigration);
+const l4Migration=fs.readFileSync('supabase/changes/passport-single-lepto-l4-pilot.sql','utf8');
+const l4Rollback=fs.readFileSync('supabase/changes/passport-single-lepto-l4-pilot-rollback.sql','utf8');
+await db.exec(l4Migration);
+await db.exec(l4Rollback);
+await db.exec(l4Migration);
 await db.exec(fs.readFileSync('supabase/changes/passport-vet-contact-pilot.sql','utf8'));
 await db.exec('set role authenticated');
 await assert.rejects(db.exec('select * from private.passport_vet_contact'),/permission denied/);
@@ -106,6 +111,8 @@ await db.exec("update vaccination_proofs set passport_vaccination_type='rabies' 
 await assert.rejects(db.exec('update vaccination_proofs set is_current=true where id=11'),/passport_approved_proof_scope/);
 const dispatch=await passportReviewDispatch(db);
 assert.equal((await db.query("select has_function_privilege('authenticated','public.portal_submit_passport_vaccine(uuid,bigint,text,uuid,date,date)','execute') as allowed")).rows[0].allowed,false);
+assert.equal((await db.query("select has_function_privilege('authenticated','public.portal_passport_vaccine_detail(uuid,bigint,text)','execute') as allowed")).rows[0].allowed,false);
+assert.equal((await db.query("select has_function_privilege('service_role','public.portal_passport_vaccine_detail(uuid,bigint,text)','execute') as allowed")).rows[0].allowed,true);
 assert.equal((await db.query("select has_function_privilege('authenticated','public.portal_staff_passport_review(uuid,uuid,bigint,bigint,text)','execute') as allowed")).rows[0].allowed,false);
 
 const result=(body,status=200)=>Response.json(body,{status});
@@ -211,6 +218,150 @@ const fixtureRpc=async(name,args)=>{
 const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
 const width=Number(process.env.PASSPORT_TEST_WIDTH||320);
 const browser=await engine.launch(engine===chromium?{executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']}:{executablePath:process.env.WEBKIT_PATH});
+async function assertL4Pilot(){
+  const l4={action:'get_passport_vaccine',dog_id:1,vaccination_type:'lepto_l4'};
+  assert.equal((await post('fixture-owner',l4)).status,403,'L4 is unavailable by default');
+  const off=await get('fixture-owner');
+  assert.equal(off.body.passport_vaccine_l4_pilot,false);
+  environment.PASSPORT_VACCINE_L4_PILOT_ENABLED='true';
+  const boot=await get('fixture-owner');
+  assert.equal(boot.body.passport_vaccine_l4_pilot,true);
+  assert.notEqual((await get('fixture-other')).body.passport_vaccine_l4_pilot,true);
+  assert.equal((await post('fixture-other',l4)).status,403);
+  assert.equal((await post('fixture-owner',{...l4,dog_id:2})).status,403);
+  assert.equal((await post('fixture-other',{...l4,action:'upload_passport_vaccine_proof',image_data:jpegDataUrl()})).status,403);
+  assert.equal((await post('fixture-owner',{...l4,dog_id:2,action:'upload_passport_vaccine_proof',image_data:jpegDataUrl()})).status,403);
+  assert.equal((await post('fixture-owner',l4)).status,200);
+  const digest=createHash('sha256').update(owner).digest('hex');
+  const design=fs.readFileSync('customer-design.js','utf8').replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64}'/,"BELLA_PILOT_ACCOUNT_SHA256_V450='"+digest+"'");
+  const uploadedBefore=new Set(uploadedImages.keys());
+  // Use one existing synthetic DB fixture, but isolate this case from all
+  // historical vaccine, staff, upload, bulk and appointment assertions.
+  await db.exec('begin');
+  let context;
+  try{
+    // First separately administered L4, not a reconstruction of past DHPPi+L.
+    await db.exec("delete from vaccinations where dog_id=1 and vaccination_type='lepto_l4'; delete from private.vaccination_state_v234 where dog_id=1 and vaccination_type='lepto_l4'");
+    const before=await readApproved();
+    const beforeDispatch=await dispatch.history();
+    const fx=await fixture(browser,2,width,engine.name(),'',{beforeNavigate:async page=>{
+      await page.route('**/customer-design.js?*',route=>route.fulfill({body:design,contentType:'text/javascript'}));
+      await page.route('**/storage/approved.png?*',route=>{
+        const bytes=uploadedImages.get(new URL(route.request().url()).searchParams.get('fixture'));
+        assert(bytes?.length);return route.fulfill({body:bytes,contentType:'image/jpeg'});
+      });
+      await page.exposeFunction('passportApiL4Fixture',post);
+    }});
+    const {page,errors}=fx;context=fx.context;
+    await page.evaluate(({owner,vaccinations})=>{
+      state.session={...state.session,user:{id:owner},access_token:'fixture-owner'};
+      state.data.passport_vaccine_pilot_dog_id=1;
+      state.data.passport_vaccine_l4_pilot=true;
+      state.data.vaccinations=vaccinations;
+      bratislavaToday=()=> '2097-12-18';
+      const realFetch=window.fetch;
+      window.fetch=async(url,opts)=>{
+        if(String(url).endsWith('/customer-portal-api')&&opts.method==='POST'){
+          const outcome=await window.passportApiL4Fixture(opts.headers.Authorization.slice(7),JSON.parse(opts.body));
+          return new Response(JSON.stringify(outcome.body),{status:outcome.status});
+        }
+        return realFetch(url,opts);
+      };
+      renderAll();
+    },{owner,vaccinations:before.vaccination});
+    await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
+    const card=page.locator('[data-passport-vaccine="lepto_l4"]');
+    const dialog=page.locator('#passportVaccineDialogV503');
+    await card.click();
+    const upload=dialog.getByRole('button',{name:/Potiahnite pre nahratie/});
+    await upload.waitFor();
+    assert.match(await dialog.innerText(),/Leptospiróza/);
+    const file=dialog.locator('input[type=file]');
+    const photo=Buffer.from(jpegDataUrl().split(',')[1],'base64');
+    await file.setInputFiles({name:'synthetic-l4.jpg',mimeType:'image/jpeg',buffer:photo});
+    await dialog.locator('[data-passport-selected-photo]').waitFor({state:'visible'});
+    await upload.press('Enter');
+    const date=dialog.locator('input[type=date]');
+    await date.waitFor();await date.fill(renewal);
+    assert.deepEqual(await queue(),[],'photo upload alone does not publish an L4 record');
+    await dialog.locator('input[type=checkbox]').check();
+    await dialog.getByRole('button',{name:/Potiahnite pre pokračovanie/}).press('Enter');
+    await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
+    const [draft]=await queue();
+    assert.equal(draft.vaccination_type,'lepto_l4');assert.equal(draft.passport_proposed_until,renewal);assert.equal(draft.new_valid_until,null);
+    assert.deepEqual(await readApproved(),before,'pending L4 cannot alter the infectious or L4 medical history');
+    const {rows:[event]}=await db.query('select id from portal_vaccination_review_events_v234 where passport_upload_id=$1',[draft.passport_upload_id]);
+    const review=await post('fixture-staff',{action:'admin_passport_review_detail',event_id:event.id});
+    assert.equal(review.status,200);assert.equal(review.body.data.previous_valid_until,null);assert.equal(review.body.data.proposed_valid_until,renewal);
+    const proposalDispatch=await dispatch.history();assert.equal(proposalDispatch.length,beforeDispatch.length+1);
+    await dispatch.deliver(proposalDispatch.at(-1));assert.equal(dispatch.sent.length,0);
+    const approved=await post('fixture-staff',{action:'admin_passport_review_decide',event_id:event.id,decision:'approved'});
+    assert.equal(approved.status,200);
+    const after=await readApproved(),selected=row=>row.dog_id===1&&row.vaccination_type==='lepto_l4';
+    assert.deepEqual(after.vaccination.filter(row=>!selected(row)),before.vaccination);
+    assert.deepEqual(after.vaccineState.filter(row=>!selected(row)),before.vaccineState);
+    assert.equal(after.vaccination.find(selected).valid_until,renewal);
+    assert.equal(after.proofs.filter(row=>row.passport_vaccination_type==='lepto_l4').length,1);
+    const typedProof=after.proofs.find(row=>row.passport_vaccination_type==='lepto_l4');
+    assert.equal(typedProof.is_current,false);
+    assert.deepEqual(after.proofs.filter(row=>row.id!==typedProof.id),before.proofs);
+    assert.deepEqual(after.originals,before.originals);
+    assert.deepEqual(await dispatch.history(),proposalDispatch,'approval does not generate a duplicate ordinary event');
+    assert.deepEqual(await queue(),[]);
+    const current=await post('fixture-owner',l4);
+    assert.equal(current.status,200);assert.match(current.body.data.proof_url,/approved.png/);
+    assert.equal(current.body.data.pending_until,null);
+    await dialog.getByRole('button',{name:'Zavrieť'}).click();
+    await page.evaluate(vaccinations=>{
+      state.data.vaccinations=vaccinations;state.data.passport_pending={};renderAll();
+    },after.vaccination);
+    await card.click();
+    const savedPhoto=dialog.locator('form > img');
+    await savedPhoto.waitFor();
+    assert(await savedPhoto.evaluate(async img=>{await img.decode();return img.naturalWidth>0;}),'approved L4 shows its own private proof');
+    await dialog.getByRole('button',{name:'Zavrieť'}).click();
+    await page.evaluate(()=>{bratislavaToday=()=> '2099-12-20';renderAll();});
+    await card.click();await upload.waitFor();
+    await file.setInputFiles({name:'synthetic-l4-renewal.jpg',mimeType:'image/jpeg',buffer:photo});
+    await dialog.locator('[data-passport-selected-photo]').waitFor({state:'visible'});
+    await upload.press('Enter');await date.waitFor();
+    const secondExpiry='2100-12-31';await date.fill(secondExpiry);
+    await dialog.locator('input[type=checkbox]').check();
+    await dialog.getByRole('button',{name:/Potiahnite pre pokračovanie/}).press('Enter');
+    await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
+    const [secondDraft]=await queue();
+    assert.equal(secondDraft.vaccination_type,'lepto_l4');assert.equal(secondDraft.passport_proposed_until,secondExpiry);
+    assert.deepEqual(await readApproved(),after,'second pending record leaves the first verified proof intact');
+    const {rows:[secondEvent]}=await db.query('select id from portal_vaccination_review_events_v234 where passport_upload_id=$1',[secondDraft.passport_upload_id]);
+    assert.equal((await post('fixture-staff',{action:'admin_passport_review_decide',event_id:secondEvent.id,decision:'approved'})).status,200);
+    const renewed=await readApproved();
+    assert.deepEqual(renewed.vaccination.filter(row=>!selected(row)),before.vaccination);
+    assert.deepEqual(renewed.vaccineState.filter(row=>!selected(row)),before.vaccineState);
+    assert.equal(renewed.vaccination.find(selected).valid_until,secondExpiry);
+    assert.equal(renewed.proofs.filter(row=>row.passport_vaccination_type==='lepto_l4').length,2);
+    assert.deepEqual(renewed.proofs.find(row=>row.id===typedProof.id),typedProof,'original typed L4 proof is not overwritten');
+    assert.deepEqual(renewed.originals,before.originals);
+    // A real approved proof remains outside the shared gallery. The SQL
+    // downgrade must fail closed instead of deleting the new L4 history.
+    await db.exec('savepoint l4_rollback_guard');
+    const internalRollback=l4Rollback.replace(/^begin;\s*$/m,'').replace(/^commit;\s*$/m,'');
+    await assert.rejects(db.exec(internalRollback),/L4 pilot data exists/);
+    await db.exec('rollback to savepoint l4_rollback_guard');
+    assert.deepEqual(await readApproved(),renewed);
+    environment.PASSPORT_VACCINE_L4_PILOT_ENABLED='false';
+    assert.equal((await post('fixture-owner',l4)).status,403);
+    assert.equal((await post('fixture-owner',{...l4,action:'upload_passport_vaccine_proof',image_data:jpegDataUrl()})).status,403);
+    assert.equal((await post('fixture-owner',detail)).status,200,'other pilot vaccine reads unaffected by L4 switch');
+    assert.deepEqual(await readApproved(),renewed);
+    assert.deepEqual(errors,[]);
+    console.log('PASS isolated L4 pilot: disabled and scope, real first upload and renewal, pending approval, shared history, private proof, rollback',engine.name(),width);
+  }finally{
+    await context?.close();await db.exec('rollback');
+    delete environment.PASSPORT_VACCINE_L4_PILOT_ENABLED;
+    for(const key of uploadedImages.keys())if(!uploadedBefore.has(key))uploadedImages.delete(key);
+  }
+  assert.deepEqual(await readApproved(),original,'L4 fixture rollback preserves existing test baseline');
+}
 async function decideInAdmin(eventLabel,decision){
   const admin=await openStaffBrowser(browser,process.env.PASSPORT_ADMIN_DIST,post,fixtureRpc,key=>uploadedImages.get(key));
   try{
@@ -226,7 +377,11 @@ async function decideInAdmin(eventLabel,decision){
     await admin.page.getByText(decision==='Schváliť'?'Očkovanie bolo schválené.':'Návrh bol odmietnutý.',{exact:true}).waitFor();
   }finally{await admin.context.close();}
 }
+if(process.env.PASSPORT_L4_ONLY==='1'){
+  try{await assertL4Pilot();}finally{await browser.close();await db.close();}
+}else{
 try{
+  await assertL4Pilot();
   const digest=createHash('sha256').update(owner).digest('hex');
   const design=fs.readFileSync('customer-design.js','utf8').replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64}'/,"BELLA_PILOT_ACCOUNT_SHA256_V450='"+digest+"'");
   let mapMode='slow',ranges=0,release,requested;
@@ -887,7 +1042,7 @@ try{
       assert.equal((await post(token,{...detail,action:'upload_passport_vaccine_proof',dog_id:dog})).status,expected);
       assert.equal((await post(token,{...submit,dog_id:dog,upload_id:draft.passport_upload_id})).status,expected);
     }
-    assert.equal((await post('fixture-owner',{...submit,vaccination_type:'lepto_l4',upload_id:draft.passport_upload_id})).status,400);
+    assert.equal((await post('fixture-owner',{...submit,vaccination_type:'lepto_l4',upload_id:draft.passport_upload_id})).status,403);
     assert.equal((await post('fixture-owner',{...submit,vaccination_type:'infectious',upload_id:draft.passport_upload_id})).status,400);
     assert.equal((await post('fixture-owner',{...submit,upload_id:'00000000-0000-4000-8000-000000000099'})).status,400);
     const eventId=(await db.query("select id from portal_vaccination_review_events_v234 where vaccination_type='infectious' and passport_upload_id is not null")).rows[0].id;
@@ -1145,3 +1300,4 @@ try{
     console.log('PASS passport → private upload → existing queue → '+(process.env.PASSPORT_ADMIN_DIST?'assembled staff UI':'staff API')+' → only selected value refreshed',engine.name(),width);
   }finally{await context.close();}
 }finally{await browser.close();await db.close();}
+}
