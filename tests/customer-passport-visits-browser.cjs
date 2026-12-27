@@ -10,6 +10,7 @@ const design=fs.readFileSync('customer-design.js','utf8').replace(/BELLA_PILOT_A
   await page.emulateMedia({reducedMotion:'reduce'});
   assert.equal(await page.locator('html').getAttribute('data-bella-redesign')!==null,process.env.VISITS_ORDINARY!=='1');
   if(process.env.VISITS_ORDINARY==='1'){assert.equal(await page.locator('#passportVisitsV503').count(),0);assert.equal(await page.locator('#bellaOverviewVisitsV610').count(),0);await context.close();console.log('PASS ordinary account no Bellin chart',engine.name(),width);continue;}
+  assert.equal(await page.evaluate(()=>state.data.passport_classmates_and_name),undefined);await page.locator('#bellaOverviewVisitsV610').waitFor();
   await page.evaluate(()=>{
    state.data.passport_vaccine_pilot_dog_id=1;state.data.passport_classmates_and_name=true;
    state.data.monthly_totals=[{dog_id:1,month:'2026-08-01',visits:0},{dog_id:1,month:'2026-09-01',visits:1},{dog_id:1,month:'2026-10-01',visits:3},{dog_id:1,month:'2025-11-01',visits:99},{dog_id:1,month:'2026-11-01',visits:999},{dog_id:2,month:'2026-05-01',visits:100}];
