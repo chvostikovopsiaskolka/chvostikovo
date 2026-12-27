@@ -8518,3 +8518,5 @@ html[data-bella-redesign] #passportVet [data-trial-vet-status]:empty{display:non
 /* Two independent visit charts must not share SVG paint-server IDs. */
 html[data-bella-redesign] #passportVisitsV503 .passport-visit-bar-v595{fill:url(#passportVisitBarGradientV599Passport)}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-profile-summary][data-bellin-passport-fields]:not([data-editing=true]) .passport-identity [data-chip-allergies-row] [data-passport-identity-note] .profile-allergy-edit{display:flex!important;align-items:flex-start!important}
+#passportVaccineDialogV503 form[data-pending-proof-loading]>.passport-vaccine-proof[hidden]{display:block!important;visibility:hidden;width:100%;height:min(34dvh,340px)!important;max-height:none!important;margin:0 auto}
+#passportVaccineDialogV503 .proof-pending-photo-status:not([hidden]){display:block;text-align:center;color:var(--chv-muted);font-size:12px;margin:6px 0}

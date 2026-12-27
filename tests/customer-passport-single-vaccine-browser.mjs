@@ -383,6 +383,9 @@ if(process.env.PASSPORT_L4_ONLY==='1'){
 }else{
 try{
   await assertL4Pilot();
+  // Preserve the existing isolated L4 rollback proof before installing the additive pending read contract.
+  await db.exec(fs.readFileSync('supabase/changes/passport-pending-proof-pilot.sql','utf8'));
+  environment.PASSPORT_VACCINE_PENDING_PROOF_PILOT_ENABLED='true';
   const digest=createHash('sha256').update(owner).digest('hex');
   const design=fs.readFileSync('customer-design.js','utf8').replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64}'/,"BELLA_PILOT_ACCOUNT_SHA256_V450='"+digest+"'");
   let mapMode='slow',ranges=0,release,requested;
@@ -1045,7 +1048,25 @@ try{
     await dialog.getByText('Očkovanie čaká na kontrolu',{exact:true}).waitFor();
     assert(await dialog.locator('.proof-review-strip').isVisible(),'pending state strip is displayed without representing validity');
     assert.doesNotMatch(await dialog.innerText(),/Navrhovaná platnosť|2099|Zostáva/,'pending modal does not show proposed expiry or countdown');
-    assert.equal(await dialog.locator('form > img').getAttribute('src'),null);
+    const pendingPhoto=dialog.locator('form > img');
+    const pendingDetail=await post('fixture-owner',detail);
+    assert.equal(pendingDetail.status,200);assert(pendingDetail.body.data.pending_proof_url,'owner gets submitted photo distinct from approved photo');
+    assert.notEqual(pendingDetail.body.data.pending_proof_url,pendingDetail.body.data.proof_url);
+    assert.match(new URL(pendingDetail.body.data.pending_proof_url).searchParams.get('fixture'),new RegExp(draft.passport_upload_id));
+    await pendingPhoto.waitFor();assert.equal(await pendingPhoto.getAttribute('src'),pendingDetail.body.data.pending_proof_url);
+    assert(await pendingPhoto.evaluate(img=>img.complete&&img.naturalWidth>0),'actual signed submitted photo decoded');
+    assert.equal((await post('fixture-other',detail)).status,403);
+    // Check an expired/failed image never falls back to the previous approved record.
+    await close();const failedPendingUrl=pendingDetail.body.data.pending_proof_url;
+    await page.route(failedPendingUrl,route=>route.abort());await card('rabies').click();
+    await dialog.getByText('Fotografia dokladu nie je dostupná.',{exact:true}).waitFor();
+    assert(await pendingPhoto.isHidden());assert.equal(await pendingPhoto.getAttribute('src'),null);
+    await close();await page.unroute(failedPendingUrl);await card('rabies').click();await pendingPhoto.waitFor();
+    assert.equal(await pendingPhoto.getAttribute('src'),pendingDetail.body.data.pending_proof_url,'retry obtains actual scoped submitted image');
+    // While private pending proof is visible, a dog change must immediately destroy it and reopening requires fresh owner scope.
+    assert(await page.evaluate(()=>{state.selectedDogId=2;renderAll();return !document.querySelector('#passportVaccineDialogV503,.bellin-proof-viewer');}));
+    await page.evaluate(()=>{state.selectedDogId=1;renderAll();});
+    await card('rabies').click();await pendingPhoto.waitFor();
     assert.equal(await dialog.locator('fieldset:visible,progress:visible').count(),0);
     assert.equal(await card('rabies').innerText(),'Doklad uložený');
     for(const id of ['overviewVaccine-rabies','passportVaccine-rabies']){
