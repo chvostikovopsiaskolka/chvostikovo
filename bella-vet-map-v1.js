@@ -59,9 +59,9 @@ async function header(signal){
 }
 export async function warmVetMap(signal){
   if(signal.aborted||document.hidden)return;
-  await load();
-  if(signal.aborted||document.hidden)return;
-  await header(signal);
+  // Public, versioned header is independent of the runtime scripts. Start both
+  // under the same authorized warm-up gate; no hidden map or private request.
+  await Promise.all([load(),header(signal)]);
 }
 function style(){
   const L=(source,type,paint,extra={})=>({id:source,type,source:'local','source-layer':source,paint,...extra});

@@ -11,7 +11,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  let browser;try{
  browser=await engine.launch(engine===webkit?{headless:true,executablePath:process.env.WEBKIT_PATH||undefined}:{headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
  for(const dogs of [2])for(const width of [320,390]){
- const context=await browser.newContext({viewport:{width,height:844},hasTouch:true,serviceWorkers:'block',...(engine===webkit?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'}:{})}),page=await context.newPage(),errors=[],mapRequests=[];let rangeMode='slow',headerRelease;
+ const context=await browser.newContext({viewport:{width,height:844},hasTouch:true,serviceWorkers:'block',...(engine===webkit?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'}:{})}),page=await context.newPage(),errors=[],mapRequests=[];let rangeMode='slow',headerRelease,mapRuntimeRelease;
  const mapArchive=fs.readFileSync('vendor/vet-map-v1/kosice-okolie-20261220.pmtiles');
  page.on('pageerror',e=>errors.push(page.url().split('?').at(-1).slice(0,40)+' '+e.message));
  await page.route('**/*',async route=>{
@@ -24,6 +24,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      if(rangeMode==='slow'&&start===0){await new Promise(resolve=>headerRelease=resolve);}
      if(rangeMode==='fail')return route.fulfill({status:200,body:'not a range',contentType:'application/octet-stream'});
      return route.fulfill({status:206,headers:{'content-range':`bytes ${start}-${end}/${mapArchive.length}`,'accept-ranges':'bytes'},body:mapArchive.subarray(start,end+1),contentType:'application/octet-stream'});
+   }
+   // At 390px, deliberately hold the runtime until the independent bounded
+   // archive header arrives. The fallback only releases the route on failure.
+   if(width===390&&url.pathname.endsWith('/maplibre-gl-csp.js')){
+     await new Promise(resolve=>{
+       const release=()=>{clearTimeout(timer);mapRuntimeRelease=null;resolve();};
+       const timer=setTimeout(release,8000);mapRuntimeRelease=release;
+     });
    }
    if(fs.existsSync(f))return route.fulfill({body:fs.readFileSync(f),contentType:f.endsWith('.css')?'text/css':'text/javascript'});
  }
@@ -111,8 +119,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const pairedGeometry=()=>vet.locator('.vet-call-actions').evaluate(el=>{const a=el.querySelector('.vet-emergency-call').getBoundingClientRect(),b=el.querySelector('.vet-catalogue-call a').getBoundingClientRect(),r=el.getBoundingClientRect();return {sideBySide:a.right+4<=b.left&&Math.abs(a.top-b.top)<1,equal:Math.abs(a.width-b.width)<2&&Math.abs(a.height-b.height)<1,targets:a.height>=44&&b.height>=44,contained:a.left>=r.left&&b.right<=r.right+1&&el.scrollWidth<=el.clientWidth+1,contrast:[...el.querySelectorAll('a small')].every(e=>getComputedStyle(e).color===getComputedStyle(e.closest('a')).color),inactiveOutline:!el.querySelector('.vet-emergency-call:not([data-vet-current-route])')||parseFloat(getComputedStyle(el.querySelector('.vet-emergency-call')).borderTopWidth)>=2}});const paired=await pairedGeometry();assert.ok(Object.values(paired).every(Boolean),JSON.stringify(paired));const previousTheme=await page.evaluate(()=>document.documentElement.getAttribute('data-customer-theme'));try{for(const theme of ['light','dark']){await page.evaluate(theme=>document.documentElement.setAttribute('data-customer-theme',theme),theme);const geometry=await pairedGeometry();assert.ok(Object.values(geometry).every(Boolean),theme+' '+JSON.stringify(geometry));}}finally{await page.evaluate(theme=>theme===null?document.documentElement.removeAttribute('data-customer-theme'):document.documentElement.setAttribute('data-customer-theme',theme),previousTheme);}assert.equal(await vet.locator('.vet-hours-row').count(),2);assert.notEqual(await vet.locator('.vet-opening-hours .vet-hours-box-v595').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
  const compact=await vet.locator('.vet-catalogue-details').evaluate(el=>{const [name,address]=[...el.querySelectorAll('dd')].map(e=>e.getBoundingClientRect());const inner=el.querySelector('.passport-vet-contact').getBoundingClientRect();return {phoneHidden:inner.width===0&&inner.height===0,center:Math.abs((name.left+name.right)-(address.left+address.right))<2,overflow:el.scrollWidth>el.clientWidth+1}});assert.ok(compact.phoneHidden&&compact.center&&!compact.overflow,JSON.stringify(compact));
  await page.waitForFunction(()=>document.querySelectorAll('script[src*="maplibre-gl-csp.js"]').length===1);
- for(let t=0;t<100&&!headerRelease;t++)await new Promise(resolve=>setTimeout(resolve,30));
+ for(let t=0;t<100&&(!headerRelease||(width===390&&!mapRuntimeRelease));t++)await new Promise(resolve=>setTimeout(resolve,30));
  assert.ok(headerRelease,'warm-up fetched archive header before the map entered the viewport');
+ if(width===390){assert.equal(typeof mapRuntimeRelease,'function','bounded header must arrive before the deliberately held runtime script');mapRuntimeRelease();}
  assert.equal(mapRequests.filter(r=>r.path.endsWith('.pmtiles')).length,1);assert.equal(mapRequests.find(r=>r.path.endsWith('.pmtiles')).range,'bytes=0-16383');
  assert.equal(await mini.locator('.maplibregl-canvas').count(),0,'no hidden map mounted during warm-up');
  await mini.scrollIntoViewIfNeeded();

@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v607';
-const APP_VERSION='2.0.280';
+const APP_BUILD='v608';
+const APP_VERSION='2.0.281';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -400,7 +400,8 @@ function updateDogPhotoV260(root,dog,alt='Fotka psíka',{fullSize=false,reuseDec
       root.classList.remove('dog-photo-missing-v412');
       if(fullSize&&decodedSource&&decodedSource!==dog.photo_url){
         const full=new Image();full.referrerPolicy='no-referrer';full.src=dog.photo_url;
-        const authorized=()=>root.isConnected&&root.dataset.dogPhotoV260===key&&img.parentElement===root&&state.session?.user?.id&&
+        const session=state.session,token=session?.access_token;
+        const authorized=()=>root.isConnected&&root.dataset.dogPhotoV260===key&&img.parentElement===root&&session===state.session&&!!token&&token===state.session?.access_token&&!customerSessionNeedsRefreshV357(session)&&state.session?.user?.id&&
           (state.data?.dogs||[]).some(candidate=>dogPhotoIdentityV260(candidate)===key&&candidate.photo_url===dog.photo_url);
         const ready=typeof full.decode==='function'?full.decode():new Promise((resolve,reject)=>{full.onload=resolve;full.onerror=reject;});
         ready.then(()=>{if(authorized())img.src=full.src;}).catch(()=>{});
@@ -750,16 +751,16 @@ function bellinAriaNoticeRowsV561(){
   const allowed=new Set(['booking_cancelled_by_staff','booking_rejected','day_closed']);
   const rows=(state.data?.notifications||[]).filter(n=>{
     const id=Number(n.id);
-    if(!allowed.has(n.notification_type)||n.read_at||!Number.isSafeInteger(id)||id<=0
+    const typedVet=vetNoticeAvailable(n);
+    if((!allowed.has(n.notification_type)&&!typedVet)||n.read_at||!Number.isSafeInteger(id)||id<=0
       ||customerClosedNotificationIdsV59.has(id)||!careNotificationIsCurrent(n)
-      ||!(String(n.title||'').trim()||String(n.body||'').trim())
-      ||String(n.title||'').length+String(n.body||'').length>240)return false;
+      ||!(String(n.title||'').trim()||String(n.body||'').trim()))return false;
     return true;
   });
   return rows;
 }
 window.customerBellinAriaNoticeRowsV561=()=>bellinAriaNoticeRowsV561().map(n=>({
-  id:Number(n.id),type:n.notification_type,title:String(n.title||''),body:String(n.body||'')
+  id:Number(n.id),type:n.notification_type,title:String(n.title||''),body:String(n.body||''),vetAction:vetNoticeAvailable(n)
 }));
 // Only acknowledge the exact set presented, even if a refresh brings new rows.
 window.customerBellinActAriaNoticeV561=(id,selectDate,group=[id])=>{
@@ -768,6 +769,7 @@ window.customerBellinActAriaNoticeV561=(id,selectDate,group=[id])=>{
   const ids=row.notification_type==='booking_rejected'
     ?[...new Set(rows.filter(n=>n.notification_type===row.notification_type&&group.includes(Number(n.id))).map(n=>Number(n.id)))]:[id];
   void acknowledgeCustomerPopupRowsV454(ids);renderNotifications();
+  if(selectDate&&vetNoticeAvailable(row))void openVetNotice(Number(row.entity_id),Number(row.id),row.notification_type==='vet_appointment_vaccination');
 };
 
 function customerPopupRowsV454(){return (state.data?.notifications||[]).filter(n=>!hideBellinPassExpiryNotice(n)&&!n.read_at&&!customerClosedNotificationIdsV59.has(Number(n.id))&&!['pass_interest_registered','dog_approved','weekly_booking_reminder','weekly_booking_reminder_test','staff_message_customer','announcement_push','vaccination_expiry','vaccination_milestone_push','gradebook_entry'].includes(n.notification_type)&&careNotificationIsCurrent(n)).slice(0,5)}
@@ -1700,7 +1702,9 @@ function showPassInterestConfirmation(sharedDogIds=[],totalEntries=10){
     const body=$('passInterestConfirmationV44').querySelector('.legal-body');
     body.textContent=body.textContent.replaceAll('10-vstupovú','20-vstupovú').replaceAll('0/10','0/20');
   }
-  $('passInterestConfirmationV44').classList.remove('hidden');
+  const modal=$('passInterestConfirmationV44');
+  modal.toggleAttribute('data-bellin-ordinary-aria',window.customerBellinBookingPreview?.()===true);
+  modal.classList.remove('hidden');
 }
 function openSharedPassRequestV260(dogId){
   $('passInterestConfirmationV44')?.remove();ensurePassInterestConfirmation();
@@ -1771,6 +1775,7 @@ async function offerRecentPassRenewalV157(dogId,isCurrent=()=>true){
     const modal=document.createElement('div');modal.className='legal-modal';modal.id='recentPassRenewalV157';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-labelledby','recentPassTitleV157');
     modal.innerHTML='<div class="legal-card"><div class="legal-kicker">Chvostíkovo</div><h2 id="recentPassTitleV157">Máte záujem o novú permanentku?</h2><p>Predchádzajúca permanentka sa skončila alebo už má rezervované všetky vstupy. Chcete pokračovať s novou 10-vstupovou permanentkou?</p><p>Rezervácie sa budú počítať ako vstupy z novej 10-vstupovej permanentky. Permanentku uhradíte pri najbližšej návšteve škôlky.</p><div class="stack"><button type="button" class="btn full" data-renewal="yes">Áno, mám záujem</button><button type="button" class="btn secondary full" data-renewal="single">Pokračovať jednorazovo</button><button type="button" class="btn secondary full" data-renewal="cancel">Späť</button></div></div>';
     if(renewalTotal===20)modal.innerHTML=modal.innerHTML.replaceAll('10-vstupov','20-vstupov');
+    modal.toggleAttribute('data-bellin-ordinary-aria',window.customerBellinBookingPreview?.()===true);
     const finish=result=>{modal.remove();resolve(result)};
     modal.querySelector('[data-renewal="single"]').onclick=()=>finish(true);
     modal.querySelector('[data-renewal="cancel"]').onclick=()=>finish(false);
@@ -4493,6 +4498,7 @@ function customerLegalDateTime(value){
     if(!lastDay)return;
     state.selectedDogId=Number(dogId);ensureModalV38();
     const modal=document.getElementById('passRenewalModalV38'),button=document.getElementById('passRenewalRequestV38');
+    modal.toggleAttribute('data-bellin-ordinary-aria',window.customerBellinBookingPreview?.()===true);
     $('passRenewalDayV38').textContent=`Rezervácia na ${skDay(reservationDate)} ${skDate(reservationDate)} využije posledný voľný vstup z aktuálnej permanentky. Máte záujem o novú?`;
     button.onclick=async()=>{if(button.disabled)return;if(state.session?.user?.id!==account){modal.classList.add('hidden');return}button.disabled=true;try{const row=await requestPass(legacyPassRenewalTotalV299(dogId),{dogId,renewal:true});if(row)modal.classList.add('hidden')}finally{button.disabled=false}};
     modal.classList.remove('hidden');
@@ -4554,8 +4560,10 @@ function customerLegalDateTime(value){
         const expiredPass=pilot&&item.reason==='single'&&!isShared?bellinDraftPassForDay(dog,item.date).expired:null;
         const postExpired=!!expiredPass&&expiredPass.valid_until<bratislavaToday();
         const ariaStyled=expiry||pilot&&(isLast||postExpired);
+        modal.toggleAttribute('data-bellin-ordinary-aria',pilot&&!ariaStyled);
         const opener=document.activeElement;
-        title.textContent=isShared?'Nová spoločná permanentka: '+sharedNames+'?':isLast?'Posledný vstup z permanentky':expiry?'Termín mimo platnosti permanentky':'Nová permanentka pre '+dog.name+'?';
+        const dogRecipient=pilot?(/^bella$/i.test(dog.name)?'Bellu':'psíka „'+dog.name+'“'):dog.name;
+        title.textContent=isShared?'Nová spoločná permanentka: '+sharedNames+'?':isLast?'Posledný vstup z permanentky':expiry?'Termín mimo platnosti permanentky':'Nová permanentka pre '+dogRecipient+'?';
         day.textContent=isShared
           ?'Posledný vstup zo spoločnej permanentky na '+skDay(item.date)+' '+skDate(item.date)+' využije '+lastDog.name+'. '+dog.name+' má zatiaľ na tento deň jednorazový vstup.'
           :isLast?'Rezervácia pre '+dog.name+' na '+skDay(item.date)+' '+skDate(item.date)+' využije posledný voľný vstup z aktuálnej permanentky. Máte záujem o novú?'
@@ -4564,11 +4572,11 @@ function customerLegalDateTime(value){
         if(description)description.textContent=isShared
           ?'Máte záujem o novú spoločnú '+renewalTotal+'-vstupovú permanentku pre oboch psíkov – '+sharedNames+'?'
           :isLast?(renewalTotal===20?'Máte záujem o novú 20-vstupovú permanentku?':'Dajte nám vedieť tlačidlom nižšie.')
-          :'Máte záujem o novú '+renewalTotal+'-vstupovú permanentku pre '+dog.name+'?';
+          :'Máte záujem o novú '+renewalTotal+'-vstupovú permanentku pre '+dogRecipient+'?';
         if(expiry&&description)description.textContent='Máte záujem o novú permanentku?';
         if(hint)hint.textContent=isShared
           ?'Ak zvolíte Neskôr, '+lastDog.name+' využije posledný vstup z aktuálnej permanentky a '+dog.name+' zostane na jednorazovom vstupe.'
-          :isLast?'Ak zvolíte Neskôr, rezervácia zostane na aktuálnej permanentke.':expiry?'Neskôr: ostane jednorazový vstup.':'Ak zvolíte Neskôr, rezervácia pre '+dog.name+' zostane jednorazová.';
+          :isLast?'Ak zvolíte Neskôr, rezervácia zostane na aktuálnej permanentke.':expiry?'Neskôr: ostane jednorazový vstup.':'Ak zvolíte Neskôr, rezervácia pre '+dogRecipient+' zostane jednorazová.';
         if(ariaStyled&&isLast){
           day.textContent='Touto rezerváciou využijete posledný vstup z permanentky.';
           if(description)description.textContent=renewalTotal===20?'Máte záujem o novú 20-vstupovú permanentku?':'Máte záujem o novú permanentku?';
@@ -4619,7 +4627,7 @@ function customerLegalDateTime(value){
         const finish=()=>{
           if(done||busy)return;
           done=true;modal.classList.add('hidden');
-          modal.removeAttribute('data-bellin-draft-renewal');modal.removeAttribute('data-bellin-expiry-style');
+          modal.removeAttribute('data-bellin-draft-renewal');modal.removeAttribute('data-bellin-expiry-style');modal.removeAttribute('data-bellin-ordinary-aria');
           if(ariaMessage){
             disclaimer.before(...[day,description,hint].filter(Boolean));
             modal.querySelector('.legal-card').append(yes,later);

@@ -653,6 +653,25 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>renderNotifications());
  assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[801,802,803],[794],[795]],'acknowledge only the visible row once');
  assert.equal(await aria.count(),0,'ordinary refresh does not show acknowledged rows');
+ // Long ordinary staff notices remain complete and require explicit acknowledgement.
+ const longStaff='Dôležitá informácia. '.repeat(22)+'Koniec celej správy.';
+ await page.evaluate(body=>{state.data.notifications=[{id:806,notification_type:'day_closed',title:'Oznam škôlky',body}];renderNotifications();},longStaff);
+ await visible('#bellaAriaDock[open]');
+ assert.match(await aria.locator('p').textContent(),/Koniec celej správy\./);
+ assert.equal(await aria.locator('.bella-aria-bubble').getAttribute('data-long-notice'),'');
+ assert.equal(await aria.locator('.bella-aria-action').isVisible(),false);
+ assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[801,802,803],[794],[795]]);
+ await aria.getByRole('button',{name:'Zavrieť oznam'}).click();
+ assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[801,802,803],[794],[795],[806]]);
+ // A typed notice shows the existing explicit route CTA; X only acknowledges it.
+ await page.evaluate(()=>{window.__savedVetPilot=[state.data.passport_vet_appointment_pilot,state.data.passport_vaccine_pilot_dog_id];state.data.passport_vet_appointment_pilot=true;state.data.passport_vaccine_pilot_dog_id=state.selectedDogId;state.data.notifications=[{id:807,notification_type:'vet_appointment_before',entity_id:state.selectedDogId,title:'Pripomienka návštevy veterinára',body:'Zajtra máte termín.'}];renderNotifications();});
+ await visible('#bellaAriaDock[open]');
+ assert.equal(await aria.locator('.bella-aria-action').innerText(),'Pozrieť termín');
+ assert.match(await aria.locator('p').textContent(),/Zajtra máte termín\./);
+ assert.equal(await tr('#notificationPopup').isVisible(),false);
+ await aria.getByRole('button',{name:'Zavrieť oznam'}).click();
+ assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[801,802,803],[794],[795],[806],[807]]);
+ await page.evaluate(()=>{[state.data.passport_vet_appointment_pilot,state.data.passport_vaccine_pilot_dog_id]=window.__savedVetPilot;state.data.notifications=[];renderNotifications();});
  await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="797"]').click());
  await visible('#customerBulletinArticleV229');
  assert.match(await tr('#customerBulletinArticleV229').innerText(),/Skúšobný oznam Arie/);
@@ -1724,6 +1743,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await tr("#supportChatModalV52").waitFor({state:"hidden",timeout:4500});
  await tr('#bookingDockDogV485').click();
  await visible('#customerPassportPageV500');
+ const passportCaptions=await page.evaluate(()=>{
+  const html=document.documentElement,previous=html.dataset.customerTheme;
+  const result={};for(const theme of ['light','dark']){html.dataset.customerTheme=theme;result[theme]=[...document.querySelectorAll('#customerPassportV500 :is(.passport-heading h3,.passport-details-heading h3)')].map(e=>{const c=getComputedStyle(e);return [c.color,c.fontSize,c.fontWeight,c.textTransform,e.closest('.passport-details-heading')!==null];});}
+  if(previous===undefined)delete html.dataset.customerTheme;else html.dataset.customerTheme=previous;return result;
+ });
+ assert(passportCaptions.light.length>=1,'real passport section captions exist');
+ assert(passportCaptions.light.every(c=>c[0]==='rgb(103, 99, 107)'&&c[1]==='13px'&&c[2]===(c[4]?'850':'750')&&c[3]==='uppercase'),'approved lighter captions, light mode');
+ assert(passportCaptions.dark.every(c=>c[0]==='rgb(188, 183, 194)'&&c[1]==='13px'&&c[2]===(c[4]?'850':'750')&&c[3]==='uppercase'),'approved lighter captions, dark mode');
  assert.equal(await tr('.customer-winter-lights-v479:visible').count(),0,'Bellin Passport has no winter light strand behind the panel');
  const sections=tr('.bella-passport-sections button');
  assert.deepEqual(await sections.allTextContents(),['Psík','Majiteľ','Veterinár','Návštevy']);

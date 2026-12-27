@@ -776,13 +776,18 @@
     const n=Math.max(0,days);
     return passportCopyV500(n+' '+(n===1?'deň':n>=2&&n<=4?'dni':'dní'),n+' '+(n===1?'day':'days'));
   }
+  // The server exposes this separately from the already active three-type
+  // pilot. A local name, preview URL or cached profile is not authorization.
+  function passportL4AllowedV607(dog=passportDogV500()){
+    return !!dog&&dog.id===passportDogV500()?.id&&dog.id===state.data?.passport_vaccine_pilot_dog_id&&state.data?.passport_vaccine_l4_pilot===true;
+  }
   function vaccineRail(entries,overview){
     const tr=passportCopyV500;
     return `<div class="bellin-vaccine-carousel" role="region" aria-label="${tr('Očkovania','Vaccinations')}" tabindex="0">${entries.filter(e=>!overview||e.key!=='lepto_l4'||e.primary||e.submitted).sort((a,b)=>(a.meter?.days??Infinity)-(b.meter?.days??Infinity)).map(entry=>{
-      const {key,label,meter,until,submitted}=entry,view=key!=='lepto_l4'&&!submitted&&meter?.days>14;
+      const {key,label,meter,until,submitted}=entry,active=key!=='lepto_l4'||passportL4AllowedV607(),view=active&&!submitted&&meter?.days>14;
       const tone=submitted?'submitted':entry.tone;
-      const urgentAction=!submitted&&!view&&key!=='lepto_l4'&&meter&&meter.days<=7;
-      const cta=submitted?tr('Doklad uložený','Record saved'):view?tr('Platné','Valid'):key==='lepto_l4'?tr('Doplniť','Add details'):tr('Aktualizovať','Update');
+      const urgentAction=!submitted&&!view&&active&&meter&&meter.days<=7;
+      const cta=submitted?tr('Doklad uložený','Record saved'):view?tr('Platné','Valid'):key==='lepto_l4'&&(!active||!meter)?tr('Doplniť','Add details'):tr('Aktualizovať','Update');
       const value=submitted||until;
       const note=submitted?tr('Navrhovaná platnosť do','Proposed expiry'):meter?tr('Platné do:','Valid until:'):tr('Bez dátumu','No date');
       const split=!overview&&document.documentElement.lang!=='en'&&['infectious','kennel_cough'].includes(key);
@@ -832,8 +837,8 @@
   function proofDetail(dog,key,prepare=false){
     const session=state.session,account=bellaAccountV450(),token=session?.access_token,id=dog.id;
     const revision=proofRevision(id,key),expires=Date.now()+45000;
-    const authorized=()=>!!token&&session===state.session&&session.access_token===token&&account===bellaAccountV450()&&
-      id===passportDogV500()?.id&&id===state.data?.passport_vaccine_pilot_dog_id&&revision===proofRevision(id,key)&&!bellinPassportTrial(dog);
+    const authorized=()=>!!token&&session===state.session&&session.access_token===token&&!customerSessionNeedsRefreshV357(session)&&account===bellaAccountV450()&&
+      id===passportDogV500()?.id&&id===state.data?.passport_vaccine_pilot_dog_id&&(key!=='lepto_l4'||passportL4AllowedV607(dog))&&revision===proofRevision(id,key)&&!bellinPassportTrial(dog);
     const cached=proofIntents.get(key);
     if(cached?.valid())return cached.request;
     discardProof(key);
@@ -857,7 +862,7 @@
     root.querySelectorAll('.passport-vaccine[data-view-only=true] button').forEach(button=>{
       const key=button.dataset.passportVaccine||button.dataset.overviewVaccine;
       const prepare=()=>{
-        if(!button.isConnected||document.hidden||!state.session?.access_token||!['rabies','infectious','kennel_cough'].includes(key)||
+        if(!button.isConnected||document.hidden||!state.session?.access_token||!(['rabies','infectious','kennel_cough'].includes(key)||key==='lepto_l4'&&passportL4AllowedV607(dog))||
           dog.id!==passportDogV500()?.id||dog.id!==state.data?.passport_vaccine_pilot_dog_id||bellinPassportTrial(dog))return;
         // Throttle speculative reads even on a failed or empty response. An explicit
         // open always retries a miss and still enforces the full mutation revision.
@@ -891,7 +896,7 @@
   }
   function bellinUrgentVaccines(dog,entries){
     if(dog?.id!==state.data?.passport_vaccine_pilot_dog_id)return [];
-    return entries.filter(entry=>entry.key!=='lepto_l4'&&!entry.submitted&&entry.meter&&entry.meter.days<=7);
+    return entries.filter(entry=>(entry.key!=='lepto_l4'||passportL4AllowedV607(dog))&&!entry.submitted&&entry.meter&&entry.meter.days<=7);
   }
   function overviewVaccines(){
     const dog=passportDogV500();
@@ -902,7 +907,7 @@
     const block=byId('bellaOverviewVaccines')||document.createElement('section');
     block.id='bellaOverviewVaccines';
     block.toggleAttribute('data-bellin-vaccine-urgent',bellinUrgentVaccines(dog,entries).length>0);
-    const key=JSON.stringify([dog.id,document.documentElement.lang,entries]);
+    const key=JSON.stringify([dog.id,document.documentElement.lang,entries,passportL4AllowedV607(dog)]);
     if(block.renderKey!==key){
       block.renderKey=key;
       block.innerHTML='<div class="overview-care-heading overview-vaccine-heading"><h3>'+passportCopyV500('Očkovania','Vaccinations')+'</h3><button type="button" class="care-link">'+passportCopyV500('Preukaz psíka','Dog record')+'</button></div>'+vaccineRail(entries,true);
@@ -1060,7 +1065,7 @@
     const session=state.session,token=session?.access_token;
     let revision=proofRevision(dog.id,entry.key);
     const current=()=>dialog.isConnected&&dialog.open&&session===state.session&&token===session?.access_token&&account===bellaAccountV450()&&dog.id===passportDogV500()?.id&&
-      (trial?bellinPassportTrial(dog)===trial:dog.id===state.data?.passport_vaccine_pilot_dog_id);
+      (entry.key!=='lepto_l4'||passportL4AllowedV607(dog))&&(trial?bellinPassportTrial(dog)===trial:dog.id===state.data?.passport_vaccine_pilot_dog_id);
     const request=(action,fields={})=>api({action,dog_id:dog.id,vaccination_type:entry.key,...fields});
     const form=document.createElement('form');
     form.innerHTML=`<img class="passport-vaccine-proof" alt="${tr('Priradený doklad','Linked record')}" hidden>
@@ -1280,7 +1285,7 @@
     if(!dog||!entry||byId('passportVaccineDialogV503'))return;
     if(proofOpening?.valid())return;
     const trial=bellinPassportTrial(dog);
-    const enabled=entry.key!=='lepto_l4'&&(!!trial||dog.id===state.data?.passport_vaccine_pilot_dog_id);
+    const enabled=(entry.key!=='lepto_l4'||passportL4AllowedV607(dog))&&(!!trial||dog.id===state.data?.passport_vaccine_pilot_dog_id);
     if(enabled&&!trial&&!fromAppointment&&entry.meter?.days>14&&!entry.submitted){
       const session=state.session,token=session?.access_token,revision=proofRevision(dog.id,entry.key),opening={valid:()=>session===state.session&&token===state.session?.access_token&&dog.id===passportDogV500()?.id};
       proofOpening=opening;
@@ -1909,8 +1914,11 @@
       loading=pencil.disabled=true;
       if(!contact)status.textContent=tr('Načítavam údaje ambulancie…','Loading clinic details…');
       try{
-        const result=await api({action:'get_passport_vet',dog_id:dog.id});
-        if(!current())return false;
+        const authorized=vetCacheAuthority(dog);
+        // Share only concurrent reads. Reopening the explicit Passport must
+        // revalidate contact changes even inside the Overview's 60s cache window.
+        const result=await readVetContactV608(dog);
+        if(!current()||!vetCacheMatches(authorized,vetCacheAuthority(dog)))return false;
         contact=result.data;loaded=true;if(!catalogue)render();status.textContent='';return true;
       }catch{if(current())status.textContent=tr('Údaje ambulancie sa nepodarilo načítať. Skúste znova.','Could not load clinic details. Try again.');return false;}
       finally{loading=pencil.disabled=false;}
@@ -2838,8 +2846,8 @@
   const vetPromptSeenOnDevice=(scope,key,until,stage)=>{const k=vetPromptStorage(scope,key,until,stage);if(vetPromptSeen.has(k))return true;try{return localStorage.getItem(k)==='1';}catch{return false;}};
   const vetPromptDaySeen=(scope,today)=>{if(vetPromptDay.has(scope+':'+today))return true;try{return localStorage.getItem('chvo-vet-prompt-day-v580:'+scope)===today;}catch{return false;}};
   function vetPromptDismiss(scope,entry){const k=vetPromptStorage(scope,entry.key,entry.until,entry.stage),today=bratislavaToday();vetPromptSeen.add(k);vetPromptDay.add(scope+':'+today);try{localStorage.setItem(k,'1');localStorage.setItem('chvo-vet-prompt-day-v580:'+scope,today);}catch{}}
-  const vetCacheAuthority=dog=>({scope:vetPromptScope(dog),token:state.session?.access_token,allowed:vetPromptAllowed(dog),details:state.data?.passport_vet_appointment_details_pilot===true});
-  const vetCacheMatches=(cache,authority)=>!!cache&&!!authority.token&&Object.keys(authority).every(key=>cache[key]===authority[key]);
+  const vetCacheAuthority=dog=>({scope:vetPromptScope(dog),session:state.session,owner:state.session?.user?.id,token:state.session?.access_token,allowed:vetPromptAllowed(dog),details:state.data?.passport_vet_appointment_details_pilot===true});
+  const vetCacheMatches=(cache,authority)=>!!cache&&!!authority.owner&&!!authority.token&&!customerSessionNeedsRefreshV357(authority.session)&&Object.keys(authority).every(key=>cache[key]===authority[key]);
   const vetConfirmedSnapshot=dog=>{const authority=vetCacheAuthority(dog),cache=vetPromptCache;if(!vetCacheMatches(cache,authority))return null;return cache.snapshot||(!cache.loading&&!cache.error?cache:null);};
   function vetPromptRemember(dog,appointment,contact,invalidateOverview=true){if(!vetPromptAllowed(dog))return;const previous=vetConfirmedSnapshot(dog),changed=!previous||JSON.stringify([previous.contact,previous.appointment])!==JSON.stringify([contact,appointment]);vetPromptCache={...vetCacheAuthority(dog),at:Date.now(),appointment,contact};
     if(invalidateOverview&&changed){disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();overviewCareStateV589=null;}}
@@ -2897,6 +2905,11 @@
     let text,group=notification?[notification.id]:[];
     if(notification){
       text=notification.body.trim()||notification.title.trim();
+      // A staff note and a typed reminder may contain material extra information.
+      // Keep every character (including a distinct title) in one scrollable bubble.
+      if(notification.vetAction||notification.title.length+notification.body.length>240){
+        text=[notification.title.trim(),notification.body.trim()].filter((value,i,all)=>value&&all.indexOf(value)===i).join('\n\n');
+      }
       // Standard production cancellation notices already carry the reservation date in their body.
       // Preserve staff notes; localize only the canonical notification without guessing dog-name declension.
       const cancellation=notification.type==='booking_cancelled_by_staff'&&text.match(/^Rezerváciu pre (.+) na (\d{2})\.(\d{2})\.(\d{4}) sme zrušili\.$/u);
@@ -2936,7 +2949,9 @@
     bubble.toggleAttribute('data-urgent',!!notification);
     if(copy.textContent!==text)copy.textContent=text;
     const cta=bubble.querySelector('.bella-aria-action');
-    const dismissOnly=!!notification;
+    const dismissOnly=!!notification&&!notification.vetAction;
+    bubble.toggleAttribute('data-long-notice',!!notification&&text.length>210);
+    copy.tabIndex=notification&&text.length>210?0:-1;
     bubble.toggleAttribute('data-dismiss-only',dismissOnly);
     let choices=bubble.querySelector('.bella-aria-vet-actions');
     if(appointmentPrompt){
@@ -2956,7 +2971,7 @@
     }
     choices?.remove();
     cta.hidden=dismissOnly;
-    cta.textContent=notification?'':tr('Aktualizovať očkovanie','Update vaccination');
+    cta.textContent=notification?(notification.vetAction?(notification.type==='vet_appointment_vaccination'?tr('Pozrieť očkovania','View vaccinations'):tr('Pozrieť termín','View appointment')):''):tr('Aktualizovať očkovanie','Update vaccination');
     cta.onclick=()=>{
       if(owner!==bellaAccountV450()||dog.id!==passportDogV500()?.id||ariaActive!==key)return;
       if(notification){
@@ -3261,7 +3276,10 @@
   function restoreOverviewPresentationV458(){
     if(!bellaReadyV450())return;
     checkBellaV450();
-    if(overviewEnabledV457()){ticket();renderBellaV450();window.customerRefreshNoticeOverviewV376?.();bellaMiddleV454();}
+    if(overviewEnabledV457()){ticket();renderBellaV450();window.customerRefreshNoticeOverviewV376?.();bellaMiddleV454();
+      const dog=passportDogV500();
+      if(!document.hidden&&!byId('customerPassportPageV500')&&byId('navBooking')?.classList.contains('active')&&vetPromptAllowed(dog)&&(!vetCacheMatches(vetPromptCache,vetCacheAuthority(dog))||Date.now()-vetPromptCache.at>60000))overviewCareStateV589?.refreshVet?.();
+    }
   }
   window.addEventListener('pageshow',restoreOverviewPresentationV458);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')restoreOverviewPresentationV458();});
@@ -3913,6 +3931,14 @@
   }
 
   // A single scoped promise shared by overview and the existing 30/7 reminder.
+  let vetContactInFlightV608=null;
+  function readVetContactV608(dog){
+    const authority=vetCacheAuthority(dog),prior=vetContactInFlightV608;
+    if(vetCacheMatches(prior,authority))return prior.promise;
+    const entry={...authority};vetContactInFlightV608=entry;
+    entry.promise=api({action:'get_passport_vet',dog_id:dog.id}).finally(()=>{if(vetContactInFlightV608===entry)vetContactInFlightV608=null;});
+    return entry.promise;
+  }
   function loadOverviewVetV589(dog){
     const authority=vetCacheAuthority(dog),owner=state.session?.user?.id,token=authority.token;
     const isCurrent=()=>state.session?.user?.id===owner&&state.session?.access_token===token&&passportDogV500()?.id===dog.id&&vetCacheMatches(authority,vetCacheAuthority(dog));
@@ -3921,7 +3947,7 @@
       if(!vetPromptCache.error&&!vetPromptCache.loading)return Promise.resolve({contact:vetPromptCache.contact,appointment:vetPromptCache.appointment});
     }
     const snapshot=vetConfirmedSnapshot(dog),pending={...authority,at:Date.now(),loading:true,snapshot};vetPromptCache=pending;
-    pending.promise=Promise.all([api({action:'get_passport_vet',dog_id:dog.id}),vetPromptAllowed(dog)?api({action:state.data.passport_vet_appointment_details_pilot===true?'get_passport_vet_appointment_details_v1':'get_passport_vet_appointment_pilot',dog_id:dog.id}):Promise.resolve({data:null})]).then(([c,a])=>{
+    pending.promise=Promise.all([readVetContactV608(dog),vetPromptAllowed(dog)?api({action:state.data.passport_vet_appointment_details_pilot===true?'get_passport_vet_appointment_details_v1':'get_passport_vet_appointment_pilot',dog_id:dog.id}):Promise.resolve({data:null})]).then(([c,a])=>{
       if(!isCurrent()||vetPromptCache!==pending)throw Error('Stale vet scope');
       if(!(c.data===null||typeof c.data?.name==='string')||vetPromptAllowed(dog)&&(typeof a.data?.writes_enabled!=='boolean'||(!a.data.appointment&&a.data.appointment!==null)))throw Error('Invalid vet response');
       vetPromptCache={...authority,at:Date.now(),contact:c.data,appointment:a.data};return {contact:c.data,appointment:a.data};
@@ -4081,7 +4107,7 @@ function overviewCareSectionsV589(dog){
     entry.nodes[1]=grade;window.customerPlaceBellinSectionsV524?.();
   }).catch(()=>{/* Unknown or failed entry read never renders an empty overview section. */});
   };
-  entry.refreshData=()=>{refreshVet();refreshGrade();};entry.refreshData();
+  entry.refreshVet=refreshVet;entry.refreshData=()=>{refreshVet();refreshGrade();};entry.refreshData();
   return entry.nodes;
 }
 
