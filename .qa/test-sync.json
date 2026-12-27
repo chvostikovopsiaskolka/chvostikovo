@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "be5199e638fbd2df753be7d338ae225c28aff718",
-  "fingerprint": "3e182646a04cc603d2f187d73f054d7810b47f0ad22c7955abe720b6a3e01185",
+  "fingerprint": "6a9cf7531c8e1a2744d88806268c9913c2b23704849872b6857b734d244877e3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact v609 release base, reviewed approved v610 Bellin scope only. Shared customer JS/CSS and workflow inventory require full mandatory fallback. Existing native 75 browser cases retained; 2 added. 113 unchanged exact digest and 7 named semantic reviews. No backend, SQL, auth/SSO, pricing, production pass/photo, DB or actual push writes. v610/2.0.283 cache stamp consistent. Actual local proof does not replace required CI. Same build-key map singleton is shared across picker and overview, avoiding duplicate module asset/warm state; exact existing map cache and focus assertions remain.",
+  "scopeEvidence": "Exact v609 release base, reviewed approved v610 Bellin scope only. Shared customer JS/CSS and workflow inventory require full mandatory fallback. Existing native 75 browser cases retained; 2 added. 113 unchanged exact digest and 7 named semantic reviews. No backend, SQL, auth/SSO, pricing, production pass/photo, DB or actual push writes. v610/2.0.283 cache stamp consistent. Actual local proof does not replace required CI. Same build-key map singleton is shared across picker and overview, avoiding duplicate module asset/warm state; exact existing map cache and focus assertions remain. Exact #926 CI failure reproduced as stale historical fixture assertion: initial fixture includes only rabies/infectious/kennel cough, so absent optional L4 now correctly has empty aria-hidden validity label. Updated only test expectation for this approved case; preserved all original geometry and other dates, added explicit actual L4 null and dated scenarios; no product code change.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -508,16 +508,21 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "0f1ccc695dde7fe30fd4006a86d626496f47d2992171e442b727bd84910789f2",
+      "digest": "4539538c9bca2ef6166c78f3b84e996c8d896eb7f28144e912001d2408848499",
       "status": "updated",
       "securityPreserved": true,
-      "approvedContract": "Move only attendance graph to Bellin Overview; do not remove passport totals or unrelated account controls.",
-      "evidence": "The exact prior visit count is 12 monthly markers; updated assertion locates them only in Overview and requires passport aggregate metric.",
+      "approvedContract": "Move only attendance graph to Bellin Overview; do not remove passport totals or unrelated account controls. Owner explicitly requested no redundant Bez dátumu when optional L4 is genuinely absent, but real data remains displayed.",
+      "evidence": "The exact prior visit count is 12 monthly markers; updated assertion locates them only in Overview and requires passport aggregate metric. Exact CI stale assertion identified; absent L4 requires no date text/value and aria-hidden placeholder, other three retain original date pattern/value and all geometry; existing L4 fixture scenarios now assert actual null record keeps Bez dátumu and dash, actual valid/expired dates show exact value, unchanged eligibility/tone.",
       "assertions": [
         {
           "scenario": "Passport attendance",
           "before": "12 month markers within passport page",
           "after": "Zero month markers in passport, 12 in Overview, one existing passport total."
+        },
+        {
+          "scenario": "Absent optional L4 versus actual recorded vaccination",
+          "before": "Every one of four cards required date label and bold value even when fixture has no optional L4 row.",
+          "after": "Only truly absent optional L4 has empty aria-hidden label/no value; three ordinary cards retain original assertion and all layout guards. Explicit null L4 record retains missing date/dash and all real L4 dates retain exact formatted value; booking eligibility unchanged."
         }
       ],
       "retained": [
