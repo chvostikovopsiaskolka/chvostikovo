@@ -36,6 +36,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  // JSON-only mock; all writes remain trapped in memory.
  await page.evaluate(()=>{const orig=window.fetch;window.__photoWrites=[];window.fetch=async(url,opts={})=>{if(String(url).includes('fixture-dog.png')){return window.__nativeFetchFixture(url,opts);}let p;try{p=JSON.parse(opts.body)}catch{};if(p?.action==='upload_dog_photo'){window.__photoWrites.push({action:p.action,dog_id:p.dog_id,scope:p.photo_scope,jpeg:p.image_data.startsWith('data:image/jpeg;base64,')});return new Response(JSON.stringify({ok:true}),{status:200})}return orig(url,opts);};});
  await page.locator('#bookingDockDogV485').tap();
+ // Safari may restore focus-visible after the native sheet or foreground resume.
+ // Preserve actual touch focus without erasing a subsequent keyboard indication.
+ const allergy=page.locator('.profile-allergy-edit');await allergy.tap();const detail=page.locator('dialog[data-passport-photo-editor]');await detail.waitFor();
+ await detail.locator('[name=allergies]').fill('Transient test');await detail.locator('header button').tap();await detail.waitFor({state:'detached'});
+ await allergy.evaluate(e=>{e.focus({preventScroll:true});dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));document.dispatchEvent(new Event('visibilitychange'));});
+ assert(await allergy.evaluate(e=>document.activeElement===e&&getComputedStyle(e).outlineStyle==='none'&&getComputedStyle(e).boxShadow==='none'));
+ await page.keyboard.press('Tab');await allergy.focus();assert(await allergy.evaluate(e=>!e.hasAttribute('data-pointer-focus')&&e.matches(':focus-visible')&&getComputedStyle(e).outlineStyle!=='none'));
  for(const nested of [true]){
  const sheet=page.locator('dialog[data-passport-photo-editor]');
  if(nested)await page.locator('#passportDogDetails [data-passport-action=details]').tap();
