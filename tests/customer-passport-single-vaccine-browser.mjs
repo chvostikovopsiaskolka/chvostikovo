@@ -1074,6 +1074,7 @@ try{
     // While private pending proof is visible, a dog change must immediately destroy it and reopening requires fresh owner scope.
     assert(await page.evaluate(()=>{state.selectedDogId=2;renderAll();return !document.querySelector('#passportVaccineDialogV503,.bellin-proof-viewer');}));
     await page.evaluate(()=>{state.selectedDogId=1;renderAll();});
+    await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
     await card('rabies').click();await pendingPhoto.waitFor();
     assert.equal(await dialog.locator('fieldset:visible,progress:visible').count(),0);
     assert.equal(await card('rabies').innerText(),'Doklad uložený');
