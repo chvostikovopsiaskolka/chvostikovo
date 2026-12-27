@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "8f6ff49f790346399690e526ac6cbff28b296614",
-  "fingerprint": "9c8704a225a77434b0ac05479bcc8ed013bf8b5f49c62a92f883e37068eab1d4",
+  "fingerprint": "ef9d0106a0141dbdedd34fc815ea61eecc8b073ae92c764615711558501b01c8",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact verified LIVE v608 base; 12 reviewed product/test/cache/version paths only. Shared customer app.js and customer-design.js/CSS and passport extras reach multiple flows; mandatory full fallback retained. No test deletion or narrowing. 116 unchanged exact digest rows and 3 named semantic reviews. Scope restricted to Bellin UI. Current build v609/2.0.282 index, SW, auth font/email confirmation consistent; no backend, SQL, auth/SSO, pricing or production fixture data changes. Focused local evidence does not replace required CI.",
+  "scopeEvidence": "Exact verified LIVE v608 base; 12 reviewed product/test/cache/version paths only. Shared customer app.js and customer-design.js/CSS and passport extras reach multiple flows; mandatory full fallback retained. No test deletion or narrowing. 116 unchanged exact digest rows and 3 named semantic reviews. Scope restricted to Bellin UI. Current build v609/2.0.282 index, SW, auth font/email confirmation consistent; no backend, SQL, auth/SSO, pricing or production fixture data changes. Focused local evidence does not replace required CI. Follow-up matches exact approved last-entry wording after both CI browser lanes identified stale grammatical case; only test assertion and receipt changed from 7eed3d2, 119 exact inventory digests verified, no required gate weakened.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -187,11 +187,11 @@
     },
     {
       "path": "tests/customer-calendar-sheet-v600-browser.cjs",
-      "digest": "cc1ab1abd96905c32fa428554e854a5bdfd195622ae69a5c72827dc77e333df1",
+      "digest": "62c45012da5cdd2f21a2a5692dbab2c0f0a4a8d13954833468f61bb0b749073e",
       "status": "updated",
       "securityPreserved": true,
       "approvedContract": "Marek approved eliminate 8px surplus strip, restore inset card corners/shadows, compact Aria ordinary pass notice with truthful actual reason variants and no purchase/payment; preserve existing sheet, actual date and CTA/transport.",
-      "evidence": "Baseline WebKit actual 390 screenshot and elementsFromPoint show body gradient in -2/-8px above white sheet; JS explicitly reserved +8. New exact reserve aligns within 1.5px. Actual WebKit and Chromium three-day fixture checks and both theme inset/shadow. Existing pass notification routes remain actual synthetic calls only, no production writes.",
+      "evidence": "Baseline WebKit actual 390 screenshot and elementsFromPoint show body gradient in -2/-8px above white sheet; JS explicitly reserved +8. New exact reserve aligns within 1.5px. Actual WebKit and Chromium three-day fixture checks and both theme inset/shadow. Existing pass notification routes remain actual synthetic calls only, no production writes. Exact CI 52168667055 failed both lanes because stale grammatical case /aktuálnej permanentke/ did not match approved actual copy ending \"z aktuálnej permanentky\". Explicit full consequence and nonbinding no-purchase/payment assertion retained/strengthened; same later choice, no writes. Focused Chromium/WebKit 320/390/430 all pass locally.",
       "assertions": [
         {
           "scenario": "Sheet boundary",
@@ -207,6 +207,11 @@
           "scenario": "Aria ordinary/expired/last/future/shared reasons",
           "before": "Expired old wording and default modal; no short content checks",
           "after": "Check actual authoritative reasons, no invented expired/last reason for generic, no automatic purchase/payment, correct last-use vs single outcome, 20-entry shared split, both-theme side-by-side 44px actions and larger portrait; Neskôr makes no writes."
+        },
+        {
+          "scenario": "Actual last-entry compact Aria copy",
+          "before": "Required phrase /aktuálnej permanentke/ (locative old wording), which failed the approved genitive sentence.",
+          "after": "Require the exact nonbinding no-automatic-purchase/payment sentence and that Neskôr uses the last entry from the current pass on this visit; retain no-one-time-conversion and no pass-interest write assertions."
         }
       ],
       "retained": [
