@@ -1,36 +1,27 @@
 {
   "version": 2,
-  "base": "3b845ecd35b5f8eb164f24435cce3f786d7b001f",
-  "fingerprint": "07b6b04547472db7d19963922aeb701560b3addc01fe107974663927b5436eb5",
+  "base": "8f6ff49f790346399690e526ac6cbff28b296614",
+  "fingerprint": "39fa636cf77c96c34dd7677fc9348ceaed5698c20292598dccfcac14bcab1dd3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact verified LIVE v607 base; candidate v608 has shared app/runtime, Edge and isolated SQL changes. Full fallback required; preserve every existing mandatory workflow lane and all 119 previously reviewed physical test rows (116 current adapter inventory plus 3 reviewed physical fixtures), with 116 unchanged by exact digest and 3 semantic reviews. No test removal or workflow narrowing. Browser design and vet checks independently run against candidate; focused local L4 entry does not replace full required CI. No production migration/flag/push or actual customer data; stage checks and deployment remain separately controlled. Existing map static frame and 90s extras unchanged; concurrent contact read dedupe only, explicit Passport open remains fresh. No general timing claim. Current incremental re-review compared exact previous receipt 831e10cb: 118 test digests retained and only strengthened vet fixture newly reviewed; no inventory or mandatory workflow change. Release-contract auth CSS local font cache-key v607→v608 only, same path/font/style and no login behavior change. Public map warm header starts independently of runtime under same initial authorization/visibility gate; controlled browser evidence and retained regression checks recorded.",
+  "scopeEvidence": "Exact verified LIVE v608 base; 12 reviewed product/test/cache/version paths only. Shared customer app.js and customer-design.js/CSS and passport extras reach multiple flows; mandatory full fallback retained. No test deletion or narrowing. 116 unchanged exact digest rows and 3 named semantic reviews. Scope restricted to Bellin UI. Current build v609/2.0.282 index, SW, auth font/email confirmation consistent; no backend, SQL, auth/SSO, pricing or production fixture data changes. Focused local evidence does not replace required CI.",
   "context": {
-    "source": "github-fallback",
-    "fallbackReason": "Combined Hive route CHV-VACCINES; narrower ordinary Aria notice/cache tasks returned no_route. Manually applied canonical contracts and repo skills at exact current snapshot; automatic skill discovery unproven.",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "6984204de3b2faae2e9f10a57a8e31faa2c82580",
-    "route": "CHV-VACCINES",
+    "snapshotSha": "af36129590bb7dd9043501432a1d982b3eacb6d4",
+    "route": "UI-CONTROLS",
     "applied": [
       {
-        "reference": "APP-01 / UI-CONTROLS-01 / bellaris-ui-motion",
-        "decision": "Use existing pilot Aria cutout and explicit CTA, keep nonpilot and destructive/legal/auth/form behavior separate, preserve complete text and exact approved heading preview; no new parallel design system."
+        "reference": "UI-CONTROLS-01",
+        "decision": "Preserve existing selected-days top layer and hit-tested navigation, remove only 8px surplus gap and provide rounded cards with shadow space. Aria X and buttons remain >=44px and keyboard accessible; use existing modal and exact consequence."
       },
       {
-        "reference": "APP-01 / PERF-UX-01 / bellaris-security-performance",
-        "decision": "Keep exact session/account/dog/feature authority and existing photo/proof TTL; share concurrent vet read only, never use completed-cache shortcut for explicit contact validation. Resume visible overview with bounded refresh. Rejected earlier stale contact result and reran exact vet tests."
+        "reference": "APP-01 / STABILITY.md",
+        "decision": "Use existing decoded dog photo and same-photo backdrop, no remount, upload, crop or private storage mutation; preserve scopes and error paths. Actual clipboard resolution gates copied status."
       },
       {
-        "reference": "CHV-VACCINES / APP-01",
-        "decision": "Separate L4 medical history and proof with hard-off pilot flag plus existing scoped server validation, staff approval, independent image and rollback guard; no global or production data change."
-      },
-      {
-        "reference": "QA-SCOPE-01 / bellaris-qa-release",
-        "decision": "Review actual changed assertion semantics and use previous exact-digest inventory only when equal. Shared runtime+Edge+SQL impact demands full fallback and every mandatory existing CI lane; optional local focused run never replaces release gating."
-      },
-      {
-        "reference": "APP-01 / PERF-UX-01 / QA-SCOPE-01 / release-contract-v608",
-        "decision": "Use actual failing line and controlled matching test rather than arbitrary rerun or weakened assertion: prove serial runtime dependency in standalone+combined, parallelize only independent public 16KB header and runtime, retain original route/abort/access/canvas checks. Stamp the one stale auth font reference to exact v608 after release-contract failure; preserve all auth behavior and retest required CI."
+        "reference": "QA-SCOPE-01",
+        "decision": "Entire shared app and customer-design consumer surface requires full fallback; exact digest and current inventory reviewed; tests modified only for approved geometry/copy plus stronger failure/owner/safety assertions."
       }
     ]
   },
@@ -163,36 +154,30 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "6bdb773b2d54cd414d7d03b2a60592e513e28e85afbe1d84bb99579e099f8330",
+      "digest": "faf15801ea723019210073db2a022265286cd176206486718e5ba6b3adcb125c",
       "status": "updated",
-      "approvedContract": "Marek explicitly approved Bellin-only ordinary Aria conversion and exact 390px light/dark heading preview, 27 December. Preserve existing behavior and scope.",
-      "evidence": "New focused browser assertions validated earlier isolated Aria candidate Chromium/WebKit 390 and confirmation geometry 320/390. Combined candidate received exact computed heading checks, not weaker assertions. Existing physical design fixture retained for explicit manual execution; no workflow changes.",
+      "securityPreserved": true,
+      "approvedContract": "Marek explicitly restored prior v604 reservation width; height matches vaccination card; preserve photos, action buttons, fade, scroll, and all booking behavior.",
+      "evidence": "v604 d0d67b5 uses --care-width for reservation track and card; v606 introduced +52px. New measured Chromium 320 single card 172×194, vaccine 172×194. Exact prior width restored; no behavior/handler removed. Full existing browser suite and mandatory CI retained.",
       "assertions": [
         {
-          "scenario": "Long ordinary staff notice",
-          "before": "Existing critical sequence only tested short cancellation/rejection/day-closed acknowledgement; >240 text fell back to old popup.",
-          "after": "Full final sentence and long notice marker present; action hidden; read list unchanged until explicit X then exactly 806."
+          "scenario": "Overview reservation width and height",
+          "before": "Reservation width greater than vaccine up to 252px, height within +12px",
+          "after": "Original width matches existing --care-width within 1px; measured height within 2px of vaccine; same center/date/photo and action checks"
         },
         {
-          "scenario": "Typed vet notice",
-          "before": "Existing approved ordinary notices had dismiss-only X, typed notice used legacy popup.",
-          "after": "Typed notice displays complete body and explicit appointment CTA; old popup hidden; X acknowledges only 807 without routing."
-        },
-        {
-          "scenario": "Approved Passport headings",
-          "before": "No computed caption contract across both themes.",
-          "after": "Real captions exist; light RGB 103,99,107 and dark RGB 188,183,194, 13px uppercase, 850 top/750 others; preserve root heading and prior layout assertions."
+          "scenario": "Four cards",
+          "before": "Each width > vaccine and <=252",
+          "after": "Each actual width equals original care-width within 1px; independent scroll/fade and all four dates remain required"
         }
       ],
       "retained": [
-        "All original grouped rejection/cancellation/read-once, Escape/background no auto-read, no duplicate modal, announcement article, vaccination chronology and unrelated visual/auth/cart assertions unchanged.",
-        "Existing pilot and ordinary account checks preserved; no real user data/contact credentials."
+        "Original classmate photos, CTA/focus, ordered taxi/cancel, min hit target, date fit, opacity, scroll and no overflow; all original unrelated browser scenarios unchanged."
       ],
       "isolation": {
-        "strategy": "reset",
-        "evidence": "Uses unique synthetic IDs 806/807 after original 801–803/794/795 sequence; saves/restores vet capability/dog flag and empties synthetic notification rows before existing article read; heading test saves/restores theme. Each width/dog-count fixture fresh browser context."
-      },
-      "securityPreserved": true
+        "strategy": "after-existing",
+        "evidence": "Same existing synthetic context/fixtures and sequence; only approved width and height expectations change, no state or interaction removal."
+      }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
@@ -202,9 +187,35 @@
     },
     {
       "path": "tests/customer-calendar-sheet-v600-browser.cjs",
-      "digest": "db8f2bc9f61eef99733c17df00ab2a27eecfa3f87b3a49bbfd8a13439d30dc1e",
-      "status": "current",
-      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact assertion diff reviewed against 26 Dec Bellin scroll request, isolated browser checks only. CI reserved for coordinated release. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior."
+      "digest": "cc1ab1abd96905c32fa428554e854a5bdfd195622ae69a5c72827dc77e333df1",
+      "status": "updated",
+      "securityPreserved": true,
+      "approvedContract": "Marek approved eliminate 8px surplus strip, restore inset card corners/shadows, compact Aria ordinary pass notice with truthful actual reason variants and no purchase/payment; preserve existing sheet, actual date and CTA/transport.",
+      "evidence": "Baseline WebKit actual 390 screenshot and elementsFromPoint show body gradient in -2/-8px above white sheet; JS explicitly reserved +8. New exact reserve aligns within 1.5px. Actual WebKit and Chromium three-day fixture checks and both theme inset/shadow. Existing pass notification routes remain actual synthetic calls only, no production writes.",
+      "assertions": [
+        {
+          "scenario": "Sheet boundary",
+          "before": "Overview reserve could leave any surplus gap",
+          "after": "Sheet top and reserve bottom must agree within 1.5px; keep hit test/nav/viewport/fallback/three-day checks"
+        },
+        {
+          "scenario": "Day card edges",
+          "before": "Three actual date cards and remove controls hittable",
+          "after": "Retain those and assert >=6px both insets, >=12px radius, shadow, no internal overflow in light and dark"
+        },
+        {
+          "scenario": "Aria ordinary/expired/last/future/shared reasons",
+          "before": "Expired old wording and default modal; no short content checks",
+          "after": "Check actual authoritative reasons, no invented expired/last reason for generic, no automatic purchase/payment, correct last-use vs single outcome, 20-entry shared split, both-theme side-by-side 44px actions and larger portrait; Neskôr makes no writes."
+        }
+      ],
+      "retained": [
+        "All existing actual delayed animation, containing-block/top-layer/fallback/viewport tests, selected date and submit hit targets, navigation restoration, one existing synthetic reservation write and no pass-interest writes."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "New notice checks run after closed expired prompt and existing synthetic booking, explicitly reset pass fixtures and remove synthetic second dog; all choices Neskôr, no actual post/production writes. Theme restoration before existing subsequent logic."
+      }
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
@@ -418,9 +429,35 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "dff8d1b81877278eb20cd29b27002390ac5eaa585942b1624edc1fbbd52c4938",
-      "status": "current",
-      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Same assembled app fixture, full 15-digit chip at 320/360/390/430, original measureChip unchanged plus independently widened glyph advance stress, reset after scenario; no production API/write. Existing assembled browser adds actual current node move, dark/light choice styling and hit-tested authorized photo pipeline, synthetic permission denial/cancel/retry and dog/account switch teardown. Computed legacy wrapper background and edge must both be transparent in light and dark. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior. Existing assembled synthetic browser fixture; scope and exact assertion changes retained. Mandatory CI remains required."
+      "digest": "639e7877b3706f63148e19b495573b8370f638bb7b1225d6d87797a8d77881d5",
+      "status": "updated",
+      "securityPreserved": true,
+      "approvedContract": "Marek requested sharp same-photo blur underlay, direct Neuvedené allergy value, increased vaccine heading spacing, copy success replacing icon without moving digits. Existing owner scope, photo and medical mutation behavior unchanged.",
+      "evidence": "Synthetic narrow portrait SVG option (no private photo), existing actual app DOM and decoded image same object; copy uses success only after clipboard resolves and failure separately. Browser asserts 15-digit stress, 320/390 both themes and long Unicode. Exact prior test failure diagnosed trailing whitespace at 360; white-space pre-line retains newlines and bounds.",
+      "assertions": [
+        {
+          "scenario": "Allergy direct edit",
+          "before": "Separate Doplniť button and read-only Neuvedené; geometry separated",
+          "after": "Single actual Neuvedené accessible button opens existing edit on keyboard/click; long allergy value stays readable and direct; no separate CTA"
+        },
+        {
+          "scenario": "Copy feedback",
+          "before": "Existing status below copy",
+          "after": "Icon hidden only on successful clipboard resolution, same chip digits and nonoverlapping top-right feedback; restore on timeout; failed call shows manual-copy notice, no false success"
+        },
+        {
+          "scenario": "Passport image and headings",
+          "before": "Sharp contain and same source/photo node; equal heading gaps",
+          "after": "Retain sharp contain, same image node and source, require same-image blur underlay in both themes; intentionally extra first heading gap 19–30px, other gaps unchanged"
+        }
+      ],
+      "retained": [
+        "All prior chip scope, 15-digit leading zeros, fallback font stress, enlarged text, photo remount/failure/delay, synthetic upload/retry/owner scope, prevention, vaccine ordering and existing backend/booking gate assertions."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Clipboard mock succeeds then fails in same isolated synthetic browser context; wait for success and failure status reset. Existing photo editor and owner switch tests intact, synthetic image option replaces display fixture only."
+      }
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
