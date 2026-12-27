@@ -1,43 +1,36 @@
 {
   "version": 2,
-  "base": "92c5a22d9bb284e998bd3685262c01e585001765",
-  "fingerprint": "b9ae8671edc5ff93e2db110b12399b32af5d5642b3f32f5d68e28266632f2187",
+  "base": "d0d67b55cf869e4314176ef12c1128ab53e69116",
+  "fingerprint": "83085d3ee8d3147b61757fd3b8bf52ffe49647fe20ea98c2dada2d02a1cee392",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Verified exact LIVE v603 base; UI-only v604 changes scoped to Bellin passport editor/photo top layer, segmented control, vet reminder and inactive contact border. Shared customer app.js/css/cache stamp requires full fallback; preserve all 73 numbered mandatory lanes, broaden existing two affected browser fixtures and retain prior assertions. No SQL, Edge, cron, flags, backend authorization, pricing or reservation logic changed.",
+  "scopeEvidence": "Exact v604 base. Combined owner-approved Bellin-only UI update: compact scroll profile, passport portrait summary and flat reminder, booking one-shot confirmation/active shortcut, classmates sheet, reservation card rhythm, matching passport links, confirmed terms and expired pass overlay. Existing ordinary scope, no database, backend, pricing, storage policy, reservation logic or access change. Retain all mandatory CI lanes and prior assertion inventory. Latest explicit pre-release feedback: taller equal-edge photo editor, nested chooser/crop bottom sheets and plain X, new Bellin dog-editor crop export directly from source to max 1080px without upscaling and existing <900KB cap, inline pending button, immediate known vaccine expiry and scoped warm proof loading, L4 helper copy only, settled Overview map memory snapshot with existing WebGL release/authority lifecycle. Same v606 version, all mandatory CI checks unchanged. No DB, Edge, cron, flag, pricing, ordinary upload or permission change.",
   "context": {
-    "source": "mcp",
+    "source": "local-router",
+    "fallbackReason": "MCP returned Invalid task. Current wiki CLI matched QA-CI. Applied CHV-PWA via project index.",
     "project": "chvostikovo",
-    "snapshotSha": "7d7976df7bc43d4998d26af86b51450131fd7736",
-    "route": "UI-CONTROLS",
+    "snapshotSha": "026f8aaa5982b2ea49e6a2e665d009d378ca7fca",
+    "route": "QA-CI",
     "applied": [
       {
-        "reference": "UI-CONTROLS-01 + APP-01",
-        "decision": "Use native Bellin corner cutout; keyboard-visible focus is distinct from pointer/touch; portal map chooser only while open, with owner-bound teardown and viewport hit test."
+        "reference": "CHV-PWA / 12-PWA and APP-01",
+        "decision": "Use the actual shared scroller, preserve stable photos and selected-day tray."
       },
       {
-        "reference": "QA-SCOPE-01 and STABILITY.md",
-        "decision": "Exact v602 base, full fallback for shared customer styling and cache stamps. Preserve 73 actual regression lanes; update approved UI assertions in existing appointment browser runner; keep all old security and data tests."
+        "reference": "UI-CONTROLS-01",
+        "decision": "Preserve existing modal activation and minimum 44px photo targets."
       },
       {
-        "reference": "Customer release contract",
-        "decision": "Stamps v603/2.0.276 synchronized; independent passport visual change does not activate or alter prevention backend. Selected-days v602 logic and tests retained byte-for-byte."
+        "reference": "QA-SCOPE-01",
+        "decision": "Exact v604 base, no weaker assertions. No push or merge."
       },
       {
-        "reference": "APP-01 stable viewport and v602 calendar evidence",
-        "decision": "Controlled transformed overflow ancestor reproduced wrong tray viewport bottom and intercepted second selection despite opacity=1. Use manual top layer retaining existing DOM and handlers, hide nav/reserve viewport only after actual hittable CTA, inline fallback with nav visible, cleanup by picker/app/owner lifecycle. Preserve actual v602 selection business flow."
+        "reference": "APP-01 / QA-SCOPE-01 / UI-CONTROLS-01",
+        "decision": "Use actual existing nodes, focus and handlers; pilot-only presentation exact owner-approved changes. Preserve all prior assertions on unrelated business behavior, real current records and explicit accessibility geometry."
       },
       {
-        "reference": "APP-01 UI controls and exact #919 Linux Chromium failure",
-        "decision": "At 360 px Linux fallback digits occupied 107.98px against 103.80px; reserve actual space through unused invisible copy-target inset, tune 351–375px track, retain 390px right-column position, and cap normal chip font in rem so large-text mode still wraps without overlap."
-      },
-      {
-        "reference": "APP-01 and UI-CONTROLS-01",
-        "decision": "Move actual current portrait into native sheet preserving decoded image/crop/geometry. Existing authorized photo actions/editor are presented above native modal through temporary native dialog, scoped current owner/dog/editor and teardown; no new API or upload logic. Separate pointer/keyboard focus, verify touch even following keyboard focus."
-      },
-      {
-        "reference": "APP-01 visual tokens, user correction",
-        "decision": "Only selected choices use deeper plum in light, existing progress plum in dark with readable contrast; no mint parent. Reminder native cutout retains 15% face without stroke/lip/shadow. Inactive night contact 2px full deeper plum sharing reminder action color, active routing unchanged."
+        "reference": "APP-01 / QA-SCOPE-01 / UI-CONTROLS-01, Marek 27 Dec explicit final notes",
+        "decision": "Retain actual authorized existing portrait and upload source/crop; only Bellin editor export cap changes. Keep native input and crop gestures, no persistent media cache. Use current known vaccination status before fresh write permission and stable reserved loading surface. Same-clinic Overview retains only settled static render while releasing GL; clear on authority/clinic mismatch. Checked release remains mandatory."
       }
     ]
   },
@@ -169,45 +162,53 @@
       "evidence": "Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
-      "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "22fb388d40e9375e7678e871284873dd6309f7b1085eae6c4b33ad5e4528b15a",
-      "status": "current",
-      "evidence": "Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
-    },
-    {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "eafae57a85c5f8e5aec655fdda499f3326998a6b247561c26090439141116fd6",
-      "status": "current",
-      "evidence": "Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
-    },
-    {
-      "path": "tests/customer-calendar-sheet-v600-browser.cjs",
-      "digest": "e7ae2d9c8ed67785a77bf22c7cc7d88c7eebb83e5de6756f58e01463c5ad7556",
-      "status": "current",
-      "evidence": "Exact test digest retained from verified v603; historical assertions preserved. Same assembled synthetic fixture with controlled transformed scroll ancestor, actual three day tap and hit tests, top-layer viewport anchoring, viewport changes and resume. Unsupported browser fallback remains inline with nav visible; no booking write or backend changes.",
-      "approvedContract": "Marek-confirmed v602 actual iPhone clipping and requested visible three-day selection sheet; preserve existing Bellin booking controls, calendar and nav behavior.",
+      "digest": "9c942f4c933a9e895549a173a68414199c744c2cee84d8424dfb04dfb08a50a5",
+      "status": "updated",
+      "evidence": "Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior.",
+      "approvedContract": "; explicit Marek-approved Bellin UI feedback",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Three selected days under containing block",
-          "before": "Two selected dates only and tray bottom merely less than viewport, so a clipped fixed descendant could pass.",
-          "after": "Three real taps with transformed ancestor; top layer is open, original picker owns controls, bottom equals viewport, each selected row and swipe action hit-test, nav hides only after painted measurement."
-        },
-        {
-          "scenario": "Fallback and teardown",
-          "before": "Removing selected dates restores nav.",
-          "after": "Retains original remove-date check; test unsupported popover feature with inline reachable CTA and nav visible, then reopen and close actual picker and assert no orphan top layer."
+          "scenario": "Overview active priority",
+          "before": "Signup prompt remained before active reservations",
+          "after": "Active section starts with reservations; empty keeps signup, unread notice priority and ordinary/authorization boundaries retained."
         }
       ],
       "retained": [
-        "Interrupted opening animation fault",
-        "Viewport height changes, pagehide/pageshow/focus/resume",
-        "Exact selected date state, every original action, remove to zero restores nav",
-        "Actual synthetic authorized app assembly and zero browser errors"
+        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each viewport uses fresh synthetic browser context; controlled containing-block stress and unsupported feature simulation are fixture-only, no external traffic or booking submission."
+        "evidence": "Actual assembled app in isolated synthetic browser context, no production data/write; existing test reset/cleanup retained."
+      }
+    },
+    {
+      "path": "tests/customer-calendar-sheet-v600-browser.cjs",
+      "digest": "db8f2bc9f61eef99733c17df00ab2a27eecfa3f87b3a49bbfd8a13439d30dc1e",
+      "status": "updated",
+      "evidence": "Exact assertion diff reviewed against 26 Dec Bellin scroll request, isolated browser checks only. CI reserved for coordinated release. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior.",
+      "approvedContract": "Marek requested pilot-only compact portraits and pass paws during scroll, with original banner and idle recovery; no billing/storage/notification behavior changed.; explicit Marek-approved Bellin UI feedback",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Bellin overview scroll to calendar and back",
+          "before": "Existing three-day sheet checks did not cover temporary profile compression",
+          "after": "Shrink same portrait during scroll and restore on idle, keeping pointer focus, calendar offset, scroll height and padding stable"
+        },
+        {
+          "scenario": "Selected and submitted booking",
+          "before": "Selected sheet had nested cream surface and persistent success card; active duplicated enrollment CTA",
+          "after": "Single selected-day surface, accepted one-shot status with no persistent tray, active inline action/focus, three-day hit-testing and scroll geometry retained; expired pass Aria overlay dismisses without write."
+        }
+      ],
+      "retained": [
+        "All original selection, three date, foreground, hit-test, fallback, removal, keyboard and account gates retained",
+        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled app in isolated synthetic browser context, no production data/write; existing test reset/cleanup retained."
       }
     },
     {
@@ -218,9 +219,25 @@
     },
     {
       "path": "tests/customer-confirmed-terms-browser.cjs",
-      "digest": "0f84a4ff610a8a23a2174439cf4c14af7fc8acc8b4d84b38c9b2833f9d13c83e",
-      "status": "current",
-      "evidence": "Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "digest": "9ccc291af8f4715aa5b64749dd42293bdbe9ab2884737b1f99cf9202d73b58dd",
+      "status": "updated",
+      "evidence": "Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior.",
+      "approvedContract": "; explicit Marek-approved Bellin UI feedback",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Confirmed document history",
+          "before": "Redundant expandable heading and verbose controls",
+          "after": "Direct compact history with actual confirmation badges, all version/date/PDF controls and unconfirmed acceptance gate preserved."
+        }
+      ],
+      "retained": [
+        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled app in isolated synthetic browser context, no production data/write; existing test reset/cleanup retained."
+      }
     },
     {
       "path": "tests/customer-design.cjs",
@@ -416,9 +433,31 @@
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "88582f67d4f173bf7ffc64e554b8955ee52e3ad8c6542c90102a246ee6f8511f",
-      "status": "current",
-      "evidence": "Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "digest": "b0baa87ac35ca96ba25d6379e20effc8b944990c2a710b42b5a9c30c9132e47f",
+      "status": "updated",
+      "evidence": "Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior. Existing assembled synthetic browser fixture; scope and exact assertion changes retained. Mandatory CI remains required.",
+      "approvedContract": "; explicit Marek-approved Bellin UI feedback; Marek explicit 27 Dec final v606 scope",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Overview matched shortcuts",
+          "before": "Different colors/position; duplicate enrollment CTA for active reservations",
+          "after": "Matching pink passport shortcuts and title baseline, active inline booking and no duplicate enrollment; empty enrollment retained with real map, vet appointment, gradebook and ordinary authorization fixtures."
+        },
+        {
+          "scenario": "Same authorized fixed Overview map return",
+          "before": "Released WebGL preview disappeared/reloaded while switching Passport/Overview.",
+          "after": "Settled painted static screen copy survives same clinic context; real GL still released before Passport, no new archive requests on return/another tab/foreground, clinic change clears copy. Existing map controls and failure path retained."
+        }
+      ],
+      "retained": [
+        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required.",
+        "No change to ordinary customer, owner/dog/session API authorization, actual cancel/retry/validation or map failure path; all prior relevant assertions retained."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Fresh isolated synthetic browser contexts; temporary source rasters and delayed mock responses, same existing reset/cleanup, no production data/write."
+      }
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
@@ -428,10 +467,10 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "3cfedd398ec4ed8ce48a6fa8f93ba9c05cf1995907a8f9c081d46614dd37ad4e",
+      "digest": "dff8d1b81877278eb20cd29b27002390ac5eaa585942b1624edc1fbbd52c4938",
       "status": "updated",
-      "evidence": "Same assembled app fixture, full 15-digit chip at 320/360/390/430, original measureChip unchanged plus independently widened glyph advance stress, reset after scenario; no production API/write. Existing assembled browser adds actual current node move, dark/light choice styling and hit-tested authorized photo pipeline, synthetic permission denial/cancel/retry and dog/account switch teardown. Computed legacy wrapper background and edge must both be transparent in light and dark.",
-      "approvedContract": "Marek-approved passport alignment and single-line 15-digit chip with 44px copy hitbox. Linux CI exposed insufficient intrinsic sizing; preserve all geometry and functional assertions.; current Marek-approved current photo/crop within native bottom sheet and transparent unselected segments.",
+      "evidence": "Same assembled app fixture, full 15-digit chip at 320/360/390/430, original measureChip unchanged plus independently widened glyph advance stress, reset after scenario; no production API/write. Existing assembled browser adds actual current node move, dark/light choice styling and hit-tested authorized photo pipeline, synthetic permission denial/cancel/retry and dog/account switch teardown. Computed legacy wrapper background and edge must both be transparent in light and dark. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior. Existing assembled synthetic browser fixture; scope and exact assertion changes retained. Mandatory CI remains required.",
+      "approvedContract": "Marek-approved passport alignment and single-line 15-digit chip with 44px copy hitbox. Linux CI exposed insufficient intrinsic sizing; preserve all geometry and functional assertions.; current Marek-approved current photo/crop within native bottom sheet and transparent unselected segments.; explicit Marek-approved Bellin UI feedback; Marek explicit 27 Dec final v606 scope",
       "securityPreserved": true,
       "assertions": [
         {
@@ -453,24 +492,57 @@
           "scenario": "Transparent underlying choice wrapper",
           "before": "Choice group and unselected buttons transparent, but legacy field wrapper retained tinted surface and border.",
           "after": "Computed wrapper background and top border are transparent in both themes; actual choices stay 44px with only selected plum and pointer/keyboard focus checks retained."
+        },
+        {
+          "scenario": "Passport profile summary",
+          "before": "Legacy two data columns alongside smaller portrait",
+          "after": "Full photo profile with left text overlay, three data stats and transparent chip/allergy rows; exact 15-digit fit and stress metrics, 44px copy and actual editor photo/crop, long and missing data remain accessible."
+        },
+        {
+          "scenario": "Taller symmetric photo and chooser/crop sheets",
+          "before": "Editor portrait mirrored exact read size, underlined action below and unselected borderless; centered stacked photo/crop dialogs and long help.",
+          "after": "Retained same actual portrait/src/object-fit, taller frame with equal photo/input edges, 44px overlay action, transparent outlined choice, actual nested bottom sheets and plain X/keyboard focus, transient noninteractive gesture help and unchanged crop/cancel/upload/owner guards."
+        },
+        {
+          "scenario": "New Bellin crop resolution and pending save",
+          "before": "All exports from 640 raster; save hid checkmark with only pseudo-spinner.",
+          "after": "Synthetic large crop 1080, low resolution 120 unscaled, zoom crop 600, high entropy below 900KB and ordinary still 640; actual same crop JPEG. Actual delayed save displays inline spinner and text, stable width, disabled/aria-busy until success/failure, retry works."
         }
       ],
       "retained": [
         "Original single-line range and alignment tests, 44px copy target, 15px icon and 5–12px separation",
         "Large text wraps without overlap and still grows",
         "Original synthetic account and API security, scoped write and copy checks",
-        "All v603 Linux wide-glyph geometry and original API/auth/clipboard tests; existing assigned-guide/photo decode fallback"
+        "All v603 Linux wide-glyph geometry and original API/auth/clipboard tests; existing assigned-guide/photo decode fallback",
+        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required.",
+        "No change to ordinary customer, owner/dog/session API authorization, actual cancel/retry/validation or map failure path; all prior relevant assertions retained."
       ],
       "isolation": {
-        "strategy": "reset",
-        "evidence": "Fresh viewport contexts and fixture fetch, original photo bootstrap mocked/restored after actual synthetic API/cancel/retry/dog/account scenarios; theme, choice and account restored before existing guide checks."
+        "strategy": "fresh-context",
+        "evidence": "Fresh isolated synthetic browser contexts; temporary source rasters and delayed mock responses, same existing reset/cleanup, no production data/write."
       }
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "d0b0c4c73a0522afd8aeae8e6e720cae7396c6c12a67d7c74b115150614024af",
-      "status": "current",
-      "evidence": "Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "digest": "0f52b088442d54d86e40ca8613fc1c7f54afa9c4928946edcbb595d91512852f",
+      "status": "updated",
+      "evidence": "Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved. Existing assembled synthetic browser fixture; scope and exact assertion changes retained. Mandatory CI remains required.",
+      "approvedContract": "undefined; Marek explicit 27 Dec final v606 scope",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Known vaccination status while authoritative detail loads and L4 helper",
+          "before": "Bare editing wait or plain photo loading text, extra L4 gap.",
+          "after": "Known recorded expiry and reserved semantic loading surface before fresh write authorization; photo position unchanged after decode, exact L4 sentence still links infectious and independent L4 disabled. Existing proof authorization and retry retained."
+        }
+      ],
+      "retained": [
+        "No change to ordinary customer, owner/dog/session API authorization, actual cancel/retry/validation or map failure path; all prior relevant assertions retained."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Fresh isolated synthetic browser contexts; temporary source rasters and delayed mock responses, same existing reset/cleanup, no production data/write."
+      }
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
@@ -666,10 +738,10 @@
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "94ef1a601c58f127ed302e83f9f0b7ae1c1fe8705c676672cd1bb7e0b4c39fdd",
+      "digest": "d1b565a7bb4b7a93d05f4a46c8f93f4524c1472a2cea23d1f32b3147aaa1a2ea",
       "status": "updated",
-      "evidence": "Same assembled synthetic appointment and map runner, no real external navigation; preserves existing save/retry/edit/cancel/access/warm-map/cleanup assertions. Actual SVG fill-only/no stroke/no shadow/lip in both themes and exact computed 2px night contact deeper plum outline vs solid active route, original href and time logic retained.",
-      "approvedContract": "Marek-approved passport visual separation, native corner badge, stable map chooser and accessible focus; latest both data columns shift right with 320 fallback.; Marek-approved flat reminder and thicker plum night outline.",
+      "evidence": "Same assembled synthetic appointment and map runner, no real external navigation; preserves existing save/retry/edit/cancel/access/warm-map/cleanup assertions. Actual SVG fill-only/no stroke/no shadow/lip in both themes and exact computed 2px night contact deeper plum outline vs solid active route, original href and time logic retained. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior.",
+      "approvedContract": "Marek-approved passport visual separation, native corner badge, stable map chooser and accessible focus; latest both data columns shift right with 320 fallback.; Marek-approved flat reminder and thicker plum night outline.; explicit Marek-approved Bellin UI feedback",
       "securityPreserved": true,
       "assertions": [
         {
@@ -686,17 +758,23 @@
           "scenario": "Reminder face and inactive night contact",
           "before": "Cutout carried visible stroke/raised bottom lip; night outline 1.5px pale blend.",
           "after": "15% fill only, no stroke/filter/shadow/lip, native bell corner retained. Inactive night outline 2px #783b59 light / #b980ad dark, active route solid unchanged with exact tel and clock rules."
+        },
+        {
+          "scenario": "Veterinary reminder and rhythm",
+          "before": "Cutout reminder had visual raised band and full-width CTA",
+          "after": "Single flat face without stroke/lip, centered 210px accessible CTA and existing clock/routing, form actions and reminder content preserved."
         }
       ],
       "retained": [
         "Actual authorized synthetic appointment save/retry/edit/cancel and access gate",
         "Public map range, one context, warm/resume geometry, verified phone routes, owner/account cleanup",
         "No provider network navigation or real customer data",
-        "Existing day/night/unknown holiday route selection, both contacts href and focus; map portal, reservation and appointment data checks"
+        "Existing day/night/unknown holiday route selection, both contacts href and focus; map portal, reservation and appointment data checks",
+        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each width uses a fresh synthetic browser context, mock API and intercepted provider choice; existing actual map public archive fixture remains unchanged."
+        "evidence": "Actual assembled app in isolated synthetic browser context, no production data/write; existing test reset/cleanup retained."
       }
     },
     {
@@ -806,6 +884,28 @@
       "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
       "status": "current",
       "evidence": "Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+    },
+    {
+      "path": "tests/customer-bella-approved-design-browser.cjs",
+      "evidence": "Owner-approved UI assertion change, all existing business and security checks retained. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior.",
+      "retained": [
+        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required."
+      ],
+      "assertions": [
+        {
+          "scenario": "Approved and pending cards/classmates",
+          "before": "Entry badge rendered and cards unequal, centered modal, duplicate CTA",
+          "after": "Exactly same default height as vaccine with wider reservation, no approved badge, status/date and both existing actions preserved; compact three-column bottom sheet with 44px X, arrow alignment and active inline CTA."
+        }
+      ],
+      "status": "updated",
+      "digest": "6157083e224f20746b959ab649a32591cfeff4c021a08d796ddea70b941f8c45",
+      "approvedContract": "; explicit Marek-approved Bellin UI feedback",
+      "securityPreserved": true,
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Actual assembled app in isolated synthetic browser context, no production data/write; existing test reset/cleanup retained."
+      }
     }
   ]
 }

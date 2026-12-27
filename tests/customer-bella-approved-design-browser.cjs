@@ -741,7 +741,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  if(capture&&process.env.V535_PROOF)await overviewBookings.screenshot({path:process.env.V535_PROOF+'/Rezervacie-spodny-lem.png'});
 
  assert.doesNotMatch(await approvedCard.locator('.design-nearest-head').innerText(),/\d+ z \d+ vstupov/,'no ordinal is invented from the default entry type');
- assert.equal(await approvedCard.locator('.bella-reservation-entry').innerText(),'Jednorazový vstup');
+ assert.equal(await approvedCard.locator('.bella-reservation-entry').count(),0,'approved overview cards omit the entry-type badge');
  assert.equal(await pendingCard.getByText('Čaká',{exact:true}).count(),1);
  assert.equal(await pendingCard.locator('.bellin-state-icon').getAttribute('aria-hidden'),'true');
  assert.equal(await pendingCard.locator('.design-waiting-friends,.bella-reservation-entry,[data-bella-action=taxi],.bella-booking-action-note').count(),0);
@@ -898,8 +898,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      cancel:[box(cancel).width,box(cancel).height,getComputedStyle(cancel,'::before').content,getComputedStyle(cancel).backgroundColor],
      opaque:!getComputedStyle(shape.querySelector('path')).fill.includes('rgba'),shadow:getComputedStyle(shape).filter};
  });
- const heightLimit=engine===webkit?120+singleReservation.headerHeight+singleReservation.actionCaptionHeight+Math.max(...singleReservation.photos.map(([,height])=>height)):dogs===1?189:203;
- assert(singleReservation.width<=189&&singleReservation.height<=heightLimit+12&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.dateFits,JSON.stringify(singleReservation));
+ const vaccineCardSize=await tr('#bellaOverviewVaccines .care-card').first().boundingBox();
+ assert(singleReservation.width>vaccineCardSize.width&&singleReservation.width<=252&&singleReservation.height>=vaccineCardSize.height-1&&singleReservation.height<=vaccineCardSize.height+12&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.dateFits,JSON.stringify({singleReservation,vaccineCardSize}));
  assert(singleReservation.photos.length===3&&singleReservation.photos.every(([w,h])=>w>=34&&w<=44&&w===h)&&singleReservation.gaps.every(v=>v===4)&&singleReservation.cta&&singleReservation.photoCenter<=2&&singleReservation.divider==='0px'&&singleReservation.shortRule&&singleReservation.actionRule&&singleReservation.hats,JSON.stringify(singleReservation));
  assert(singleReservation.taxi[0]<145&&singleReservation.taxi[1]>=44,JSON.stringify(singleReservation));
  assert(singleReservation.photoGap>=5&&singleReservation.labelGap>=2&&singleReservation.labelGap<=17,JSON.stringify(singleReservation));
@@ -923,6 +923,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await approvedCard.getByRole('button',{name:/Zobraziť spolužiakov/}).click();
  await visible('#customerDesignModal .design-classmates-v477');
  assert.equal(await tr('#customerDesignModal .design-roster-row[data-anonymous=true] img').count(),0);
+ await page.waitForFunction(()=>Math.abs(document.querySelector('#customerDesignModal .design-modal-card').getBoundingClientRect().bottom-innerHeight)<=1);
+ const rosterSheet=await tr('#customerDesignModal').evaluate(m=>{const card=m.querySelector('.design-modal-card').getBoundingClientRect(),rows=[...m.querySelectorAll('.design-roster-row')].map(e=>e.getBoundingClientRect()),x=m.querySelector('.design-modal-close');return {bottom:Math.abs(card.bottom-innerHeight)<=1,three:rows.length===3&&rows.every(r=>Math.abs(r.top-rows[0].top)<=1),fit:rows.every(r=>r.left>=card.left&&r.right<=card.right),plain:getComputedStyle(x).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(x).borderTopWidth==='0px',target:x.getBoundingClientRect().height>=44};});assert(Object.values(rosterSheet).every(Boolean),JSON.stringify(rosterSheet));
  await tr('#customerDesignModal .design-modal-close').click();
  await page.evaluate(fixture=>{
    state.data.availability.days.find(day=>day.date==='2026-12-10').dogs=fixture.previousDogs;
@@ -935,7 +937,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(await overviewBookings.locator('[data-visit-date]').evaluateAll(rows=>rows.map(row=>row.dataset.visitDate)),
    ['2026-12-10','2026-12-11','2027-01-07','2027-01-08'],'the overview contains future dates beyond the old summary window');
  assert.equal(await tr('#bellaAllReservations').count(),0,'the carousel replaces the extra button');
- assert(await overviewBookings.locator('[data-visit-date]').evaluateAll(cards=>cards.every(card=>card.getBoundingClientRect().width<=189)),'four compact dates keep their independent swipe rail');
+ assert(await overviewBookings.locator('[data-visit-date]').evaluateAll(cards=>cards.every(card=>{const width=card.getBoundingClientRect().width,vaccine=document.querySelector('#bellaOverviewVaccines .care-card').getBoundingClientRect().width;return width>vaccine&&width<=252;})),'four compact dates keep their independent swipe rail');
  assert(await overviewBookings.evaluate(rail=>{
    const box=rail.getBoundingClientRect(),section=rail.closest('#designNearest').getBoundingClientRect();
    const title=rail.closest('#designNearest').querySelector('.design-visits-title').getBoundingClientRect();
@@ -987,7 +989,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  if(process.env.CAR_PROOF)await page.screenshot({path:process.env.CAR_PROOF+'/integration-'+engine.name()+'-'+dogs+'-'+width+'.png'});
  assert.equal(await tr('#designNearest .bella-booking-day').first().innerText(),'štv');
  assert.equal(await tr('.design-visit-edit:visible').count(),0);
- assert.equal(await tr('#designNearest #bookingOverviewActionV485').count(),0,'Overview has no redundant reservation CTA');
+ assert.equal(await tr('#bellinOverviewBook').count(),0,'active upcoming reservation hides the primary enrolment CTA');assert.equal(await tr('#designNearest .design-visits-title>#bookingOverviewActionV485').count(),1,'one inline add-reservation action beside heading');assert.match(await tr('#designNearest .design-visits-title>#bookingOverviewActionV485').innerText(),/Pridať rezerváciu/);
  await tr('#bookingPickerDaysV37 .booking-day-v37:visible').first().scrollIntoViewIfNeeded();
  await page.evaluate(()=>window.openBookingPickerV37());
  await visible('body > #bookingPickerV37:not([data-bellin-inline]) #bellaCalendarDogs');
@@ -1010,11 +1012,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#designNearest .design-nearest-head > svg').count(),0);
  assert.equal(await tr('#designNearest [data-status=pending] .bella-booking-directions').isVisible(),false);
  assert.equal(await tr('#designNearest [data-status=pending] .bella-action-direction').count(),0);
- assert.equal(await tr('#designNearest #bookingOverviewActionV485').count(),0,'Overview has no redundant reservation CTA');
+ assert.equal(await tr('#bellinOverviewBook').count(),0,'active upcoming reservation hides the primary enrolment CTA');assert.equal(await tr('#designNearest .design-visits-title>#bookingOverviewActionV485').count(),1,'one inline add-reservation action beside heading');assert.match(await tr('#designNearest .design-visits-title>#bookingOverviewActionV485').innerText(),/Pridať rezerváciu/);
  assert(await tr('#designNearest > .design-visits-title h2').evaluate(title=>{
    const nav=title.closest('#designNearest').querySelector('.bella-visit-arrows:not([hidden])');
    const box=title.getBoundingClientRect();
-   return !nav||box.right<=nav.getBoundingClientRect().left+2;
+   const action=title.parentElement.querySelector('#bookingOverviewActionV485'),a=action.getBoundingClientRect();return a.height>=44&&box.right<=a.left+2&&Math.abs((box.top+box.bottom)/2-(a.top+a.bottom)/2)<=2&&(!nav||nav.getBoundingClientRect().top>=a.bottom-2);
  }),'the higher Overview heading leaves space for the arrows');
  for(const [id,kind] of [['#customerNoticeOverviewV376','notices'],['#bookingPickerDaysV37','calendar'],['#designNearest','bookings']]){
    assert.equal(await tr(id).getAttribute('data-bellin-section'),kind);
@@ -1039,7 +1041,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const nav=document.querySelector('.bottom-nav'),pick=$('bookingPickerV37'),near=$('designNearest');
    const signup=$('bellinOverviewBook'),vet=$('bellaOverviewVetV589'),grade=$('bellaOverviewGradeV589'),order=[...tab.children];
    const idx=e=>order.indexOf(e),previous=order.slice(0,idx(pick)).reverse().find(e=>!e.hidden&&getComputedStyle(e).display!=='none');
-   return {first:tab.firstElementChild===signup&&signup.nextElementSibling===near&&tab.previousElementSibling===profile,calendarFollows:idx(near)<idx(notice)&&(!vet||idx(vet)<idx(pick))&&(!grade||idx(grade)<idx(pick))&&(notice.dataset.bellinUnread==='true'?idx(notice)<idx(pick)&&(!vet||idx(notice)<idx(vet))&&(!grade||idx(notice)<idx(grade)):idx(pick)<idx(notice)),
+   return {first:!signup&&tab.firstElementChild===near&&tab.previousElementSibling===profile,calendarFollows:idx(near)<idx(notice)&&(!vet||idx(vet)<idx(pick))&&(!grade||idx(grade)<idx(pick))&&(notice.dataset.bellinUnread==='true'?idx(notice)<idx(pick)&&(!vet||idx(notice)<idx(vet))&&(!grade||idx(notice)<idx(grade)):idx(pick)<idx(notice)),
      carouselGap:parseFloat(getComputedStyle(notice.querySelector('.customer-notice-carousel-v376')).columnGap),
      sectionGap:pick.getBoundingClientRect().top-previous.getBoundingClientRect().bottom,expectedGap:8+(previous.classList.contains('overview-care-card')?parseFloat(getComputedStyle(previous).marginBottom):0),
      profileTop:profile.getBoundingClientRect().top,profileBottom:profile.getBoundingClientRect().bottom,scrollClipTop:tab.getBoundingClientRect().top, separate:profile.parentElement===tab.parentElement&&!tab.contains(nav),
@@ -1078,10 +1080,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(scrolled.y>0&&scrolled.x===0&&Math.abs(topLayout.profileTop-scrolled.profileTop)<=1&&scrolled.nearestTop<topLayout.nearestTop,JSON.stringify({topLayout,scrolled}));
  assert(Math.abs(topLayout.noticeTop-scrolled.noticeTop-scrolled.y)<=1&&Math.abs(topLayout.calendarTop-scrolled.calendarTop-scrolled.y)<=1,'notice and calendar move together, exactly with the shared scroll');
  await page.evaluate(async()=>{window.__noticeReads.push(61,63);await loadAnnouncements(true);});
- await page.waitForFunction(()=>$('bellaOverviewScrollV454').firstElementChild.id==='bellinOverviewBook'&&$('bellinOverviewBook').nextElementSibling.id==='designNearest');
+ await page.waitForFunction(()=>$('bellaOverviewScrollV454').firstElementChild.id==='designNearest'&&!$('bellinOverviewBook'));
  assert.equal(await noticeCards.locator('.customer-bulletin-new-v229').count(),0,'read cards do not advertise a new notice');assert((await dockLayout()).calendarFollows,'read-only notices move below calendar without duplicating rail');
  await page.evaluate(async()=>{window.__noticeFixture=[{...window.__noticeFixture[0],id:62}];await loadAnnouncements(true);});
- await page.waitForFunction(()=>$('bellaOverviewScrollV454').firstElementChild.id==='bellinOverviewBook'&&$('bellinOverviewBook').nextElementSibling.id==='designNearest');
+ await page.waitForFunction(()=>$('bellaOverviewScrollV454').firstElementChild.id==='designNearest'&&!$('bellinOverviewBook'));
  const afterPriority=await dockLayout();
 
  const dockBeforeMotion=await tr('.bottom-nav').boundingBox();
@@ -1411,7 +1413,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      getComputedStyle(m.querySelector('.pass-interest-disclaimer-v44')).display==='none'&&
      !bubble.textContent.includes('Ária z Chvostíkova')&&
      a.right<b.left&&Math.abs(a.top-b.top)<1&&a.width<b.width&&
-     a.height>=44&&b.height>=44&&yes.scrollWidth<=yes.clientWidth+1&&getComputedStyle(yes).whiteSpace==='nowrap';
+     a.height>=44&&b.height>=44&&yes.scrollWidth<=yes.clientWidth+1&&getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(n).borderTopWidth==='0px'&&yes.textContent==='Mám záujem';
  }),'the portrait bubble owns the copy and the same-row actions fit without losing an accessible title');
  assert(await tr('#passRenewalLaterV38').evaluate(el=>el===document.activeElement));
  await tr('#passRenewalModalV38').getByRole('button',{name:'Neskôr'}).click();
