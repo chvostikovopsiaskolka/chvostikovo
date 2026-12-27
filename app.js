@@ -1893,10 +1893,26 @@ function showPassportPhotoLayerV605(node,target,close){
   host.__passportPhotoEditorV605=target.editor;node.__passportPhotoLayerV605=host;
   document.body.append(host);host.append(node);
   host.addEventListener('cancel',e=>{e.preventDefault();close();});host.showModal();
+  if(document.documentElement.hasAttribute('data-bella-redesign')&&['photoActionsModalV89','photoCropModal'].includes(node.id)){
+    const title=node.querySelector('.photo-modal-head strong'),x=node.querySelector('.photo-modal-head button');
+    if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
+    if(x){x.setAttribute('aria-label',document.documentElement.lang==='en'?'Close':'Zavrieť');x.onpointerdown=()=>x.dataset.pointerFocus='';x.onkeydown=x.onblur=()=>delete x.dataset.pointerFocus;}
+    if(node.id==='photoCropModal'){
+      const shell=node.querySelector('.crop-shell'),canvas=node.querySelector('canvas'),help=node.querySelector('.photo-modal-head small');
+      if(shell&&canvas&&help){
+        help.id='bellinPhotoCropHelp';canvas.setAttribute('aria-describedby',help.id);
+        const hint=document.createElement('span');hint.className='bellin-crop-hint';hint.setAttribute('aria-hidden','true');hint.textContent=help.textContent;shell.append(hint);
+        const dismiss=()=>{hint.remove();clearTimeout(timer);shell.removeEventListener('pointerdown',dismiss);host.removeEventListener('keydown',dismiss);};
+        const timer=setTimeout(dismiss,4000);shell.addEventListener('pointerdown',dismiss,{once:true});host.addEventListener('keydown',dismiss,{once:true});
+        host.__bellinPhotoCleanup=()=>{dismiss();canvas.removeAttribute('aria-describedby');help.removeAttribute('id');};
+      }
+    }
+  }
 }
 function releasePassportPhotoLayerV605(node){
   const host=node?.__passportPhotoLayerV605;if(!host)return;
   delete node.__passportPhotoLayerV605;
+  host.__bellinPhotoCleanup?.();
   if(host.open)host.close();document.body.append(node);host.remove();
 }
 function closePassportPhotoLayersV605(editor){
@@ -1995,7 +2011,28 @@ async function deleteCurrentDogPhotoV89(dog,passportTarget=null){
 function clampPhotoOffset(reset=false){const e=state.photoEdit;if(!e)return;const base=Math.max(640/e.img.width,640/e.img.height),scale=base*e.zoom,w=e.img.width*scale,h=e.img.height*scale;if(reset){e.ox=(640-w)/2;e.oy=(640-h)/2}e.ox=Math.min(0,Math.max(640-w,e.ox));e.oy=Math.min(0,Math.max(640-h,e.oy))}
 function drawPhotoCrop(){const e=state.photoEdit;if(!e)return;const c=$('photoCropCanvas'),ctx=c.getContext('2d'),base=Math.max(640/e.img.width,640/e.img.height),scale=base*e.zoom;ctx.clearRect(0,0,640,640);ctx.drawImage(e.img,e.ox,e.oy,e.img.width*scale,e.img.height*scale)}
 function closePhotoEditor(){$('photoCropErrorV554')?.classList.add('hidden');$('photoCropCanvas')?.resetPhotoGestures?.();if(state.photoEdit?.url)URL.revokeObjectURL(state.photoEdit.url);try{state.photoEdit?.img?.close?.()}catch(_){}state.photoEdit=null;$('photoCropModal')?.classList.add('hidden');releasePassportPhotoLayerV605($('photoCropModal'))}
-function photoJpegData(){const c=$('photoCropCanvas');for(const q of [.9,.84,.78,.72]){const data=c.toDataURL('image/jpeg',q),bytes=Math.ceil((data.length-data.indexOf(',')-1)*3/4);if(bytes<900000)return data}return c.toDataURL('image/jpeg',.68)}
+function photoJpegData(){
+  const edit=state.photoEdit,target=edit?.passportTarget;
+  if(target?.editor&&target.current()&&window.customerBellinBookingPreview?.()===true){
+    // The preview stays 640 logical units; render the *same* crop directly from
+    // the original decoded raster instead of enlarging the preview canvas.
+    const scale=Math.max(640/edit.img.width,640/edit.img.height)*edit.zoom;
+    let size=Math.max(1,Math.min(1080,Math.floor(640/scale)));
+    const canvas=document.createElement('canvas');
+    for(let attempt=0;attempt<4;attempt++){
+      canvas.width=canvas.height=size;const ctx=canvas.getContext('2d'),factor=size/640;
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.drawImage(edit.img,edit.ox*factor,edit.oy*factor,edit.img.width*scale*factor,edit.img.height*scale*factor);
+      for(const q of [.9,.84,.78,.72,.68,.62,.56]){
+        const data=canvas.toDataURL('image/jpeg',q),bytes=Math.ceil((data.length-data.indexOf(',')-1)*3/4);
+        if(data.startsWith('data:image/jpeg;base64,')&&bytes<900000)return data;
+      }
+      size=Math.max(1,Math.floor(size*.85));
+    }
+    throw new Error('Photo could not fit the existing upload limit');
+  }
+  const c=$('photoCropCanvas');for(const q of [.9,.84,.78,.72]){const data=c.toDataURL('image/jpeg',q),bytes=Math.ceil((data.length-data.indexOf(',')-1)*3/4);if(bytes<900000)return data}return c.toDataURL('image/jpeg',.68);
+}
 let customerPhotoUploadingV554=false;
 async function saveCroppedPhoto(e){
   const edit=state.photoEdit;

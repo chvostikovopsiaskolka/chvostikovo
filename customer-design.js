@@ -1180,8 +1180,14 @@
       const line=document.createElement('progress');line.max=100;line.value=Math.round(entry.meter.percent);
       line.setAttribute('aria-label',tr('Platnosť','Validity'));expiry.append(left,right,line);
     }
-    if(readOnly)form.prepend(expiry);
-    const finishPhoto=()=>{form.removeAttribute('aria-busy');if(message.textContent===loadingText)message.textContent='';};
+    // Bootstrap already supplies the current recorded validity. Show that known
+    // summary immediately; permission and proof remain authoritative.
+    if(readOnly||editing){
+      if(!entry.meter)expiry.textContent=tr('Bez dátumu','No recorded expiry');
+      form.prepend(expiry);
+    }
+    if(editing)form.dataset.proofEditLoading='';
+    const finishPhoto=()=>{form.removeAttribute('aria-busy');delete form.dataset.proofEditLoading;if(message.textContent===loadingText)message.textContent='';};
     photo.onload=()=>{if(current()&&revision===proofRevision(dog.id,entry.key)){finishPhoto();photo.hidden=false;}};
     const unavailable=document.createElement('p');
     unavailable.textContent=tr('Fotografia dokladu nie je dostupná.','Record photo unavailable.');
@@ -1218,7 +1224,7 @@
         else message.textContent=tr('Doklad nie je k dispozícii.','Record unavailable.');
         return;
       }
-      if(data.writes_enabled===true){authorized=true;syncStep(1);photoStep.hidden=false;photoStep.disabled=false;}
+      if(data.writes_enabled===true){authorized=true;syncStep(1);photoStep.hidden=false;photoStep.disabled=false;expiry.remove();}
       else message.textContent=tr('Príjem návrhov je pozastavený.','New submissions are paused.');
     }).catch(()=>{if(current()){finishPhoto();message.textContent=tr('Detail sa nepodarilo načítať. Zavrite ho a skúste znova.','Could not load the details. Close and try again.');}});
     form.onsubmit=async event=>{
@@ -1279,8 +1285,9 @@
       const session=state.session,token=session?.access_token,revision=proofRevision(dog.id,entry.key),opening={valid:()=>session===state.session&&token===state.session?.access_token&&dog.id===passportDogV500()?.id};
       proofOpening=opening;
       try{
-        const request=proofDetail(dog,entry.key,true),intent=proofIntents.get(entry.key);
-        if(request&&intent)await Promise.race([intent.ready,new Promise(resolve=>setTimeout(resolve,600))]);
+        const request=proofDetail(dog,entry.key,true);
+        // The known bootstrap summary renders now; the scoped request remains in memory.
+        if(request)request.catch(()=>{});
       }finally{if(proofOpening===opening)proofOpening=null;}
       if(session!==state.session||token!==state.session?.access_token||dog.id!==passportDogV500()?.id||revision!==proofRevision(dog.id,entry.key)||byId('passportVaccineDialogV503')||trigger&&!trigger.isConnected)return;
     }
@@ -1288,7 +1295,7 @@
     dialog.id='passportVaccineDialogV503';dialog.setAttribute('aria-labelledby','passportVaccineTitleV503');
     dialog.innerHTML=`<header><h2 id="passportVaccineTitleV503" tabindex="-1" autofocus>${entry.label}</h2><button type="button" aria-label="${tr('Zavrieť','Close')}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l9 9m0-9-9 9"/></svg></button></header>
       ${entry.key==='infectious'?'<aside class="care-info">'+tr('DHPPi (psinka, infekčná hepatitída, parvoviróza a parainfluenza psov). Pri spoločnej nálepke s leptospirózou (L4) stačí jeden doklad a jeden dátum cez Infekčné ochorenia.','DHPPi (canine distemper, infectious hepatitis, parvovirus and parainfluenza). For a combined label with leptospirosis (L4), use one record and one date under Infectious diseases.')+'<strong>'+tr('Samostatná L4 sa zadáva zvlášť.','Enter a separate L4 on its own.')+'</strong></aside>':''}
-      ${entry.key==='lepto_l4'?'<aside class="care-info">'+tr('Pri spoločnom očkovaní použite kartu ','For a combined label use ')+'<button type="button" class="care-link">'+tr('Infekčné ochorenia','Infectious diseases')+'</button>.</aside>':''}
+      ${entry.key==='lepto_l4'?'<aside class="care-info"><button type="button" class="care-link" data-l4-helper>'+tr('Pri spoločnom očkovaní použite kartu „<strong>Infekčné ochorenia</strong>“.','For a combined label use “<strong>Infectious diseases</strong>”.')+'</button></aside>':''}
       ${enabled?'':'<small>'+tr('Samostatná aktualizácia tohto očkovania ešte nie je aktivovaná.','Updating this vaccination separately is not active yet.')+'</small>'}`;
     const link=dialog.querySelector('.care-link');
     if(link)link.onclick=()=>{dialog.addEventListener('close',()=>showPassportVaccineV503(passportVaccineEntriesV503(dog,bratislavaToday()).find(row=>row.key==='infectious')),{once:true});dialog.close();};
@@ -1401,8 +1408,14 @@
 
   function passportSavePending(save,pending){
     if(pending&&!save.closest('.passport-editor'))return;
-    if(pending){save.dataset.passportSaving='';save.setAttribute('aria-busy','true');}
-    else{delete save.dataset.passportSaving;save.removeAttribute('aria-busy');}
+    if(pending){
+      save.dataset.passportSaving='';save.setAttribute('aria-busy','true');
+      if(save.closest('dialog[data-passport-photo-editor]')){
+        const label=document.createElement('span');label.className='passport-save-pending-label';
+        const spinner=document.createElement('span');spinner.className='passport-save-inline-spinner';spinner.setAttribute('aria-hidden','true');
+        label.append(spinner,document.createTextNode(passportCopyV500('Ukladám údaje…','Saving details…')));save.append(label);
+      }
+    }else{delete save.dataset.passportSaving;save.removeAttribute('aria-busy');save.querySelector('.passport-save-pending-label')?.remove();}
   }
   function passportEditor(container,title,controls,content){
     const tr=passportCopyV500,dialog=document.createElement('dialog');
@@ -1414,7 +1427,7 @@
     const origins=[cancel,...content,save].map(node=>{
       const slot=document.createComment('passport');node.before(slot);return [slot,node];
     });
-    const text=document.createTextNode(tr('Uložiť údaje','Save details'));
+    const text=document.createElement('span');text.className='passport-save-label';text.textContent=tr('Uložiť údaje','Save details');
     save.append(text);header.append(heading,cancel);dialog.append(header,...content,save);
     container.append(dialog);
     dialog.oncancel=event=>{event.preventDefault();if(!cancel.disabled)cancel.click();};
@@ -1578,8 +1591,8 @@
         placeholder.style.height=bounds.height+'px';portrait.before(placeholder);
         const dismiss=passportEditor(fields.parentElement,tr('Údaje psíka','Dog details'),form.querySelector('.passport-header-actions'),[portrait,tools,fields,message]);
         const dialog=fields.closest('dialog');dialog.dataset.passportPhotoEditor='';
-        dialog.style.setProperty('--passport-editor-photo-width',bounds.width+'px');
-        dialog.style.setProperty('--passport-editor-photo-ratio',String(bounds.width/bounds.height));
+        const photoFrame=document.createElement('div');photoFrame.className='passport-editor-photo-frame';
+        portrait.before(photoFrame);photoFrame.append(portrait,tools);
         form.disposePhotoEditorV605=()=>closePassportPhotoLayersV605(dialog);
         // Keep both notes in the dialog's scroll flow, including long placeholders.
         const notes=fields.querySelectorAll('textarea');
@@ -3988,21 +4001,31 @@ function overviewCareSectionsV589(dog){
     if(clinic?.point){
       const frame=make('div',null,'vet-map vet-mini-map vet-overview-map-v595'),canvas=make('div',null,'vet-canvas'),credit=make('span','© Protomaps · © OpenStreetMap contributors','vet-credit'),loading=make('span',null,'vet-map-loading'),spinner=make('span',null,'vet-map-spinner');
       frame.setAttribute('role','group');frame.setAttribute('aria-label',tr('Mapa ambulancie','Clinic map'));loading.setAttribute('role','img');loading.setAttribute('aria-label',tr('Načítavam mapu','Loading map'));spinner.setAttribute('aria-hidden','true');loading.append(spinner);frame.append(canvas,loading,credit);vet.querySelector('.overview-care-heading').after(frame);
-      let controller,map,observer,disposed=false,version=0,mapModule;
+      let controller,map,observer,disposed=false,version=0,mapModule,staticFrame;
       const available=()=>!disposed&&current()&&frame.isConnected&&!byId('customerPassportPageV500')&&byId('navBooking')?.classList.contains('active');
-      const pause=()=>{++version;observer?.disconnect();observer=null;controller?.abort();controller=null;map?.destroy();map=null;frame.querySelector('.vet-map-links-v595')?.closeChooser?.();};
+      const clearStatic=()=>{staticFrame?.node.remove();staticFrame=null;delete frame.dataset.mapSnapshot;delete frame.dataset.loaded;delete frame.dataset.settled;};
+      const pause=()=>{
+        ++version;observer?.disconnect();observer=null;
+        // Static Overview map only. A settled same-clinic frame survives section
+        // changes without retaining a second WebGL context or refetching tiles.
+        if(!disposed&&current()&&map){const captured=map.captureStaticFrame?.();if(captured){clearStatic();staticFrame=captured;frame.append(captured.node);}}
+        controller?.abort();controller=null;map?.destroy();map=null;
+        if(staticFrame&&!disposed){frame.dataset.mapSnapshot='';frame.dataset.loaded='';frame.dataset.settled='';}
+        else if(disposed)clearStatic();
+        frame.querySelector('.vet-map-links-v595')?.closeChooser?.();
+      };
       const fail=()=>{if(available()){frame.dataset.mapError='';controller=null;map=null;loading.replaceChildren(make('small',tr('Mapa je nedostupná.','Map unavailable.')));}};
       const start=async()=>{
-        if(!available()||document.hidden||controller)return;
+        if(!available()||document.hidden||controller||staticFrame)return;
         observer?.disconnect();observer=null;const mine=++version,active=controller=new AbortController();delete frame.dataset.mapError;loading.replaceChildren(spinner);
         try{
           mapModule??=await import('./bella-vet-map-v1.js');if(!available()||active.signal.aborted||mine!==version)return;
           if(!frame.querySelector('.vet-map-links-v595')){const links=mapModule.makeVetMapLinks(clinic,tr,available);if(links)frame.append(links);}
-          const mounted=await mapModule.mountMap(frame,tr,()=>{},active.signal,{preview:true,canMount:()=>available()&&mine===version&&controller===active,onFailure:()=>{if(mine===version)fail();}});
+          const mounted=await mapModule.mountMap(frame,tr,()=>{},active.signal,{preview:true,retainStaticFrame:true,canMount:()=>available()&&mine===version&&controller===active,onFailure:()=>{if(mine===version)fail();}});
           if(!mounted)return;if(!available()||active.signal.aborted||mine!==version){mounted.destroy();return;}map=mounted;mounted.update([clinic],clinic);
         }catch{if(mine===version)fail();}
       };
-      const resume=()=>{if(!available()||document.hidden)return;if(map){map.resume();return;}if(controller||observer)return;if(typeof IntersectionObserver==='function'){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))void start();},{root:byId('bellaOverviewScrollV454')||null,rootMargin:'800px 0px'});observer.observe(frame);}else void start();};
+      const resume=()=>{if(!available()||document.hidden)return;if(staticFrame){const rect=frame.getBoundingClientRect();if(Math.abs(rect.width-staticFrame.width)<=2&&Math.abs(rect.height-staticFrame.height)<=2)return;clearStatic();}if(map){map.resume();return;}if(controller||observer)return;if(typeof IntersectionObserver==='function'){observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting))void start();},{root:byId('bellaOverviewScrollV454')||null,rootMargin:'800px 0px'});observer.observe(frame);}else void start();};
       const onVisibility=()=>{if(!document.hidden)resume();};document.addEventListener('visibilitychange',onVisibility);
       const warm=new AbortController();void import('./bella-vet-map-v1.js').then(m=>{if(current()&&!disposed&&!document.hidden&&!warm.signal.aborted)return m.warmVetMap(warm.signal);}).catch(()=>{});
       entry.pauseVetMap=pause;entry.resumeVetMap=resume;entry.disposeVetMap=()=>{disposed=true;warm.abort();pause();document.removeEventListener('visibilitychange',onVisibility);};resume();

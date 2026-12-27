@@ -712,6 +712,7 @@ try{
     await card('lepto_l4').click();
     assert.match(await dialog.innerText(),/ešte nie je aktivovaná/);
     assert.equal(await dialog.locator('form').count(),0);
+    assert.equal(await dialog.locator('[data-l4-helper]').textContent(),'Pri spoločnom očkovaní použite kartu „Infekčné ochorenia“.');
     await close();
     await page.evaluate(()=>{window.__holdPassportRead=true;});
     assert.match(await card('infectious').innerText(),/Aktualizovať/,'D14 opens the existing upload flow');
@@ -719,6 +720,8 @@ try{
     await dialog.waitFor();
     assert(await upload.isHidden(),'write controls remain hidden until the server confirms the pilot');
     assert(await dialog.getByText('Krok 1 z 2').isHidden());
+    assert(await dialog.locator('.proof-expiry progress').isVisible(),'known recorded validity appears before authoritative write gate');
+    assert(await dialog.locator('[data-proof-edit-loading]>.passport-vaccine-message').evaluate(e=>e.getBoundingClientRect().height>=116&&getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'),'reserved loading surface replaces a bare waiting line');
     assert.match(await dialog.innerText(),/Načítavam údaje/);
     assert.doesNotMatch(await dialog.innerText(),/Načítavam doklad|Len fotografie:|Pri obnove pridajte/);
     assert.equal(await dialog.locator('.proof-placeholder').count(),0);
@@ -972,6 +975,7 @@ try{
     assert.equal(await dialog.locator('.proof-placeholder').count(),0);
     assert(await dialog.locator('.proof-expiry progress').isVisible());
     await dialog.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+    assert(await dialog.locator('.passport-vaccine-message').evaluate(e=>e.getBoundingClientRect().height>100&&getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'),'reserved photo loading surface uses semantic color');
     assert(await assertBottomSheet(),'valid vaccination is a bottom sheet while proof is loading');
     const beforeImage=await dialog.locator('.proof-expiry').boundingBox();
     resumePhoto();

@@ -152,7 +152,7 @@ export function makeVetMapLinks(clinic,tr,current=()=>true){
   dialog.append(heading,menu,close);host.append(button);return host;
 }
 
-export async function mountMap(box,tr,select,signal,{preview=false,onFailure=()=>{},canMount=()=>true}={}){
+export async function mountMap(box,tr,select,signal,{preview=false,retainStaticFrame=false,onFailure=()=>{},canMount=()=>true}={}){
   const {gl,protocol}=await load();
   if(signal.aborted||!canMount())return;
   // PMTiles caches rejected header promises too. A new opening must retry after an outage.
@@ -171,6 +171,7 @@ export async function mountMap(box,tr,select,signal,{preview=false,onFailure=()=
   const center=[21.258,48.719],zoom=11;
   const map=new gl.Map({container:canvas,style:style(),center,zoom,minZoom:9,maxZoom:17,
     maxBounds:[[20.96,48.55],[21.59,48.89]],renderWorldCopies:false,attributionControl:false,
+    ...(preview&&retainStaticFrame?{canvasContextAttributes:{preserveDrawingBuffer:true}}:{}),
     interactive:!preview,dragRotate:false,pitchWithRotate:false,touchPitch:false,fadeDuration:matchMedia("(prefers-reduced-motion: reduce)").matches?0:180});
   map.touchZoomRotate?.disableRotation();
   map.getCanvas().setAttribute('aria-label',tr('Košice a okolie','Košice area'));
@@ -232,7 +233,20 @@ export async function mountMap(box,tr,select,signal,{preview=false,onFailure=()=
   map.once('load',()=>{clearTimeout(timer);box.dataset.loaded='';});
   map.on('error',()=>queueMicrotask(fail));
   map.once('webglcontextlost',fail);
-  return {destroy,setInteractive,resume(){
+  return {destroy,setInteractive,captureStaticFrame(){
+    if(dead||!preview||!retainStaticFrame||!box.hasAttribute('data-loaded')||!box.hasAttribute('data-settled'))return null;
+    try{
+      const source=map.getCanvas(),rect=box.getBoundingClientRect();if(!source.width||!source.height||!rect.width||!rect.height)return null;
+      const snapshot=document.createElement('div');snapshot.className='vet-map-snapshot-v606';snapshot.setAttribute('aria-hidden','true');snapshot.inert=true;
+      const image=document.createElement('canvas');image.width=source.width;image.height=source.height;
+      const context=image.getContext('2d');context.drawImage(source,0,0);
+      // A settled context must have at least one painted pixel, not a blank/cleared framebuffer.
+      if(!context.getImageData(Math.floor(image.width/2),Math.floor(image.height/2),1,1).data[3])return null;
+      snapshot.append(image);
+      for(const marker of markers){const pin=marker.getElement().cloneNode(true);pin.removeAttribute('tabindex');pin.setAttribute('aria-hidden','true');snapshot.append(pin);}
+      return {node:snapshot,width:rect.width,height:rect.height};
+    }catch{return null;}
+  },resume(){
     if(dead)return;
     delete box.dataset.settled;
     map.resize();map.triggerRepaint();
