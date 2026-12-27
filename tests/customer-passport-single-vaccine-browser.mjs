@@ -823,7 +823,7 @@ try{
       await confirm.click();
       await picker.waitFor({state:'detached'});
       assert.equal((await db.query('select dog_id::int from private.passport_vet_contact')).rows.map(r=>r.dog_id).join(','),'1');
-      await vet.getByText('Údaje ambulancie sú uložené.').waitFor();
+      assert.equal(await vet.getByText('Údaje ambulancie sú uložené.').count(),0);assert.equal(await vet.locator('[data-trial-vet-status]').textContent(),'');assert.equal(await vet.locator('[data-trial-vet-status]').isVisible(),false);
       assert.equal(await vet.locator('.vet-catalogue-call a[href^="tel:"]').getAttribute('href'),'tel:+421905000000');
       assert.equal((await db.query('select clinic_name from private.passport_vet_contact where dog_id=1')).rows[0].clinic_name,'Izolovaná skúšobná ambulancia');
     }

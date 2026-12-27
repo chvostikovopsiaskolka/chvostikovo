@@ -2174,7 +2174,7 @@
             if(!current())return;
             if(!result.data?.phone)throw Error();
             contact=result.data;vetPromptInvalidate(dog);update();
-            status.textContent=tr('Údaje ambulancie sú uložené.','Clinic details saved.');
+            status.textContent='';
             return pencil;
           }});
         }catch{if(current()){status.textContent=tr('Výber sa nepodarilo otvoriť. Skúste znova.','Could not open the picker. Try again.');void prepareMini();}}
@@ -2201,7 +2201,7 @@
         if(trial){trial.vet={name,address,phone};contact=trial.vet;}
         else{const result=await api({action:'save_passport_vet',dog_id:dog.id,name,address,phone});if(!current())return;contact=result.data;}
         render();show(false);
-        status.textContent=trial?tr('Uložené v skúšobnom náhľade.','Saved in this preview.'):tr('Údaje ambulancie sú uložené.','Clinic details saved.');
+        status.textContent=trial?tr('Uložené v skúšobnom náhľade.','Saved in this preview.'):'';
         pencil.focus({preventScroll:true});
       }catch(error){if(current())status.textContent=error?.message||tr('Údaje sa nepodarilo uložiť.','Could not save your details.');}
       finally{busy=save.disabled=cancel.disabled=false;}
