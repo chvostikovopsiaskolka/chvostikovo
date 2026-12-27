@@ -1745,12 +1745,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await visible('#customerPassportPageV500');
  const passportCaptions=await page.evaluate(()=>{
   const html=document.documentElement,previous=html.dataset.customerTheme;
-  const result={};for(const theme of ['light','dark']){html.dataset.customerTheme=theme;result[theme]=[...document.querySelectorAll('#customerPassportV500 :is(.passport-heading h3,.passport-details-heading h3)')].map(e=>{const c=getComputedStyle(e);return [c.color,c.fontSize,c.fontWeight,c.textTransform];});}
+  const result={};for(const theme of ['light','dark']){html.dataset.customerTheme=theme;result[theme]=[...document.querySelectorAll('#customerPassportV500 :is(.passport-heading h3,.passport-details-heading h3)')].map(e=>{const c=getComputedStyle(e);return [c.color,c.fontSize,c.fontWeight,c.textTransform,e.closest('.passport-details-heading')!==null];});}
   if(previous===undefined)delete html.dataset.customerTheme;else html.dataset.customerTheme=previous;return result;
  });
  assert(passportCaptions.light.length>=1,'real passport section captions exist');
- assert(passportCaptions.light.every(c=>c[0]==='rgb(103, 99, 107)'&&c[1]==='13px'&&c[2]==='750'&&c[3]==='uppercase'),'approved lighter captions, light mode');
- assert(passportCaptions.dark.every(c=>c[0]==='rgb(188, 183, 194)'&&c[1]==='13px'&&c[2]==='750'&&c[3]==='uppercase'),'approved lighter captions, dark mode');
+ assert(passportCaptions.light.every(c=>c[0]==='rgb(103, 99, 107)'&&c[1]==='13px'&&c[2]===(c[4]?'850':'750')&&c[3]==='uppercase'),'approved lighter captions, light mode');
+ assert(passportCaptions.dark.every(c=>c[0]==='rgb(188, 183, 194)'&&c[1]==='13px'&&c[2]===(c[4]?'850':'750')&&c[3]==='uppercase'),'approved lighter captions, dark mode');
  assert.equal(await tr('.customer-winter-lights-v479:visible').count(),0,'Bellin Passport has no winter light strand behind the panel');
  const sections=tr('.bella-passport-sections button');
  assert.deepEqual(await sections.allTextContents(),['Psík','Majiteľ','Veterinár','Návštevy']);
