@@ -118,7 +118,7 @@ assert.equal((await db.query("select has_function_privilege('authenticated','pub
 
 const result=(body,status=200)=>Response.json(body,{status});
 const uploadedImages=new Map();
-const fixtureRequestActor=new AsyncLocalStorage();
+const fixtureRequestActor=new AsyncLocalStorage();let pendingSignSequence=0;
 let failUpload=false,loseSubmitResponse=false,enabled=true,handler;
 async function transport(url,opts={}){
   const u=new URL(url),route=u.pathname,table=route.split('/').at(-1),token=opts.headers?.Authorization;
@@ -142,7 +142,7 @@ async function transport(url,opts={}){
     const name=route.split('/'+bucket+'/')[1];
     if(uploadedImages.has(name)){
       const host=body.expiresIn===120?(fixtureRequestActor.getStore()==='fixture-staff'?'https://admin.fixture/__fixture/proof':'https://inbox.fixture/storage/pending.png'):'https://inbox.fixture/storage/approved.png';
-      return result({signedURL:host+'?fixture='+encodeURIComponent(name)});
+      return result({signedURL:host+'?fixture='+encodeURIComponent(name)+(host.includes('/storage/pending.png')?'&signature='+ ++pendingSignSequence:'')});
     }
     return result({signedURL:'https://inbox.fixture/storage/'+(name===verifiedPath?'verified':'shared')+'.png'});
   }
@@ -1060,16 +1060,17 @@ try{
     assert.equal(pendingDetail.status,200);assert(pendingDetail.body.data.pending_proof_url,'owner gets submitted photo distinct from approved photo');
     assert.notEqual(pendingDetail.body.data.pending_proof_url,pendingDetail.body.data.proof_url);
     assert.match(new URL(pendingDetail.body.data.pending_proof_url).searchParams.get('fixture'),new RegExp(draft.passport_upload_id));
-    await pendingPhoto.waitFor();assert.equal(await pendingPhoto.getAttribute('src'),pendingDetail.body.data.pending_proof_url);
+    await pendingPhoto.waitFor();const firstPendingImage=await pendingPhoto.getAttribute('src');assert.equal(new URL(firstPendingImage).searchParams.get('fixture'),new URL(pendingDetail.body.data.pending_proof_url).searchParams.get('fixture'));
     assert(await pendingPhoto.evaluate(img=>img.complete&&img.naturalWidth>0),'actual signed submitted photo decoded');
     assert.equal((await post('fixture-other',detail)).status,403);
     // Check an expired/failed image never falls back to the previous approved record.
-    await close();const failedPendingUrl=pendingDetail.body.data.pending_proof_url;
-    await page.route(failedPendingUrl,route=>route.abort());await card('rabies').click();
+    await close();const failedPendingRoute='**/storage/pending.png?*';
+    let failedPendingRequests=0;const denyPending=route=>{failedPendingRequests++;return route.abort();};
+    await page.route(failedPendingRoute,denyPending);await card('rabies').click();
     await dialog.getByText('Fotografia dokladu nie je dostupná.',{exact:true}).waitFor();
     assert(await pendingPhoto.isHidden());assert.equal(await pendingPhoto.getAttribute('src'),null);
-    await close();await page.unroute(failedPendingUrl);await card('rabies').click();await pendingPhoto.waitFor();
-    assert.equal(await pendingPhoto.getAttribute('src'),pendingDetail.body.data.pending_proof_url,'retry obtains actual scoped submitted image');
+    assert.equal(failedPendingRequests,1,'failed signed-image request actually happened');await close();await page.unroute(failedPendingRoute,denyPending);await card('rabies').click();await pendingPhoto.waitFor();
+    const retriedPendingImage=await pendingPhoto.getAttribute('src');assert.notEqual(retriedPendingImage,firstPendingImage,'retry uses newly signed fixture URL');assert.equal(new URL(retriedPendingImage).searchParams.get('fixture'),new URL(firstPendingImage).searchParams.get('fixture'),'retry obtains same actual scoped submitted image');
     // While private pending proof is visible, a dog change must immediately destroy it and reopening requires fresh owner scope.
     assert(await page.evaluate(()=>{state.selectedDogId=2;renderAll();return !document.querySelector('#passportVaccineDialogV503,.bellin-proof-viewer');}));
     await page.evaluate(()=>{state.selectedDogId=1;renderAll();});
