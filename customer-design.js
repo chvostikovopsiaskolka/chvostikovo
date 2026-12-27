@@ -626,7 +626,7 @@
     byId('bookingTab')?.style.setProperty('--bella-height-v453','0px');
   }
   function clearBellaUiV450(){
-    clearOverviewCareV589();byId('bellaOverviewPassInterestV589')?.remove();
+    clearOverviewCareV589();byId('bellaOverviewVisitsV610')?.remove();overviewVisitsBindingV610=null;byId('bellaOverviewPassInterestV589')?.remove();
     if(byId('bellaAriaDock'))closeBellinAriaPresentation();
     hideBellaAssistantV457();
     byId('designNearest')?.querySelectorAll('[data-pending-roster] .design-friend-strip').forEach(strip=>strip.replaceChildren());
@@ -1870,7 +1870,7 @@
   }
   let overviewVisitsBindingV610=null;
   function overviewVisitsV610(dog){
-    const owner=state.session?.user?.id,eligible=owner&&dog&&state.data?.passport_classmates_and_name===true&&dog.id===state.data?.passport_vaccine_pilot_dog_id;
+    const owner=state.session?.user?.id,eligible=owner&&dog&&passportDogV500()?.id===dog.id;
     let card=byId('bellaOverviewVisitsV610');
     if(!eligible){card?.remove();overviewVisitsBindingV610=null;return null;}
     const tr=passportCopyV500,today=bratislavaToday(),source=bellaVisitYearSourceV595(dog,today),scope=owner+':'+dog.id;
@@ -4028,7 +4028,7 @@ function restoreOverviewVetFocusV595(){
 }
 
 function disposeOverviewAppointmentV592(){overviewCareStateV589?.disposeAppointment?.();}
-function clearOverviewCareV589(){byId('bellaOverviewVisitsV610')?.remove();overviewVisitsBindingV610=null;const dog=passportDogV500();if(!dog||!vetCacheMatches(vetPromptCache,vetCacheAuthority(dog)))vetPromptCache=null;pendingOverviewVetFocusV595=null;disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();byId('bellaVaccineVisitChoiceV591')?.close();byId('bellaOverviewVetV589')?.remove();byId('bellaOverviewGradeV589')?.remove();byId('bellaOverviewSingleV589')?.remove();overviewSingleBindingV589=null;overviewCareStateV589=null;}
+function clearOverviewCareV589(){const dog=passportDogV500();if(!dog||!vetCacheMatches(vetPromptCache,vetCacheAuthority(dog)))vetPromptCache=null;pendingOverviewVetFocusV595=null;disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();byId('bellaVaccineVisitChoiceV591')?.close();byId('bellaOverviewVetV589')?.remove();byId('bellaOverviewGradeV589')?.remove();byId('bellaOverviewSingleV589')?.remove();overviewSingleBindingV589=null;overviewCareStateV589=null;}
 function overviewCareSectionsV589(dog){
   if(!dog||!state.data?.passport_classmates_and_name||dog.id!==state.data?.passport_vaccine_pilot_dog_id){vetPromptCache=null;clearOverviewCareV589();return [];}
   const tr=passportCopyV500,make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -4189,7 +4189,7 @@ function overviewCareSectionsV589(dog){
   };
   let bellaInlineQueued=false;
   function placeBellaInlineCalendar(){
-    if(!passportDogV500()||document.documentElement.dataset.bellaScreen==='reservations'){clearOverviewCareV589();return;}
+    if(!passportDogV500()||document.documentElement.dataset.bellaScreen==='reservations'){clearOverviewCareV589();byId('bellaOverviewVisitsV610')?.remove();overviewVisitsBindingV610=null;return;}
     if(bellaInlineQueued)return;
     bellaInlineQueued=true;
     requestAnimationFrame(()=>{
