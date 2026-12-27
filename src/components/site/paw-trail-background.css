@@ -41,8 +41,32 @@
   width: clamp(20px, 2.2vw, 32px);
   height: auto;
   fill: var(--color-coral, #ee8749);
-  transition: opacity 160ms linear;
-  will-change: opacity;
+}
+
+/* A native opacity cycle starts with SSR/CSS, independent of the JS bundle.
+   Older engines keep a similar keyframed cycle; modern engines get the exact
+   per-trail fade/hold lengths via the linear() timing function. */
+@keyframes paw-trail-cycle-fallback {
+  0%, 60%, 100% { opacity: 0; }
+  4%, 39% { opacity: 0.48; }
+}
+@keyframes paw-trail-cycle-exact {
+  from { opacity: 0; }
+  to { opacity: 0.48; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .paw-trail-print {
+    animation: paw-trail-cycle-fallback var(--paw-cycle) linear var(--paw-delay) infinite backwards;
+  }
+  @supports (animation-timing-function: linear(0, 1)) {
+    .paw-trail-print {
+      animation-name: paw-trail-cycle-exact;
+      animation-timing-function: var(--paw-curve);
+    }
+  }
+  .paw-trail-background[data-paw-paused] .paw-trail-print {
+    animation-play-state: paused;
+  }
 }
 
 @media (max-width: 1023px) {
