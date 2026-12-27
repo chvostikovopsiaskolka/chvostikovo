@@ -1,37 +1,73 @@
 {
   "version": 2,
-  "base": "14a4956eae535a6542a8b16e32592e4785132e82",
-  "fingerprint": "902b5009221a77d16eee5adaca30ecbca84ba99b32c7e9a8f77273d49349d8e9",
+  "base": "b08ff08372d3239d22b39e46ee6f940ea82d6e45",
+  "fingerprint": "75b35f76d1a69f1e23ca2e04ffbe52e1aa1c3a32b21b2aad31abe52c1ff43b24",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner-authorized public hero slow-network motion stability; shared PawTrailBackground and matching CSS only plus existing browser runner. HOME SK/EN, paid, strazenie and test-aria consumers. Shared runtime changes keep full existing browser and form gates; no customer, admin, consent, attribution, endpoint, content, font, bundle graph or data changes. Static SSR geometry and original trail count/routes/colors preserved, exact timing curve on supported engines and baseline keyframe fallback. Reduced motion keeps static prints; viewport/document hidden pauses only decorations. Not a whole-page FCP/INP claim or an attribution of a physical-device scroll freeze.",
+  "scopeEvidence": "Exact #922 production web source. Gzip loopback, Chromium DPR1, CDP 1.6Mbps/150ms and CPU 2x, same-context reopen with asset HTTP cache, synthetic fixed observation, hydration not confirmed in measured windows and no field claim. One paired sample per width: 390 cold FCP 2396→2076ms, observed LCP 3292→2076ms, first visible image responseEnd 3030→1108ms, transferred resources 1528804→1425441B, CLS .00407→.00403; reopen FCP336→292, LCP336→352ms, CLS .0426→.0649, cached resource transfers 0B both. 1280 cold FCP/LCP 2316→2140ms, transferred resources 1537236→1360587B; hidden image requests 2→0, CLS .00712→.00772. Reopen FCP292→304, LCP508→540ms, CLS .0168→~.02, cached resource transfers 0B both. No median or universal speed estimate. Reject two earlier variants with later LCP; final retains original early hint. Font preloads and actual script closure unchanged; no evidence-backed safe route split. Same original image source/crop resized only. Build/type/static 21/21 and local focused 12+4 browser cases PASS; full required test gates preserved. Physical device and field metrics unverified.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "CHV-HERO",
-    "snapshotSha": "eab16b3ffd8bff993a80b629d7d3c2308b68bd56",
+    "route": "WEB-FONTS",
+    "snapshotSha": "b42792afd0914a610f0d4ba4efcac7d64252a027",
     "applied": [
-      {"reference":"CHV-HERO / HERO-MOBILE-01","decision":"Keep the approved SSR geometry, existing route consumers, SVG shape and native scroll; isolate only the decorative paw animation and avoid a loader."},
-      {"reference":"PERF-UX-01 / Modern Web Guidance motion","decision":"Run native CSS opacity animation independently of hydration, recycle a lane only at a cycle boundary, pause offscreen and respect reduced motion. Measure actual changes without inventing field metrics."},
-      {"reference":"QA-SCOPE-01 / bellaris-qa-release","decision":"Review exact shared component, CSS and browser runner diff. Maintain full existing browser and form CI and existing regressions; add an isolated delayed-hydration fixture."}
+      {
+        "reference": "WEB-FONTS / WEB anti-AI",
+        "decision": "Retain the six existing local licensed critical font preloads, same visual typography and dimensions; do not preload unrelated weights."
+      },
+      {
+        "reference": "PERF-UX-01 performance-first (27.12.2026) and modern-web-guidance optimize-image-priority/performance/html",
+        "decision": "Identify actual mobile LCP image and measure its before/after request; use responsive size and native media selection with exact matching early preload. Rejected two variants when LCP worsened despite smaller assets; preserve SSR visible content/scroll, no artificial wait and no speculative script split."
+      },
+      {
+        "reference": "QA-SCOPE-01 / APP-01 / bellaris-ui-motion",
+        "decision": "Preserve existing behavior and full required gates for shared Hero. Verify actual geometry, high density, desktop resize, first hint position and lightbox after settlement in fresh contexts; no production writes or invented field metrics."
+      }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "372c21b3d5aa83968d63824470dd8739f6186dd7eda2f96ee9b2761c046da0e7",
+      "digest": "1cfd332701b216937762566cd006d600770082fbc43bdc70c2fceb42e256253e",
       "status": "updated",
-      "evidence": "Local source-built Pages candidate after existing image restoration: 12/12 focused real browser cases PASS (Playwright 1.62.1 Chromium and WebKit; CI retains its pinned version): per engine HOME390, EN1280, paid390, strazenie390, test-aria390 with native opacity before every script is released; HOME320 reduced-motion static. HOME real hydration, a completed lane node replaced, zero per-frame style writes, viewport scrolling, offscreen pause and return resume; Chromium real wheel and mobile WebKit native scrollTo because mobile wheel unsupported. No external requests or submissions; preserved existing browser journeys and assertions including reviews, form attribution, receipt, consent and resize-write prohibition. Measurement on the same laptop 390px, actual local Pages builds, 1.8 s artificial delay per JS request, no CPU throttling, external and non-GET traffic blocked: observed Chromium baseline (first paint 928 ms, hydration 12167 ms, no pre-hydration opacity change, 93 style writes during 1012 ms after hydrated, 399 during 2507 ms after scroll) vs candidate (first paint 1340 ms, hydration 13903 ms, opacity changes 996–1727 ms before hydration, 0 style writes during 1005 ms and 2506 ms after scroll, actual wheel delta 600 both). Candidate offscreen at 1199px paused and resumed at scroll top. WebKit baseline FCP 1401ms, hydration 6143ms with 94 style writes during 1014ms and 357 during 2515ms; candidate pre-hydration opacity changes 1927–2444ms, no writes, but that artificially delayed hydration run exceeded 20s; separate script-held/released real WebKit regression passed hydration and lane renewal with no per-frame style writes. One observational sample each; FCP not improved, field or physical-device performance not measured, scroll lock not reproduced. Separate initial 4x CPU-throttled baseline did not hydrate within fixture budget, therefore not comparable. TypeScript PASS; selector and mobile dock checks 21/21 after LF normalization of exact existing blobs and fetch of historic PR894 fixture commit; no existing test rewritten to accommodate those environmental issues.",
-      "approvedContract": "Keep the approved hero composition and interactive behavior, make existing decorative paws move immediately as CSS loads even if client JavaScript is slow, avoid repeated JS DOM updates and pause invisible decoration.",
+      "approvedContract": "Marek-approved first render optimization only; retain both mobile photographs, approved geometry, high-density original crop, original full-size lightbox and desktop layout. Only actual visible hero images may compete for initial resources.",
       "securityPreserved": true,
+      "evidence": "Source-built exact Pages candidate. Fresh local Chromium/WebKit 12/12: SK and EN 390 DPR2 selects both 384w derivatives, 390 DPR3 original 672w, exactly two corresponding network requests without duplicate; desktop 1280 no hidden Hero requests until resize, then correct 384w selection, no overflow. In four DPR2 cases original 1152px lightbox opens and closes, no actual submit or analytics traffic. Additional settled post-hydration 4/4: after close and clearing hover/animation state, original 174x154 photo geometry, one matched media-scoped preload each, first high hint before styles and correct resource selection. Initial transient post-close exact check did not establish product defect because it measured unsettled interaction; repeated with actual settled state, no production change. Full existing browser CI retained; static meta, locale/canonical links, form attributes and static text identical on HOME SK/EN and paid.",
       "assertions": [
-        {"scenario":"SSR native paw opacity with scripts held","before":"Static SVG paw opacities remained unchanged until React hydration and then repainted from 90ms clock updates.","after":"Actual opacity varies while all scripts are held, 48 decorative SVGs stay pointer-transparent and absolute, reduced motion remains static; the real HOME client replaces a completed lane with zero per-frame inline style writes."},
-        {"scenario":"Viewport lifecycle and scroll","before":"Paw timer continued producing style mutations after scrolling; no offscreen pause.","after":"Actual scroll works and fully offscreen paw animation becomes paused and stable, then resumes when back in hero; original form/scroll locking assertions unchanged."}
+        {
+          "scenario": "Media-specific first-paint image delivery",
+          "before": "Both 672w hero photos eager and blindly preloaded even when desktop CSS hides them; no responsive card derivative.",
+          "after": "Native picture media suppresses hidden desktop fetch; 384w size selected on lower-density mobile, approved 672w remains on high-density; dimensions and alt unchanged."
+        },
+        {
+          "scenario": "Early SSR preload ordering",
+          "before": "React auto-generated first hero link before CSS; naive picture prototype removed it and route-head link later also delayed LCP.",
+          "after": "ReactDOM preload emits matching responsive first high-priority hint at byte 320 before stylesheet, scoped to mobile; exactly one matching hint per image and currentSrc valid."
+        }
       ],
-      "retained": ["Existing all-route browser assertions","Existing review layout/order and native navigation","Existing form, consent, attribution, no actual submissions","Existing WanderingDog ResizeObserver behavior and SVG art","Original fixed hero bounds and mobile top-edge decoration"],
-      "isolation": {"strategy":"fresh-context","evidence":"Every new case uses a fresh browser context, blocks non-GET/HEAD and all other origins, holds script requests until actual SSR opacity is observed; only mobile HOME exercises scroll and hydrated cycle, then closes the context. No global fixtures or shared state mutated."}
+      "retained": [
+        "Original form, tracking and consent guards",
+        "Original review and navigation assertions",
+        "Original lightbox and high density assets",
+        "Original layout, paw and responsive assertions",
+        "No actual submits"
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each local new asset-delivery replay uses a fresh context with same-origin GET/HEAD only, blocks non-GET/external traffic, closes context; existing regression extends a pure DOM observation after current geometry fixture, no global state or shared fixture mutation."
+      }
     },
-    {"path":"scripts/mobile-dock-contract.cjs","digest":"9920f9a4e72e62fb01a510f2eadf76d043be4138d83816342179588f759fa30e","status":"current","evidence":"Unchanged structural mobile-dock, safe-area, absolute paw bounds, top-edge ornament and existing form contracts PASS in exact candidate."},
-    {"path":"scripts/public-web-impact.test.cjs","digest":"ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66","status":"current","evidence":"Existing selector 20/20 PASS, including fail-closed shared/unknown changes and historical exact source evidence; fixture commit fetched and exact LF source restored for Windows test."}
+    {
+      "path": "scripts/mobile-dock-contract.cjs",
+      "digest": "9920f9a4e72e62fb01a510f2eadf76d043be4138d83816342179588f759fa30e",
+      "status": "current",
+      "evidence": "Byte-identical existing test retained and exact local static selectors/contracts 21/21 pass. Full required browser and form gates remain. Historical fixture objects fetched and LF bytes restored only in isolated Windows test environment."
+    },
+    {
+      "path": "scripts/public-web-impact.test.cjs",
+      "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
+      "status": "current",
+      "evidence": "Byte-identical existing test retained and exact local static selectors/contracts 21/21 pass. Full required browser and form gates remain. Historical fixture objects fetched and LF bytes restored only in isolated Windows test environment."
+    }
   ]
 }
