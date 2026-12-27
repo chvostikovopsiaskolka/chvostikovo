@@ -145,7 +145,7 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
               <h3>{english && <span aria-hidden="true">0{i + 1}</span>}{heading}</h3><p>{body}</p>
             </li>
           ))}
-          <li data-home-visit-safety className="visit-safety-note"><p><strong>{english ? "Safety at daycare." : "Bezpečnosť v škôlke."}</strong>{" "}{t.visitSafety}</p></li>
+          <li data-home-visit-safety className="visit-safety-note"><p>{t.visitSafety}</p></li>
         </ol>
         <div className="mt-5 text-center"><button ref={visitTrigger} type="button" className="home-section-cta" data-home-visit-interest-cta onClick={openVisit}>{visitLabel}<ArrowRight size={19} aria-hidden="true" /></button></div>
       </div>
