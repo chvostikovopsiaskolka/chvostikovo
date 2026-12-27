@@ -1,108 +1,32 @@
 {
   "version": 2,
-  "base": "0f37e3137a6de8f1d4ed3aa383764576803a7127",
-  "fingerprint": "c320b3fca5606c220c8b717b75fd958025018ba280ee34816e2eb7565b0fe990",
+  "base": "3b845ecd35b5f8eb164f24435cce3f786d7b001f",
+  "fingerprint": "0bd9ead64410923bfed03c1471305382e89361763978bb75ea0858f2c815d3e9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Verified exact LIVE v606 base; prevention V2 local re-integration only. Preserve v606 73 mandatory lanes, exact passport photo picker/transparent segments/vet typography and all previous calendar/chip/map/auth regressions; add existing prevention lanes 74/75 and isolated SQL/API/push fixtures. Full fallback for shared customer runtime + review-only SQL/Edge candidate. No production writes, migration, flags, cron, deployment or customer data. Owner separately approved Bellin pilot only; deployment and activation are independently checked by release operator.",
+  "scopeEvidence": "Exact verified LIVE v607 base; candidate v608 has shared app/runtime, Edge and isolated SQL changes. Full fallback required; preserve every existing mandatory workflow lane and all 119 previously reviewed physical test rows (116 current adapter inventory plus 3 reviewed physical fixtures), with 117 unchanged by exact digest and 2 semantic reviews. No test removal or workflow narrowing. Browser design and vet checks independently run against candidate; focused local L4 entry does not replace full required CI. No production migration/flag/push or actual customer data; stage checks and deployment remain separately controlled. Existing map static frame and 90s extras unchanged; concurrent contact read dedupe only, explicit Passport open remains fresh. No general timing claim.",
   "context": {
-    "source": "local-router",
-    "fallbackReason": "MCP returned Invalid task. Current wiki CLI matched QA-CI. Applied CHV-PWA via project index.",
+    "source": "github-fallback",
+    "fallbackReason": "Combined Hive route CHV-VACCINES; narrower ordinary Aria notice/cache tasks returned no_route. Manually applied canonical contracts and repo skills at exact current snapshot; automatic skill discovery unproven.",
     "project": "chvostikovo",
-    "snapshotSha": "026f8aaa5982b2ea49e6a2e665d009d378ca7fca",
-    "route": "QA-CI",
+    "snapshotSha": "6984204de3b2faae2e9f10a57a8e31faa2c82580",
+    "route": "CHV-VACCINES",
     "applied": [
       {
-        "reference": "CHV-PWA / 12-PWA and APP-01",
-        "decision": "Use the actual shared scroller, preserve stable photos and selected-day tray."
+        "reference": "APP-01 / UI-CONTROLS-01 / bellaris-ui-motion",
+        "decision": "Use existing pilot Aria cutout and explicit CTA, keep nonpilot and destructive/legal/auth/form behavior separate, preserve complete text and exact approved heading preview; no new parallel design system."
       },
       {
-        "reference": "UI-CONTROLS-01",
-        "decision": "Preserve existing modal activation and minimum 44px photo targets."
+        "reference": "APP-01 / PERF-UX-01 / bellaris-security-performance",
+        "decision": "Keep exact session/account/dog/feature authority and existing photo/proof TTL; share concurrent vet read only, never use completed-cache shortcut for explicit contact validation. Resume visible overview with bounded refresh. Rejected earlier stale contact result and reran exact vet tests."
       },
       {
-        "reference": "QA-SCOPE-01",
-        "decision": "Exact v604 base, no weaker assertions. No push or merge."
+        "reference": "CHV-VACCINES / APP-01",
+        "decision": "Separate L4 medical history and proof with hard-off pilot flag plus existing scoped server validation, staff approval, independent image and rollback guard; no global or production data change."
       },
       {
-        "reference": "APP-01 / QA-SCOPE-01 / UI-CONTROLS-01",
-        "decision": "Use actual existing nodes, focus and handlers; pilot-only presentation exact owner-approved changes. Preserve all prior assertions on unrelated business behavior, real current records and explicit accessibility geometry."
-      },
-      {
-        "reference": "APP-01 / QA-SCOPE-01 / UI-CONTROLS-01, Marek 27 Dec explicit final notes",
-        "decision": "Retain actual authorized existing portrait and upload source/crop; only Bellin editor export cap changes. Keep native input and crop gestures, no persistent media cache. Use current known vaccination status before fresh write permission and stable reserved loading surface. Same-clinic Overview retains only settled static render while releasing GL; clear on authority/clinic mismatch. Checked release remains mandatory."
-      },
-      {
-        "reference": "UI-CONTROLS-01 + APP-01",
-        "decision": "Use native Bellin corner cutout; keyboard-visible focus is distinct from pointer/touch; portal map chooser only while open, with owner-bound teardown and viewport hit test."
-      },
-      {
-        "reference": "QA-SCOPE-01 and STABILITY.md",
-        "decision": "Exact v602 base, full fallback for shared customer styling and cache stamps. Preserve 73 actual regression lanes; update approved UI assertions in existing appointment browser runner; keep all old security and data tests."
-      },
-      {
-        "reference": "Customer release contract",
-        "decision": "Stamps v603/2.0.276 synchronized; independent passport visual change does not activate or alter prevention backend. Selected-days v602 logic and tests retained byte-for-byte."
-      },
-      {
-        "reference": "APP-01 stable viewport and v602 calendar evidence",
-        "decision": "Controlled transformed overflow ancestor reproduced wrong tray viewport bottom and intercepted second selection despite opacity=1. Use manual top layer retaining existing DOM and handlers, hide nav/reserve viewport only after actual hittable CTA, inline fallback with nav visible, cleanup by picker/app/owner lifecycle. Preserve actual v602 selection business flow."
-      },
-      {
-        "reference": "APP-01 UI controls and exact #919 Linux Chromium failure",
-        "decision": "At 360 px Linux fallback digits occupied 107.98px against 103.80px; reserve actual space through unused invisible copy-target inset, tune 351–375px track, retain 390px right-column position, and cap normal chip font in rem so large-text mode still wraps without overlap."
-      },
-      {
-        "reference": "APP-01 and UI-CONTROLS-01",
-        "decision": "Move actual current portrait into native sheet preserving decoded image/crop/geometry. Existing authorized photo actions/editor are presented above native modal through temporary native dialog, scoped current owner/dog/editor and teardown; no new API or upload logic. Separate pointer/keyboard focus, verify touch even following keyboard focus."
-      },
-      {
-        "reference": "APP-01 visual tokens, user correction",
-        "decision": "Only selected choices use deeper plum in light, existing progress plum in dark with readable contrast; no mint parent. Reminder native cutout retains 15% face without stroke/lip/shadow. Inactive night contact 2px full deeper plum sharing reminder action color, active routing unchanged."
-      },
-      {
-        "reference": "UI-CONTROLS-01 + APP-01",
-        "decision": "Use native Bellin corner cutout; keyboard-visible focus is distinct from pointer/touch; portal map chooser only while open, with owner-bound teardown and viewport hit test."
-      },
-      {
-        "reference": "QA-SCOPE-01 and STABILITY.md",
-        "decision": "Exact v602 base, full fallback for shared customer styling and cache stamps. Preserve 73 actual regression lanes; update approved UI assertions in existing appointment browser runner; keep all old security and data tests."
-      },
-      {
-        "reference": "Customer release contract",
-        "decision": "Stamps v603/2.0.276 synchronized; independent passport visual change does not activate or alter prevention backend. Selected-days v602 logic and tests retained byte-for-byte."
-      },
-      {
-        "reference": "APP-01 stable viewport and v602 calendar evidence",
-        "decision": "Controlled transformed overflow ancestor reproduced wrong tray viewport bottom and intercepted second selection despite opacity=1. Use manual top layer retaining existing DOM and handlers, hide nav/reserve viewport only after actual hittable CTA, inline fallback with nav visible, cleanup by picker/app/owner lifecycle. Preserve actual v602 selection business flow."
-      },
-      {
-        "reference": "APP-01 UI controls and exact #919 Linux Chromium failure",
-        "decision": "At 360 px Linux fallback digits occupied 107.98px against 103.80px; reserve actual space through unused invisible copy-target inset, tune 351–375px track, retain 390px right-column position, and cap normal chip font in rem so large-text mode still wraps without overlap."
-      },
-      {
-        "reference": "CHV PWA 10-PWA-ockovania-a-fotografie and 11-PWA-oznamy-spravy-a-push",
-        "decision": "Reuse JPEG validation and V1 pilot scope; image remains private and generic push is separately gated and revalidated."
-      },
-      {
-        "reference": "APP-01 and 12-PWA runtime v600 dark elevation",
-        "decision": "Use existing modal, native input and semantic graphite surface tokens; real assembled browser matrix, light and dark."
-      },
-      {
-        "reference": "QA-SCOPE-01 and STABILITY.md",
-        "decision": "Exact v600 base, full fallback when backend/workflow/shared code changes; all previous assertion digests checked and new V2 tests added to existing CI."
-      },
-      {
-        "reference": "Verified v603 release and prevention v601 isolated contract",
-        "decision": "Merge v603 exact tree into original local prevention candidate preserving both ancestries (fast-forwardable PR #917); v604 cache stamps, 75 browser lanes exact aggregate; no Supabase source diff between v600 and v603 baseline. Reuse earlier read-only v86/v54 evidence, revalidate at actual approval."
-      },
-      {
-        "reference": "Verified v604 UI-only release",
-        "decision": "Merge exact v604 into existing prevention candidate preserving both ancestries (fast-forwardable PR #917); v605 cache stamps only, 75 browser lanes exact aggregate; v604 new native photo wrapper, transparent controls and vet UI tests byte-identical. No Supabase source diff from v603/v600; separate typed-vet details enablement is runtime configuration only and untouched."
-      },
-      {
-        "reference": "Verified v606 UI-only release",
-        "decision": "Merge exact v606 into existing prevention candidate preserving both ancestries (fast-forwardable PR #917); v607 cache stamps only, 75 browser lanes exact aggregate; v606 UI tests byte-identical. Exact Edge v87/v55 source parity 12/12; isolated SQL, Edge, push and both-theme browser 16/16 pass; prior native PostgreSQL concurrency unchanged. No production mutation."
+        "reference": "QA-SCOPE-01 / bellaris-qa-release",
+        "decision": "Review actual changed assertion semantics and use previous exact-digest inventory only when equal. Shared runtime+Edge+SQL impact demands full fallback and every mandatory existing CI lane; optional local focused run never replaces release gating."
       }
     ]
   },
@@ -111,991 +35,774 @@
       "path": "tests/admin-access-v336.cjs",
       "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
       "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
       "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
       "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
       "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-existing-v275.cjs",
       "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
       "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
       "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
       "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
       "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
       "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
       "digest": "5f1fcdef00b4b6807307e5cb3a09b29d0d7a885b3d5707f1da33fb60ac9311f8",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
       "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-push-v275.cjs",
       "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
       "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
       "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
       "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
       "digest": "d82571f6ebd61c43ede07ac570f97fa84b62674e86d98920edb3e4c4cf362787",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
       "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
       "digest": "fad15c3239017263695c8f842ae81ee723b083ceb0b4349eca11d3df8f254605",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "digest": "879e4dae58c845c6f25ea0ebe4da7d0f3bd0776b4c59a9c16615bac6f5878726",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Owner-approved UI assertion change, all existing business and security checks retained. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior.",
-      "retained": [
-        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required."
-      ],
+      "digest": "6bdb773b2d54cd414d7d03b2a60592e513e28e85afbe1d84bb99579e099f8330",
+      "status": "updated",
+      "approvedContract": "Marek explicitly approved Bellin-only ordinary Aria conversion and exact 390px light/dark heading preview, 27 December. Preserve existing behavior and scope.",
+      "evidence": "New focused browser assertions validated earlier isolated Aria candidate Chromium/WebKit 390 and confirmation geometry 320/390. Combined candidate received exact computed heading checks, not weaker assertions. Existing physical design fixture retained for explicit manual execution; no workflow changes.",
       "assertions": [
         {
-          "scenario": "Approved and pending cards/classmates",
-          "before": "Entry badge rendered and cards unequal, centered modal, duplicate CTA",
-          "after": "Exactly same default height as vaccine with wider reservation, no approved badge, status/date and both existing actions preserved; compact three-column bottom sheet with 44px X, arrow alignment and active inline CTA."
+          "scenario": "Long ordinary staff notice",
+          "before": "Existing critical sequence only tested short cancellation/rejection/day-closed acknowledgement; >240 text fell back to old popup.",
+          "after": "Full final sentence and long notice marker present; action hidden; read list unchanged until explicit X then exactly 806."
+        },
+        {
+          "scenario": "Typed vet notice",
+          "before": "Existing approved ordinary notices had dismiss-only X, typed notice used legacy popup.",
+          "after": "Typed notice displays complete body and explicit appointment CTA; old popup hidden; X acknowledges only 807 without routing."
+        },
+        {
+          "scenario": "Approved Passport headings",
+          "before": "No computed caption contract across both themes.",
+          "after": "Real captions exist; light RGB 103,99,107 and dark RGB 188,183,194, 13px uppercase, 850 top/750 others; preserve root heading and prior layout assertions."
         }
       ],
-      "status": "current",
-      "digest": "6157083e224f20746b959ab649a32591cfeff4c021a08d796ddea70b941f8c45",
-      "approvedContract": "; explicit Marek-approved Bellin UI feedback",
-      "securityPreserved": true,
+      "retained": [
+        "All original grouped rejection/cancellation/read-once, Escape/background no auto-read, no duplicate modal, announcement article, vaccination chronology and unrelated visual/auth/cart assertions unchanged.",
+        "Existing pilot and ordinary account checks preserved; no real user data/contact credentials."
+      ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Actual assembled app in isolated synthetic browser context, no production data/write; existing test reset/cleanup retained."
-      }
+        "strategy": "reset",
+        "evidence": "Uses unique synthetic IDs 806/807 after original 801–803/794/795 sequence; saves/restores vet capability/dog flag and empties synthetic notification rows before existing article read; heading test saves/restores theme. Each width/dog-count fixture fresh browser context."
+      },
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "digest": "9c942f4c933a9e895549a173a68414199c744c2cee84d8424dfb04dfb08a50a5",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior.",
-      "approvedContract": "; explicit Marek-approved Bellin UI feedback",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Overview active priority",
-          "before": "Signup prompt remained before active reservations",
-          "after": "Active section starts with reservations; empty keeps signup, unread notice priority and ordinary/authorization boundaries retained."
-        }
-      ],
-      "retained": [
-        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Actual assembled app in isolated synthetic browser context, no production data/write; existing test reset/cleanup retained."
-      }
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior."
     },
     {
       "path": "tests/customer-calendar-sheet-v600-browser.cjs",
       "digest": "db8f2bc9f61eef99733c17df00ab2a27eecfa3f87b3a49bbfd8a13439d30dc1e",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact assertion diff reviewed against 26 Dec Bellin scroll request, isolated browser checks only. CI reserved for coordinated release. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior.",
-      "approvedContract": "Marek requested pilot-only compact portraits and pass paws during scroll, with original banner and idle recovery; no billing/storage/notification behavior changed.; explicit Marek-approved Bellin UI feedback",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Bellin overview scroll to calendar and back",
-          "before": "Existing three-day sheet checks did not cover temporary profile compression",
-          "after": "Shrink same portrait during scroll and restore on idle, keeping pointer focus, calendar offset, scroll height and padding stable"
-        },
-        {
-          "scenario": "Selected and submitted booking",
-          "before": "Selected sheet had nested cream surface and persistent success card; active duplicated enrollment CTA",
-          "after": "Single selected-day surface, accepted one-shot status with no persistent tray, active inline action/focus, three-day hit-testing and scroll geometry retained; expired pass Aria overlay dismisses without write."
-        }
-      ],
-      "retained": [
-        "All original selection, three date, foreground, hit-test, fallback, removal, keyboard and account gates retained",
-        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Actual assembled app in isolated synthetic browser context, no production data/write; existing test reset/cleanup retained."
-      }
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact assertion diff reviewed against 26 Dec Bellin scroll request, isolated browser checks only. CI reserved for coordinated release. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior."
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
       "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-confirmed-terms-browser.cjs",
       "digest": "9ccc291af8f4715aa5b64749dd42293bdbe9ab2884737b1f99cf9202d73b58dd",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior.",
-      "approvedContract": "; explicit Marek-approved Bellin UI feedback",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Confirmed document history",
-          "before": "Redundant expandable heading and verbose controls",
-          "after": "Direct compact history with actual confirmation badges, all version/date/PDF controls and unconfirmed acceptance gate preserved."
-        }
-      ],
-      "retained": [
-        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Actual assembled app in isolated synthetic browser context, no production data/write; existing test reset/cleanup retained."
-      }
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior."
     },
     {
       "path": "tests/customer-design.cjs",
       "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "digest": "c425d1bea0bce87076a0f18a4fabb55be4ed3ed9fdd8aef4915f9ab36fbb5c7f",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
       "digest": "da06fbb7d8e47d3f270d68a36d244d7b8d9353e05627cee5ea197f902b59938b",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
       "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-gradebook-browser-candidate.cjs",
       "digest": "362d5130fa48da72f5468780ebff18dfce93b3dddcb4aad4e5996147af90f1ab",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-gradebook-catalog-correction-db-candidate.mjs",
       "digest": "5c6ef6ba46dfed5fe26dab4ee9a621581da4d96d53f80a1263eb29b4b660b2ad",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-gradebook-db-candidate.mjs",
       "digest": "9dcf5a3864072b8daf8e902438b8cb9ed49654d9bb274cf7c010bebd34a6ed86",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-gradebook-edge-candidate.mjs",
       "digest": "21acf2006f9cae62a4fabbc94154890619b50244baa711ff526b5e9fe8113455",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-gradebook-push-candidate.cjs",
       "digest": "2aa26dbc49c257dd1b9cb12a9f9b2af052d42df089506c600589044d7635bd66",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-gradebook-ui-candidate.mjs",
       "digest": "3f881104a1a5da0a468c8819b798d1f3d595ad54237f649f5baa0b0564be17ab",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
       "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
       "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
       "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
       "digest": "cf77e947133b56ab65703b67b4d5edbc03be6b86fa378f00908ddfa56867b9f6",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
       "digest": "6ee6ff0a7ecbb0643a90fa2ebe3a1e361026be3158c7b4337b29ec0360deb5d6",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
       "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
       "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
       "digest": "f5f2badec5865d962bb89786c3dc6dc7516c5028a647a4a192dfc21e0d54864f",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "digest": "2d99f3ff66d52de100912bce6b071cca30d27d8e524d181d84f371e81639924e",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
       "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
       "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
       "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-locale-v409.cjs",
       "digest": "afca364d2439e11c3d09d018dd27e913290f48d85b00047018c26d1433242cf5",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-login-cutout-preview.cjs",
       "digest": "9f6fb90f7485dd61250140df8079dfa944f4ed29f7be9fcdd1fa198e5b2acf9b",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
       "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-maintenance-browser.cjs",
       "digest": "69edabb270f016c575dc7453bff214304fb07da895c18d6744f7a6a3c661d542",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
       "digest": "1fc1b20e2cae8383776c74ed9c380ccca2923022e41610e02bf04283c6378c61",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
       "digest": "76b42a33591fafd728e43cafb5a7894be27395450085015770669db98c24d845",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
       "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-native-push-v426-browser.cjs",
       "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
       "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
       "digest": "b0baa87ac35ca96ba25d6379e20effc8b944990c2a710b42b5a9c30c9132e47f",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior. Existing assembled synthetic browser fixture; scope and exact assertion changes retained. Mandatory CI remains required.",
-      "approvedContract": "; explicit Marek-approved Bellin UI feedback; Marek explicit 27 Dec final v606 scope",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Overview matched shortcuts",
-          "before": "Different colors/position; duplicate enrollment CTA for active reservations",
-          "after": "Matching pink passport shortcuts and title baseline, active inline booking and no duplicate enrollment; empty enrollment retained with real map, vet appointment, gradebook and ordinary authorization fixtures."
-        },
-        {
-          "scenario": "Same authorized fixed Overview map return",
-          "before": "Released WebGL preview disappeared/reloaded while switching Passport/Overview.",
-          "after": "Settled painted static screen copy survives same clinic context; real GL still released before Passport, no new archive requests on return/another tab/foreground, clinic change clears copy. Existing map controls and failure path retained."
-        }
-      ],
-      "retained": [
-        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required.",
-        "No change to ordinary customer, owner/dog/session API authorization, actual cancel/retry/validation or map failure path; all prior relevant assertions retained."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Fresh isolated synthetic browser contexts; temporary source rasters and delayed mock responses, same existing reset/cleanup, no production data/write."
-      }
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior. Existing assembled synthetic browser fixture; scope and exact assertion changes retained. Mandatory CI remains required."
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
       "digest": "dff8d1b81877278eb20cd29b27002390ac5eaa585942b1624edc1fbbd52c4938",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Same assembled app fixture, full 15-digit chip at 320/360/390/430, original measureChip unchanged plus independently widened glyph advance stress, reset after scenario; no production API/write. Existing assembled browser adds actual current node move, dark/light choice styling and hit-tested authorized photo pipeline, synthetic permission denial/cancel/retry and dog/account switch teardown. Computed legacy wrapper background and edge must both be transparent in light and dark. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior. Existing assembled synthetic browser fixture; scope and exact assertion changes retained. Mandatory CI remains required.",
-      "approvedContract": "Marek-approved passport alignment and single-line 15-digit chip with 44px copy hitbox. Linux CI exposed insufficient intrinsic sizing; preserve all geometry and functional assertions.; current Marek-approved current photo/crop within native bottom sheet and transparent unselected segments.; explicit Marek-approved Bellin UI feedback; Marek explicit 27 Dec final v606 scope",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Linux fallback font widths",
-          "before": "Normal platform-specific tabular metrics only; 360px Linux actual 107.98px wrapped against 103.80px current grid.",
-          "after": "Normal 15-digit geometry still asserted; widen letter advance to stress 107/114/109/115px at 320/360/390/430 and re-run every existing geometry check, then restore tracking."
-        },
-        {
-          "scenario": "Photo edit in native passport sheet",
-          "before": "Current portrait and photo action were outside opened sheet; legacy div overlays behind native dialog.",
-          "after": "Same portrait node and exact width/height/object-position/source in sheet, actual photo actions/crop hit-tested, cancellation has zero writes, 403 keeps editor and retry reuses account-scoped dog ID, synthetic success updates photo, dog/account switch closes pending layers with no additional upload."
-        },
-        {
-          "scenario": "Segmented choice and focus",
-          "before": "Mint segment container with colored fill; prior keyboard focus could persist on touch.",
-          "after": "Both themes transparent unselected and only selected plum, 44px targets, keyboard focus visible, touch cancels persistent outline, save remains reachable."
-        },
-        {
-          "scenario": "Transparent underlying choice wrapper",
-          "before": "Choice group and unselected buttons transparent, but legacy field wrapper retained tinted surface and border.",
-          "after": "Computed wrapper background and top border are transparent in both themes; actual choices stay 44px with only selected plum and pointer/keyboard focus checks retained."
-        },
-        {
-          "scenario": "Passport profile summary",
-          "before": "Legacy two data columns alongside smaller portrait",
-          "after": "Full photo profile with left text overlay, three data stats and transparent chip/allergy rows; exact 15-digit fit and stress metrics, 44px copy and actual editor photo/crop, long and missing data remain accessible."
-        },
-        {
-          "scenario": "Taller symmetric photo and chooser/crop sheets",
-          "before": "Editor portrait mirrored exact read size, underlined action below and unselected borderless; centered stacked photo/crop dialogs and long help.",
-          "after": "Retained same actual portrait/src/object-fit, taller frame with equal photo/input edges, 44px overlay action, transparent outlined choice, actual nested bottom sheets and plain X/keyboard focus, transient noninteractive gesture help and unchanged crop/cancel/upload/owner guards."
-        },
-        {
-          "scenario": "New Bellin crop resolution and pending save",
-          "before": "All exports from 640 raster; save hid checkmark with only pseudo-spinner.",
-          "after": "Synthetic large crop 1080, low resolution 120 unscaled, zoom crop 600, high entropy below 900KB and ordinary still 640; actual same crop JPEG. Actual delayed save displays inline spinner and text, stable width, disabled/aria-busy until success/failure, retry works."
-        }
-      ],
-      "retained": [
-        "Original single-line range and alignment tests, 44px copy target, 15px icon and 5–12px separation",
-        "Large text wraps without overlap and still grows",
-        "Original synthetic account and API security, scoped write and copy checks",
-        "All v603 Linux wide-glyph geometry and original API/auth/clipboard tests; existing assigned-guide/photo decode fallback",
-        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required.",
-        "No change to ordinary customer, owner/dog/session API authorization, actual cancel/retry/validation or map failure path; all prior relevant assertions retained."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Fresh isolated synthetic browser contexts; temporary source rasters and delayed mock responses, same existing reset/cleanup, no production data/write."
-      }
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Same assembled app fixture, full 15-digit chip at 320/360/390/430, original measureChip unchanged plus independently widened glyph advance stress, reset after scenario; no production API/write. Existing assembled browser adds actual current node move, dark/light choice styling and hit-tested authorized photo pipeline, synthetic permission denial/cancel/retry and dog/account switch teardown. Computed legacy wrapper background and edge must both be transparent in light and dark. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior. Existing assembled synthetic browser fixture; scope and exact assertion changes retained. Mandatory CI remains required."
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
       "digest": "c8f44c39c8a4f9606fc7db86043e3506ad0de98818aadc00ef872ea8b14698a9",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "0f52b088442d54d86e40ca8613fc1c7f54afa9c4928946edcbb595d91512852f",
-      "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved. Existing assembled synthetic browser fixture; scope and exact assertion changes retained. Mandatory CI remains required.",
-      "approvedContract": "undefined; Marek explicit 27 Dec final v606 scope",
-      "securityPreserved": true,
+      "digest": "70bc97bfd0b2c6b923db508c59fb0667abc7307146b7e703e4087508e5105505",
+      "status": "updated",
+      "approvedContract": "Marek explicitly approved separate L4 upload only for Bella pilot, no global activation; existing vaccination gallery and approval behavior must be retained. No actual DB flag or migration activation in this candidate.",
+      "evidence": "New isolated local PGlite/Edge/browser L4 lane verifies first and renewed private proof, default hard-off, cross-owner/dog denial, staff approval, history isolation and rollback guard. Root reported combined L4 focused Chromium/WebKit 320 pass before heading-only CSS; full required workflow unchanged.",
       "assertions": [
         {
-          "scenario": "Known vaccination status while authoritative detail loads and L4 helper",
-          "before": "Bare editing wait or plain photo loading text, extra L4 gap.",
-          "after": "Known recorded expiry and reserved semantic loading surface before fresh write authorization; photo position unchanged after decode, exact L4 sentence still links infectious and independent L4 disabled. Existing proof authorization and retry retained."
+          "scenario": "Capability and wrong scope",
+          "before": "L4 unknown vaccine type returned 400; ordinary supported types scope-checked.",
+          "after": "Recognized L4 returns 403 when disabled, non-pilot user or wrong dog; own authorized fixture can read only when switch true; regular vaccine read unaffected."
+        },
+        {
+          "scenario": "Independent proof lifecycle",
+          "before": "Existing three-vaccine upload, review and approval path only.",
+          "after": "First L4 photo alone does not publish; pending leaves all approved histories unchanged; staff approve then private decoded proof and renewal; new L4 row only, no overwrite of infectious/shared gallery/original proof or duplicate event."
+        },
+        {
+          "scenario": "Migration and rollback",
+          "before": "Existing migration/staff migration rollback cycle; no separate L4 schema invariants.",
+          "after": "Apply/rollback/reapply in isolated fixture; authenticated detail RPC remains denied and service role allowed; downgrade throws after actual typed proof, savepoint rollback preserves state."
+        },
+        {
+          "scenario": "Local focus entry versus CI",
+          "before": "Single default full execution.",
+          "after": "Optional local PASSPORT_L4_ONLY=1 invokes only added isolated proof and closes context/db; default branch still executes added proof followed by every existing historical case; unchanged mandatory workflow does not set the option."
         }
       ],
       "retained": [
-        "No change to ordinary customer, owner/dog/session API authorization, actual cancel/retry/validation or map failure path; all prior relevant assertions retained."
+        "All historical existing tests remain in default else branch, including upload/authorization, stale proof, invalid/unknown IDs, mismatched type, DB integrity, staff approval, reservation/push regressions. Only existing L4 rejection code changes 400→403; denial is still mandatory.",
+        "Existing regular vaccine details/submit and staff RPC checks retained; new detail service-role assertions strengthen boundary."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Fresh isolated synthetic browser contexts; temporary source rasters and delayed mock responses, same existing reset/cleanup, no production data/write."
-      }
+        "evidence": "Synthetic owner/other/staff fixtures only. New test begins transaction, creates its own browser context and synthetic upload bytes, finally closes context, rolls back DB, deletes temporary feature env flag and uploaded image fixtures, asserts exact original approved state before all historic tests. Rollback guard tested via own savepoint. Mandatory CI lanes 32/33 unmodified and do not set PASSPORT_L4_ONLY."
+      },
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
       "digest": "dac38c61383669103f807d9daa0be6a617a172399c2687e3a38301e31adebb73",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-passport-visits-browser.cjs",
       "digest": "3036d604084070a6113102f82a7fd60e90582867b2d93e6c1e5ffbb58359ff52",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
       "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
       "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-prevention-v2-browser.cjs",
       "digest": "d5739a35bb32615e51148a06748ae37094659379369bfb112ecc234ab2913fb1",
-      "status": "updated",
-      "approvedContract": "Marek prevention V2 visual and release approval, 26 Dec 2026; no production changes during local candidate.",
-      "securityPreserved": true,
-      "evidence": "New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed.",
-      "assertions": [
-        {
-          "scenario": "Bellin prevention V2 customer-prevention-v2-browser.cjs",
-          "before": "No completed-treatment reminder/photos UI existed; legacy V1 form remained.",
-          "after": "Two-step record, exact reminder, scoped private previews/history, stable retry and four widths × light/dark × two engines; V1 denied/legacy coverage remains."
-        }
-      ],
-      "retained": [
-        "Existing V1 legacy records and owner/pilot scope; ordinary accounts remain unaffected.",
-        "Independent hard-off and current-account/record data boundaries; no real pushes."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Separate browser context per width and theme; synthetic account and API fixture, no real customer data or network writes."
-      }
+      "status": "current",
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed."
     },
     {
       "path": "tests/customer-prevention-v2-db.mjs",
       "digest": "6f25142666e1eaf0f2983e82b9e4cecc529b13ccf1002b8b46a5203f317b0aaa",
-      "status": "updated",
-      "approvedContract": "Marek prevention V2 visual and release approval, 26 Dec 2026; no production changes during local candidate.",
-      "securityPreserved": true,
-      "evidence": "New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed.",
-      "assertions": [
-        {
-          "scenario": "Bellin prevention V2 customer-prevention-v2-db.mjs",
-          "before": "No automated isolated V2 migration replay.",
-          "after": "CI pinned PGlite replays same synthetic native SQL fixture independently, including rollback."
-        }
-      ],
-      "retained": [
-        "Existing V1 legacy records and owner/pilot scope; ordinary accounts remain unaffected.",
-        "Independent hard-off and current-account/record data boundaries; no real pushes."
-      ]
+      "status": "current",
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed."
     },
     {
       "path": "tests/customer-prevention-v2-edge.mjs",
       "digest": "7260e09744717b2414a5e0c68fb3c16e6f21fc3bb42bb7cd71b7da73bf455961",
-      "status": "updated",
-      "approvedContract": "Marek prevention V2 visual and release approval, 26 Dec 2026; no production changes during local candidate.",
-      "securityPreserved": true,
-      "evidence": "New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed.",
-      "assertions": [
-        {
-          "scenario": "Bellin prevention V2 customer-prevention-v2-edge.mjs",
-          "before": "No independent V2 API gate or photo access path.",
-          "after": "JWT-bound exact pilot, writes gate, role and forged input rejection, sanitized bounded image, explicit private photo read."
-        }
-      ],
-      "retained": [
-        "Existing V1 legacy records and owner/pilot scope; ordinary accounts remain unaffected.",
-        "Independent hard-off and current-account/record data boundaries; no real pushes."
-      ]
+      "status": "current",
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed."
     },
     {
       "path": "tests/customer-prevention-v2-push.cjs",
       "digest": "fee874c1d1a56c82d838cfe82678ee577fd6577def6a0af0da703d6d3368d350",
-      "status": "updated",
-      "approvedContract": "Marek prevention V2 visual and release approval, 26 Dec 2026; no production changes during local candidate.",
-      "securityPreserved": true,
-      "evidence": "New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed.",
-      "assertions": [
-        {
-          "scenario": "Bellin prevention V2 customer-prevention-v2-push.cjs",
-          "before": "No prevention event dispatch.",
-          "after": "Hard-off, stale and wrong-type events rejected; valid current event generic private-safe notification."
-        }
-      ],
-      "retained": [
-        "Existing V1 legacy records and owner/pilot scope; ordinary accounts remain unaffected.",
-        "Independent hard-off and current-account/record data boundaries; no real pushes."
-      ]
+      "status": "current",
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
       "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
       "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-proof-delete-v392-browser.cjs",
       "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
       "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
       "digest": "a16ff3fe60ad26ea0d36c58aed37a83f975c8ce0bdff3f86c4c5d00706dbd0f0",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
       "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
       "digest": "fce9083fadcf6ff642c67cc8aec149c4fedc1fbf6a51b9fe779e574c69a73272",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
       "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
       "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-release-contract.cjs",
       "digest": "897aeda41acd0878992e475288c816c42ec148ce51e211a856ac95d0498f9132",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
       "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
       "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
       "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
       "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
       "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
       "digest": "1cdbea7162285a9510ed0db1a5ef843c2927df54bde6e8b9418dc0ebfcf52473",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
       "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
       "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
       "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
       "digest": "117966ad733bdaaa5139d25ca395c95f426530d2676589ab02c0cab028c307d5",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
       "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
       "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-upload-image-guard-v574.mjs",
       "digest": "a1f3e8e6fc05e03ee8076b3756be4f5919bbdd17817e94302d0e25ea5d8469b4",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
       "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
       "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-vaccine-photo-picker-v573.cjs",
       "digest": "0c02094cccde9d896a55738a4f667a0285ab30c790c310daaaeb5e85f0b60366",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
       "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
       "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
       "digest": "d1b565a7bb4b7a93d05f4a46c8f93f4524c1472a2cea23d1f32b3147aaa1a2ea",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Same assembled synthetic appointment and map runner, no real external navigation; preserves existing save/retry/edit/cancel/access/warm-map/cleanup assertions. Actual SVG fill-only/no stroke/no shadow/lip in both themes and exact computed 2px night contact deeper plum outline vs solid active route, original href and time logic retained. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior.",
-      "approvedContract": "Marek-approved passport visual separation, native corner badge, stable map chooser and accessible focus; latest both data columns shift right with 320 fallback.; Marek-approved flat reminder and thicker plum night outline.; explicit Marek-approved Bellin UI feedback",
-      "securityPreserved": true,
-      "assertions": [
-        {
-          "scenario": "Appointment intro and reminder",
-          "before": "Inline reminder with centered floating bell, transparent add link.",
-          "after": "Independent sibling section; native 25px corner cutout SVG, centered translucent narrow box and filled CTA; stays grouped on tab promotion."
-        },
-        {
-          "scenario": "Map choice",
-          "before": "Modal nested in map subtree, native open only.",
-          "after": "Body-level owner-bound top-layer modal, viewport-bottom geometry, pointer suppression plus keyboard-visible focus, pageshow hit-test, explicit intercepted provider choice and cleanup."
-        },
-        {
-          "scenario": "Reminder face and inactive night contact",
-          "before": "Cutout carried visible stroke/raised bottom lip; night outline 1.5px pale blend.",
-          "after": "15% fill only, no stroke/filter/shadow/lip, native bell corner retained. Inactive night outline 2px #783b59 light / #b980ad dark, active route solid unchanged with exact tel and clock rules."
-        },
-        {
-          "scenario": "Veterinary reminder and rhythm",
-          "before": "Cutout reminder had visual raised band and full-width CTA",
-          "after": "Single flat face without stroke/lip, centered 210px accessible CTA and existing clock/routing, form actions and reminder content preserved."
-        }
-      ],
-      "retained": [
-        "Actual authorized synthetic appointment save/retry/edit/cancel and access gate",
-        "Public map range, one context, warm/resume geometry, verified phone routes, owner/account cleanup",
-        "No provider network navigation or real customer data",
-        "Existing day/night/unknown holiday route selection, both contacts href and focus; map portal, reservation and appointment data checks",
-        "Existing unrelated ordinary customer, reservation status and authorized API checks retained; exact full mandatory CI required."
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Actual assembled app in isolated synthetic browser context, no production data/write; existing test reset/cleanup retained."
-      }
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Same assembled synthetic appointment and map runner, no real external navigation; preserves existing save/retry/edit/cancel/access/warm-map/cleanup assertions. Actual SVG fill-only/no stroke/no shadow/lip in both themes and exact computed 2px night contact deeper plum outline vs solid active route, original href and time logic retained. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior."
     },
     {
       "path": "tests/customer-vet-appointment-db.mjs",
       "digest": "03c4489c03df2382917071581f3f90782210c501d293ed73182187c95b52a94b",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-vet-appointment-edge.mjs",
       "digest": "399770de0efe84606342cacbd16016ffbcf8117cbf27598d11352b8350f834bb",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-vet-hours-suggestion-browser.cjs",
       "digest": "b32d2c20adfa6012faf0f345116f9c61734a8298234eabb312b832a2ed6f0221",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-vet-overview-call-v1.mjs",
       "digest": "a00a320f2aac80ccf3ec490036e127522c0c3be1483de15c017e8419da08882a",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-vet-prompt-policy.mjs",
       "digest": "f8e49c8bdafadbdff4c53fb62881171dd57d280abd06b616ef0b5eef977fb35e",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",
       "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
       "digest": "8d577bdf5b01e9ba9fd652bb92f179e073911f37feb041a27d2f476660126bd9",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
       "digest": "09b3d5ad76d9a2ca7420c5cfcd794a18fb0475544cff2642130bd7a8c61483c5",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/prevention-v2-contract.sql",
       "digest": "ed180bc6df90e708baa2baa90d64675373711e4b4da20a14eb1fedd555565e46",
-      "status": "updated",
-      "approvedContract": "Marek prevention V2 visual and release approval, 26 Dec 2026; no production changes during local candidate.",
-      "securityPreserved": true,
-      "evidence": "New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed.",
-      "assertions": [
-        {
-          "scenario": "Bellin prevention V2 prevention-v2-contract.sql",
-          "before": "V1 planned constraints only; no V2 reminder.",
-          "after": "Native isolated SQL asserts hard-off, ownership/revocation, CAS, idempotency, exact-time expiry, dedupe, legacy preservation and rollback."
-        }
-      ],
-      "retained": [
-        "Existing V1 legacy records and owner/pilot scope; ordinary accounts remain unaffected.",
-        "Independent hard-off and current-account/record data boundaries; no real pushes."
-      ]
+      "status": "current",
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed."
     },
     {
       "path": "tests/prevention-v2-fixture.sql",
       "digest": "da940600eced837cea81e963366643620f5888ade9e02535c8e1274a5bb4f6c3",
-      "status": "updated",
-      "approvedContract": "Marek prevention V2 visual and release approval, 26 Dec 2026; no production changes during local candidate.",
-      "securityPreserved": true,
-      "evidence": "New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed.",
-      "assertions": [
-        {
-          "scenario": "Bellin prevention V2 prevention-v2-fixture.sql",
-          "before": "No isolated fixture reproducing the current V1 schema/functions for this feature.",
-          "after": "Synthetic fixture recreates required V1 functions and portal notification store; no production records."
-        }
-      ],
-      "retained": [
-        "Existing V1 legacy records and owner/pilot scope; ordinary accounts remain unaffected.",
-        "Independent hard-off and current-account/record data boundaries; no real pushes."
-      ]
+      "status": "current",
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. New isolated fixture covers only the approved V2 behavior; no existing assertions removed or relaxed."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
       "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/security-access-v336.mjs",
       "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
       "digest": "a04909047fc8f38b43216094c12d7fc75b7ba5eb4ee68a87f453d0f46cd35dfa",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
       "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
       "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
       "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/telemetry-browser-v345.cjs",
       "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
       "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
       "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
       "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
       "status": "current",
-      "evidence": "Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
+      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved."
     }
   ]
 }
