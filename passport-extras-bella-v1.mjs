@@ -50,14 +50,14 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
     const copy=button("",async()=>{
       const saved=snapshot?.chip_number;
       if(!valid()||!/^\d{15}$/.test(saved??""))return;
-      let status;
+      let status,success=false;
       try{
         await root.ownerDocument.defaultView.navigator.clipboard.writeText(saved);
-        status=l("Skopírované","Copied");
+        status=l("Skopírované","Copied");success=true;
       }catch{status=l("Vyberte a skopírujte číslo ručne.","Select and copy the number manually.");}
       if(!valid()||snapshot?.chip_number!==saved)return;
-      clearTimeout(reset);feedback.textContent=status;
-      reset=setTimeout(()=>{feedback.textContent="";},2200);
+      clearTimeout(reset);summary.toggleAttribute("data-copy-success",success);feedback.textContent=status;
+      reset=setTimeout(()=>{summary.removeAttribute("data-copy-success");feedback.textContent="";},2200);
     });
     copy.hidden=true;
     copy.setAttribute("aria-label",l("Kopírovať číslo čipu","Copy microchip number"));
@@ -257,6 +257,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
     if(summary){
       summary.textContent=data.chip_number??"—";
       summary.nextElementSibling.hidden=!data.chip_number;
+      summary.parentElement.removeAttribute("data-copy-success");
       summary.parentElement.querySelector("small").textContent="";
     }
     showChipAction();

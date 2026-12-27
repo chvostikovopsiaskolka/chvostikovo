@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v608';
-const APP_VERSION='2.0.281';
+const APP_BUILD='v609';
+const APP_VERSION='2.0.282';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -4498,7 +4498,9 @@ function customerLegalDateTime(value){
     if(!lastDay)return;
     state.selectedDogId=Number(dogId);ensureModalV38();
     const modal=document.getElementById('passRenewalModalV38'),button=document.getElementById('passRenewalRequestV38');
-    modal.toggleAttribute('data-bellin-ordinary-aria',window.customerBellinBookingPreview?.()===true);
+    const pilot=window.customerBellinBookingPreview?.()===true;
+    modal.toggleAttribute('data-bellin-ordinary-aria',pilot);
+    button.textContent=pilot?'Mám záujem':'Mám záujem o novú permanentku';
     $('passRenewalDayV38').textContent=`Rezervácia na ${skDay(reservationDate)} ${skDate(reservationDate)} využije posledný voľný vstup z aktuálnej permanentky. Máte záujem o novú?`;
     button.onclick=async()=>{if(button.disabled)return;if(state.session?.user?.id!==account){modal.classList.add('hidden');return}button.disabled=true;try{const row=await requestPass(legacyPassRenewalTotalV299(dogId),{dogId,renewal:true});if(row)modal.classList.add('hidden')}finally{button.disabled=false}};
     modal.classList.remove('hidden');
@@ -4596,7 +4598,28 @@ function customerLegalDateTime(value){
           if(hint)hint.textContent='Neskôr: ostane jednorazový vstup.';
           if(document.documentElement.lang==='en'){title.textContent='Your previous pass expired';day.textContent='Your previous pass expired. This booking is a single visit.';if(description)description.textContent='Are you interested in a new pass?';if(hint)hint.textContent='Later: this remains a single visit.';}
         }
-        yes.textContent=postExpired||expiry?'Mám záujem':'Mám záujem o permanentku';
+        // Use the existing authoritative reason/expiry check; an ordinary single visit does not prove a pass expired.
+        if(pilot&&document.documentElement.lang!=='en'&&disclaimer)disclaimer.textContent='Záujem je nezáväzný, bez automatického nákupu či platby.';
+        if(pilot&&!isShared&&document.documentElement.lang!=='en'){
+          const date=skDay(item.date)+' '+skDate(item.date);
+          const isBella=/^bella$/i.test(dog.name);
+          if(isLast){
+            day.textContent=dog.name+' využije posledný vstup z permanentky pri rezervácii na '+date+'.';
+            if(hint)hint.textContent='Záujem je nezáväzný, bez automatického nákupu či platby. Pri voľbe Neskôr zostane rezervácia na aktuálnej permanentke.';
+          }else if(postExpired){
+            day.textContent=(isBella?'Belle skončila platnosť permanentky.':'Platnosť permanentky pre '+dogRecipient+' sa skončila.')+' Rezervácia na '+date+' je jednorazová.';
+            if(hint)hint.textContent='Záujem je nezáväzný, bez automatického nákupu či platby. Pri voľbe Neskôr zostane rezervácia jednorazová.';
+          }else if(expiry){
+            day.textContent='Na '+date+' už permanentka nebude platiť. Ide preto o jednorazový vstup.';
+            if(hint)hint.textContent='Záujem je nezáväzný, bez automatického nákupu či platby. Pri voľbe Neskôr zostane rezervácia jednorazová.';
+          }else{
+            day.textContent=dog.name+' má na '+date+' jednorazovú rezerváciu.';
+            if(hint)hint.textContent='Pri voľbe Neskôr zostane rezervácia jednorazová.';
+            if(disclaimer)disclaimer.textContent='Záujem je nezáväzný, bez automatického nákupu či platby.';
+          }
+          if(description)description.textContent='Máte záujem o permanentku na '+renewalTotal+' vstupov?';
+        }
+        yes.textContent=postExpired||expiry||pilot?'Mám záujem':'Mám záujem o permanentku';
         later.textContent='Neskôr';
         if(postExpired&&document.documentElement.lang==='en'){yes.textContent="I'm interested";later.textContent='Later';}
         if(ariaStyled&&isLast&&document.documentElement.lang==='en'){
