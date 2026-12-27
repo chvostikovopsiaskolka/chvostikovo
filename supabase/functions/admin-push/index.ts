@@ -358,6 +358,12 @@ async function messageForWebhook(body: Json) {
     };
   }
 
+  if (table === "gradebook_review_notice_v3") {
+    if(Deno.env.get('GRADEBOOK_REVIEW_REMINDER_PILOT_ENABLED')!=='true'||body.type!=='INSERT'||body.schema!=='private'||typeof record.recipient_user_id!=='string'||!record.recipient_user_id)return null;
+    const notice=Number(record.id);if(!Number.isSafeInteger(notice)||notice<=0)return null;
+    try{const allowed=await rest('rpc/admin_gradebook_review_push_current_v3',{method:'POST',body:JSON.stringify({p_user:record.recipient_user_id,p_notice:notice})});if(allowed!==true)return null;}catch{return null;}
+    return {title:'Žiacka knižka',body:'Skontrolujte dnešné zápisy. Ak nič nezmeníte, zverejnia sa automaticky po 17:15.',tag:'gradebook-review-'+notice,recipientUserId:String(record.recipient_user_id),audience:'admin',ttl:900};
+  }
   if (table === "portal_notifications") {
     if (record.notification_type === 'gradebook_entry') {
       if(Deno.env.get('GRADEBOOK_PILOT_NOTIFICATIONS_ENABLED')!=='true'||body.type!=='INSERT'||record.entity_type!=='gradebook_visit')return null;
@@ -367,7 +373,12 @@ async function messageForWebhook(body: Json) {
         const allowed=await rest('rpc/portal_gradebook_push_current_v1',{method:'POST',body:JSON.stringify({p_user:record.recipient_user_id,p_visit:visit,p_event_key:record.event_key})});
         if(allowed!==true)return null;
       }catch{return null;}
-      return {title:'Chvostíkovo',body:'V žiackej knižke pribudol nový zápis.',tag:'portal-'+id,
+      let gradebookBody='V žiackej knižke pribudol nový zápis.';
+      if(Deno.env.get('GRADEBOOK_DEFAULT_BEES_PUSH_ENABLED')==='true')try{
+        const summary=await rest('rpc/portal_gradebook_push_summary_v3',{method:'POST',body:JSON.stringify({p_user:record.recipient_user_id,p_visit:visit,p_event_key:record.event_key})}) as Json|null;
+        if(summary&&Number.isSafeInteger(summary.bees)&&Number.isSafeInteger(summary.pigs)&&Number(summary.bees)>=0&&Number(summary.pigs)>=0)gradebookBody='V žiackej knižke pribudol zápis z dnešnej návštevy. Včielky: '+summary.bees+' · Prasiatka: '+summary.pigs+'. '+(Number(summary.pigs)>0?'Pozrite si, prečo.':'Pozrite si, ako sa vášmu psíkovi darilo.');
+      }catch{/* Existing authorized generic message remains the safe fallback. */}
+      return {title:'Chvostíkovo',body:gradebookBody,tag:'portal-'+id,
         recipientUserId:String(record.recipient_user_id),audience:'customer',customerUrl:customerNotificationUrlV363(record)};
     }
 
@@ -660,7 +671,7 @@ async function dispatch(body: Json) {
       await webpush.sendNotification({
         endpoint: row.endpoint,
         keys: { p256dh: row.p256dh, auth: row.auth },
-      }, adminBadge?.users.has(String(row.user_id)) ? JSON.stringify({...JSON.parse(payload),...adminBadge.badge}) : payload, { TTL: 86400, urgency: "high" });
+      }, adminBadge?.users.has(String(row.user_id)) ? JSON.stringify({...JSON.parse(payload),...adminBadge.badge}) : payload, { TTL: "ttl" in message&&message.ttl===900?900:86400, urgency: "high" });
       sent += 1;
     } catch (error) {
       const status = Number((error as { statusCode?: number }).statusCode || 0);

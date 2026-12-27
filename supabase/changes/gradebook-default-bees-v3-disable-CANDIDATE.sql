@@ -1,0 +1,9 @@
+-- CANDIDATE ONLY: safe kill switch for the approved pilot scope. Never delete records.
+-- Bind only exact approved dog id on an approved production maintenance action.
+-- Update the two independent Edge flags GRADEBOOK_DEFAULT_BEES_PUSH_ENABLED and
+-- GRADEBOOK_REVIEW_REMINDER_PILOT_ENABLED to false first; retain generic v1 push.
+-- Disable the two optional DB capabilities, preserving already published and draft marks.
+-- An already auto-filled draft can finish without double-counting a day bee.
+-- Example only (parameterized execution required, never a global UPDATE):
+-- update private.gradebook_pilot_scope_v1 set default_subject_bees_from=null,
+--   review_reminder_enabled=false where dog_id=:approved_dog_id and recipient_user_id=:approved_user_id;
