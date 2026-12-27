@@ -74,7 +74,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
       const icon=root.ownerDocument.createElementNS("http://www.w3.org/2000/svg","svg");
       icon.setAttribute("viewBox","0 0 24 24");icon.setAttribute("aria-hidden","true");
       icon.innerHTML='<path d="M3 7h4l2-3h6l2 3h4v13H3z"/><circle cx="12" cy="13" r="3.3"/>';
-      scanButton.append(icon);
+      scanButton.append(el("span",l("Naskenovať","Scan"),{"data-chip-scan-text":""}),icon);
     }
     chip.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();if(!save.hidden&&!save.disabled)save.click();}});
   }

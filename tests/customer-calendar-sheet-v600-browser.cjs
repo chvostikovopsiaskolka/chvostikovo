@@ -52,13 +52,18 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 
    await new Promise(resolve=>setTimeout(resolve,650));
    const after=snapshot();
-   sc.scrollTop=0;await frame();
-   return {before,during,after,focused,same:photo===p.querySelector('#bookingDogAvatar')&&image===photo.querySelector('img')};
+   // Returning upward after an idle stop must compact too, including at the top.
+   sc.scrollTop=32;await frame();await frame();
+   await Promise.all(p.getAnimations().map(a=>a.finished));const upward=snapshot();
+   sc.scrollTop=0;await frame();await frame();const topDuring=snapshot();
+   await new Promise(resolve=>setTimeout(resolve,650));const topIdle=snapshot();
+   return {before,during,after,upward,topDuring,topIdle,focused,same:photo===p.querySelector('#bookingDogAvatar')&&image===photo.querySelector('img')};
  });
  const {before,during,after,same}=profileScroll;
  assert.deepEqual(profileScroll.focused,during,'pointer focus does not move the compact photo');
  assert(same&&during.y===64&&after.y===64&&during.width>=44&&during.width<before.width&&after.width===before.width,JSON.stringify(profileScroll));
- for(const state of [during,after]){
+ assert(profileScroll.upward.y===32&&profileScroll.upward.width<before.width&&profileScroll.upward.width>=44&&profileScroll.topDuring.y===0&&profileScroll.topDuring.width===profileScroll.upward.width&&profileScroll.topIdle.y===0&&profileScroll.topIdle.width===before.width,JSON.stringify(profileScroll));
+ for(const state of [during,after,profileScroll.upward,profileScroll.topDuring,profileScroll.topIdle]){
    assert.equal(state.height,before.height);
    assert.equal(state.pad,before.pad);
    assert(Math.abs(state.calendar-before.calendar)<1,'calendar follows the scroll offset exactly');

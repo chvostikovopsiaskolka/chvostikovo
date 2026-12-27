@@ -118,7 +118,7 @@ export function makeVetMapLinks(clinic,tr,current=()=>true){
   host.className='vet-map-links-v595';button.type='button';button.className='vet-map-open-v595';button.textContent=tr('Otvoriť v mapách','Open in maps');button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');
   dialog.className='vet-map-choice-v595';dialog.setAttribute('aria-label',tr('Otvoriť v mapách','Open in maps'));dialog.setAttribute('data-swipe-ignore','');
   heading.textContent=tr('Otvoriť v mapách','Open in maps');menu.className='vet-map-link-options-v595';
-  close.type='button';close.className='vet-map-choice-close-v595';close.textContent=tr('Zrušiť','Cancel');
+  close.type='button';close.className='vet-map-choice-close-v595';close.textContent='×';close.setAttribute('aria-label',tr('Zavrieť','Close'));
   let watch=null,keyboard=false,ownerModal=null;
   const setPointer=e=>{e.currentTarget.dataset.pointerFocus='';};
   const setKeyboard=e=>{if(e.key==='Tab'||e.key==='Enter'||e.key===' '){delete e.currentTarget.dataset.pointerFocus;keyboard=true;}};

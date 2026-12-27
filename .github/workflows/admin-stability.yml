@@ -740,6 +740,8 @@ jobs:
           qa_lane webkit 73 env V3_ENGINE=webkit node tests/customer-calendar-sheet-v600-browser.cjs
           qa_lane other 74 node tests/customer-prevention-v2-browser.cjs
           qa_lane webkit 75 env V3_ENGINE=webkit node tests/customer-prevention-v2-browser.cjs
+          qa_lane other 76 node tests/customer-photo-lifecycle-v610-browser.cjs
+          qa_lane webkit 77 env V3_ENGINE=webkit node tests/customer-photo-lifecycle-v610-browser.cjs
       - name: Run only proven affected product regressions
         if: steps.impact.outputs.scope == 'scoped' && matrix.lane == 'other'
         env:
@@ -840,7 +842,7 @@ jobs:
           cmp "$a/key" "$b/key"
           scope="$(cat "$a/scope")"
           if [[ "$scope" == full ]]; then
-            diff -u <(seq 1 75) <(cat "$a/passed" "$b/passed" | sort -n)
+            diff -u <(seq 1 77) <(cat "$a/passed" "$b/passed" | sort -n)
           elif [[ "$scope" == scoped ]]; then
             cmp "$a/plan.json" "$b/plan.json"
             test -f "$a/previous.json"

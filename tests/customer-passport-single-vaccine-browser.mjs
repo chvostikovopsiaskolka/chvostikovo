@@ -272,10 +272,11 @@ async function assertL4Pilot(){
     await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
     const card=page.locator('[data-passport-vaccine="lepto_l4"]');
     const dialog=page.locator('#passportVaccineDialogV503');
+    assert.doesNotMatch(await page.locator('#passportVaccine-lepto_l4').innerText(),/Bez dátumu/);assert.match(await page.locator('#passportVaccine-lepto_l4').innerText(),/Máte ju zaočkovanú zvlášť\?/);
     await card.click();
-    const upload=dialog.getByRole('button',{name:/Potiahnite pre nahratie/});
-    await upload.waitFor();
-    assert.match(await dialog.innerText(),/Leptospiróza/);
+    const upload=dialog.getByRole('button',{name:/Potiahnite pre nahratie/}),picker=dialog.locator('label.vacc-wizard-add-v470');
+    await picker.waitFor();assert(await upload.isHidden(),'upload slider hidden until valid image');
+    assert.match(await dialog.innerText(),/Leptospiróza/);assert.doesNotMatch(await dialog.innerText(),/Bez dátumu/);assert.match(await dialog.locator('[data-l4-helper]').textContent(),/Infekčné ochorenia/);assert(await picker.evaluate(e=>e.getBoundingClientRect().height>=80&&e.getBoundingClientRect().height<=104));
     const file=dialog.locator('input[type=file]');
     const photo=Buffer.from(jpegDataUrl().split(',')[1],'base64');
     await file.setInputFiles({name:'synthetic-l4.jpg',mimeType:'image/jpeg',buffer:photo});
@@ -321,7 +322,7 @@ async function assertL4Pilot(){
     assert(await savedPhoto.evaluate(async img=>{await img.decode();return img.naturalWidth>0;}),'approved L4 shows its own private proof');
     await dialog.getByRole('button',{name:'Zavrieť'}).click();
     await page.evaluate(()=>{bratislavaToday=()=> '2099-12-20';renderAll();});
-    await card.click();await upload.waitFor();
+    await card.click();await picker.waitFor();assert(await upload.isHidden(),'upload slider hidden until valid image');
     await file.setInputFiles({name:'synthetic-l4-renewal.jpg',mimeType:'image/jpeg',buffer:photo});
     await dialog.locator('[data-passport-selected-photo]').waitFor({state:'visible'});
     await upload.press('Enter');await date.waitFor();
@@ -822,7 +823,7 @@ try{
       await confirm.click();
       await picker.waitFor({state:'detached'});
       assert.equal((await db.query('select dog_id::int from private.passport_vet_contact')).rows.map(r=>r.dog_id).join(','),'1');
-      await vet.getByText('Údaje ambulancie sú uložené.').waitFor();
+      assert.equal(await vet.getByText('Údaje ambulancie sú uložené.').count(),0);assert.equal(await vet.locator('[data-trial-vet-status]').textContent(),'');assert.equal(await vet.locator('[data-trial-vet-status]').isVisible(),false);
       assert.equal(await vet.locator('.vet-catalogue-call a[href^="tel:"]').getAttribute('href'),'tel:+421905000000');
       assert.equal((await db.query('select clinic_name from private.passport_vet_contact where dog_id=1')).rows[0].clinic_name,'Izolovaná skúšobná ambulancia');
     }
@@ -840,7 +841,7 @@ try{
     const card=type=>page.locator('[data-passport-vaccine="'+type+'"]');
     const close=()=>dialog.getByRole('button',{name:'Zavrieť'}).click();
     const file=dialog.locator('input[type=file]'),date=dialog.locator('input[type=date]');
-    const upload=dialog.getByRole('button',{name:/Potiahnite pre nahratie/});
+    const upload=dialog.getByRole('button',{name:/Potiahnite pre nahratie/}),picker=dialog.locator('label.vacc-wizard-add-v470');
     const save=dialog.getByRole('button',{name:/Potiahnite pre pokračovanie/});
     async function slide(control){
       await control.scrollIntoViewIfNeeded();
@@ -869,6 +870,7 @@ try{
     assert.equal(await dialog.locator('form').count(),0);
     assert.equal(await dialog.locator('[data-l4-helper]').textContent(),'Pri spoločnom očkovaní použite kartu „Infekčné ochorenia“.');
     await close();
+    const beforeHeldReads=await page.evaluate(()=>window.__infectiousReads||0);
     await page.evaluate(()=>{window.__holdPassportRead=true;});
     assert.match(await card('infectious').innerText(),/Aktualizovať/,'D14 opens the existing upload flow');
     await card('infectious').click();
@@ -876,22 +878,29 @@ try{
     assert(await upload.isHidden(),'write controls remain hidden until the server confirms the pilot');
     assert(await dialog.getByText('Krok 1 z 2').isHidden());
     assert(await dialog.locator('.proof-expiry progress').isVisible(),'known recorded validity appears before authoritative write gate');
-    assert(await dialog.locator('[data-proof-edit-loading]>.passport-vaccine-message').evaluate(e=>e.getBoundingClientRect().height>=116&&getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'),'reserved loading surface replaces a bare waiting line');
-    assert.match(await dialog.innerText(),/Načítavam údaje/);
+    const pendingLoading=await dialog.locator('[data-proof-edit-loading]>.passport-vaccine-message[data-proof-loading]').evaluate(e=>({height:e.getBoundingClientRect().height,copy:e.querySelector('span').getBoundingClientRect().toJSON(),busy:e.parentElement.getAttribute('aria-busy')}));
+    assert(pendingLoading.height>=32&&pendingLoading.height<=56&&pendingLoading.copy.width<=1&&pendingLoading.copy.height<=1&&pendingLoading.busy==='true','compact accessible detail status: '+JSON.stringify(pendingLoading));
+    assert.match(await dialog.locator('.passport-vaccine-message').textContent(),/Načítavam údaje/);
+    console.log('Vaccine detail held read compact status',engine.name(),width,pendingLoading.height);
     assert.doesNotMatch(await dialog.innerText(),/Načítavam doklad|Len fotografie:|Pri obnove pridajte/);
     assert.equal(await dialog.locator('.proof-placeholder').count(),0);
     assert(await dialog.locator('form > img').isHidden());
     await page.waitForFunction(()=>typeof window.__releasePassportRead==='function');
+    await close();await card('infectious').click();await dialog.waitFor();
+    assert.equal(await page.evaluate(()=>window.__infectiousReads),beforeHeldReads+1,'rapid reopen shares one still-pending permission read');
+    assert(await dialog.locator('.proof-expiry progress').isVisible());assert(await picker.isHidden());
     await page.evaluate(()=>{window.__holdPassportRead=false;window.__releasePassportRead();});
-    await upload.waitFor();
+    await picker.waitFor();assert(await upload.isHidden(),'upload slider hidden until valid image');
     await page.waitForFunction(()=>!document.querySelector('#passportVaccineFile').matches(':disabled'));assert.doesNotMatch(await dialog.innerText(),/zatiaľ nie je priradený/);
     assert.match(await dialog.innerText(),/Infekčné ochorenia.*DHPPi.*nálepke.*L4.*Samostatná L4/s);
     assert(await dialog.locator('form > img').isHidden());
     assert(!/Besnota|Kotercový kašeľ/.test(await dialog.innerText()));
+    await close();await card('infectious').click();await picker.waitFor();
+    assert.equal(await page.evaluate(()=>window.__infectiousReads),beforeHeldReads+2,'explicit reopen never replays completed write permission');
     await close();
 
     await card('kennel_cough').click();
-    await upload.waitFor();assert.doesNotMatch(await dialog.innerText(),/zatiaľ nie je priradený/);
+    await picker.waitFor();assert(await upload.isHidden(),'upload slider hidden until valid image');assert.doesNotMatch(await dialog.innerText(),/zatiaľ nie je priradený/);
     const stepCounter=dialog.getByText('Krok 1 z 2',{exact:true}),stepLine=dialog.locator('form > progress:visible');
     assert((await stepCounter.boundingBox()).y<(await stepLine.boundingBox()).y,'step count precedes its progress line');
     assert.equal(await stepCounter.evaluate(node=>getComputedStyle(node).textAlign),'end');
@@ -900,9 +909,36 @@ try{
       return a.width>=44&&a.height>=44&&Math.abs((a.left+a.right)-(b.left+b.right))<=2&&Math.abs((a.top+a.bottom)-(b.top+b.bottom))<=2;
     }),'close icon centered inside an accessible 44px control');
     assert.match(await dialog.innerText(),/Kotercový kašeľ/);
+    assert(await picker.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=80&&r.height<=104&&getComputedStyle(e).flexDirection==='column';}),'enlarged empty picker centers plus and label');
+    assert(await upload.isHidden());
+    assert.equal(await dialog.locator('[data-upload-slider]').isDisabled(),true);
+    await file.setInputFiles({name:'invalid.txt',mimeType:'text/plain',buffer:Buffer.from('synthetic invalid image')});
+    await page.waitForFunction(()=>document.querySelector('#passportVaccineFile')?.files.length===0);
+    assert(await upload.isHidden(),'invalid image never enables upload slider');
+    await selectPhoto();await upload.waitFor();
+    const sharedSwipe=await upload.evaluate(b=>{
+      const booking=document.querySelector('#bookingPickerSubmitV37'),html=document.documentElement,previous=html.dataset.customerTheme;
+      if(!booking)return null;const original=booking.classList.contains('booking-swipe-v474');booking.classList.add('booking-swipe-v474');
+      const style=e=>{const s=getComputedStyle(e),t=getComputedStyle(e,'::before');return [s.backgroundImage,s.borderRadius,s.borderColor,s.color,s.minHeight,t.backgroundColor,t.color,t.width,t.height,t.borderRadius,t.content]};
+      // The real reservation tray is display-none behind the Passport dialog.
+      // WebKit can retain stale light computed style for a hidden descendant;
+      // compare its real DOM button cloned into a laid-out, off-screen reference
+      // with the exact existing reservation ancestry and no event handlers.
+      const originalIds=['bookingSelectionTrayV498','bookingPickerV37','bookingPickerSubmitV37'].map(id=>document.getElementById(id)).filter(Boolean);
+      const reference=booking.cloneNode(true),tray=document.createElement('div'),picker=document.createElement('div');
+      for(const el of originalIds)el.id='v610-swipetest-original-'+el.id;
+      tray.id='bookingSelectionTrayV498';picker.id='bookingPickerV37';reference.id='bookingPickerSubmitV37';reference.hidden=false;reference.disabled=false;reference.classList.remove('hidden');reference.removeAttribute('data-swipe-state');reference.style.removeProperty('display');
+      tray.style.cssText='position:fixed!important;display:block!important;left:-10000px;top:0;width:320px;visibility:hidden!important';picker.style.cssText='display:block!important;';tray.append(picker);picker.append(reference);document.body.append(tray);
+      const result={};try{for(const theme of ['light','dark']){html.dataset.customerTheme=theme;reference.getBoundingClientRect();result[theme]=[style(b),style(reference)];}}
+      finally{tray.remove();for(const el of originalIds)el.id=el.id.replace('v610-swipetest-original-','');if(previous===undefined)delete html.dataset.customerTheme;else html.dataset.customerTheme=previous;if(!original)booking.classList.remove('booking-swipe-v474');}return result;
+    });
+    assert(sharedSwipe);assert.deepEqual(...sharedSwipe.light,'vaccine slider reuses exact reservation resting track and thumb');assert.deepEqual(...sharedSwipe.dark,'same reservation swipe styling in dark theme');
+    const stagedBeforeSwipe=uploadedImages.size;
     const swipeBox=await upload.boundingBox();
     await page.mouse.move(swipeBox.x+12,swipeBox.y+swipeBox.height/2);
-    await page.mouse.down();await page.mouse.move(swipeBox.x+swipeBox.width*.46,swipeBox.y+swipeBox.height/2,{steps:5});await page.mouse.up();
+    await page.mouse.down();await page.mouse.move(swipeBox.x+swipeBox.width*.46,swipeBox.y+swipeBox.height/2,{steps:5});
+    assert(await upload.evaluate(button=>parseFloat(button.style.getPropertyValue('--booking-swipe-fill-v476'))>0&&parseFloat(button.style.getPropertyValue('--booking-swipe-x-v474'))>0),'partial drag visibly moves thumb and progress fill');await page.mouse.up();
+    assert(await upload.evaluate(button=>!button.style.getPropertyValue('--booking-swipe-fill-v476')&&!button.style.getPropertyValue('--booking-swipe-x-v474')),'release below threshold resets unfilled track');
     assert.equal(await dialog.locator('form').evaluate(el=>el.noValidate),true);
     assert(await dialog.getByText('Najprv vyberte fotografiu.').isHidden(),'partial swipe does not trigger validation');
     await upload.evaluate(button=>{
@@ -914,9 +950,23 @@ try{
     });
     assert(await dialog.getByText('Najprv vyberte fotografiu.').isHidden(),'canceled touch gesture suppresses synthetic click without submitting');
 
-    await upload.press('Enter');
-    assert(await dialog.getByText('Najprv vyberte fotografiu.').isVisible(),'explicit activation validates inline without file picker');
-    await selectPhoto();
+    // Hold a full travel pointer without submitting, then cancel. Measure actual pseudo-element visual bounds against its track.
+    const endGeometry=await upload.evaluate(button=>{
+      const r=button.getBoundingClientRect(),y=r.top+r.height/2;
+      const emit=(type,x)=>button.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerType:'touch',pointerId:73,isPrimary:true,clientX:x,clientY:y}));
+      emit('pointerdown',r.left+10);emit('pointermove',r.right+100);
+      const a=getComputedStyle(button),t=getComputedStyle(button,'::before'),m=new DOMMatrixReadOnly(t.transform),left=parseFloat(a.borderLeftWidth)+parseFloat(t.left)+m.e;
+      const result={left,right:left+parseFloat(t.width),track:button.offsetWidth,fill:parseFloat(button.style.getPropertyValue('--booking-swipe-fill-v476'))};
+      emit('pointercancel',r.right+100);return result;
+    });
+    assert.equal(endGeometry.fill,100);assert(endGeometry.left>=-1&&endGeometry.right<=endGeometry.track+1,'full-travel thumb remains within actual track: '+JSON.stringify(endGeometry));
+    console.log('Vaccine full swipe thumb bounds',engine.name(),process.env.PASSPORT_TEST_WIDTH||'390',endGeometry);
+    assert.equal(uploadedImages.size,stagedBeforeSwipe,'partial/cancelled swipe on selected image does not upload');
+    assert(await date.isHidden());
+    await dialog.getByRole('button',{name:'Odstrániť fotografiu'}).click();assert(await upload.isHidden());
+    await dialog.locator('form').evaluate(f=>f.requestSubmit());
+    assert(await dialog.getByText('Najprv vyberte fotografiu.').isVisible(),'programmatic blank submit still cannot upload');
+    await selectPhoto();await upload.waitFor();
     // Visibility alone does not establish a settled box: the light pilot sheet
     // has finite entrance motion (same readiness contract used below for its bounds).
     await dialog.evaluate(el=>Promise.allSettled(el.getAnimations({subtree:true}).filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime)).map(a=>a.finished)));
@@ -931,8 +981,8 @@ try{
     });
     assert(proofGeo.pass,'remove control anchored to the image: '+JSON.stringify(proofGeo));
     await dialog.getByRole('button',{name:'Odstrániť fotografiu'}).click();
-    assert.equal(await file.evaluate(e=>e.files.length),0);
-    await selectPhoto();
+    assert.equal(await file.evaluate(e=>e.files.length),0);assert(await upload.isHidden());assert(await picker.evaluate(e=>e.getBoundingClientRect().height>=80&&e.getBoundingClientRect().height<=104));
+    await selectPhoto();await upload.waitFor();
     await upload.press('Enter');
     await date.waitFor();
     await close(); // A staged upload without a submitted date never enters review.
@@ -941,20 +991,20 @@ try{
     assert.deepEqual(await readApproved(),original);
 
     await card('rabies').click();
-    await upload.waitFor();
+    await picker.waitFor();assert(await upload.isHidden(),'upload slider hidden until valid image');
     await dialog.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
     const assertBottomSheet=()=>dialog.evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=14&&Math.abs(r.bottom-innerHeight)<=2&&Math.abs(r.width-innerWidth)<=2&&getComputedStyle(el).borderTopLeftRadius==='22px'&&getComputedStyle(document.querySelector('.bottom-nav')).visibility==='hidden';});
     const bounds=await dialog.boundingBox();
     assert(bounds.x>=0&&bounds.x+bounds.width<=width&&bounds.y>=0);
     assert(await assertBottomSheet(),'real vaccination editor is a visible bottom sheet');
-    assert(await upload.evaluate(button=>button.getBoundingClientRect().height>=44));
+    assert(await upload.isHidden());assert(await picker.evaluate(e=>e.getBoundingClientRect().height>=80&&e.getBoundingClientRect().height<=104));
     assert(await dialog.locator('form > img').isHidden());
     assert(await date.isHidden());
     failUpload=true;
-    await selectPhoto();
+    await selectPhoto();await upload.waitFor();assert(await upload.evaluate(button=>button.getBoundingClientRect().height>=44));
     await upload.press('Enter');
     await dialog.getByText(/Fotografiu sa nepodarilo nahrať/).waitFor();
-    assert.equal(await file.evaluate(el=>el.files.length),1);
+    assert.equal(await file.evaluate(el=>el.files.length),1);assert(await upload.isVisible(),'valid selection survives failed upload and can retry');
     assert(await date.isHidden());
     assert.deepEqual(await readApproved(),original);
     assert.deepEqual(await queue(),[]);
@@ -963,6 +1013,8 @@ try{
     await date.waitFor();
     assert.deepEqual(await queue(),[],'uploaded image alone does not create a review item');
     await date.fill(renewal);
+    const expiryStepGeometry=await date.evaluate(e=>{const f=e.form,h=f.querySelector('.proof-step-header'),p=f.querySelector('progress');return {heading:h.textContent,above:h.getBoundingClientRect().bottom<=p.getBoundingClientRect().top+1,align:getComputedStyle(e).textAlign};});
+    assert.deepEqual(expiryStepGeometry,{heading:'Nová platnosťKrok 2 z 2',above:true,align:'center'},'expiry label and count above progress, date centered');
     loseSubmitResponse=true;
     assert.equal(await dialog.locator('[data-passport-selected-photo]:visible').count(),0);
     assert(await date.evaluate(e=>e.getBoundingClientRect().height>=44&&e.offsetWidth<=e.parentElement.querySelector('button').offsetWidth));
@@ -977,7 +1029,8 @@ try{
     assert.equal(await date.inputValue(),renewal);
     await save.press('Enter');
     await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
-    assert.doesNotMatch(await dialog.innerText(),/Prijatie potvrdené|2099|Doklad uložený/,'a replay cannot establish the original submission time');
+    assert.doesNotMatch(await dialog.innerText(),/Prijatie potvrdené|2099/,'a replay cannot establish the original submission time');
+    assert.equal(await dialog.locator('h2').textContent(),'Doklad uložený','server-confirmed replay still acknowledges saved evidence, not approval');
     assert.deepEqual(await queue(),[draft],'replay returns the same pending event');
     assert.deepEqual(await readApproved(),original);
     await db.query("select set_config('fixture.user_id',$1,false)",[other]);
@@ -989,7 +1042,9 @@ try{
     await assert.rejects(db.query('select portal_staff_mark_vaccine_review_v234($1)',[staffRows[0].event_id]),/passport_review_fields/);
     await close();
     await card('rabies').click();
-    await dialog.getByText(/Čaká na kontrolu.*31.*12.*2099/).waitFor();
+    await dialog.getByText('Očkovanie čaká na kontrolu',{exact:true}).waitFor();
+    assert(await dialog.locator('.proof-review-strip').isVisible(),'pending state strip is displayed without representing validity');
+    assert.doesNotMatch(await dialog.innerText(),/Navrhovaná platnosť|2099|Zostáva/,'pending modal does not show proposed expiry or countdown');
     assert.equal(await dialog.locator('form > img').getAttribute('src'),null);
     assert.equal(await dialog.locator('fieldset:visible,progress:visible').count(),0);
     assert.equal(await card('rabies').innerText(),'Doklad uložený');
@@ -1012,12 +1067,12 @@ try{
     assert.deepEqual(await readApproved(),original);
     await close();
     await card('rabies').click();
-    await upload.waitFor();
+    await picker.waitFor();assert(await upload.isHidden(),'upload slider hidden until valid image');
     assert(await dialog.locator('form > img').isHidden());
 
     await close();
     await card('infectious').click();
-    await upload.waitFor();
+    await picker.waitFor();assert(await upload.isHidden(),'upload slider hidden until valid image');
     await selectPhoto();
     await upload.press('Enter');
     await date.waitFor();
@@ -1028,8 +1083,10 @@ try{
     await date.fill(renewal);
     await save.press('Enter');
     await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
-    assert.match(await dialog.innerText(),/Očkovanie odoslané[\s\S]*Prijatie potvrdené 18\.\s*12\.\s*2026/,'server confirmation day in Bratislava');
-    assert.doesNotMatch(await dialog.innerText(),/DHPPi|2099|Doklad uložený/);
+    assert.match(await dialog.innerText(),/Doklad uložený[\s\S]*Očkovanie čaká na kontrolu[\s\S]*Prijatie potvrdené 18\.\s*12\.\s*2026/,'server confirmation day in Bratislava');
+    assert.doesNotMatch(await dialog.innerText(),/DHPPi|2099|Očkovanie odoslané/);
+    const successVisual=await dialog.locator('.proof-submitted-confirmation').evaluate(e=>{const b=e.querySelector('.proof-submitted-badge'),card=document.querySelector('#passportVaccine-infectious .bellin-state-icon');return {centred:getComputedStyle(e).textAlign,glyph:b.querySelector('path').getAttribute('d'),cardGlyph:card?.querySelector('path')?.getAttribute('d'),bg:getComputedStyle(b).backgroundColor,cardBg:card?getComputedStyle(card).backgroundColor:null};});
+    assert.equal(successVisual.centred,'center');assert.equal(successVisual.glyph,successVisual.cardGlyph);assert.equal(successVisual.bg,successVisual.cardBg);
     const pending=await queue();
     assert.deepEqual(pending.map(row=>[row.dog_id,row.vaccination_type,row.passport_proposed_until]),[
       [1,'infectious',renewal],
@@ -1126,7 +1183,7 @@ try{
     await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
     await page.waitForFunction(()=>window.__infectiousReads===1);
     await card('infectious').click();
-    await dialog.locator('form[aria-busy=true]').waitFor();
+    await dialog.locator('form[data-proof-photo-loading][aria-busy=true]').waitFor();
     assert.equal(await dialog.locator('.proof-placeholder').count(),0);
     assert(await dialog.locator('.proof-expiry progress').isVisible());
     await dialog.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
@@ -1205,7 +1262,7 @@ try{
     assert(await dialog.locator('.proof-expiry').isVisible());
     await close();
     await card('rabies').click();
-    await upload.waitFor();
+    await picker.waitFor();assert(await upload.isHidden(),'upload slider hidden until valid image');
     assert.doesNotMatch(await dialog.innerText(),/2098/);
     assert(await dialog.locator('form > img').isHidden());
     // Same date but a new row revision invalidates approval.
@@ -1219,7 +1276,7 @@ try{
     assert.equal((await decision('rejected',staleId)).status,200);
     await close();
     await card('kennel_cough').click();
-    await upload.waitFor();await selectPhoto();await upload.press('Enter');await date.waitFor();await date.fill(renewal);await reviewed.check();await save.press('Enter');
+    await picker.waitFor();assert(await upload.isHidden(),'upload slider hidden until valid image');await selectPhoto();await upload.press('Enter');await date.waitFor();await date.fill(renewal);await reviewed.check();await save.press('Enter');
     await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
     const racingId=(await db.query("select id from portal_vaccination_review_events_v234 where vaccination_type='kennel_cough' and review_status='pending'")).rows[0].id;
     const racing=await Promise.all([decision('rejected',racingId),decision('approved',racingId)]);

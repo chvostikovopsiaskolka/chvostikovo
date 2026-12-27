@@ -114,3 +114,5 @@ html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[da
 html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] .prevention-v2-status{color:var(--chv-error)}
 html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] progress,html[data-bella-redesign][data-customer-theme=dark] [data-passport-prevention-cards] .passport-progress>progress{accent-color:var(--chv-progress)}
 html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] .prevention-v2-body{background:transparent!important;color:var(--chv-ink)!important;border-color:var(--chv-edge-strong)!important}
+
+#customerPassportV500 #passportDogDetails [data-passport-chip-inline] .passport-chip-scan-trigger:not([hidden]){display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:5px;width:auto!important;flex:0 0 auto!important;padding-inline:4px;font-size:12px;white-space:nowrap}

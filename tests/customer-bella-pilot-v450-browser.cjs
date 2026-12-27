@@ -245,15 +245,21 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await contact.locator('button[type=submit]').click();
  await contact.getByText('Synthetic Owner',{exact:true}).waitFor();
  assert.deepEqual(await page.evaluate(()=>window.__passportSaved[1]),{action:'save_profile',full_name:'Synthetic Owner',phone:'+421901123456'});
- assert.equal(await passportPage.locator('.passport-visit-month-v595').count(),12);
+ assert.equal(await passportPage.locator('.passport-visit-month-v595').count(),0);
+ assert.equal(await page.locator('#bellaOverviewVisitsV610 .passport-visit-month-v595').count(),12);
+ assert.equal(await passportPage.locator('[data-visit-total-v595]').count(),1);
  assert.equal(await passportPage.locator('.passport-vaccine [data-passport-vaccine]').count(),4);
  assert.match(await passportPage.locator('[data-passport-dog-fields] .passport-identity-notes').innerText(),/Alergie.*Povaha/s);
  const vaccineRows=await passportPage.locator('.passport-vaccine').evaluateAll(rows=>rows.map(row=>{
   const meter=row.querySelector('.passport-progress').getBoundingClientRect(),cta=row.querySelector('button').getBoundingClientRect(),label=row.querySelector('.passport-validity');
-  return {full:Math.abs(meter.width-cta.width)<=1,beneath:cta.top>=meter.bottom,copy:label.textContent,overflow:label.scrollWidth>label.clientWidth,dot:getComputedStyle(row.querySelector('.passport-progress'),'::after').display!=='none'};
+  return {key:row.id,full:Math.abs(meter.width-cta.width)<=1,beneath:cta.top>=meter.bottom,copy:label.textContent,hidden:label.getAttribute("aria-hidden"),value:label.querySelector("b")?.textContent??null,overflow:label.scrollWidth>label.clientWidth,dot:getComputedStyle(row.querySelector('.passport-progress'),'::after').display!=='none'};
  }));
- for(const row of vaccineRows){assert(row.full&&row.beneath&&!row.overflow&&!row.dot,JSON.stringify(row));assert.match(row.copy,/Platné do:|Bez dátumu/);}
- assert.equal(await passportPage.locator('.passport-vaccine .passport-validity b').count(),4);
+ for(const row of vaccineRows){
+  assert(row.full&&row.beneath&&!row.overflow&&!row.dot,JSON.stringify(row));
+  if(row.key==='passportVaccine-lepto_l4')assert.deepEqual([row.copy,row.hidden,row.value],['','true',null],'absent optional L4 must not fabricate a missing date');
+  else{assert.match(row.copy,/Platné do:|Bez dátumu/);assert.notEqual(row.value,null);}
+ }
+ assert.equal(await passportPage.locator('.passport-vaccine .passport-validity b').count(),3,'only absent optional L4 omits the date label');
  const originalTheme=await page.locator('html').getAttribute('data-customer-theme');
  for(const theme of ['dark','light']){
   await page.locator('html').evaluate((el,value)=>el.setAttribute('data-customer-theme',value),theme);
@@ -329,6 +335,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   assert.equal(await panel.getAttribute('data-status'),'valid');
   assert.equal(await l4.getAttribute('data-status'),date===undefined?'missing':tone);
   assert.equal(await page.locator('#overviewVaccine-lepto_l4').count(),date?1:0);
+  const l4Validity=l4.locator('.passport-validity');
+  if(date===undefined){assert.equal(await l4Validity.textContent(),'');assert.equal(await l4Validity.getAttribute('aria-hidden'),'true');assert.equal(await l4Validity.locator('b').count(),0);}
+  else if(date===null){assert.match(await l4Validity.textContent(),/Bez dátumu/);assert.equal(await l4Validity.locator('b').textContent(),'—');}
+  else{assert.match(await l4Validity.textContent(),/Platné do:/);const [year,month,day]=date.split('-');assert.equal((await l4Validity.locator('b').textContent()).replace(/\s/g,''),`${Number(day)}.${Number(month)}.${year}`);}
   if(tone==='missing')assert.equal(await l4.locator('progress').count(),0);
   if(tone==='soon')assert.match(await l4.locator('.care-remaining').textContent(),/Zostáva:\s*(8|21|30) dní/);
   await panel.getByRole('button',{name:/Platné · Infekčné/}).click();
