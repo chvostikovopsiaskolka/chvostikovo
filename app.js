@@ -751,7 +751,7 @@ function bellinAriaNoticeRowsV561(){
   const allowed=new Set(['booking_cancelled_by_staff','booking_rejected','day_closed']);
   const rows=(state.data?.notifications||[]).filter(n=>{
     const id=Number(n.id);
-    const typedVet=vetNoticeAvailable(n);
+    const typedVet=n.notification_type==='vet_appointment_before'&&vetNoticeAvailable(n);
     if((!allowed.has(n.notification_type)&&!typedVet)||n.read_at||!Number.isSafeInteger(id)||id<=0
       ||customerClosedNotificationIdsV59.has(id)||!careNotificationIsCurrent(n)
       ||!(String(n.title||'').trim()||String(n.body||'').trim()))return false;
@@ -772,7 +772,7 @@ window.customerBellinActAriaNoticeV561=(id,selectDate,group=[id])=>{
   if(selectDate&&vetNoticeAvailable(row))void openVetNotice(Number(row.entity_id),Number(row.id),row.notification_type==='vet_appointment_vaccination');
 };
 
-function customerPopupRowsV454(){return (state.data?.notifications||[]).filter(n=>!hideBellinPassExpiryNotice(n)&&!n.read_at&&!customerClosedNotificationIdsV59.has(Number(n.id))&&!['pass_interest_registered','dog_approved','weekly_booking_reminder','weekly_booking_reminder_test','staff_message_customer','announcement_push','vaccination_expiry','vaccination_milestone_push','gradebook_entry'].includes(n.notification_type)&&careNotificationIsCurrent(n)).slice(0,5)}
+function customerPopupRowsV454(){return (state.data?.notifications||[]).filter(n=>!hideBellinPassExpiryNotice(n)&&!(window.customerBellinBookingPreview?.()===true&&n.notification_type==='vet_appointment_vaccination')&&!n.read_at&&!customerClosedNotificationIdsV59.has(Number(n.id))&&!['pass_interest_registered','dog_approved','weekly_booking_reminder','weekly_booking_reminder_test','staff_message_customer','announcement_push','vaccination_expiry','vaccination_milestone_push','gradebook_entry'].includes(n.notification_type)&&careNotificationIsCurrent(n)).slice(0,5)}
 function bellaPopupRowsV454(){
   if(window.__customerOnboardingCompleteV75!==true||window.customerBellaPilotEnabledV453?.()!==true||matchMedia('(max-height:420px) and (orientation:landscape)').matches)return [];
   // Only short informational rows that the old popup could acknowledge. Retain the vaccine policy and lengthy notices in their original UI.
@@ -1173,7 +1173,7 @@ function openBookingVaccineGateV307(){
     modal.addEventListener('keydown',e=>{
       if(e.key==='Escape'){e.preventDefault();closeBookingVaccineGateV307();return}
       if(e.key!=='Tab')return;
-      const focusable=[...modal.querySelectorAll('button:not([disabled])')];
+      const focusable=[...modal.querySelectorAll('button:not([disabled]):not([hidden])')];
       const first=focusable[0],last=focusable[focusable.length-1];
       if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
@@ -1183,7 +1183,10 @@ function openBookingVaccineGateV307(){
   const hasMissing=problems.some(x=>x.missing),hasExpired=problems.some(x=>x.expired);
   $('bookingVaccineTitleV307').textContent=hasMissing&&hasExpired?'Doplňte alebo aktualizujte očkovania':hasMissing?'Doplňte očkovania':'Aktualizujte očkovania';
   const many=(state.data?.dogs||[]).length>1;
-  $('bookingVaccineBodyV307').textContent='Pred rezerváciou je potrebné doplniť alebo aktualizovať povinné očkovania '+(many?'vašich psíkov.':'vášho psíka.')+' Vyberte psíka a otvorte jeho očkovania.';
+  const bellin=window.customerBellinBookingPreview?.()===true;
+  modal.toggleAttribute('data-bellin-ordinary-aria',bellin);
+  modal.querySelector('.booking-vaccine-cancel-v307').hidden=bellin;
+  $('bookingVaccineBodyV307').textContent='Pred rezerváciou je potrebné doplniť alebo aktualizovať povinné očkovania '+(many?'vašich psíkov.':'vášho psíka.')+(many||!bellin?' Vyberte psíka a otvorte jeho očkovania.':' Otvorte jeho očkovania.');
   const list=$('bookingVaccineListV307');list.replaceChildren();
   for(const item of problems){
     const row=document.createElement('div');row.className='booking-vaccine-row-v307';
@@ -1193,7 +1196,7 @@ function openBookingVaccineGateV307(){
     detail.textContent=item.missing&&item.expired?'Chýbajúce aj neplatné očkovania':item.missing?'Chýbajúce očkovania alebo fotka očkovacieho preukazu.':'Očkovania po platnosti';
     info.append(name,detail);
     const action=document.createElement('button');action.type='button';action.className='booking-vaccine-action-v307';
-    action.textContent='Otvoriť očkovania ›';
+    action.textContent=bellin?'Otvoriť očkovania':'Otvoriť očkovania ›';
     action.setAttribute('aria-label','Otvoriť očkovania: '+(item.dog.name||'Psík'));
     action.addEventListener('click',()=>{
       const dog=(state.data?.dogs||[]).find(d=>Number(d.id)===Number(item.dog.id));
@@ -1874,7 +1877,7 @@ function bindPhotoGesturesV89(canvas){
 }
 function ensurePhotoActionsV89(){
   if($('photoActionsModalV89'))return;
-  document.body.insertAdjacentHTML('beforeend',`<div id="photoActionsModalV89" class="photo-modal photo-actions-modal-v89 hidden"><div class="photo-actions-card-v89"><div class="photo-modal-head"><div><strong>Fotka psíka</strong><small>Vyberte, čo chcete s fotkou urobiť.</small></div><button id="photoActionsCloseV89" class="icon-btn" type="button">✕</button></div><div class="photo-actions-list-v89"><button id="photoEditCurrentV89" class="btn secondary" type="button">Upraviť aktuálnu fotku</button><label id="photoReplaceV89" for="dogPhotoReplaceNativeV302" class="btn secondary photo-direct-label-v302">Nahrať novú fotku<input id="dogPhotoReplaceNativeV302" type="file" accept="image/*" aria-label="Nahrať novú fotku"></label><button id="photoDeleteV89" class="btn danger" type="button">Zmazať fotku</button></div></div></div>`);
+  document.body.insertAdjacentHTML('beforeend',`<div id="photoActionsModalV89" class="photo-modal photo-actions-modal-v89 hidden"><div class="photo-actions-card-v89"><div class="photo-modal-head"><div><strong>Fotka psíka</strong><small>Vyberte, čo chcete s fotkou urobiť.</small></div><button id="photoActionsCloseV89" class="icon-btn" type="button">✕</button></div><div class="photo-actions-list-v89"><button id="photoEditCurrentV89" class="btn secondary" type="button">Upraviť aktuálnu fotku</button><label id="photoReplaceV89" for="dogPhotoReplaceNativeV302" class="btn secondary photo-direct-label-v302">Nahrať novú fotku<input id="dogPhotoReplaceNativeV302" type="file" accept="image/*" aria-label="Nahrať novú fotku"></label><button id="photoDeleteV89" class="btn danger" type="button">Zmazať fotku</button></div><p id="photoActionStatusV610" role="status" hidden></p></div></div>`);
   $('photoActionsCloseV89').onclick=closePhotoActionsV89;
   $('photoActionsModalV89').addEventListener('click',e=>{if(e.target===$('photoActionsModalV89'))closePhotoActionsV89()});
   // v304: native label activation forwards the user gesture to the visually
@@ -1891,7 +1894,7 @@ function ensurePhotoActionsV89(){
 }
 // A native passport sheet is in the top layer; existing photo dialogs must be above it, not behind it.
 function showPassportPhotoLayerV605(node,target,close){
-  if(!target?.editor)return;
+  if(!target?.editor&&!(target&&document.documentElement.hasAttribute('data-bella-redesign')))return;
   if(!target.current())return;
   const host=document.createElement('dialog');host.className='passport-photo-layer-v605';
   host.setAttribute('aria-label',node.querySelector('.photo-modal-head strong')?.textContent||'Fotka psíka');
@@ -1924,7 +1927,11 @@ function closePassportPhotoLayersV605(editor){
   if($('photoActionsModalV89')?.__passportPhotoLayerV605?.__passportPhotoEditorV605===editor)closePhotoActionsV89();
   if($('photoCropModal')?.__passportPhotoLayerV605?.__passportPhotoEditorV605===editor)closePhotoEditor();
 }
+function photoActionFeedbackV610(text=''){
+  const status=$('photoActionStatusV610');if(status){status.textContent=text;status.hidden=!text;}
+}
 function closePhotoActionsV89(){
+  photoActionFeedbackV610();
   $('photoActionsModalV89')?.classList.add('hidden');releasePassportPhotoLayerV605($('photoActionsModalV89'));
   const direct=$('dogPhotoReplaceNativeV302');if(direct)direct.__passportPhotoTargetV506=null;
 }
@@ -1937,7 +1944,15 @@ function showPhotoActionsV89(dog,passportTarget=null){
   ensurePhotoActionsV89();
   $('photoActionsModalV89').dataset.dogId=String(dog.id);
   $('dogPhotoReplaceNativeV302').__passportPhotoTargetV506=passportTarget;
-  $('photoEditCurrentV89').onclick=()=>{closePhotoActionsV89();openExistingPhotoEditorV89(dog,passportTarget)};
+  $('photoEditCurrentV89').onclick=()=>{
+    if(passportTarget&&document.documentElement.hasAttribute('data-bella-redesign')){
+      const button=$('photoEditCurrentV89'),direct=$('dogPhotoReplaceNativeV302'),del=$('photoDeleteV89');if(button.disabled)return;
+      button.disabled=direct.disabled=del.disabled=true;photoActionFeedbackV610('Otváram fotografiu…');
+      void openExistingPhotoEditorV89(dog,passportTarget,true).finally(()=>{button.disabled=direct.disabled=del.disabled=false});
+      return;
+    }
+    closePhotoActionsV89();openExistingPhotoEditorV89(dog,passportTarget);
+  };
   $('photoDeleteV89').onclick=()=>deleteCurrentDogPhotoV89(dog,passportTarget);
   $('photoActionsModalV89').classList.remove('hidden');
   showPassportPhotoLayerV605($('photoActionsModalV89'),passportTarget,closePhotoActionsV89);
@@ -1969,25 +1984,33 @@ async function openPhotoEditor(e){
   const passportTarget=e.target.__passportPhotoPressedV506||e.target.__passportPhotoTargetV506;
   e.target.__passportPhotoPressedV506=null;
   if(!file)return;
-  if(e.target.id==='dogPhotoReplaceNativeV302')closePhotoActionsV89();
+  const keepPhotoChooser=e.target.id==='dogPhotoReplaceNativeV302'&&passportTarget&&document.documentElement.hasAttribute('data-bella-redesign');
+  if(keepPhotoChooser)photoActionFeedbackV610('Otváram fotografiu…');
+  if(e.target.id==='dogPhotoReplaceNativeV302'&&!keepPhotoChooser)closePhotoActionsV89();
   window.__customerPhotoDecodeV88=true;
   try{
     const img=await decodePhotoFileV88(file);
     if(passportTarget&&!passportTarget.current()){img.close?.();return;}
+    if(keepPhotoChooser){
+      if(e.target.__passportPhotoTargetV506!==passportTarget){img.close?.();return;}
+      closePhotoActionsV89();
+    }
     if(passportTarget)beginPhotoEditV89(img,{passportTarget});else beginPhotoEditV89(img);
   }catch(_){
     const heic=/hei[cf]/i.test(String(file.type||''))||/\.hei[cf]$/i.test(String(file.name||''));
-    toast(heic?'Túto HEIC fotku iPhone nevedel spracovať. Skúste inú fotku alebo screenshot.':'Fotku sa nepodarilo načítať. Skúste ju vybrať znova.')
+    const message=heic?'Túto HEIC fotku iPhone nevedel spracovať. Skúste inú fotku alebo screenshot.':'Fotku sa nepodarilo načítať. Skúste ju vybrať znova.';
+    if(keepPhotoChooser&&e.target.__passportPhotoTargetV506===passportTarget)photoActionFeedbackV610(message);else toast(message);
   }finally{
     window.__customerPhotoDecodeV88=false;
     window.__customerPhotoPickerV88=false;
     e.target.value=''
   }
 }
-async function openExistingPhotoEditorV89(dog,passportTarget=null){
+async function openExistingPhotoEditorV89(dog,passportTarget=null,retainChooser=false){
   if(!dog?.photo_url||passportTarget&&!passportTarget.current())return;
   try{
-    loading(true);
+    if(!retainChooser)loading(true);
+    window.__customerPhotoDecodeV88=true;
     const response=await fetch(dog.photo_url,{cache:'no-store'});
     if(!response.ok)throw new Error('download failed');
     const blob=await response.blob();
@@ -1995,10 +2018,16 @@ async function openExistingPhotoEditorV89(dog,passportTarget=null){
     // The stored profile image is already square-cropped. Start slightly zoomed
     // so there is immediately room to reposition it with one finger.
     if(passportTarget&&!passportTarget.current()){img.close?.();return;}
+    if(retainChooser){
+      // Do not open a stale crop after the user dismisses the chooser.
+      if($('dogPhotoReplaceNativeV302')?.__passportPhotoTargetV506!==passportTarget){img.close?.();return;}
+      closePhotoActionsV89();
+    }
     beginPhotoEditV89(img,{startZoom:1.12,passportTarget});
   }catch(_){
-    toast('Aktuálnu fotku sa nepodarilo otvoriť na úpravu. Skúste nahrať novú.')
-  }finally{loading(false)}
+    const message='Aktuálnu fotku sa nepodarilo otvoriť na úpravu. Skúste nahrať novú.';
+    if(retainChooser&&$('dogPhotoReplaceNativeV302')?.__passportPhotoTargetV506===passportTarget)photoActionFeedbackV610(message);else toast(message);
+  }finally{window.__customerPhotoDecodeV88=false;if(!retainChooser)loading(false)}
 }
 async function deleteCurrentDogPhotoV89(dog,passportTarget=null){
   if(!dog?.photo_url||passportTarget&&!passportTarget.current())return closePhotoActionsV89();
@@ -2073,7 +2102,7 @@ function customerUpdateSafe(){
   if(document.visibilityState!=='visible'||navigator.onLine===false||customerApiMutationsInFlight||bootstrapInFlight||customerSyncInFlight||dogSaveInFlightV145||vaccinationProofUploadInFlightV143||state.photoEdit||window.__customerPhotoPickerV88||window.__customerPhotoDecodeV88||window.__vaccinationProofProcessingV105)return false;
   if(customerUpdateVisible($('loading')))return false;
   if(document.activeElement?.matches('input,textarea,select,[contenteditable="true"]'))return false;
-  if([...document.querySelectorAll('[aria-modal="true"]')].some(customerUpdateVisible))return false;
+  if([...document.querySelectorAll('[aria-modal="true"],dialog.passport-photo-layer-v605[open],dialog[data-passport-photo-editor][open]')].some(customerUpdateVisible))return false;
   if(['supportMessageBodyV52','messageBody'].some(id=>String($(id)?.value||'').trim()))return false;
   for(const el of customerUpdateDirtyFields){
     if(!el.isConnected){customerUpdateDirtyFields.delete(el);continue}

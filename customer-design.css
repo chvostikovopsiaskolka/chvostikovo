@@ -8357,7 +8357,7 @@ html[data-bella-redesign] #passportVaccineDialogV503 [data-l4-helper]{display:bl
 html[data-bella-redesign] #passportVaccineDialogV503 [data-l4-helper] strong{display:inline!important;color:var(--chv-brand-action)!important;font-weight:800}
 
 /* Bellin nested photo chooser: same native owner-scoped actions, one bottom sheet. */
-html[data-bella-redesign] dialog.passport-photo-layer-v605 #photoActionsModalV89:not(.hidden){align-items:flex-end!important;justify-content:center!important;padding:0!important;overflow:hidden}
+html[data-bella-redesign] dialog.passport-photo-layer-v605 #photoActionsModalV89:not(.hidden){position:absolute!important;inset:0!important;display:grid!important;align-items:end!important;justify-items:center!important;padding:0!important;overflow:hidden}
 html[data-bella-redesign] dialog.passport-photo-layer-v605 #photoActionsModalV89 .photo-actions-card-v89{box-sizing:border-box;width:min(100%,520px)!important;max-width:none!important;margin:0!important;padding:16px 16px max(16px,env(safe-area-inset-bottom))!important;border:0!important;border-radius:22px 22px 0 0!important;box-shadow:none!important;background:var(--chv-modal,var(--chv-card))!important;color:var(--chv-ink)!important;max-height:calc(100dvh - env(safe-area-inset-top) - 16px);overflow:auto;animation:bellinClassmatesSheet .22s ease-out both}
 html[data-bella-redesign] dialog.passport-photo-layer-v605 #photoActionsModalV89 .photo-modal-head{margin-bottom:14px;align-items:flex-start}
 html[data-bella-redesign] dialog.passport-photo-layer-v605 #photoActionsModalV89 .photo-modal-head strong:focus{outline:none!important}
@@ -8374,7 +8374,7 @@ html[data-bella-redesign]:not([data-customer-theme=dark]) dialog.passport-photo-
 @media(min-width:720px) and (hover:hover) and (pointer:fine){html[data-bella-redesign] dialog.passport-photo-layer-v605 #photoActionsModalV89 .photo-actions-card-v89{width:var(--bella-desktop-canvas,400px)!important}}
 
 /* Keep the existing crop canvas, gestures and nested dialog; update only Bellin presentation. */
-html[data-bella-redesign] dialog.passport-photo-layer-v605 #photoCropModal:not(.hidden){align-items:end!important;justify-items:center!important;padding:0!important;overflow:hidden}
+html[data-bella-redesign] dialog.passport-photo-layer-v605 #photoCropModal:not(.hidden){position:absolute!important;inset:0!important;display:grid!important;align-items:end!important;justify-items:center!important;padding:0!important;overflow:hidden}
 html[data-bella-redesign] dialog.passport-photo-layer-v605 #photoCropModal .photo-modal-card{box-sizing:border-box;width:min(100%,520px)!important;max-width:none!important;margin:0!important;padding:14px 16px max(16px,env(safe-area-inset-bottom))!important;border:0!important;border-radius:22px 22px 0 0!important;box-shadow:none!important;background:var(--chv-modal,var(--chv-card))!important;color:var(--chv-ink)!important;max-height:calc(100dvh - env(safe-area-inset-top) - 16px);overflow:auto;animation:bellinClassmatesSheet .22s ease-out both}
 html[data-bella-redesign] dialog.passport-photo-layer-v605 #photoCropModal .photo-modal-head{margin-bottom:10px!important;align-items:center!important}
 html[data-bella-redesign] dialog.passport-photo-layer-v605 #photoCropModal .photo-modal-head strong:focus{outline:none!important}
@@ -8459,8 +8459,8 @@ html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingPick
 
 /* Ordinary pass interest: compact responsive bubble, the original content and close handler remain. */
 html[data-bella-redesign] #passRenewalModalV38[data-bellin-ordinary-aria] .legal-card{width:min(calc(100vw - 106px),370px)!important;margin-inline-start:84px!important;padding:14px 12px!important;display:grid!important;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:8px;max-height:none!important;overflow:visible!important}
-html[data-bella-redesign] #passRenewalModalV38[data-bellin-ordinary-aria] .legal-card::before{left:-23px;bottom:40px;width:25px;height:12px;transform:none;border:0;background:var(--chv-card);clip-path:polygon(0 65%,100% 0,100% 100%);z-index:2}
-html[data-bella-redesign] #passRenewalModalV38[data-bellin-ordinary-aria] .legal-card::after{left:-86px;bottom:12px;width:79px;height:79px;z-index:1}
+html[data-bella-redesign] :is(#passRenewalModalV38,#bookingVaccineModalV307)[data-bellin-ordinary-aria] .legal-card::before{left:-23px;bottom:40px;width:25px;height:12px;transform:none;border:0;background:var(--chv-card);clip-path:polygon(0 65%,100% 0,100% 100%);z-index:2}
+html[data-bella-redesign] :is(#passRenewalModalV38,#bookingVaccineModalV307)[data-bellin-ordinary-aria] .legal-card::after{left:-86px;bottom:12px;width:79px;height:79px;z-index:1}
 html[data-bella-redesign] #passRenewalModalV38[data-bellin-ordinary-aria] :is(#passRenewalTitleV38,.legal-body){grid-column:1/-1;min-width:0;margin:0!important}
 html[data-bella-redesign] #passRenewalModalV38[data-bellin-ordinary-aria] #passRenewalTitleV38{font-size:clamp(1rem,4.35vw,1.24rem)!important;line-height:1.2;padding-inline-end:25px!important}
 html[data-bella-redesign] #passRenewalModalV38[data-bellin-ordinary-aria] .legal-body{font-size:clamp(.76rem,3.35vw,.92rem)!important;line-height:1.42;padding:0!important}
@@ -8469,3 +8469,14 @@ html[data-bella-redesign] #passRenewalModalV38[data-bellin-ordinary-aria] .legal
 html[data-bella-redesign] #passRenewalModalV38[data-bellin-ordinary-aria] :is(#passRenewalLaterV38,#passRenewalRequestV38){grid-row:3;min-height:44px!important;width:100%!important;min-width:0!important;white-space:normal!important;margin:0!important;padding:4px 5px!important;font-size:clamp(.68rem,3vw,.85rem)!important;line-height:1.25}
 html[data-bella-redesign] #passRenewalModalV38[data-bellin-ordinary-aria] #passRenewalLaterV38{grid-column:1;background:transparent!important;color:var(--chv-ink)!important;border:0!important;box-shadow:none!important}
 html[data-bella-redesign] #passRenewalModalV38[data-bellin-ordinary-aria] #passRenewalRequestV38{grid-column:2;background:#bd4a02!important;color:#fff!important;border-radius:12px!important}
+
+/* Bellin booking gate: keep the actual dog choices and eligibility, use the same Aria bubble as post-booking. */
+html[data-bella-redesign] #bookingVaccineModalV307[data-bellin-ordinary-aria] .legal-card{width:min(calc(100vw - 106px),370px)!important;margin-inline-start:84px!important;padding:14px 12px!important;max-height:none!important;overflow:visible!important}
+html[data-bella-redesign] #bookingVaccineModalV307[data-bellin-ordinary-aria] h2{color:var(--chv-ink);font-size:clamp(1rem,4.35vw,1.24rem)!important;padding-inline-end:25px;line-height:1.2}
+html[data-bella-redesign] #bookingVaccineModalV307[data-bellin-ordinary-aria] .booking-vaccine-body-v307{font-size:.82rem;line-height:1.4;color:var(--chv-ink);margin:8px 0}
+html[data-bella-redesign] #bookingVaccineModalV307[data-bellin-ordinary-aria] .booking-vaccine-list-v307{margin:0;gap:8px}
+html[data-bella-redesign] #bookingVaccineModalV307[data-bellin-ordinary-aria] .booking-vaccine-row-v307{padding:9px;gap:8px;background:var(--chv-raised);border-color:var(--chv-edge)}
+html[data-bella-redesign] #bookingVaccineModalV307[data-bellin-ordinary-aria] .booking-vaccine-info-v307 :is(strong,small){color:var(--chv-ink)}
+html[data-bella-redesign] #bookingVaccineModalV307[data-bellin-ordinary-aria] .booking-vaccine-action-v307{font-size:.78rem;padding:6px;white-space:normal}
+html[data-bella-redesign] #bookingVaccineModalV307[data-bellin-ordinary-aria] .booking-vaccine-cancel-v307[hidden]{display:none!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-bellin-passport-fields] .passport-editor [data-passport-identity-note] textarea{padding:13px 12px!important;min-height:96px!important;line-height:1.4!important}

@@ -1338,6 +1338,7 @@
     purgeProofs(!passportDogV500());
     const page=byId('customerPassportPageV500');if(!page)return;
     page.querySelector('#passportDogDetails')?.disposePhotoEditorV605?.();
+    closePassportPhotoLayersV605(null);
     page.disposeSectionSpyV595?.();
     page.querySelectorAll('[data-passport-vaccine]').forEach(button=>button.stopPreload?.());
     disposeProofDialog(byId('passportVaccineDialogV503'));
@@ -1606,7 +1607,10 @@
             if(event&&event.target!==note)continue;
             const cell=note.closest('dd');
             cell.style.removeProperty('--note-height');
-            if(note.scrollHeight>note.clientHeight)cell.style.setProperty('--note-height',note.scrollHeight+2+'px');
+            // Measure against current text, reserving room for the empty multiline hint.
+            note.style.height='auto';
+            cell.style.setProperty('--note-height',Math.max(96,note.scrollHeight+2)+'px');
+            note.style.height='';
           }
         };
         fit();
