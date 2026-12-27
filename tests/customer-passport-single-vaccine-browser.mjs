@@ -1122,6 +1122,11 @@ try{
       [1,'infectious',renewal],
     ]);
     assert.deepEqual(await readApproved(),original,'infectious draft leaves separate L4 and every approved row alone');
+    const infectiousDetail={...detail,vaccination_type:'infectious'};
+    const infectiousPending=await post('fixture-owner',infectiousDetail);
+    assert.equal(infectiousPending.status,200);assert(infectiousPending.body.data.pending_proof_url);
+    const infectiousPendingPath=new URL(infectiousPending.body.data.pending_proof_url).searchParams.get('fixture');
+    assert.match(infectiousPendingPath,new RegExp(pending[0].passport_upload_id));
 
     for(const [token,dog] of [['fixture-other',1],['fixture-owner',2],['fixture-expired',1]]){
       const expected=token==='fixture-expired'?401:403;
@@ -1189,6 +1194,10 @@ try{
     assert.deepEqual(approved.originals,original.originals);
     assert.equal(approved.proofs.find(row=>row.passport_review_event_id===eventId).storage_path,privatePath);
     assert.deepEqual(await queue(),[],'approval does not enqueue a second review');
+    const infectiousApproved=await post('fixture-owner',infectiousDetail);
+    assert.equal(infectiousApproved.body.data.pending_proof_url,null);
+    assert.equal(infectiousApproved.body.data.pending_until,null);
+    assert.equal(new URL(infectiousApproved.body.data.proof_url).searchParams.get('fixture'),infectiousPendingPath,'approval exposes the exact same evidence as approved, never pending');
     const {rows:[unchangedReview]}=await db.query('select to_jsonb(e) as record from public.portal_vaccination_review_events_v234 e where id=$1',[oldReview.record.id]);
     assert.deepEqual(unchangedReview,oldReview,'reviewed legacy event at the exact same type/date is untouched');
     assert.deepEqual(await dispatch.history(),beforeApprovalDispatch,'approval neither dispatches nor reactivates a legacy webhook');
@@ -1224,6 +1233,7 @@ try{
     await dialog.locator('form > img').waitFor();
     assert.deepEqual(await dialog.locator('.proof-expiry').boundingBox(),beforeImage);
     assert.match(await dialog.locator('form > img').getAttribute('src'),/approved.png/);
+    assert(await dialog.locator('.proof-review-strip').isHidden(),'approved proof restores validity rather than pending state strip');
     assert(await dialog.locator('form > img').evaluate(async img=>{await img.decode();return img.naturalHeight>img.naturalWidth&&getComputedStyle(img).objectFit==='contain';}));
     assert.match(await dialog.innerText(),/2099/);assert.match(await dialog.innerText(),/Zostáva/);assert.equal(await dialog.locator('.care-info').count(),0);
     assert(await assertBottomSheet(),'valid vaccination remains a bottom sheet after proof decode');
