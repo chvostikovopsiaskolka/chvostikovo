@@ -27,7 +27,7 @@ await db.exec(`
   create schema auth; create schema storage; create schema private;
   create function auth.uid() returns uuid language sql as $$select nullif(current_setting('fixture.user_id',true),'')::uuid$$;
   create table auth.users(id uuid primary key,email_confirmed_at timestamptz);
-  create table storage.objects(bucket_id text,name text,created_at timestamptz default now(),primary key(bucket_id,name));
+  create table storage.objects(bucket_id text,name text,created_at timestamptz default now(),archived_at timestamptz,is_delete_marker boolean default false,primary key(bucket_id,name));
   create table public.staff(user_id uuid primary key,active boolean);
   create table private.vaccination_state_v234(dog_id bigint,vaccination_type text,valid_until date,
     accepted_proof_id bigint not null default 0,requires_proof_after_id bigint,changed_at timestamptz not null default now(),
@@ -425,6 +425,11 @@ try{
     await page.route('**/storage/approved.png?*',route=>{
       const bytes=uploadedImages.get(new URL(route.request().url()).searchParams.get('fixture'));
       assert(bytes?.length,'the approved proof must match the bytes uploaded by the user');
+      return route.fulfill({body:bytes,contentType:'image/jpeg'});
+    });
+    await page.route('https://admin.fixture/__fixture/proof?*',route=>{
+      const bytes=uploadedImages.get(new URL(route.request().url()).searchParams.get('fixture'));
+      assert(bytes?.length,'pending proof must match bytes of the actual submitted staged photo');
       return route.fulfill({body:bytes,contentType:'image/jpeg'});
     });
     await page.exposeFunction('passportApiFixture',post);
