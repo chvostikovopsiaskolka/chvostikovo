@@ -8495,3 +8495,16 @@ html[data-bella-redesign] #bellaOverviewVisitsV610{min-width:0;box-sizing:border
 
 /* Empty optional vaccine validity stays blank, but reserves the same measured two-line slot. */
 html[data-bella-redesign] :is(#customerPassportPageV500 #customerPassportV500,#bellaOverviewScrollV454 #bellaOverviewVaccines) .care-card .passport-validity[aria-hidden=true]{min-block-size:30px}
+/* v610: expiry step heading and native date centring, with the original fieldset legend retained for AT. */
+#passportVaccineDialogV503 .proof-step-header:not([hidden]){display:flex;align-items:center;justify-content:space-between;margin:8px 0 2px;gap:8px}
+#passportVaccineDialogV503 .proof-step-header .proof-step-count:not([hidden]){margin:0}
+#passportVaccineDialogV503 .proof-step-label{font-size:14px;font-weight:700}
+#passportVaccineDialogV503 .proof-date-step>legend{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#passportVaccineDialogV503 form fieldset input[type=date]{text-align:center}
+#passportVaccineDialogV503 form fieldset input[type=date]::-webkit-date-and-time-value{text-align:center;width:100%}
+/* Clamp the visible thumb to its own containing block even during modal transforms. */
+html.customer-design #passportVaccineDialogV503 form fieldset .proof-slide::before{inset-inline-start:clamp(-1px,calc(-1px + var(--booking-swipe-x-v474,0px)),calc(100% - 61px));transform:translateY(-50%)}
+@media(prefers-reduced-motion:no-preference){html.customer-design #passportVaccineDialogV503 form fieldset .proof-slide:not(.booking-swipe-drag-v474)::before{transition:inset-inline-start 150ms ease}}
+#passportVaccineDialogV503 .proof-submitted-confirmation{display:grid;justify-items:center;gap:10px;text-align:center}
+#passportVaccineDialogV503 .proof-submitted-confirmation .proof-submitted-badge{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#775772;color:white}
+#passportVaccineDialogV503 .proof-submitted-badge svg{width:24px;height:24px;stroke:currentColor;fill:none}

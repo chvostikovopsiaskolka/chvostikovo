@@ -1101,8 +1101,11 @@
     const photo=form.querySelector('img'),file=form.querySelector('input[type=file]'),date=form.querySelector('input[type=date]');
     const message=form.querySelector('[role=status]');
     const step=document.createElement('progress');step.max=2;step.value=1;step.setAttribute('aria-label',tr('Postup','Progress'));const count=document.createElement('span');count.className='proof-step-count';count.setAttribute('aria-hidden','true');
-    const syncStep=(value,hidden=false)=>{step.value=value;step.hidden=count.hidden=hidden;count.textContent=value===1?tr('Krok 1 z 2','Step 1 of 2'):tr('Krok 2 z 2','Step 2 of 2');};
-    form.prepend(count,step);syncStep(1);
+    const stepHeader=document.createElement('div');stepHeader.className='proof-step-header';
+    const stepLabel=document.createElement('span');stepLabel.className='proof-step-label';stepLabel.setAttribute('aria-hidden','true');stepHeader.append(stepLabel,count);
+    const syncStep=(value,hidden=false)=>{step.value=value;step.hidden=stepHeader.hidden=count.hidden=hidden;count.textContent=value===1?tr('Krok 1 z 2','Step 1 of 2'):tr('Krok 2 z 2','Step 2 of 2');stepLabel.textContent=value===2?tr('Nová platnosť','New expiry'):'';};
+    dateStep.classList.add('proof-date-step');
+    form.prepend(stepHeader,step);syncStep(1);
     const pending=until=>tr('Čaká na kontrolu · Navrhovaná platnosť do ','Pending review · Proposed expiry ')+skDate(until);
     let uploadId=null,busy=false;
     const stop=until=>{syncStep(step.value,true);photoStep.hidden=dateStep.hidden=true;message.classList.add('bella-saved');message.textContent=pending(until);};
@@ -1277,11 +1280,15 @@
           if(current()){
             showSubmission(data);
             dialog.querySelector('.care-info')?.remove();
-            dialog.querySelector('h2').textContent=tr('Očkovanie odoslané','Vaccination submitted');
+            dialog.querySelector('h2').textContent=tr('Doklad uložený','Record saved');
             // v549 returns a proposed expiry, never a submission timestamp. A replay may be on a different day.
             const stamp=responseLost?NaN:Date.parse(confirmedAt);
             const confirmation=Number.isFinite(stamp)?tr('Prijatie potvrdené ','Receipt confirmed ')+new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-GB':'sk-SK',{timeZone:'Europe/Bratislava'}).format(stamp)+'\n':'';
-            message.textContent=confirmation+tr('Čaká na kontrolu','Pending review');
+            const badge=document.createElement('span');badge.className='proof-submitted-badge';badge.setAttribute('aria-hidden','true');
+            badge.innerHTML=`<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${bellinCutoutSymbols.submitted}</svg>`;
+            const status=document.createElement('strong');status.textContent=tr('Očkovanie čaká na kontrolu','Vaccination pending review');
+            message.replaceChildren(badge,status);if(confirmation){const receipt=document.createElement('span');receipt.textContent=confirmation.trim();message.append(receipt);}
+            message.classList.add('proof-submitted-confirmation');
             dialog.querySelector('header button').focus({preventScroll:true});
           }
         }

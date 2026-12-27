@@ -950,6 +950,17 @@ try{
     });
     assert(await dialog.getByText('Najprv vyberte fotografiu.').isHidden(),'canceled touch gesture suppresses synthetic click without submitting');
 
+    // Hold a full travel pointer without submitting, then cancel. Measure actual pseudo-element visual bounds against its track.
+    const endGeometry=await upload.evaluate(button=>{
+      const r=button.getBoundingClientRect(),y=r.top+r.height/2;
+      const emit=(type,x)=>button.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerType:'touch',pointerId:73,isPrimary:true,clientX:x,clientY:y}));
+      emit('pointerdown',r.left+10);emit('pointermove',r.right+100);
+      const a=getComputedStyle(button),t=getComputedStyle(button,'::before'),m=new DOMMatrixReadOnly(t.transform),left=parseFloat(a.borderLeftWidth)+parseFloat(t.left)+m.e;
+      const result={left,right:left+parseFloat(t.width),track:button.offsetWidth,fill:parseFloat(button.style.getPropertyValue('--booking-swipe-fill-v476'))};
+      emit('pointercancel',r.right+100);return result;
+    });
+    assert.equal(endGeometry.fill,100);assert(endGeometry.left>=-1&&endGeometry.right<=endGeometry.track+1,'full-travel thumb remains within actual track: '+JSON.stringify(endGeometry));
+    console.log('Vaccine full swipe thumb bounds',engine.name(),process.env.PASSPORT_TEST_WIDTH||'390',endGeometry);
     assert.equal(uploadedImages.size,stagedBeforeSwipe,'partial/cancelled swipe on selected image does not upload');
     assert(await date.isHidden());
     await dialog.getByRole('button',{name:'Odstrániť fotografiu'}).click();assert(await upload.isHidden());
@@ -1002,6 +1013,8 @@ try{
     await date.waitFor();
     assert.deepEqual(await queue(),[],'uploaded image alone does not create a review item');
     await date.fill(renewal);
+    const expiryStepGeometry=await date.evaluate(e=>{const f=e.form,h=f.querySelector('.proof-step-header'),p=f.querySelector('progress');return {heading:h.textContent,above:h.getBoundingClientRect().bottom<=p.getBoundingClientRect().top+1,align:getComputedStyle(e).textAlign};});
+    assert.deepEqual(expiryStepGeometry,{heading:'Nová platnosťKrok 2 z 2',above:true,align:'center'},'expiry label and count above progress, date centered');
     loseSubmitResponse=true;
     assert.equal(await dialog.locator('[data-passport-selected-photo]:visible').count(),0);
     assert(await date.evaluate(e=>e.getBoundingClientRect().height>=44&&e.offsetWidth<=e.parentElement.querySelector('button').offsetWidth));
@@ -1016,7 +1029,8 @@ try{
     assert.equal(await date.inputValue(),renewal);
     await save.press('Enter');
     await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
-    assert.doesNotMatch(await dialog.innerText(),/Prijatie potvrdené|2099|Doklad uložený/,'a replay cannot establish the original submission time');
+    assert.doesNotMatch(await dialog.innerText(),/Prijatie potvrdené|2099/,'a replay cannot establish the original submission time');
+    assert.equal(await dialog.locator('h2').textContent(),'Doklad uložený','server-confirmed replay still acknowledges saved evidence, not approval');
     assert.deepEqual(await queue(),[draft],'replay returns the same pending event');
     assert.deepEqual(await readApproved(),original);
     await db.query("select set_config('fixture.user_id',$1,false)",[other]);
@@ -1067,8 +1081,10 @@ try{
     await date.fill(renewal);
     await save.press('Enter');
     await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
-    assert.match(await dialog.innerText(),/Očkovanie odoslané[\s\S]*Prijatie potvrdené 18\.\s*12\.\s*2026/,'server confirmation day in Bratislava');
-    assert.doesNotMatch(await dialog.innerText(),/DHPPi|2099|Doklad uložený/);
+    assert.match(await dialog.innerText(),/Doklad uložený[\s\S]*Očkovanie čaká na kontrolu[\s\S]*Prijatie potvrdené 18\.\s*12\.\s*2026/,'server confirmation day in Bratislava');
+    assert.doesNotMatch(await dialog.innerText(),/DHPPi|2099|Očkovanie odoslané/);
+    const successVisual=await dialog.locator('.proof-submitted-confirmation').evaluate(e=>{const b=e.querySelector('.proof-submitted-badge'),card=document.querySelector('#passportVaccine-infectious .bellin-state-icon');return {centred:getComputedStyle(e).textAlign,glyph:b.querySelector('path').getAttribute('d'),cardGlyph:card?.querySelector('path')?.getAttribute('d'),bg:getComputedStyle(b).backgroundColor,cardBg:card?getComputedStyle(card).backgroundColor:null};});
+    assert.equal(successVisual.centred,'center');assert.equal(successVisual.glyph,successVisual.cardGlyph);assert.equal(successVisual.bg,successVisual.cardBg);
     const pending=await queue();
     assert.deepEqual(pending.map(row=>[row.dog_id,row.vaccination_type,row.passport_proposed_until]),[
       [1,'infectious',renewal],
