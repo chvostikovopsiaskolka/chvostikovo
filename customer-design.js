@@ -1744,9 +1744,18 @@
     }
     caption.replaceChildren(name,breed,factRow);
     const notes=form.querySelector('[data-chip-allergies-row]');
-    let edit=notes?.querySelector('.profile-allergy-edit');
-    if(notes&&!edit){edit=document.createElement('button');edit.type='button';edit.className='profile-allergy-edit';edit.addEventListener('click',()=>form.querySelector('[data-passport-action=details]')?.click());notes.append(edit);}
-    if(edit)edit.textContent=dog.allergies?tr('Upraviť','Edit'):tr('Doplniť','Add');
+    const read=notes?.querySelector('[data-passport-identity-note] [data-preview-read]');
+    if(read){
+      let button=read;
+      if(read.tagName!=='BUTTON'){
+        button=document.createElement('button');button.type='button';button.className='profile-allergy-edit';button.dataset.previewRead='';
+        if(read.hasAttribute('data-note-empty'))button.dataset.noteEmpty='';
+        button.addEventListener('click',()=>form.querySelector('[data-passport-action=details]')?.click());
+        read.replaceWith(button);
+      }
+      button.textContent=dog.allergies||tr('Neuvedené','Not specified');
+      button.setAttribute('aria-label',tr('Alergie','Allergies')+': '+button.textContent+' · '+tr('Upraviť','Edit'));
+    }
     form.setAttribute('data-profile-summary','');
   }
   function bindPassportReminders(root,dog){
@@ -4648,7 +4657,7 @@ function overviewCareSectionsV589(dog){
             const hit=document.elementFromPoint(ar.left+ar.width/2,ar.top+ar.height/2);
             const painted=rect.height>0&&rect.top>=0&&rect.bottom<=bottom+1&&ar.height>=44&&ar.bottom<=rect.bottom+1&&!!hit&&submit.contains(hit);
             if(painted){
-              const tab=byId('bookingTab'),reserve=Math.ceil(Math.max(0,tab.getBoundingClientRect().bottom-rect.top+8))+'px';
+              const tab=byId('bookingTab'),reserve=Math.ceil(Math.max(0,tab.getBoundingClientRect().bottom-rect.top))+'px';
               if(overview.style.getPropertyValue('--bellin-sheet-height')!==reserve)overview.style.setProperty('--bellin-sheet-height',reserve);
               tray.setAttribute('data-bellin-tray-painted','');hitRetry=0;
             }else{

@@ -917,8 +917,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      cancel:[box(cancel).width,box(cancel).height,getComputedStyle(cancel,'::before').content,getComputedStyle(cancel).backgroundColor],
      opaque:!getComputedStyle(shape.querySelector('path')).fill.includes('rgba'),shadow:getComputedStyle(shape).filter};
  });
- const vaccineCardSize=await tr('#bellaOverviewVaccines .care-card').first().boundingBox();
- assert(singleReservation.width>vaccineCardSize.width&&singleReservation.width<=252&&singleReservation.height>=vaccineCardSize.height-1&&singleReservation.height<=vaccineCardSize.height+12&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.dateFits,JSON.stringify({singleReservation,vaccineCardSize}));
+ const vaccineCardSize=await tr('#bellaOverviewVaccines .care-card').first().boundingBox();console.log('RESERVATION GEOMETRY',engine.name(),dogs,width,JSON.stringify({reservation:[singleReservation.width,singleReservation.height],vaccine:[vaccineCardSize.width,vaccineCardSize.height]}));
+ assert(Math.abs(singleReservation.width-vaccineCardSize.width)<=1&&Math.abs(singleReservation.height-vaccineCardSize.height)<=2&&singleReservation.center<=2&&singleReservation.dateGap<=3&&singleReservation.dateFits,JSON.stringify({singleReservation,vaccineCardSize}));
  assert(singleReservation.photos.length===3&&singleReservation.photos.every(([w,h])=>w>=34&&w<=44&&w===h)&&singleReservation.gaps.every(v=>v===4)&&singleReservation.cta&&singleReservation.photoCenter<=2&&singleReservation.divider==='0px'&&singleReservation.shortRule&&singleReservation.actionRule&&singleReservation.hats,JSON.stringify(singleReservation));
  assert(singleReservation.taxi[0]<145&&singleReservation.taxi[1]>=44,JSON.stringify(singleReservation));
  assert(singleReservation.photoGap>=5&&singleReservation.labelGap>=2&&singleReservation.labelGap<=17,JSON.stringify(singleReservation));
@@ -956,7 +956,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(await overviewBookings.locator('[data-visit-date]').evaluateAll(rows=>rows.map(row=>row.dataset.visitDate)),
    ['2026-12-10','2026-12-11','2027-01-07','2027-01-08'],'the overview contains future dates beyond the old summary window');
  assert.equal(await tr('#bellaAllReservations').count(),0,'the carousel replaces the extra button');
- assert(await overviewBookings.locator('[data-visit-date]').evaluateAll(cards=>cards.every(card=>{const width=card.getBoundingClientRect().width,vaccine=document.querySelector('#bellaOverviewVaccines .care-card').getBoundingClientRect().width;return width>vaccine&&width<=252;})),'four compact dates keep their independent swipe rail');
+ assert(await overviewBookings.locator('[data-visit-date]').evaluateAll(cards=>cards.every(card=>{const width=card.getBoundingClientRect().width,vaccine=document.querySelector('#bellaOverviewVaccines .care-card').getBoundingClientRect().width;return Math.abs(width-vaccine)<=1;})),'four compact dates keep their independent swipe rail');
  assert(await overviewBookings.evaluate(rail=>{
    const box=rail.getBoundingClientRect(),section=rail.closest('#designNearest').getBoundingClientRect();
    const title=rail.closest('#designNearest').querySelector('.design-visits-title').getBoundingClientRect();
