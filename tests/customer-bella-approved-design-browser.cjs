@@ -653,6 +653,25 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>renderNotifications());
  assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[801,802,803],[794],[795]],'acknowledge only the visible row once');
  assert.equal(await aria.count(),0,'ordinary refresh does not show acknowledged rows');
+ // Long ordinary staff notices remain complete and require explicit acknowledgement.
+ const longStaff='Dôležitá informácia. '.repeat(22)+'Koniec celej správy.';
+ await page.evaluate(body=>{state.data.notifications=[{id:806,notification_type:'day_closed',title:'Oznam škôlky',body}];renderNotifications();},longStaff);
+ await visible('#bellaAriaDock[open]');
+ assert.match(await aria.locator('p').textContent(),/Koniec celej správy\./);
+ assert.equal(await aria.locator('.bella-aria-bubble').getAttribute('data-long-notice'),'');
+ assert.equal(await aria.locator('.bella-aria-action').isVisible(),false);
+ assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[801,802,803],[794],[795]]);
+ await aria.getByRole('button',{name:'Zavrieť oznam'}).click();
+ assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[801,802,803],[794],[795],[806]]);
+ // A typed notice shows the existing explicit route CTA; X only acknowledges it.
+ await page.evaluate(()=>{window.__savedVetPilot=[state.data.passport_vet_appointment_pilot,state.data.passport_vaccine_pilot_dog_id];state.data.passport_vet_appointment_pilot=true;state.data.passport_vaccine_pilot_dog_id=state.selectedDogId;state.data.notifications=[{id:807,notification_type:'vet_appointment_before',entity_id:state.selectedDogId,title:'Pripomienka návštevy veterinára',body:'Zajtra máte termín.'}];renderNotifications();});
+ await visible('#bellaAriaDock[open]');
+ assert.equal(await aria.locator('.bella-aria-action').innerText(),'Pozrieť termín');
+ assert.match(await aria.locator('p').textContent(),/Zajtra máte termín\./);
+ assert.equal(await tr('#notificationPopup').isVisible(),false);
+ await aria.getByRole('button',{name:'Zavrieť oznam'}).click();
+ assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[801,802,803],[794],[795],[806],[807]]);
+ await page.evaluate(()=>{[state.data.passport_vet_appointment_pilot,state.data.passport_vaccine_pilot_dog_id]=window.__savedVetPilot;state.data.notifications=[];renderNotifications();});
  await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="797"]').click());
  await visible('#customerBulletinArticleV229');
  assert.match(await tr('#customerBulletinArticleV229').innerText(),/Skúšobný oznam Arie/);

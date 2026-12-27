@@ -837,7 +837,7 @@
   function proofDetail(dog,key,prepare=false){
     const session=state.session,account=bellaAccountV450(),token=session?.access_token,id=dog.id;
     const revision=proofRevision(id,key),expires=Date.now()+45000;
-    const authorized=()=>!!token&&session===state.session&&session.access_token===token&&account===bellaAccountV450()&&
+    const authorized=()=>!!token&&session===state.session&&session.access_token===token&&!customerSessionNeedsRefreshV357(session)&&account===bellaAccountV450()&&
       id===passportDogV500()?.id&&id===state.data?.passport_vaccine_pilot_dog_id&&(key!=='lepto_l4'||passportL4AllowedV607(dog))&&revision===proofRevision(id,key)&&!bellinPassportTrial(dog);
     const cached=proofIntents.get(key);
     if(cached?.valid())return cached.request;
@@ -1914,8 +1914,15 @@
       loading=pencil.disabled=true;
       if(!contact)status.textContent=tr('Načítavam údaje ambulancie…','Loading clinic details…');
       try{
-        const result=await api({action:'get_passport_vet',dog_id:dog.id});
-        if(!current())return false;
+        const authorized=vetCacheAuthority(dog);
+        let result;
+        if(vetPromptAllowed(dog)){
+          try{result={data:(await loadOverviewVetV589(dog)).contact};}
+          catch{if(!current()||!vetCacheMatches(authorized,vetCacheAuthority(dog)))return false;}
+        }
+        // A failed appointment read must never hide an otherwise available clinic.
+        result??=await api({action:'get_passport_vet',dog_id:dog.id});
+        if(!current()||!vetCacheMatches(authorized,vetCacheAuthority(dog)))return false;
         contact=result.data;loaded=true;if(!catalogue)render();status.textContent='';return true;
       }catch{if(current())status.textContent=tr('Údaje ambulancie sa nepodarilo načítať. Skúste znova.','Could not load clinic details. Try again.');return false;}
       finally{loading=pencil.disabled=false;}
@@ -2843,8 +2850,8 @@
   const vetPromptSeenOnDevice=(scope,key,until,stage)=>{const k=vetPromptStorage(scope,key,until,stage);if(vetPromptSeen.has(k))return true;try{return localStorage.getItem(k)==='1';}catch{return false;}};
   const vetPromptDaySeen=(scope,today)=>{if(vetPromptDay.has(scope+':'+today))return true;try{return localStorage.getItem('chvo-vet-prompt-day-v580:'+scope)===today;}catch{return false;}};
   function vetPromptDismiss(scope,entry){const k=vetPromptStorage(scope,entry.key,entry.until,entry.stage),today=bratislavaToday();vetPromptSeen.add(k);vetPromptDay.add(scope+':'+today);try{localStorage.setItem(k,'1');localStorage.setItem('chvo-vet-prompt-day-v580:'+scope,today);}catch{}}
-  const vetCacheAuthority=dog=>({scope:vetPromptScope(dog),token:state.session?.access_token,allowed:vetPromptAllowed(dog),details:state.data?.passport_vet_appointment_details_pilot===true});
-  const vetCacheMatches=(cache,authority)=>!!cache&&!!authority.token&&Object.keys(authority).every(key=>cache[key]===authority[key]);
+  const vetCacheAuthority=dog=>({scope:vetPromptScope(dog),session:state.session,owner:state.session?.user?.id,token:state.session?.access_token,allowed:vetPromptAllowed(dog),details:state.data?.passport_vet_appointment_details_pilot===true});
+  const vetCacheMatches=(cache,authority)=>!!cache&&!!authority.owner&&!!authority.token&&!customerSessionNeedsRefreshV357(authority.session)&&Object.keys(authority).every(key=>cache[key]===authority[key]);
   const vetConfirmedSnapshot=dog=>{const authority=vetCacheAuthority(dog),cache=vetPromptCache;if(!vetCacheMatches(cache,authority))return null;return cache.snapshot||(!cache.loading&&!cache.error?cache:null);};
   function vetPromptRemember(dog,appointment,contact,invalidateOverview=true){if(!vetPromptAllowed(dog))return;const previous=vetConfirmedSnapshot(dog),changed=!previous||JSON.stringify([previous.contact,previous.appointment])!==JSON.stringify([contact,appointment]);vetPromptCache={...vetCacheAuthority(dog),at:Date.now(),appointment,contact};
     if(invalidateOverview&&changed){disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();overviewCareStateV589=null;}}
@@ -2902,6 +2909,11 @@
     let text,group=notification?[notification.id]:[];
     if(notification){
       text=notification.body.trim()||notification.title.trim();
+      // A staff note and a typed reminder may contain material extra information.
+      // Keep every character (including a distinct title) in one scrollable bubble.
+      if(notification.vetAction||notification.title.length+notification.body.length>240){
+        text=[notification.title.trim(),notification.body.trim()].filter((value,i,all)=>value&&all.indexOf(value)===i).join('\n\n');
+      }
       // Standard production cancellation notices already carry the reservation date in their body.
       // Preserve staff notes; localize only the canonical notification without guessing dog-name declension.
       const cancellation=notification.type==='booking_cancelled_by_staff'&&text.match(/^Rezerváciu pre (.+) na (\d{2})\.(\d{2})\.(\d{4}) sme zrušili\.$/u);
@@ -2941,7 +2953,9 @@
     bubble.toggleAttribute('data-urgent',!!notification);
     if(copy.textContent!==text)copy.textContent=text;
     const cta=bubble.querySelector('.bella-aria-action');
-    const dismissOnly=!!notification;
+    const dismissOnly=!!notification&&!notification.vetAction;
+    bubble.toggleAttribute('data-long-notice',!!notification&&text.length>210);
+    copy.tabIndex=notification&&text.length>210?0:-1;
     bubble.toggleAttribute('data-dismiss-only',dismissOnly);
     let choices=bubble.querySelector('.bella-aria-vet-actions');
     if(appointmentPrompt){
@@ -2961,7 +2975,7 @@
     }
     choices?.remove();
     cta.hidden=dismissOnly;
-    cta.textContent=notification?'':tr('Aktualizovať očkovanie','Update vaccination');
+    cta.textContent=notification?(notification.vetAction?(notification.type==='vet_appointment_vaccination'?tr('Pozrieť očkovania','View vaccinations'):tr('Pozrieť termín','View appointment')):''):tr('Aktualizovať očkovanie','Update vaccination');
     cta.onclick=()=>{
       if(owner!==bellaAccountV450()||dog.id!==passportDogV500()?.id||ariaActive!==key)return;
       if(notification){
@@ -3981,6 +3995,7 @@ function overviewCareSectionsV589(dog){
   const current=()=>overviewCareStateV589===entry&&state.session?.user?.id===scope.owner&&state.session?.access_token===scope.token&&state.data===scope.data&&passportDogV500()?.id===scope.dog;
   if(existing&&prior.owner===scope.owner&&prior.appointmentAllowed===scope.appointmentAllowed&&prior.details===scope.details&&prior.token===scope.token&&prior.dog===scope.dog&&prior.hoursSuggestion===scope.hoursSuggestion&&prior.gradeAllowed===scope.gradeAllowed){
     if(prior.data!==scope.data||prior.badge!==scope.badge){prior.data=scope.data;prior.badge=scope.badge;existing.refreshData?.();}
+    else if(!document.hidden&&(!vetCacheMatches(vetPromptCache,vetCacheAuthority(dog))||Date.now()-vetPromptCache.at>60000))existing.refreshVet?.();
     return existing.nodes;
   }
   disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();byId('bellaOverviewVetV589')?.remove();byId('bellaOverviewGradeV589')?.remove();
@@ -4086,7 +4101,7 @@ function overviewCareSectionsV589(dog){
     entry.nodes[1]=grade;window.customerPlaceBellinSectionsV524?.();
   }).catch(()=>{/* Unknown or failed entry read never renders an empty overview section. */});
   };
-  entry.refreshData=()=>{refreshVet();refreshGrade();};entry.refreshData();
+  entry.refreshVet=refreshVet;entry.refreshData=()=>{refreshVet();refreshGrade();};entry.refreshData();
   return entry.nodes;
 }
 
