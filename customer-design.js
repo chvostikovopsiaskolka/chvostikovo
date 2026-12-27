@@ -1770,6 +1770,8 @@
       if(read.tagName!=='BUTTON'){
         button=document.createElement('button');button.type='button';button.className='profile-allergy-edit';button.dataset.previewRead='';
         if(read.hasAttribute('data-note-empty'))button.dataset.noteEmpty='';
+        button.addEventListener('pointerdown',()=>{button.dataset.pointerFocus='';});
+        button.addEventListener('keydown',()=>delete button.dataset.pointerFocus);
         button.addEventListener('click',()=>form.querySelector('[data-passport-action=details]')?.click());
         read.replaceWith(button);
       }
@@ -2559,9 +2561,14 @@
       const stickyEdge=stickyRect.bottom;
       const remaining=Math.max(0,page.scrollHeight-page.clientHeight-page.scrollTop);
       const readingSpan=Math.max(0,page.getBoundingClientRect().bottom-stickyEdge);
-      const marker=stickyEdge+14+Math.max(0,1-remaining/Math.max(1,readingSpan))*readingSpan*.30;
       const ordered=switches.map(control=>({control,top:Math.min(...passportSectionNodes(control).filter(n=>n?.getClientRects().length&&!n.hidden).map(n=>n.getBoundingClientRect().top))})).filter(row=>Number.isFinite(row.top)).sort((a,b)=>a.top-b.top);
       if(!ordered.length)return;
+      // A short final section (the visit metrics without the graph) can never
+      // reach the normal sticky reading line. Interpolate toward its actual
+      // bottom-scroll position so preceding sections remain reachable too.
+      const markerBase=stickyEdge+14;
+      const terminal=Math.max(markerBase+readingSpan*.30,ordered.at(-1).top-remaining+1);
+      const marker=markerBase+Math.max(0,1-remaining/Math.max(1,readingSpan))*(terminal-markerBase);
       const atEnd=page.scrollTop>1&&remaining<=2;
       const reached=page.scrollTop<=1?ordered[0]:atEnd?ordered.at(-1):ordered.reduce((last,row)=>row.top<=marker?row:last,ordered[0]);
       selectSection(reached.control);
@@ -2684,7 +2691,13 @@
   // Native dialog focus restoration can inherit :focus-visible from a text field on iOS.
   const pilotInput=e=>{
     const root=document.documentElement;
-    if(root.hasAttribute('data-bella-redesign'))root.toggleAttribute('data-bellin-pointer',e.type==='pointerdown');
+    if(root.hasAttribute('data-bella-redesign')){
+      root.toggleAttribute('data-bellin-pointer',e.type==='pointerdown');
+      // Text entry in a native sheet can reset Safari focus-visible. Preserve
+      // the touch-origin allergy opener through its return; actual keyboard
+      // navigation (Tab) releases the marker and keeps keyboard indication.
+      if(e.type==='keydown'&&e.key==='Tab')document.querySelectorAll('.profile-allergy-edit[data-pointer-focus]').forEach(button=>delete button.dataset.pointerFocus);
+    }
   };
   document.addEventListener('pointerdown',pilotInput,true);
   document.addEventListener('keydown',pilotInput,true);
