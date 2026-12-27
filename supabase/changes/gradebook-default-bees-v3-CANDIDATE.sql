@@ -133,7 +133,7 @@ begin
  cross join lateral (select count(*) filter(where value->>'mark'='bee')+a.day_bee::int bees,
  count(*) filter(where value->>'mark'='pig') pigs from jsonb_each(a.marks)) c
  cross join lateral (select case when g.default_subject_bees_from is not null and a.visit_date>=g.default_subject_bees_from then
- format('V žiackej knižke pribudol zápis z dnešnej návštevy. Včielky: %s · Prasiatka: %s. Pozrite si, ako sa vášmu psíkovi darilo.',c.bees,c.pigs)
+ format('V žiackej knižke pribudol zápis z dnešnej návštevy. Včielky: %s · Prasiatka: %s. %s',c.bees,c.pigs,case when c.pigs>0 then 'Pozrite si, prečo.' else 'Pozrite si, ako sa vášmu psíkovi darilo.' end)
  else 'V žiackej knižke pribudol nový zápis.' end body) msg
  where g.notifications_enabled and a.visit_date=day and a.published_at is not null
  and private.gradebook_scope_current_v1(a.recipient_user_id,a.dog_id,a.visit_date)

@@ -376,7 +376,7 @@ async function messageForWebhook(body: Json) {
       let gradebookBody='V žiackej knižke pribudol nový zápis.';
       if(Deno.env.get('GRADEBOOK_DEFAULT_BEES_PUSH_ENABLED')==='true')try{
         const summary=await rest('rpc/portal_gradebook_push_summary_v3',{method:'POST',body:JSON.stringify({p_user:record.recipient_user_id,p_visit:visit,p_event_key:record.event_key})}) as Json|null;
-        if(summary&&Number.isSafeInteger(summary.bees)&&Number.isSafeInteger(summary.pigs)&&Number(summary.bees)>=0&&Number(summary.pigs)>=0)gradebookBody='V žiackej knižke pribudol zápis z dnešnej návštevy. Včielky: '+summary.bees+' · Prasiatka: '+summary.pigs+'. Pozrite si, ako sa vášmu psíkovi darilo.';
+        if(summary&&Number.isSafeInteger(summary.bees)&&Number.isSafeInteger(summary.pigs)&&Number(summary.bees)>=0&&Number(summary.pigs)>=0)gradebookBody='V žiackej knižke pribudol zápis z dnešnej návštevy. Včielky: '+summary.bees+' · Prasiatka: '+summary.pigs+'. '+(Number(summary.pigs)>0?'Pozrite si, prečo.':'Pozrite si, ako sa vášmu psíkovi darilo.');
       }catch{/* Existing authorized generic message remains the safe fallback. */}
       return {title:'Chvostíkovo',body:gradebookBody,tag:'portal-'+id,
         recipientUserId:String(record.recipient_user_id),audience:'customer',customerUrl:customerNotificationUrlV363(record)};

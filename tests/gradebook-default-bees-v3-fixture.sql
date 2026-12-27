@@ -36,6 +36,7 @@ do $$begin if public.portal_gradebook_push_summary_v3('00000000-0000-4000-8000-0
 -- Historical corrections are not repopulated by trigger after publication.
 update private.gradebook_day_v1 set marks=jsonb_build_object('civics',jsonb_build_object('mark','pig','note','corrected')) where dog_id=1;
 do $$begin if (select count(*) from private.gradebook_day_v1 a cross join lateral jsonb_object_keys(a.marks) where a.dog_id=1)<>1 then raise exception 'correction altered';end if;end$$;
+do $$begin if not exists(select 1 from portal_notifications where entity_id=100 and body like '%Včielky: 7 · Prasiatka: 1. Pozrite si, prečo.%' and body not like '%synthetic-private-exception%') then raise exception 'neutral count copy or private note leak';end if;end$$;
 select 'PASS scoped default bees, manual pig, timestamp, no extra day bee, legacy, no-show, notification counts and dedupe, historical corrections';
 -- Disable after an already auto-filled draft: preserve marks, generic push,
 -- do not create an illegal extra day-level bee after a safe kill switch.
