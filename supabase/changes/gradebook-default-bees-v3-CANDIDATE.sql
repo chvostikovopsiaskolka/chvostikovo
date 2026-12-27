@@ -85,7 +85,7 @@ create function private.gradebook_review_due_v3(p_now timestamptz) returns boole
  select p_now is not null and (p_now at time zone 'Europe/Bratislava')::time>=time '17:00'
  and (p_now at time zone 'Europe/Bratislava')::time<time '17:15'
  and exists(select 1 from private.gradebook_day_v1 a join private.gradebook_pilot_scope_v1 g on g.dog_id=a.dog_id
- where g.review_reminder_enabled and a.visit_date=(p_now at time zone 'Europe/Bratislava')::date and a.published_at is null
+ where g.review_reminder_enabled and g.auto_publish_enabled and a.visit_date=(p_now at time zone 'Europe/Bratislava')::date and a.published_at is null
  and private.gradebook_scope_current_v1(a.recipient_user_id,a.dog_id,a.visit_date)
  and private.gradebook_visit_current_v1(a.visit_id,a.dog_id,a.visit_date))
 $$;

@@ -20,6 +20,9 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000004'
 do $$begin if (clock_timestamp() at time zone 'Europe/Bratislava')::date='2026-12-26' then
  if (public.admin_gradebook_day_v1(1,'get')->>'default_subject_bees')::boolean is not true or (public.admin_gradebook_day_v1(2,'get')->>'default_subject_bees')::boolean is not false or public.admin_gradebook_day_v1(1,'get') ? 'recipient_user_id' then raise exception 'admin defaults mode or privacy';end if;
  end if;end$$;
+update private.gradebook_pilot_scope_v1 set auto_publish_enabled=false where dog_id=1;
+do $$begin if private.gradebook_review_due_v3('2026-12-26 17:00:00+01') then raise exception 'must not promise automatic publication when disabled';end if;end$$;
+update private.gradebook_pilot_scope_v1 set auto_publish_enabled=true where dog_id=1;
 select private.gradebook_enqueue_published_v1('2026-12-26 17:00:00+01');
 select private.gradebook_enqueue_published_v1('2026-12-26 17:01:00+01');
 do $$begin if (select count(*) from private.gradebook_review_notice_v3)<>1 or not exists(select 1 from private.gradebook_review_notice_v3 where recipient_user_id='00000000-0000-4000-8000-000000000004') or exists(select 1 from portal_notifications) or private.gradebook_review_due_v3('2026-12-26 17:15:00+01') then raise exception 'staff dedup/audience/window';end if;end$$;
