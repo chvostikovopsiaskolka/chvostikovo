@@ -2099,7 +2099,7 @@
         if(byId('bellaVetDialog')?.open)return;
         if(miniKey!==null&&miniKey!==key)stopMini();
         try{
-          const [{matchClinicContact},policy,{renderVetHours}]=await Promise.all([import('./bella-vet-catalogue-v1.js'),import('./bella-vet-overview-call-v1.mjs?v='+APP_BUILD).catch(()=>null),import('./bella-vet-picker-v1.js')]);
+          const [{matchClinicContact},policy,{renderVetHours}]=await Promise.all([import('./bella-vet-catalogue-v1.js'),import('./bella-vet-overview-call-v1.mjs?v='+APP_BUILD).catch(()=>null),import('./bella-vet-picker-v1.js?v='+encodeURIComponent(APP_BUILD))]);
           if(request!==miniPrepareVersion||key!==contactKey()||!current()||miniClosed||byId('bellaVetDialog')?.open)return;
           const clinic=matchClinicContact(contact);
           if(clinic)display[0].textContent=clinic.name;
@@ -2166,7 +2166,7 @@
         if(!loaded)return refresh();
         busy=true;status.textContent='';++miniPrepareVersion;stopMini();
         try{
-          const {openVet}=await import('./bella-vet-picker-v1.js');
+          const {openVet}=await import('./bella-vet-picker-v1.js?v='+encodeURIComponent(APP_BUILD));
           if(!current())return;
           openVet({contact,tr,passportPhoneControl,current,opener,canSuggestHours,onSuggestHours:openHoursSuggestion,onClose:()=>void prepareMini(),save:async({name,address,phone})=>{
             if(!current())return;

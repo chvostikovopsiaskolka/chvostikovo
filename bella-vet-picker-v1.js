@@ -1,5 +1,6 @@
 import clinics,{matchClinicContact} from './bella-vet-catalogue-v1.js';
-import {makeVetMapLinks} from './bella-vet-map-v1.js';
+// Use the same versioned singleton as the Overview and passport mini-map.
+const {makeVetMapLinks}=await import('./bella-vet-map-v1.js?v='+encodeURIComponent(APP_BUILD));
 
 const normalize=value=>value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const index=clinics.map(c=>normalize([c.name,c.alias,c.address].join(' ')));
@@ -318,7 +319,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
     started=true;delete mapBox.dataset.mapError;retry.hidden=true;mapBox.hidden=false;
     const active=attempt=new AbortController();
     try{
-      const {mountMap}=await import('./bella-vet-map-v1.js');
+      const {mountMap}=await import('./bella-vet-map-v1.js?v='+encodeURIComponent(APP_BUILD));
       if(!alive()||active.signal.aborted||active!==attempt)return;
       if(!form.hidden){started=false;return;}
       const mounted=await mountMap(mapBox,tr,c=>{if(alive()&&!busy)choose(c,true);},active.signal,{canMount:()=>alive()&&form.hidden&&active===attempt,onFailure:()=>failMap(active)});
