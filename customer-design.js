@@ -3924,12 +3924,13 @@
       ticket.querySelectorAll('.design-ticket-head,.design-validity,.design-ticket-usage,.design-pass-meter-v452').forEach(fade);
     }
     function move(){
-      const y=Math.max(0,scroll.scrollTop),down=y>last;
+      const y=Math.max(0,scroll.scrollTop);
+      if(y===last)return;
       last=y;
-      if(y<=2){clearTimeout(timer);baseline=0;expand();return;}
-      if(!down){baseline=y;return;}
+      // Either direction is active scrolling, including returning to the top.
+      // Keep the fixed layout and compact visual until the same inactivity timer.
       if(!compact){
-        if(y-baseline<12||!root.hasAttribute('data-bella-redesign')||root.dataset.bellaScreen==='reservations'||
+        if(Math.abs(y-baseline)<12||!root.hasAttribute('data-bella-redesign')||root.dataset.bellaScreen==='reservations'||
           !profile.dataset.bellinProfileLayout||!profile.offsetWidth||tab.inert||byId('customerPassportPageV500')||
           document.querySelector('dialog[open],#bookingSelectionTrayV498:not([hidden])'))return;
         shrink();compact=effects.length>0;
