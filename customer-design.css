@@ -8435,3 +8435,13 @@ html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble[data-long
 }
 html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble:not([data-dismiss-only]):has(.bella-aria-close:not([hidden])) p{padding-inline-end:28px!important}
 html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble[data-long-notice] p:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+/* v608 Bellin pilot: owner-approved section captions only. */
+html[data-bella-redesign] #customerPassportV500 :is(.passport-heading h3,.passport-details-heading h3) {
+  color:#67636b!important;
+  text-transform:uppercase;
+  letter-spacing:.045em;
+  font-size:13px!important;
+  font-weight:750!important;
+}
+html[data-bella-redesign][data-customer-theme=dark] #customerPassportV500 :is(.passport-heading h3,.passport-details-heading h3) {color:#BCB7C2!important;}
