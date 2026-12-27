@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { WanderingDog } from "./WanderingDog";
 import "./paw-trail-background.css";
 
@@ -19,7 +19,6 @@ type Trail = {
 };
 
 const STEP_COUNT = 16;
-const CLOCK_TICK_MS = 90;
 const MAX_OPACITY = 0.48;
 
 const AMBIENT_PAWS = [
@@ -218,42 +217,38 @@ function PawPrint() {
 }
 
 export function PawTrailBackground({ landingBottomPaws = false }: { landingBottomPaws?: boolean } = {}) {
-  const [clock, setClock] = useState(0);
+  const layerRef = useRef<HTMLDivElement>(null);
   const [trails, setTrails] = useState<Trail[]>(initialTrails);
 
+  // The server-rendered SVGs already have their native opacity animations.
+  // React only replaces a finished trail; no render is needed for each fade.
   useEffect(() => {
-    let last = performance.now();
-
-    const timer = window.setInterval(() => {
-      const now = performance.now();
-      const delta = Math.min(240, now - last);
-      last = now;
-      setClock((value) => value + delta);
-    }, CLOCK_TICK_MS);
-
-    return () => window.clearInterval(timer);
+    const layer = layerRef.current;
+    if (!layer) return;
+    let inView = true;
+    const sync = () => layer.toggleAttribute("data-paw-paused", document.hidden || !inView);
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      inView = entry.isIntersecting;
+      sync();
+    });
+    observer?.observe(layer);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      observer?.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      layer.removeAttribute("data-paw-paused");
+    };
   }, []);
 
-  useEffect(() => {
-    setTrails((current) => {
-      let changed = false;
-
-      const next = current.map((trail) => {
-        const elapsed = clock - trail.startedAt;
-        if (elapsed <= trailLifetime(trail)) return trail;
-
-        changed = true;
-        return makeTrail(
-          trail.lane,
-          trail.id + 2,
-          clock,
-          trail.variant,
-        );
-      });
-
-      return changed ? next : current;
-    });
-  }, [clock]);
+  function recycleTrail(lane: Lane, id: number) {
+    setTrails((current) => current.map((trail) =>
+      trail.lane === lane && trail.id === id
+        ? makeTrail(lane, id + 2, 0, trail.variant)
+        : trail,
+    ));
+  }
 
   const renderedPrints = useMemo(
     () =>
@@ -267,7 +262,9 @@ export function PawTrailBackground({ landingBottomPaws = false }: { landingBotto
           const xOffset = (-dy / length) * stride;
           const yOffset = (dx / length) * stride;
           const angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
-          const age = clock - trail.startedAt - step * trail.stepGap;
+          const delay = trail.startedAt + step * trail.stepGap;
+          const cycle = trailLifetime(trail);
+          const percentage = (ms: number) => `${(ms / cycle) * 100}%`;
 
           return {
             key: `${trail.lane}-${trail.id}-${step}`,
@@ -275,15 +272,20 @@ export function PawTrailBackground({ landingBottomPaws = false }: { landingBotto
             x: x + xOffset,
             y: y + yOffset,
             angle,
-            opacity: printOpacity(age, trail.holdMs, trail.fadeMs),
+            opacity: printOpacity(-delay, trail.holdMs, trail.fadeMs),
+            id: trail.id,
+            step,
+            delay,
+            cycle,
+            curve: `linear(0 0%, 1 ${percentage(260)}, 1 ${percentage(trail.holdMs)}, 0 ${percentage(trail.holdMs + trail.fadeMs)}, 0 100%)`,
           };
         }),
       ),
-    [clock, trails],
+    [trails],
   );
 
   return (
-    <div aria-hidden="true" className="paw-trail-background">
+    <div ref={layerRef} aria-hidden="true" className="paw-trail-background">
       <WanderingDog />
       <div className="paw-ambient-layer">
         {AMBIENT_PAWS.map((paw, index) => (
@@ -344,7 +346,11 @@ export function PawTrailBackground({ landingBottomPaws = false }: { landingBotto
             top: `${print.y}%`,
             transform: `translate(-50%, -50%) rotate(${print.angle}deg)`,
             opacity: print.opacity,
-          }}
+            "--paw-cycle": `${print.cycle}ms`,
+            "--paw-delay": `${print.delay}ms`,
+            "--paw-curve": print.curve,
+          } as CSSProperties}
+          onAnimationIteration={print.step === 0 ? () => recycleTrail(print.lane, print.id) : undefined}
         >
           <PawPrint />
         </svg>

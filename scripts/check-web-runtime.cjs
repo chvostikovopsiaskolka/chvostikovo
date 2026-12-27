@@ -8,12 +8,12 @@ const bellaris = process.env.WEB_SITE === 'bellaris';
 const { ARIA_ROUTES } = require('./public-web-impact.cjs');
 const {readPublicContent}=require('./public-content-impact.cjs');
 const runtimeScope = process.env.WEB_RUNTIME_SCOPE || 'full';
-if(!['full','aria','aria-visual','navigation','home-sidebar','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
+if(!['full','aria','aria-visual','navigation','home-sidebar','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight','paw-motion'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
 const base = process.env.WEB_BASE_URL || (bellaris ? 'https://bellaris.sk' : 'https://chvostikovo.sk');
 const fullRoutes = bellaris ? ['/', '/cennik/', '/postup/'] : ['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/', '/en/dog-daycare-kosice/', '/test-aria/'];
 const urls = (runtimeScope === 'aria-visual' ? ['/psia-skolka-kosice/'] : runtimeScope === 'aria' ? ARIA_ROUTES : fullRoutes).map(route => new URL(route, base));
 const brandPreviewCandidate = new URL(base).hostname === '127.0.0.1';
-if(['aria-visual','navigation','home-sidebar','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
+if(['aria-visual','navigation','home-sidebar','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight','paw-motion'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
 const out = process.env.RUNTIME_REPORT_DIR || 'runtime-report';
 fs.mkdirSync(out, { recursive: true });
 const results = [];
@@ -5051,6 +5051,77 @@ async function assertPuppyHeroFlow(page) {
   if(Object.values(shape).some(v=>!v))throw Error('Puppy Hero order/fit on '+(await page.viewportSize()).width+': '+JSON.stringify(shape));
 }
 
+async function assertPawTrailFirstPaint(browser,engine) {
+  const origin=new URL(base).origin;
+  const routes=[['/',390,'no-preference'],['/en/dog-daycare-kosice/',1280,'no-preference'],['/psia-skolka-kosice/',390,'no-preference'],['/strazenie-psov-kosice/',390,'no-preference'],['/test-aria/',390,'no-preference'],['/',320,'reduce']];
+  for(const [route,width,reducedMotion] of routes){
+    const context=await browser.newContext({viewport:{width,height:844},isMobile:width<640,hasTouch:width<640,reducedMotion});
+    let resume;
+    const scriptGate=new Promise(resolve=>{resume=resolve;});
+    try{
+      await context.route('**/*',async request=>{
+        const req=request.request();
+        if(new URL(req.url()).origin!==origin||!['GET','HEAD'].includes(req.method()))return request.abort();
+        if(req.resourceType()==='script')await scriptGate;
+        return request.continue();
+      });
+      const page=await context.newPage();
+      const errors=[];
+      page.on('pageerror',error=>errors.push(error.message));
+      const response=await page.goto(new URL(route,base).href,{waitUntil:'commit'});
+      if(response?.status()!==200)throw Error('Paw trail first-paint fixture failed to load');
+      const root=page.locator('.paw-trail-background').first();
+      await root.waitFor({state:'attached'});
+      await page.waitForFunction(()=>getComputedStyle(document.querySelector('.paw-trail-background')).pointerEvents==='none');
+      await root.evaluate(el=>{
+        const style=getComputedStyle(el);
+        if(style.pointerEvents!=='none'||style.position!=='absolute'||el.getAttribute('aria-hidden')!=='true'||el.querySelectorAll('.paw-trail-print').length!==48)throw Error('Paw trail must remain decorative, pointer-transparent and inside the hero');
+      });
+      const readOpacity=el=>[...el.querySelectorAll('.paw-trail-print:not(.paw-trail-lane-2)')].map(p=>Number(getComputedStyle(p).opacity).toFixed(2)).join('|');
+      if(reducedMotion==='reduce'){
+        const initial=await root.evaluate(readOpacity);
+        await page.waitForTimeout(500);
+        if(await root.evaluate(readOpacity)!==initial||await root.evaluate(el=>el.querySelector('.paw-trail-print').getAnimations().length)!==0)throw Error('Reduced motion must keep static paw prints');
+      }else{
+        await page.waitForFunction(()=>document.querySelector('.paw-trail-print')?.getAnimations().some(a=>a.playState==='running'));
+        const initial=await root.evaluate(readOpacity);
+        await page.waitForFunction(initial=>[...document.querySelectorAll('.paw-trail-print:not(.paw-trail-lane-2)')].map(p=>Number(getComputedStyle(p).opacity).toFixed(2)).join('|')!==initial,initial);
+      }
+      // Initial native motion was observed while every script was held. On
+      // the home route also prove actual hydrate, cycle renewal, scrolling,
+      // offscreen pause/resume and the absence of per-frame inline writes.
+      if(route==='/'&&reducedMotion==='no-preference'){
+        await root.evaluate(el=>{
+          window.__pawStyleMutations=0;
+          new MutationObserver(records=>{window.__pawStyleMutations+=records.filter(r=>r.target.matches('.paw-trail-print')).length;}).observe(el,{subtree:true,attributes:true,attributeFilter:['style']});
+        });
+        resume();
+        await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+        await root.evaluate(el=>{window.__pawFirstNode=el.querySelector('.paw-trail-lane-0');});
+        await page.waitForFunction(()=>!window.__pawFirstNode.isConnected,null,{timeout:15000});
+        if(await page.evaluate(()=>window.__pawStyleMutations)!==0)throw Error('Paw motion must not write inline styles per frame');
+        // Playwright mobile WebKit does not expose a mouse wheel. Its native
+        // viewport scroll remains testable without simulating touch events.
+        if(engine==='webkit')await page.evaluate(()=>window.scrollTo(0,600));
+        else{
+          await page.mouse.move(190,440);
+          await page.mouse.wheel(0,600);
+        }
+        await page.waitForFunction(()=>scrollY>100);
+        await root.evaluate(el=>window.scrollTo(0,scrollY+el.getBoundingClientRect().bottom+200));
+        await page.waitForFunction(()=>document.querySelector('.paw-trail-background')?.hasAttribute('data-paw-paused')&&getComputedStyle(document.querySelector('.paw-trail-print')).animationPlayState==='paused');
+        const paused=await root.evaluate(readOpacity);
+        await page.waitForTimeout(300);
+        if(await root.evaluate(readOpacity)!==paused)throw Error('Offscreen paw trail continued to animate');
+        await page.evaluate(()=>window.scrollTo(0,0));
+        await page.waitForFunction(()=>!document.querySelector('.paw-trail-background')?.hasAttribute('data-paw-paused')&&getComputedStyle(document.querySelector('.paw-trail-print')).animationPlayState==='running');
+        if(errors.length)throw Error(errors.join('; '));
+      }
+      console.log('PASS '+engine+' paw motion '+route+' '+width+' '+reducedMotion);
+    }finally{resume();await context.close();}
+  }
+}
+
 async function assertPublicReviewFirstPaint(browser,engine) {
   for(const [route,width,reducedMotion='no-preference'] of [['/',390],['/',1280],['/en/dog-daycare-kosice/',1280],['/psia-skolka-kosice/',390],['/psia-skolka-kosice/',1280],['/',320,'reduce'],['/en/dog-daycare-kosice/',390,'reduce'],['/psia-skolka-kosice/',320,'reduce']]){
     const selector=(route.startsWith('/en/')?'#reviews':'#recenzie')+' [data-review-depth]';
@@ -5217,6 +5288,11 @@ async function assertReviewCandidate(browser,engine){
   for (const [engine, browserType] of selectedEngines) {
     const browser = await browserType.launch();
     try {
+    if(runtimeScope==='paw-motion'){
+      await assertPawTrailFirstPaint(browser,engine);
+      results.push({engine,scope:'paw-motion',status:'PASS'});
+      continue;
+    }
     if(runtimeScope==='conversion-preflight'){
       await assertConversionPreflight(browser,engine);
       results.push({engine,scope:'conversion-preflight',status:'PASS'});
@@ -5262,6 +5338,7 @@ async function assertReviewCandidate(browser,engine){
       continue;
     }
     if (browserPart !== 'body' && !bellaris && brandPreviewCandidate && runtimeScope==='full') {
+      await assertPawTrailFirstPaint(browser,engine);
       await assertConversionPreflight(browser,engine);
       await assertHomeAria(browser,engine);
       await assertBilingualLegalFooter(browser, engine);
