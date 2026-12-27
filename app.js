@@ -4605,7 +4605,7 @@ function customerLegalDateTime(value){
           const isBella=/^bella$/i.test(dog.name);
           if(isLast){
             day.textContent=dog.name+' využije posledný vstup z permanentky pri rezervácii na '+date+'.';
-            if(hint)hint.textContent='Záujem je nezáväzný, bez automatického nákupu či platby. Pri voľbe Neskôr zostane rezervácia na aktuálnej permanentke.';
+            if(hint)hint.textContent='Záujem je nezáväzný, bez automatického nákupu či platby. Ak zvolíte Neskôr, na túto návštevu sa použije posledný vstup z aktuálnej permanentky.';
           }else if(postExpired){
             day.textContent=(isBella?'Belle skončila platnosť permanentky.':'Platnosť permanentky pre '+dogRecipient+' sa skončila.')+' Rezervácia na '+date+' je jednorazová.';
             if(hint)hint.textContent='Záujem je nezáväzný, bez automatického nákupu či platby. Pri voľbe Neskôr zostane rezervácia jednorazová.';
