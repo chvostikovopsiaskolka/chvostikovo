@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "be5199e638fbd2df753be7d338ae225c28aff718",
-  "fingerprint": "6a9cf7531c8e1a2744d88806268c9913c2b23704849872b6857b734d244877e3",
+  "fingerprint": "40c2ee00b19c9a9198484990af5047f8368ad26a461124c6780ac448280aecd9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact v609 release base, reviewed approved v610 Bellin scope only. Shared customer JS/CSS and workflow inventory require full mandatory fallback. Existing native 75 browser cases retained; 2 added. 113 unchanged exact digest and 7 named semantic reviews. No backend, SQL, auth/SSO, pricing, production pass/photo, DB or actual push writes. v610/2.0.283 cache stamp consistent. Actual local proof does not replace required CI. Same build-key map singleton is shared across picker and overview, avoiding duplicate module asset/warm state; exact existing map cache and focus assertions remain. Exact #926 CI failure reproduced as stale historical fixture assertion: initial fixture includes only rabies/infectious/kennel cough, so absent optional L4 now correctly has empty aria-hidden validity label. Updated only test expectation for this approved case; preserved all original geometry and other dates, added explicit actual L4 null and dated scenarios; no product code change.",
+  "scopeEvidence": "Exact v609 release base, reviewed approved v610 Bellin scope only. Shared customer JS/CSS and workflow inventory require full mandatory fallback. Existing native 75 browser cases retained; 2 added. 112 unchanged exact digest and 8 named semantic reviews. No backend, SQL, auth/SSO, pricing, production pass/photo, DB or actual push writes. v610/2.0.283 cache stamp consistent. Actual local proof does not replace required CI. Same build-key map singleton is shared across picker and overview, avoiding duplicate module asset/warm state; exact existing map cache and focus assertions remain. Exact #926 CI failure reproduced as stale historical fixture assertion: initial fixture includes only rabies/infectious/kennel cough, so absent optional L4 now correctly has empty aria-hidden validity label. Updated only test expectation for this approved case; preserved all original geometry and other dates, added explicit actual L4 null and dated scenarios; no product code change. Exact overview-care fixture timing reproduced and corrected: approved bidirectional active scroll is compact, historical full-size geometry is measured only after actual idle expansion. All previous assertions retained; Chromium390 and WebKit320 exact cases passed.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -641,9 +641,25 @@
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "b0baa87ac35ca96ba25d6379e20effc8b944990c2a710b42b5a9c30c9132e47f",
-      "status": "current",
-      "evidence": "Exact candidate test digest matches v607 reviewed inventory. All existing assertions retained; full mandatory CI retained. Exact test digest retained from verified v606 and/or earlier V2 review; all original named assertions retained. Exact test digest retained from verified v603; historical assertions preserved. Exact test digest unchanged from verified v602 candidate review; existing assertions retained and full required CI preserved. Existing actual assembled synthetic fixture; changed assertion matches approved presentation and maintains behavior. Existing assembled synthetic browser fixture; scope and exact assertion changes retained. Mandatory CI remains required."
+      "digest": "0a6ed70de111bfa8af8e6ae6117d485c9f9ab10121d17395270548080bbe36d4",
+      "status": "updated",
+      "evidence": "Exact b9eecc1 historical Chromium390 failure reproduced at line 88:1534, compact photo 56px measured after shot waits only 130ms following return to top. Existing 360ms idle is approved. Await actual profile/portrait/banner animation completion after render/scroll, retaining all original geometry thresholds, values and assertions. Full exact Chromium390 PASS photo/art height 96.328125px and WebKit320 PASS photo/art height 79.03125px; no product code change.",
+      "securityPreserved": true,
+      "approvedContract": "Marek approved bidirectional active-scroll compaction including return to the top, then full geometry only at idle; preserve original full-card and all booking, data, vaccine, notice and locale assertions.",
+      "assertions": [
+        {
+          "scenario": "Settled no-pass and January banner full geometry",
+          "before": "Return-to-top screenshot waited 130ms and immediately measured full geometry, now during approved bidirectional compaction.",
+          "after": "Wait for actual idle expansion (profile, portrait and banner animations cleared) before unchanged full-height geometry, locale, font and theme checks."
+        }
+      ],
+      "retained": [
+        "All existing geometry thresholds/values, actual source fixture, notice reads, booking flow, vaccine dates/warm reads, locale and text accessibility, map and CTA assertions unchanged; independent calendar scrolling regression still tests both active directions and restoration."
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Same isolated synthetic browser fixture; wait on real DOM animations after return/locale/theme rather than changing data, expected sizes or API calls."
+      }
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
