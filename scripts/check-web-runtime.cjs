@@ -7668,6 +7668,21 @@ async function assertReviewCandidate(browser,engine){
                       return el?.textContent?.trim()==='váš psík zamiluje' &&
                         getComputedStyle(el).color==='rgb(255, 164, 20)';
                     })(),
+                    homeHeroResponsiveMedia:(() => {
+                      const images=[...document.querySelectorAll('#top [data-home-hero-photo] img')];
+                      return images.length===2 && images.every((img,index) => {
+                        const hints=[...document.querySelectorAll('link[rel=preload][as=image][media="(max-width: 1023.98px)"]')].filter(link =>
+                          link.getAttribute('imagesrcset')===img.getAttribute('srcset') && link.getAttribute('imagesizes')===img.getAttribute('sizes'));
+                        const firstStyle=document.head.querySelector('link[rel=stylesheet]');
+                        const early=index!==0 || (hints[0]?.getAttribute('fetchpriority')==='high' && firstStyle &&
+                          (hints[0].compareDocumentPosition(firstStyle) & Node.DOCUMENT_POSITION_FOLLOWING)!==0);
+                        return img.getAttribute('srcset')?.includes('384w') && img.getAttribute('srcset')?.includes('672w') &&
+                          !!img.getAttribute('sizes') && img.parentElement?.querySelector('source[media="(min-width: 1024px)"]') && hints.length===1 && early &&
+                          (innerWidth>=1024
+                            ? img.currentSrc.startsWith('data:image/gif') && !img.getClientRects().length
+                            : img.complete && img.naturalWidth>0 && img.currentSrc.includes('-card-'));
+                      });
+                    })(),
                     mobileHeroPhotoOrder:innerWidth>=1024 || (() => {
                       const images=[...document.querySelectorAll('#top [data-home-hero-photo] img')];
                       const cta=document.querySelector('#top [data-home-hero-interest-cta]');

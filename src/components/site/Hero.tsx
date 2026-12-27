@@ -1,7 +1,10 @@
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { useEffect, useRef, useState } from "react";
+import { preload } from "react-dom";
 import { LeadStepForm } from "./LeadStepForm";
 import { LEAD_REVIEW_GAP_PHOTOS } from "./DaycarePhotoCarousel";
+import mobileCollies384 from "@/assets/lead-review-border-collies-card-384w.webp";
+import mobileRetrievers384 from "@/assets/lead-review-retrievers-aussie-card-384w.webp";
 import { PhotoLightbox } from "./PhotoLightbox";
 import { MontyContact } from "./MontyContact";
 import { Reviews, SchoolmatesProof } from "./Reviews";
@@ -9,11 +12,29 @@ import { PawTrailBackground } from "./PawTrailBackground";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
 
+// The full carousel/lightbox originals remain unchanged. Serve the original
+// crop at high density and a smaller derivative to narrow low-density screens.
+const mobileHeroPhotoSources = [mobileCollies384, mobileRetrievers384];
+const heroMediaSizes = "(min-width: 640px) 280px, (min-width: 610px) 283px, calc((100vw - 42px) / 2)";
+const heroMediaSrcSet = (src: string, index: number) => `${mobileHeroPhotoSources[index]} 384w, ${src} 672w`;
+
+// React does not auto-preload images under <picture>. Preserve early discovery
+// on mobile only; source selection exactly matches the actual img.
+function preloadHeroPhotos() {
+  LEAD_REVIEW_GAP_PHOTOS.forEach((photo, index) => preload(photo.src, {
+    as: "image", media: "(max-width: 1023.98px)",
+    imageSrcSet: heroMediaSrcSet(photo.src, index), imageSizes: heroMediaSizes,
+    fetchPriority: index === 0 ? "high" : "auto",
+  }));
+}
+const hiddenDesktopPhoto = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }: {
   onMobileInquiryOpen?: () => void;
   mobileInquiryOpen?: boolean;
   language?: "sk" | "en";
 }) {
+  preloadHeroPhotos();
   const t = (sk: string, en: string) => language === "en" ? en : sk;
   const mobileSource = t("home_hero_interest_mobile", "en_hero_mobile_form");
   const visitCta = t("Dohodnite si úvodnú návštevu", "Arrange a first visit");
@@ -64,9 +85,14 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
                 type="button" aria-label={language === "en" ? `Open daycare photo ${index + 1}` : `Zobraziť fotografiu: ${photo.alt}`}
                 onClick={() => setActivePhoto(index)}
                 className="group relative h-[132px] min-w-0 overflow-hidden rounded-[19px] bg-secondary shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral min-[390px]:h-[154px] min-[480px]:h-[175px] sm:h-[210px]">
-                <img src={photo.src} alt={language === "en" ? `Daycare photo ${index + 1}` : photo.alt} width={672} height={896} loading="eager"
-                  decoding="async" fetchPriority={index === 0 ? "high" : "auto"}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />
+                <picture className="block h-full w-full">
+                  <source media="(min-width: 1024px)" srcSet={hiddenDesktopPhoto} />
+                  <img src={photo.src} srcSet={heroMediaSrcSet(photo.src, index)}
+                    sizes={heroMediaSizes}
+                    alt={language === "en" ? `Daycare photo ${index + 1}` : photo.alt} width={672} height={896} loading="eager"
+                    decoding="async" fetchPriority={index === 0 ? "high" : "auto"}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03] motion-reduce:transition-none" />
+                </picture>
               </button>
             ))}
           </div>
