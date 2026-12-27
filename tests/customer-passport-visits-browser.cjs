@@ -22,7 +22,14 @@ const design=fs.readFileSync('customer-design.js','utf8').replace(/BELLA_PILOT_A
   const chart=page.locator('#bellaOverviewVisitsV610');await chart.waitFor();assert.equal(await chart.locator('.passport-visit-metrics-v595').count(),0);
   const order=await chart.evaluate(e=>[...e.parentElement.children].filter(x=>!x.hidden&&getComputedStyle(x).display!=='none'&&x.getBoundingClientRect().height>0).map(x=>x.id||x.className));assert.equal(order.at(-1),'bellaOverviewVisitsV610',JSON.stringify(order));
   const overviewYear=chart.locator('#overviewVisitYearV610');await overviewYear.selectOption('2025');assert.equal(await chart.locator('[data-visit-month-v595="11"]').getAttribute('data-count'),'99');await overviewYear.selectOption('2026');
-  await page.locator('#bookingDockDogV485').click();const passport=page.locator('#customerPassportPageV500');await passport.waitFor();await passport.getByRole('button',{name:'N\u00e1v\u0161tevy',exact:true}).click();
+  await page.locator('#bookingDockDogV485').click();const passport=page.locator('#customerPassportPageV500');await passport.waitFor();
+  // Removing the final chart shortens the page. Every original manual-scroll
+  // section must still become active without promoting or remounting it.
+  for(const index of [1,2,3]){
+   const reached=await passport.evaluate(async(panel,index)=>{const nav=panel.querySelector('.bella-passport-sections');panel.scrollTop=0;const frame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));await frame();let lo=0,hi=panel.scrollHeight-panel.clientHeight;for(let step=0;step<14&&lo<=hi;step++){const y=step===0?hi:Math.floor((lo+hi)/2);panel.scrollTop=y;await frame();const active=[...nav.querySelectorAll('button')].findIndex(x=>x.getAttribute('aria-pressed')==='true');if(active===index)return true;if(active<index)lo=y+1;else hi=y-1;}return false;},index);
+   assert(reached,'short visits section still permits manual scroll to nav index '+index);
+  }
+  await passport.getByRole('button',{name:'N\u00e1v\u0161tevy',exact:true}).click();
   const stats=passport.locator('#passportVisitsV503'),year=stats.locator('#passportVisitYearV595'),metric=stats.locator('[data-visit-total-v595]'),weekday=stats.locator('[data-visit-weekday-v595]');await stats.waitFor();assert.equal(await stats.locator('svg.passport-visit-chart-v595').count(),0);assert.equal(await page.locator('svg.passport-visit-chart-v595').count(),1);const selectYear=async value=>{await year.selectOption(value);await overviewYear.evaluate((e,v)=>{e.value=v;e.dispatchEvent(new Event('change',{bubbles:true}))},value);};
   assert.equal(await year.inputValue(),'2026');assert.deepEqual(await year.locator('option').allTextContents(),['2026','2025']);assert.equal(await metric.textContent(),'4');assert.equal(await weekday.textContent(),'\u0160tvrtok');
   const rows=await chart.locator('[data-visit-month-v595]').evaluateAll(items=>items.map(el=>[el.dataset.state,el.dataset.count]));assert.equal(rows.length,12);assert.deepEqual(rows.slice(7),[['zero','0'],['value','1'],['value','3'],['future',''],['future','']]);assert.equal(rows.filter(r=>r[0]==='unknown').length,7);
