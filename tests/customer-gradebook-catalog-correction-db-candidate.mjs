@@ -2,6 +2,7 @@
 import {createRequire} from 'node:module';import assert from 'node:assert/strict';import fs from 'node:fs';
 const require=createRequire(import.meta.url),{PGlite}=require(process.env.PGLITE_MODULE||'@electric-sql/pglite');
 const db=new PGlite();
+const fixtureSchema="create role anon;create role authenticated;create role service_role;create schema auth;create schema private;create table auth.users(id uuid primary key,email_confirmed_at timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create table public.dogs(id bigint primary key,owner_id bigint,active boolean);create table public.staff(user_id uuid,active boolean);create table public.customer_owner_links(user_id uuid, owner_id bigint,allowed_dog_ids bigint[]);create table public.customer_profiles(user_id uuid,status text);create table public.reservations(id bigint primary key,dog_id bigint,reservation_date date,status text);create table public.visits(id bigint primary key,dog_id bigint,reservation_id bigint,visit_date date);create table public.portal_notifications(recipient_user_id uuid,notification_type text,title text,body text,entity_type text,entity_id bigint,event_key text,visible_from date,push_title text,push_body text,read_at timestamptz);create unique index on public.portal_notifications(recipient_user_id,event_key) where event_key is not null;";
 const owner='00000000-0000-4000-8000-000000000001',other='00000000-0000-4000-8000-000000000002',staff='00000000-0000-4000-8000-000000000003';
 const q=async(sql,params=[]) => (await db.query(sql,params)).rows[0];
 const date=(new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Bratislava',year:'numeric',month:'2-digit',day:'2-digit'})).format(new Date());
@@ -10,7 +11,7 @@ const sync=async(time)=>(await q("select private.gradebook_sync_today_v1($1::tim
 const auto=async(time)=>(await q("select coalesce(jsonb_agg(x),'[]'::jsonb) n from private.gradebook_auto_publish_v1($1::timestamp at time zone 'Europe/Bratislava') x",[when(time)])).n;
 const read=async(u,dog)=>(await q('select public.portal_gradebook_entries_v1($1,$2) n',[u,dog])).n;
 try{
- await db.exec("create role anon;create role authenticated;create role service_role;create schema auth;create schema private;create table auth.users(id uuid primary key,email_confirmed_at timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create table public.dogs(id bigint primary key,owner_id bigint,active boolean);create table public.staff(user_id uuid,active boolean);create table public.customer_owner_links(user_id uuid, owner_id bigint,allowed_dog_ids bigint[]);create table public.customer_profiles(user_id uuid,status text);create table public.reservations(id bigint primary key,dog_id bigint,reservation_date date,status text);create table public.visits(id bigint primary key,dog_id bigint,reservation_id bigint,visit_date date);create table public.portal_notifications(recipient_user_id uuid,notification_type text,title text,body text,entity_type text,entity_id bigint,event_key text,visible_from date,push_title text,push_body text,read_at timestamptz);create unique index on public.portal_notifications(recipient_user_id,event_key) where event_key is not null;");
+ await db.exec(fixtureSchema);
  await db.exec(fs.readFileSync('supabase/changes/gradebook-pilot-v1-CANDIDATE.sql','utf8'));
  await db.exec("insert into auth.users values ('"+owner+"',now()),('"+other+"',now()),('"+staff+"',now()); insert into dogs values(1,10,true),(2,10,true),(3,30,true);insert into customer_owner_links values('"+owner+"',10,array[1]),('"+other+"',10,array[2]);insert into customer_profiles values('"+owner+"','active'),('"+other+"','active');insert into staff values('"+staff+"',true);");
  await db.query("insert into reservations values(10,1,$1,'attended'),(20,2,$1,'no_show'),(30,3,$1,'booked')",[date]);
@@ -54,3 +55,25 @@ try{
  await db.exec("update customer_owner_links set allowed_dog_ids=array[9] where user_id='"+owner+"'");await assert.rejects(q('select public.portal_gradebook_catalog_v2($1,1)',[owner]),/unavailable/);
  console.log('PASS isolated additive catalog/correction: default-off, RLS/grants, exact owner/staff, dynamic stable subject IDs and revision, archive preserves old marks, correction atomically records old/new actor reason, stale/no-show/revocation denied, no duplicate pushes.');
 }finally{await db.close();}
+// Mandatory V3 check extends the existing catalog DB lane, but uses a fresh
+// PGlite instance so the historical V2 assertions and fixtures are unchanged.
+const v3=new PGlite();
+try{
+ await v3.exec(fixtureSchema);
+ // Isolated trigger double: records staff dispatch count only, never actual push.
+ await v3.exec(`create table private.fixture_dispatches(table_name text);create function private.dispatch_admin_push() returns trigger language plpgsql as $$begin insert into private.fixture_dispatches values (tg_table_name);return new;end$$;`);
+ for(const name of ['gradebook-pilot-v1-CANDIDATE.sql','gradebook-catalog-correction-v2-CANDIDATE.sql','gradebook-default-bees-v3-CANDIDATE.sql'])await v3.exec(fs.readFileSync('supabase/changes/'+name,'utf8'));
+ // The SQL fixture is dated in its original native regression. Map only those
+ // two synthetic calendar dates to the current Bratislava day so the real
+ // clock-bound staff get() capability assertion cannot be skipped in CI.
+ const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Bratislava',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ const prior=new Date(today+'T12:00:00Z');prior.setUTCDate(prior.getUTCDate()-1);
+ const fixture=fs.readFileSync('tests/gradebook-default-bees-v3-fixture.sql','utf8').replace(/^\\set[^\n]*\n/m,'')
+   .replaceAll('2026-12-25','__GRADEBOOK_PREVIOUS__').replaceAll('2026-12-26',today).replaceAll('__GRADEBOOK_PREVIOUS__',prior.toISOString().slice(0,10));
+ assert.equal((await v3.query("select (clock_timestamp() at time zone 'Europe/Bratislava')::date::text as today")).rows[0].today,today);
+ const outcomes=await v3.exec(fixture);
+ const confirmations=outcomes.flatMap(r=>r.rows||[]).flatMap(Object.values).filter(x=>typeof x==='string'&&x.startsWith('PASS'));
+ assert.equal(confirmations.length,2,'both native V3 fixture completion checks must execute');
+ assert.equal((await v3.query('select count(*)::int as dispatches from private.fixture_dispatches')).rows[0].dispatches,1);
+ console.log('PASS isolated V3 default bees, scoped exception, review and quiet window, actual count, duplicate guard, safe disable, exactly one mocked staff dispatch');
+}finally{await v3.close();}
