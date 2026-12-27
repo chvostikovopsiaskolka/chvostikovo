@@ -1,73 +1,78 @@
 {
   "version": 2,
-  "base": "b08ff08372d3239d22b39e46ee6f940ea82d6e45",
-  "fingerprint": "75b35f76d1a69f1e23ca2e04ffbe52e1aa1c3a32b21b2aad31abe52c1ff43b24",
+  "base": "8bca1652b4ad72c443908809a7087b1bb6c18d1f",
+  "fingerprint": "955dbe696dda12f43af8c0a7e5330a02e9b24e3c617b8b72aaca6d50995673c5",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact #922 production web source. Gzip loopback, Chromium DPR1, CDP 1.6Mbps/150ms and CPU 2x, same-context reopen with asset HTTP cache, synthetic fixed observation, hydration not confirmed in measured windows and no field claim. One paired sample per width: 390 cold FCP 2396→2076ms, observed LCP 3292→2076ms, first visible image responseEnd 3030→1108ms, transferred resources 1528804→1425441B, CLS .00407→.00403; reopen FCP336→292, LCP336→352ms, CLS .0426→.0649, cached resource transfers 0B both. 1280 cold FCP/LCP 2316→2140ms, transferred resources 1537236→1360587B; hidden image requests 2→0, CLS .00712→.00772. Reopen FCP292→304, LCP508→540ms, CLS .0168→~.02, cached resource transfers 0B both. No median or universal speed estimate. Reject two earlier variants with later LCP; final retains original early hint. Font preloads and actual script closure unchanged; no evidence-backed safe route split. Same original image source/crop resized only. Build/type/static 21/21 and local focused 12+4 browser cases PASS; full required test gates preserved. Physical device and field metrics unverified.",
+  "scopeEvidence": "Exact #923 base tree b12c2d666a063da71c8afdffa9b1a813f98fe914. Build/type pass, focused actual 8/8 browser checks, QA core 59/59, no production write. Preserve all existing form/consent/security and required CI gates. No field or physical-device claim.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "WEB-FONTS",
-    "snapshotSha": "b42792afd0914a610f0d4ba4efcac7d64252a027",
+    "route": "CHV-FORM-UI",
+    "snapshotSha": "3834cafb535ea064075e8f2e158c441851eabb73",
     "applied": [
       {
-        "reference": "WEB-FONTS / WEB anti-AI",
-        "decision": "Retain the six existing local licensed critical font preloads, same visual typography and dimensions; do not preload unrelated weights."
+        "reference": "CHV-FORM-UI and QA-SCOPE-01",
+        "decision": "Only visual spacing/copy; keep submit/CRM/attribution, existing required form and runtime checks unchanged."
       },
       {
-        "reference": "PERF-UX-01 performance-first (27.12.2026) and modern-web-guidance optimize-image-priority/performance/html",
-        "decision": "Identify actual mobile LCP image and measure its before/after request; use responsive size and native media selection with exact matching early preload. Rejected two variants when LCP worsened despite smaller assets; preserve SSR visible content/scroll, no artificial wait and no speculative script split."
+        "reference": "Modern Web Guidance css-layout,responsive-design,navbar",
+        "decision": "Logical padding in existing fixed flex column keeps footer pinned and internal overflow; existing mobile dock and pointer semantics retained. Existing intrinsic portrait ratio and component container units avoid viewport-tied tail placement."
       },
       {
-        "reference": "QA-SCOPE-01 / APP-01 / bellaris-ui-motion",
-        "decision": "Preserve existing behavior and full required gates for shared Hero. Verify actual geometry, high density, desktop resize, first hint position and lightbox after settlement in fresh contexts; no production writes or invented field metrics."
+        "reference": "Existing DogSpeechBubble contract",
+        "decision": "Reuse the single closed silhouette and precise alpha/mouth geometry, modify only existing slimTail variant; no separate SVG seams or new art."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "1cfd332701b216937762566cd006d600770082fbc43bdc70c2fceb42e256253e",
+      "digest": "b7e0d0fc5df3f5d89240fb8429d5ed4333ff1055e715c082147b513513a83167",
       "status": "updated",
-      "approvedContract": "Marek-approved first render optimization only; retain both mobile photographs, approved geometry, high-density original crop, original full-size lightbox and desktop layout. Only actual visible hero images may compete for initial resources.",
+      "approvedContract": "Marek-approved visual corrections only: desktop CTA/navigation shifted down, preserve footer and mobile, exact warning without redundant heading, modest gap, slim seamless Dante tail at mouth.",
       "securityPreserved": true,
-      "evidence": "Source-built exact Pages candidate. Fresh local Chromium/WebKit 12/12: SK and EN 390 DPR2 selects both 384w derivatives, 390 DPR3 original 672w, exactly two corresponding network requests without duplicate; desktop 1280 no hidden Hero requests until resize, then correct 384w selection, no overflow. In four DPR2 cases original 1152px lightbox opens and closes, no actual submit or analytics traffic. Additional settled post-hydration 4/4: after close and clearing hover/animation state, original 174x154 photo geometry, one matched media-scoped preload each, first high hint before styles and correct resource selection. Initial transient post-close exact check did not establish product defect because it measured unsettled interaction; repeated with actual settled state, no production change. Full existing browser CI retained; static meta, locale/canonical links, form attributes and static text identical on HOME SK/EN and paid.",
+      "evidence": "Actual source-built Pages candidate Chromium/WebKit 8/8 at 320,390,1024,1440, height900; mobile dock retained, sidebar absent, desktop CTA top28 footer bottom891 and scrollHeight=clientHeight. SK warning exact canonical sentence with no heading; gap56 mobile/64 desktop (+16), slim single SVG join11px and mouth dy .54/2.59/-0.012/-0.012px respectively, mobile tip within 1–3px of silhouette; no page overflow. First test identified scoped CSS overriding utility and corrected the rule. WebKit aborted image decode during hydration, settled source before retry; no product test weakening. Build/type PASS and QA core 59/59. No actual submits or external traffic.",
       "assertions": [
         {
-          "scenario": "Media-specific first-paint image delivery",
-          "before": "Both 672w hero photos eager and blindly preloaded even when desktop CSS hides them; no responsive card derivative.",
-          "after": "Native picture media suppresses hidden desktop fetch; 384w size selected on lower-density mobile, approved 672w remains on high-density; dimensions and alt unchanged."
+          "scenario": "Home safety note and section spacing",
+          "before": "Safety label duplicated inline; exact 2 lines at desktop, 40/48px gap.",
+          "after": "Canonical warning only; exact wording and no strong heading; centered 1–2 lines; gap >=55/63px SK."
         },
         {
-          "scenario": "Early SSR preload ordering",
-          "before": "React auto-generated first hero link before CSS; naive picture prototype removed it and route-head link later also delayed LCP.",
-          "after": "ReactDOM preload emits matching responsive first high-priority hint at byte 320 before stylesheet, scoped to mobile; exactly one matching hint per image and currentSrc valid."
+          "scenario": "Desktop sidebar inset",
+          "before": "CTA top12px for grouped home sidebar.",
+          "after": "CTA top28 at checked normal desktop height and scroll region plus footer preserved."
+        },
+        {
+          "scenario": "Dante mouth and smooth silhouette",
+          "before": "14px join and loose desktop mouth tolerance 28px.",
+          "after": "11px maximum join, desktop mouth tolerance <16px, mobile silhouette tolerance and single path preserved."
         }
       ],
       "retained": [
         "Original form, tracking and consent guards",
-        "Original review and navigation assertions",
-        "Original lightbox and high density assets",
-        "Original layout, paw and responsive assertions",
+        "Original warning sentence, visit sequence and CTAs",
+        "Original navigation interactions, footer reachability, mobile dock",
+        "Original pricing, image and speech accessibility",
         "No actual submits"
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each local new asset-delivery replay uses a fresh context with same-origin GET/HEAD only, blocks non-GET/external traffic, closes context; existing regression extends a pure DOM observation after current geometry fixture, no global state or shared fixture mutation."
+        "evidence": "Each focused width and engine uses fresh loopback context; blocks non-GET/external traffic; extends existing non-mutating DOM assertions and no shared state changes."
       }
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "9920f9a4e72e62fb01a510f2eadf76d043be4138d83816342179588f759fa30e",
       "status": "current",
-      "evidence": "Byte-identical existing test retained and exact local static selectors/contracts 21/21 pass. Full required browser and form gates remain. Historical fixture objects fetched and LF bytes restored only in isolated Windows test environment."
+      "evidence": "Existing assertion byte-identical; reviewed scope is visual layout/copy and isolated Dante slim geometry only. All full required gates retained."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
       "status": "current",
-      "evidence": "Byte-identical existing test retained and exact local static selectors/contracts 21/21 pass. Full required browser and form gates remain. Historical fixture objects fetched and LF bytes restored only in isolated Windows test environment."
+      "evidence": "Existing assertion byte-identical; reviewed scope is visual layout/copy and isolated Dante slim geometry only. All full required gates retained."
     }
   ]
 }

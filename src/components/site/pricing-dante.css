@@ -273,3 +273,13 @@
     text-wrap: wrap;
   }
 }
+
+/* The existing single SVG silhouette has no seam. Align its slim tip to the
+   actual HOME portrait mouth using the portrait's intrinsic 660:880 ratio. */
+@media (min-width: 640px) {
+  #cennik .pricing-dante[data-pricing-dante-heading] .pricing-dante__bubble {
+    --dog-tail-width: clamp(24px, calc(12px + 3.9cqw), 40px);
+    --dante-mouth-row: calc(4px + 11.16cqw);
+    margin-block-start: max(0px, calc(var(--dante-mouth-row) - 27px));
+  }
+}

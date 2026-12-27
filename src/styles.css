@@ -3121,8 +3121,8 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
    Keep natural wrapping for larger accessibility text sizes. */
 .home-section-cta:is([data-home-visit-interest-cta],[data-paid-visit-inline-trigger]) { font-size:.875rem; padding-inline:.5rem 2.4rem; }
 @media (max-width:359px) { .home-section-cta:is([data-home-visit-interest-cta],[data-paid-visit-inline-trigger]) { font-size:.875rem; padding-inline:.4rem 2.5rem; } }
-[data-home-enrollment][data-home-sk] [data-home-visit-details] { margin-block-start:2.5rem; }
-@media(min-width:640px) { [data-home-enrollment][data-home-sk] [data-home-visit-details] { margin-block-start:3rem; } }
+[data-home-enrollment][data-home-sk] [data-home-visit-details] { margin-block-start:3.5rem; }
+@media(min-width:640px) { [data-home-enrollment][data-home-sk] [data-home-visit-details] { margin-block-start:4rem; } }
 @media (min-width:768px) { [data-home-visit-details] .home-enrollment-visit > [data-home-visit-safety] { grid-column:1 / -1; grid-row:2; } }
 .home-section-cta:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 @media (hover:hover) and (pointer:fine) { .home-section-cta:hover { filter:brightness(.96); } }

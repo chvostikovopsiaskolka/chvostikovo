@@ -1531,6 +1531,13 @@ async function assertFirstVisitJourney(browser, engine) {
               !enrollment.querySelector('[data-home-visit-paw-trail], [data-first-visit-number], .home-enrollment-visit h3 [aria-hidden]')&&
               getComputedStyle(details.querySelector('[data-home-visit-accent]')).color==='rgb(255, 198, 108)')&&
               /náročné situácie|difficult situations/.test(enrollment.querySelector('[data-first-visit-step="2"] p').textContent),
+            safetyCopyAndSpacing:(()=>{
+              const para=details.querySelector('[data-home-visit-safety] p');
+              const expected=en?'If your dog shows signs of aggression during the introductory visit, we cannot admit them to the group, for the safety of the dogs and our carers.':'Ak psík prejaví známky agresie počas úvodnej návštevy, pre bezpečnosť psíkov a opatrovateľov ho nemôžeme prijať do kolektívu.';
+              const intake=enrollment.querySelector('.home-enrollment-intake');
+              const gap=details.getBoundingClientRect().top-intake.getBoundingClientRect().bottom;
+              return !!para&&para.textContent.trim()===expected&&!para.querySelector('strong')&&(en||gap>=(innerWidth>=640?63:55));
+            })(),
             desktopSafety:(()=>{
               if(innerWidth<1024)return true;
               const note=details.querySelector('[data-home-visit-safety]'), para=note.querySelector('p');
@@ -1538,10 +1545,11 @@ async function assertFirstVisitJourney(browser, engine) {
               const text=document.createRange();text.selectNodeContents(para);
               const lines=new Set([...text.getClientRects()].filter(r=>r.height>0).map(r=>Math.round(r.top)));
               const below=s.top>=Math.max(...cards.map(r=>r.bottom));
+              if(para.querySelector("strong") || /^(Bezpečnost|Safety at daycare)/i.test(para.textContent.trim()))return false;
               if(en)return below&&Math.abs(s.left-cards[0].left)<2&&Math.abs(s.right-cards[2].right)<2&&lines.size<=3;
               return below&&s.left>cards[0].left+10&&s.right<cards[2].right-10&&
                 Math.abs(s.left-cards[0].left-(cards[2].right-s.right))<2&&
-                Math.abs(p.top-s.top-(s.bottom-p.bottom))<2&&lines.size===2;
+                Math.abs(p.top-s.top-(s.bottom-p.bottom))<2&&lines.size>=1&&lines.size<=2;
             })(),
             title:details.querySelector('h2').textContent===(en?'What happens at the introductory dog daycare visit?':'Ako prebieha úvodná návšteva v psej škôlke?'),
             pricing:enrollment.nextElementSibling===price&&price.querySelectorAll('h2').length===1&&price.getAttribute('aria-labelledby')===priceHead.id&&
@@ -1640,7 +1648,8 @@ async function assertFirstVisitJourney(browser, engine) {
           const marker=bubble.querySelector('.dog-speech__marker'), outline=bubble.querySelector('[data-dog-speech-outline]');
           const path=outline.getAttribute('d');
           const junction=/Q [0-9.]+ [0-9.]+ [0-9.]+ ([0-9.]+) V ([0-9.]+) C .*? V ([0-9.]+) Q/.exec(path);
-          const seamFree=!!junction&&+junction[1]>=+junction[2]&&+junction[2]>=+junction[3];
+          const slimJoin=/V ([0-9.]+) C .*? C [0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+ [0-9.]+ ([0-9.]+) V [0-9.]+ Q/.exec(path);
+          const seamFree=!!junction&&+junction[1]>=+junction[2]&&+junction[2]>=+junction[3]&&!!slimJoin&&+slimJoin[1]-+slimJoin[2]<=11.1;
           const tipY=b.top+marker.offsetTop-4, mouthY=a.top+.322*a.height;
           const tipX=b.left-marker.offsetWidth;
           const canvas=document.createElement('canvas');
@@ -1664,7 +1673,7 @@ async function assertFirstVisitJourney(browser, engine) {
             glass:(glass.backdropFilter||glass.webkitBackdropFilter||'').includes('blur(12px)'),
             compact:speechLabel()&&b.height-copy.getBoundingClientRect().height<=32,
             rounded:parseFloat(s.borderRadius)>=20&&outline.getAttribute('fill').startsWith('url(')&&getComputedStyle(img).filter.includes('drop-shadow'),
-            tail:(innerWidth>=640?Math.abs(tipY-mouthY)<28:marker.offsetWidth>=10&&Math.abs(tipY-mouthY)<5&&tipX>=silhouetteX-1&&tipX-silhouetteX<8&&parseFloat(s.fontSize)<=13)&&seamFree&&path.endsWith('Z')&&outline.parentElement.querySelectorAll(':scope > path').length===1,
+            tail:(innerWidth>=640?Math.abs(tipY-mouthY)<16:marker.offsetWidth>=10&&Math.abs(tipY-mouthY)<5&&tipX>=silhouetteX-1&&tipX-silhouetteX<8&&parseFloat(s.fontSize)<=13)&&seamFree&&path.endsWith('Z')&&outline.parentElement.querySelectorAll(':scope > path').length===1,
             originalPricing:el.nextElementSibling?.querySelectorAll('[data-home-price-card]').length===2&&!el.querySelector('[data-daycare-visit-hours],[data-pass-attendance]'),
             ownerCopy:copy.innerText.replace(/\s+/gu,' ').trim()==='Koľko stojí deň v psej škôlke?'&&Number(getComputedStyle(copy).fontWeight)>=750&&a.width<=(innerWidth>=640?167:150)};
         });
@@ -4011,7 +4020,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           headers[1].getBoundingClientRect().top-list.bottom>=9&&
           headers.every(h=>!h.matches('a,button,[tabindex],[aria-current]')&&!h.querySelector('a,button'));
         return getComputedStyle(nav).position==='fixed'&&r.left===0&&r.top===0&&r.bottom===innerHeight&&
-          nav.matches('[aria-label="Hlavná navigácia"]')&&nav.firstElementChild===button&&b.height>=44&&
+          nav.matches('[aria-label="Hlavná navigácia"]')&&nav.firstElementChild===button&&b.height>=44&&b.top>=27&&b.top<=30&&
           button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))&&
           nav.querySelectorAll('[data-sidebar-puppy]').length===1&&puppy?.getAttribute('href')==='/psia-skolka-pre-steniatka/'&&puppy.parentElement===nav.querySelector('.chv-sidebar-scroll')&&
           topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&

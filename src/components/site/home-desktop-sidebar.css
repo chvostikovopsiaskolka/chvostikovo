@@ -96,6 +96,16 @@
     .chv-sidebar-footer { gap:3px; padding-block-start:4px; }
   }
 
+  /* Keep the footer pinned while moving the desktop navigation column down. */
+  [data-home-sidebar-layout]:has([data-sidebar-puppy]) [data-home-sidebar] {
+    padding-block-start: 28px;
+  }
+  @media (max-height: 820px) {
+    [data-home-sidebar-layout]:has([data-sidebar-puppy]) [data-home-sidebar] {
+      padding-block-start: 24px;
+    }
+  }
+
   [data-home-sidebar-layout]:not([data-home-sidebar-layout="en"]) #top,
   [data-home-sidebar-layout="en"] #top.hero-safe-top-main { padding-block-start: 43px; }
   body.site-brand [data-home-sidebar-layout="en"] #top #home-hero-learn-more {
