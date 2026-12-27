@@ -1915,13 +1915,9 @@
       if(!contact)status.textContent=tr('Načítavam údaje ambulancie…','Loading clinic details…');
       try{
         const authorized=vetCacheAuthority(dog);
-        let result;
-        if(vetPromptAllowed(dog)){
-          try{result={data:(await loadOverviewVetV589(dog)).contact};}
-          catch{if(!current()||!vetCacheMatches(authorized,vetCacheAuthority(dog)))return false;}
-        }
-        // A failed appointment read must never hide an otherwise available clinic.
-        result??=await api({action:'get_passport_vet',dog_id:dog.id});
+        // Share only concurrent reads. Reopening the explicit Passport must
+        // revalidate contact changes even inside the Overview's 60s cache window.
+        const result=await readVetContactV608(dog);
         if(!current()||!vetCacheMatches(authorized,vetCacheAuthority(dog)))return false;
         contact=result.data;loaded=true;if(!catalogue)render();status.textContent='';return true;
       }catch{if(current())status.textContent=tr('Údaje ambulancie sa nepodarilo načítať. Skúste znova.','Could not load clinic details. Try again.');return false;}
@@ -3280,7 +3276,10 @@
   function restoreOverviewPresentationV458(){
     if(!bellaReadyV450())return;
     checkBellaV450();
-    if(overviewEnabledV457()){ticket();renderBellaV450();window.customerRefreshNoticeOverviewV376?.();bellaMiddleV454();}
+    if(overviewEnabledV457()){ticket();renderBellaV450();window.customerRefreshNoticeOverviewV376?.();bellaMiddleV454();
+      const dog=passportDogV500();
+      if(!document.hidden&&!byId('customerPassportPageV500')&&byId('navBooking')?.classList.contains('active')&&vetPromptAllowed(dog)&&(!vetCacheMatches(vetPromptCache,vetCacheAuthority(dog))||Date.now()-vetPromptCache.at>60000))overviewCareStateV589?.refreshVet?.();
+    }
   }
   window.addEventListener('pageshow',restoreOverviewPresentationV458);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')restoreOverviewPresentationV458();});
@@ -3932,6 +3931,14 @@
   }
 
   // A single scoped promise shared by overview and the existing 30/7 reminder.
+  let vetContactInFlightV608=null;
+  function readVetContactV608(dog){
+    const authority=vetCacheAuthority(dog),prior=vetContactInFlightV608;
+    if(vetCacheMatches(prior,authority))return prior.promise;
+    const entry={...authority};vetContactInFlightV608=entry;
+    entry.promise=api({action:'get_passport_vet',dog_id:dog.id}).finally(()=>{if(vetContactInFlightV608===entry)vetContactInFlightV608=null;});
+    return entry.promise;
+  }
   function loadOverviewVetV589(dog){
     const authority=vetCacheAuthority(dog),owner=state.session?.user?.id,token=authority.token;
     const isCurrent=()=>state.session?.user?.id===owner&&state.session?.access_token===token&&passportDogV500()?.id===dog.id&&vetCacheMatches(authority,vetCacheAuthority(dog));
@@ -3940,7 +3947,7 @@
       if(!vetPromptCache.error&&!vetPromptCache.loading)return Promise.resolve({contact:vetPromptCache.contact,appointment:vetPromptCache.appointment});
     }
     const snapshot=vetConfirmedSnapshot(dog),pending={...authority,at:Date.now(),loading:true,snapshot};vetPromptCache=pending;
-    pending.promise=Promise.all([api({action:'get_passport_vet',dog_id:dog.id}),vetPromptAllowed(dog)?api({action:state.data.passport_vet_appointment_details_pilot===true?'get_passport_vet_appointment_details_v1':'get_passport_vet_appointment_pilot',dog_id:dog.id}):Promise.resolve({data:null})]).then(([c,a])=>{
+    pending.promise=Promise.all([readVetContactV608(dog),vetPromptAllowed(dog)?api({action:state.data.passport_vet_appointment_details_pilot===true?'get_passport_vet_appointment_details_v1':'get_passport_vet_appointment_pilot',dog_id:dog.id}):Promise.resolve({data:null})]).then(([c,a])=>{
       if(!isCurrent()||vetPromptCache!==pending)throw Error('Stale vet scope');
       if(!(c.data===null||typeof c.data?.name==='string')||vetPromptAllowed(dog)&&(typeof a.data?.writes_enabled!=='boolean'||(!a.data.appointment&&a.data.appointment!==null)))throw Error('Invalid vet response');
       vetPromptCache={...authority,at:Date.now(),contact:c.data,appointment:a.data};return {contact:c.data,appointment:a.data};
@@ -3995,7 +4002,6 @@ function overviewCareSectionsV589(dog){
   const current=()=>overviewCareStateV589===entry&&state.session?.user?.id===scope.owner&&state.session?.access_token===scope.token&&state.data===scope.data&&passportDogV500()?.id===scope.dog;
   if(existing&&prior.owner===scope.owner&&prior.appointmentAllowed===scope.appointmentAllowed&&prior.details===scope.details&&prior.token===scope.token&&prior.dog===scope.dog&&prior.hoursSuggestion===scope.hoursSuggestion&&prior.gradeAllowed===scope.gradeAllowed){
     if(prior.data!==scope.data||prior.badge!==scope.badge){prior.data=scope.data;prior.badge=scope.badge;existing.refreshData?.();}
-    else if(!document.hidden&&(!vetCacheMatches(vetPromptCache,vetCacheAuthority(dog))||Date.now()-vetPromptCache.at>60000))existing.refreshVet?.();
     return existing.nodes;
   }
   disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();byId('bellaOverviewVetV589')?.remove();byId('bellaOverviewGradeV589')?.remove();
