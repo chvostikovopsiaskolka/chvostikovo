@@ -470,7 +470,7 @@
     else{delete root.dataset.bellinCutout;delete root.dataset.bellinSide;}
   }
   // A locale switch doesn't change the account data; repaint just its pass presentation.
-  window.customerDesignRefreshLocaleV420=()=>{if(state.data){ticket();vaccineRenewalCardV470();const gradebook=byId('navGradebook');if(gradebook&&!gradebook.hidden)paintGradebookDockLabel(gradebook);if(byId('dogDetailsModal')?.dataset.mode==='vaccinations')updateVaccinationStatusesV96();/* Only repaint the existing single-visit card. Its binding already includes the current locale and exact pilot scope. */if(byId('bellaOverviewSingleV589'))overviewSingleV589(passportDogV500());}};
+  window.customerDesignRefreshLocaleV420=()=>{if(state.data){ticket();vaccineRenewalCardV470();const gradebook=byId('navGradebook');if(gradebook&&!gradebook.hidden)paintGradebookDockLabel(gradebook);if(byId('dogDetailsModal')?.dataset.mode==='vaccinations')updateVaccinationStatusesV96();/* Only repaint the existing single-visit card. Its binding already includes the current locale and exact pilot scope. */if(byId('bellaOverviewSingleV589'))overviewSingleV589(passportDogV500());if(byId('bellaOverviewVisitsV610'))overviewVisitsV610(passportDogV500());}};
   // Presentation only; booking eligibility and capacity enforcement remain server-owned.
   function calendarCapacityLevelV439(day){
     return day.bookings_open===false?'closed':Number(day.available)<=0?'full':Number(day.occupied)>=6?'limited':'free';
@@ -1824,7 +1824,7 @@
     const years=[...new Set([currentYear,...[...totals.keys(),...visits.keys()].map(k=>k.slice(0,4))])].sort().reverse();
     return {totals,visits,years};
   }
-  function bellaVisitYearContentV595(source,today,year){
+  function bellaVisitYearContentV595(source,today,year,view="both"){
     const tr=passportCopyV500,locale=tr('sk-SK','en'),{totals,visits}=source;
     const labels=tr('Jan Feb Mar Apr Máj Jún Júl Aug Sep Okt Nov Dec','Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec').split(' ');
     const data=labels.map((short,i)=>{
@@ -1851,21 +1851,47 @@
       const mark=status==='value'?'<rect class="passport-visit-bar-v595" x="'+(cx-barWidth/2)+'" y="'+(base-h)+'" width="'+barWidth+'" height="'+h+'" rx="2.5"/><text class="passport-visit-count-v595" x="'+cx+'" y="'+(base-h-5)+'" text-anchor="middle">'+row.count+'</text>':status==='zero'?'<line class="passport-visit-zero-v595" x1="'+(cx-barWidth/2)+'" x2="'+(cx+barWidth/2)+'" y1="'+base+'" y2="'+base+'"/>':'<text class="passport-visit-missing-v595" x="'+cx+'" y="'+base+'" text-anchor="middle">'+(status==='future'?'·':'—')+'</text>';
       return '<g data-visit-month-v595="'+(i+1)+'" data-state="'+status+'" data-count="'+(row.count??'')+'"><title>'+esc(titleCase(row.name)+': '+label)+'</title>'+mark+'<text class="passport-visit-month-v595" x="'+cx+'" y="121" text-anchor="middle">'+esc(row.short)+'</text></g>';
     }).join('');
-    return '<div class="passport-visit-metrics-v595"><div><span>'+(unknown?tr('Evidované','Recorded'):tr('Spolu','Total'))+'</span><strong data-visit-total-v595>'+ (known.length?sum:'—')+'</strong></div><div><span>'+tr('Najčastejší deň','Most frequent day')+'</span><strong data-visit-weekday-v595'+(common.length>1?' data-tie="true" aria-label="'+esc(weekdays.map(titleCase).join(' / '))+'"':common.length?'':' aria-label="'+tr('Nezistené','Not known')+'"')+'>'+esc(weekday)+'</strong></div></div>'+
-      '<svg class="passport-visit-chart-v595" viewBox="0 0 320 128" role="img" aria-labelledby="passportYearChartTitle passportYearChartDesc"><title id="passportYearChartTitle">'+tr('Počet návštev podľa mesiaca','Visits by month')+' · '+esc(year)+'</title><desc id="passportYearChartDesc">'+esc(data.map(row=>titleCase(row.name)+': '+stateLabel(row)).join('; '))+'</desc><defs><linearGradient id="passportVisitBarGradientV599" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" class="passport-visit-gradient-light-v599"/><stop offset="48%" class="passport-visit-gradient-mid-v599"/><stop offset="100%" class="passport-visit-gradient-dark-v599"/></linearGradient></defs>'+bars+'</svg>'+
+    const metrics='<div class="passport-visit-metrics-v595"><div><span>'+(unknown?tr('Evidované','Recorded'):tr('Spolu','Total'))+'</span><strong data-visit-total-v595>'+ (known.length?sum:'—')+'</strong></div><div><span>'+tr('Najčastejší deň','Most frequent day')+'</span><strong data-visit-weekday-v595'+(common.length>1?' data-tie="true" aria-label="'+esc(weekdays.map(titleCase).join(' / '))+'"':common.length?'':' aria-label="'+tr('Nezistené','Not known')+'"')+'>'+esc(weekday)+'</strong></div></div>';
+    const chart='<svg class="passport-visit-chart-v595" viewBox="0 0 320 128" role="img" aria-labelledby="passportYearChartTitle passportYearChartDesc"><title id="passportYearChartTitle">'+tr('Počet návštev podľa mesiaca','Visits by month')+' · '+esc(year)+'</title><desc id="passportYearChartDesc">'+esc(data.map(row=>titleCase(row.name)+': '+stateLabel(row)).join('; '))+'</desc><defs><linearGradient id="passportVisitBarGradientV599" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" class="passport-visit-gradient-light-v599"/><stop offset="48%" class="passport-visit-gradient-mid-v599"/><stop offset="100%" class="passport-visit-gradient-dark-v599"/></linearGradient></defs>'+bars+'</svg>'+
       (!known.length?'<p class="passport-year-empty">'+tr('Mesačné údaje zatiaľ nie sú k dispozícii.','No monthly figures yet.')+'</p>':'');
+    return view==="metrics"?metrics:view==="chart"?chart:metrics+chart;
   }
   function bellaYearVisits(dog,today){
     const tr=passportCopyV500,source=bellaVisitYearSourceV595(dog,today),year=today.slice(0,4);
-    return '<section id="passportVisitsV503" data-visit-chart-v595><div class="passport-heading"><h3>'+tr('Návštevy v škôlke','Daycare visits')+'</h3><select id="passportVisitYearV595" aria-label="'+tr('Rok návštev','Visit year')+'">'+source.years.map(y=>'<option value="'+esc(y)+'"'+(y===year?' selected':'')+'>'+esc(y)+'</option>').join('')+'</select></div><div class="passport-visit-content-v595">'+bellaVisitYearContentV595(source,today,year)+'</div></section>';
+    return '<section id="passportVisitsV503" data-visit-chart-v595><div class="passport-heading"><h3>'+tr('Návštevy v škôlke','Daycare visits')+'</h3><select id="passportVisitYearV595" aria-label="'+tr('Rok návštev','Visit year')+'">'+source.years.map(y=>'<option value="'+esc(y)+'"'+(y===year?' selected':'')+'>'+esc(y)+'</option>').join('')+'</select></div><div class="passport-visit-content-v595">'+bellaVisitYearContentV595(source,today,year,'metrics')+'</div></section>';
   }
   function bindBellaYearVisitsV595(root,dog){
     const select=root.querySelector('#passportVisitYearV595'),content=root.querySelector('.passport-visit-content-v595'),owner=state.session?.user?.id;
     select?.addEventListener('change',()=>{
       if(!owner||state.session?.user?.id!==owner||passportDogV500()?.id!==dog.id||!content?.isConnected)return;
       const today=bratislavaToday(),source=bellaVisitYearSourceV595(dog,today);if(!source.years.includes(select.value))return;
-      content.innerHTML=bellaVisitYearContentV595(source,today,select.value);
+      content.innerHTML=bellaVisitYearContentV595(source,today,select.value,'metrics');
     });
+  }
+  let overviewVisitsBindingV610=null;
+  function overviewVisitsV610(dog){
+    const owner=state.session?.user?.id,eligible=owner&&dog&&state.data?.passport_classmates_and_name===true&&dog.id===state.data?.passport_vaccine_pilot_dog_id;
+    let card=byId('bellaOverviewVisitsV610');
+    if(!eligible){card?.remove();overviewVisitsBindingV610=null;return null;}
+    const tr=passportCopyV500,today=bratislavaToday(),source=bellaVisitYearSourceV595(dog,today),scope=owner+':'+dog.id;
+    if(!card||overviewVisitsBindingV610?.scope!==scope){
+      card?.remove();card=document.createElement('section');card.id='bellaOverviewVisitsV610';card.className='overview-care-card';card.setAttribute('data-visit-chart-v595','');
+      card.innerHTML='<header class="overview-care-heading passport-heading"><h2></h2><select id="overviewVisitYearV610"></select></header><div class="passport-visit-content-v595"></div>';
+      overviewVisitsBindingV610={scope,year:today.slice(0,4)};
+      card.querySelector('select').addEventListener('change',event=>{
+        if(state.session?.user?.id!==owner||passportDogV500()?.id!==dog.id||!card.isConnected)return;
+        overviewVisitsBindingV610.year=event.target.value;overviewVisitsV610(passportDogV500());
+      });
+    }
+    const binding=overviewVisitsBindingV610,select=card.querySelector('select');
+    if(!source.years.includes(binding.year))binding.year=today.slice(0,4);
+    const options=source.years.map(y=>'<option value="'+esc(y)+'">'+esc(y)+'</option>').join('');
+    if(select.innerHTML!==options)select.innerHTML=options;
+    select.value=binding.year;select.setAttribute('aria-label',tr('Rok návštev','Visit year'));
+    card.querySelector('h2').textContent=tr('Návštevy v škôlke','Daycare visits');
+    const chart=bellaVisitYearContentV595(source,today,binding.year,'chart'),content=card.querySelector('.passport-visit-content-v595');
+    if(binding.chart!==chart){content.innerHTML=chart;binding.chart=chart;}
+    return card;
   }
   function updatePassportPortrait(photo,dog){
     const identity=photo.dataset.dogPhotoV260;
@@ -4002,7 +4028,7 @@ function restoreOverviewVetFocusV595(){
 }
 
 function disposeOverviewAppointmentV592(){overviewCareStateV589?.disposeAppointment?.();}
-function clearOverviewCareV589(){const dog=passportDogV500();if(!dog||!vetCacheMatches(vetPromptCache,vetCacheAuthority(dog)))vetPromptCache=null;pendingOverviewVetFocusV595=null;disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();byId('bellaVaccineVisitChoiceV591')?.close();byId('bellaOverviewVetV589')?.remove();byId('bellaOverviewGradeV589')?.remove();byId('bellaOverviewSingleV589')?.remove();overviewSingleBindingV589=null;overviewCareStateV589=null;}
+function clearOverviewCareV589(){byId('bellaOverviewVisitsV610')?.remove();overviewVisitsBindingV610=null;const dog=passportDogV500();if(!dog||!vetCacheMatches(vetPromptCache,vetCacheAuthority(dog)))vetPromptCache=null;pendingOverviewVetFocusV595=null;disposeOverviewAppointmentV592();overviewCareStateV589?.disposeVetMap?.();byId('bellaVaccineVisitChoiceV591')?.close();byId('bellaOverviewVetV589')?.remove();byId('bellaOverviewGradeV589')?.remove();byId('bellaOverviewSingleV589')?.remove();overviewSingleBindingV589=null;overviewCareStateV589=null;}
 function overviewCareSectionsV589(dog){
   if(!dog||!state.data?.passport_classmates_and_name||dog.id!==state.data?.passport_vaccine_pilot_dog_id){vetPromptCache=null;clearOverviewCareV589();return [];}
   const tr=passportCopyV500,make=(tag,txt,cls)=>{const e=document.createElement(tag);if(txt)e.textContent=txt;if(cls)e.className=cls;return e};
@@ -4146,6 +4172,7 @@ function overviewCareSectionsV589(dog){
         const index=vaccines.hasAttribute('data-bellin-vaccine-urgent')?order.indexOf(picker):order.length;
         order.splice(index,0,vaccines);
       }
+      order.push(overviewVisitsV610(dog));
       notice?.querySelectorAll('.customer-notice-panel-v383').forEach(panel=>{
         if(panel.querySelector('.notice-edge'))return;
         panel.insertAdjacentHTML('beforeend','<svg aria-hidden="true" class="notice-edge"><path/></svg>');
