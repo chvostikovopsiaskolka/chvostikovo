@@ -20,6 +20,25 @@ select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000004'
 do $$begin if (clock_timestamp() at time zone 'Europe/Bratislava')::date='2026-12-26' then
  if (public.admin_gradebook_day_v1(1,'get')->>'default_subject_bees')::boolean is not true or (public.admin_gradebook_day_v1(2,'get')->>'default_subject_bees')::boolean is not false or public.admin_gradebook_day_v1(1,'get') ? 'recipient_user_id' then raise exception 'admin defaults mode or privacy';end if;
  end if;end$$;
+-- Real staff RPC autosave contract, isolated in a rolled-back subtransaction.
+-- The mandatory wrapper maps this fixture to the actual Bratislava-local day.
+do $$declare entry jsonb; held jsonb; first_save jsonb; latest_save jsonb; rev integer;
+begin if (clock_timestamp() at time zone 'Europe/Bratislava')::date='2026-12-26' then
+ begin
+  entry:=public.admin_gradebook_day_v1(1,'get');rev:=(entry->>'revision')::integer;
+  held:=public.admin_gradebook_day_v1(1,'hold',rev);
+  if (held->>'revision')::integer<>rev or (held->>'touched')::boolean is not true then raise exception 'hold changed revision or failed quiet gate';end if;
+  first_save:=public.admin_gradebook_day_v1(1,'save',rev,jsonb_build_object('civics',jsonb_build_object('mark','pig','note','first synthetic autosave')),'');
+  latest_save:=public.admin_gradebook_day_v1(1,'save',rev+1,jsonb_build_object('civics',jsonb_build_object('mark','pig','note','latest synthetic autosave')),'');
+  if (first_save->>'revision')::integer<>rev+1 or (latest_save->>'revision')::integer<>rev+2 or latest_save->'marks'->'civics'->>'note'<>'latest synthetic autosave' or latest_save->>'published_at' is not null or (select count(*) from jsonb_each(latest_save->'marks'))<>8 then raise exception 'autosave latest revision, retained defaults, no publication';end if;
+  begin
+   perform public.admin_gradebook_day_v1(1,'save',rev+1,jsonb_build_object('civics',jsonb_build_object('mark','bee','note','stale synthetic autosave')),'');
+   raise exception 'stale staff revision accepted';
+  exception when serialization_failure then null;end;
+  if (select marks->'civics'->>'note' from private.gradebook_day_v1 where dog_id=1)<>'latest synthetic autosave' or (select revision from private.gradebook_day_v1 where dog_id=1)<>rev+2 or exists(select 1 from portal_notifications) then raise exception 'stale save overwrote actual draft or notified';end if;
+  raise exception 'fixture autosave rollback' using errcode='P0002';
+ exception when no_data_found then if sqlerrm<>'fixture autosave rollback' then raise;end if;end;
+ end if;end$$;
 update private.gradebook_pilot_scope_v1 set auto_publish_enabled=false where dog_id=1;
 do $$begin if private.gradebook_review_due_v3('2026-12-26 17:00:00+01') then raise exception 'must not promise automatic publication when disabled';end if;end$$;
 update private.gradebook_pilot_scope_v1 set auto_publish_enabled=true where dog_id=1;
