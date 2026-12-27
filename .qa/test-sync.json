@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "be5199e638fbd2df753be7d338ae225c28aff718",
-  "fingerprint": "c7b65ee6e1c025679dd20d602ba7332ef1947ea9ed10d6e82b674dec584bc052",
+  "fingerprint": "3e182646a04cc603d2f187d73f054d7810b47f0ad22c7955abe720b6a3e01185",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact v609 release base, reviewed approved v610 Bellin scope only. Shared customer JS/CSS and workflow inventory require full mandatory fallback. Existing native 75 browser cases retained; 2 added. 113 unchanged exact digest and 7 named semantic reviews. No backend, SQL, auth/SSO, pricing, production pass/photo, DB or actual push writes. v610/2.0.283 cache stamp consistent. Actual local proof does not replace required CI.",
+  "scopeEvidence": "Exact v609 release base, reviewed approved v610 Bellin scope only. Shared customer JS/CSS and workflow inventory require full mandatory fallback. Existing native 75 browser cases retained; 2 added. 113 unchanged exact digest and 7 named semantic reviews. No backend, SQL, auth/SSO, pricing, production pass/photo, DB or actual push writes. v610/2.0.283 cache stamp consistent. Actual local proof does not replace required CI. Same build-key map singleton is shared across picker and overview, avoiding duplicate module asset/warm state; exact existing map cache and focus assertions remain.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
