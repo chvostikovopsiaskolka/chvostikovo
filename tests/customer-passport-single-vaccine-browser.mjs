@@ -2,6 +2,7 @@ import {uploadImageEdgeBindings,jpegDataUrl} from './helpers/upload-image-edge-f
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {AsyncLocalStorage} from 'node:async_hooks';
 import {createHash} from 'node:crypto';
 import {createRequire,stripTypeScriptTypes} from 'node:module';
 import {securityEdgeSourceV336} from './helpers/security-edge-source-v336.mjs';
@@ -117,6 +118,7 @@ assert.equal((await db.query("select has_function_privilege('authenticated','pub
 
 const result=(body,status=200)=>Response.json(body,{status});
 const uploadedImages=new Map();
+const fixtureRequestActor=new AsyncLocalStorage();
 let failUpload=false,loseSubmitResponse=false,enabled=true,handler;
 async function transport(url,opts={}){
   const u=new URL(url),route=u.pathname,table=route.split('/').at(-1),token=opts.headers?.Authorization;
@@ -139,7 +141,7 @@ async function transport(url,opts={}){
   if(route.startsWith('/storage/v1/object/sign/')){
     const name=route.split('/'+bucket+'/')[1];
     if(uploadedImages.has(name)){
-      const host=body.expiresIn===120?'https://admin.fixture/__fixture/proof':'https://inbox.fixture/storage/approved.png';
+      const host=body.expiresIn===120?(fixtureRequestActor.getStore()==='fixture-staff'?'https://admin.fixture/__fixture/proof':'https://inbox.fixture/storage/pending.png'):'https://inbox.fixture/storage/approved.png';
       return result({signedURL:host+'?fixture='+encodeURIComponent(name)});
     }
     return result({signedURL:'https://inbox.fixture/storage/'+(name===verifiedPath?'verified':'shared')+'.png'});
@@ -186,9 +188,9 @@ vm.runInNewContext(stripTypeScriptTypes(securityEdgeSourceV336('customer-portal-
   Request,Response,URL,URLSearchParams,AbortSignal,TextEncoder,crypto,atob,fetch:transport,console,
 });
 async function post(token,body){
-  const res=await handler(new Request(base+'/customer-portal-api',{
+  const res=await fixtureRequestActor.run(token,()=>handler(new Request(base+'/customer-portal-api',{
     method:'POST',headers:{authorization:'Bearer '+token},body:JSON.stringify(body),
-  }));
+  })));
   return {status:res.status,body:await res.json()};
 }
 async function get(token){
@@ -427,7 +429,7 @@ try{
       assert(bytes?.length,'the approved proof must match the bytes uploaded by the user');
       return route.fulfill({body:bytes,contentType:'image/jpeg'});
     });
-    await page.route('https://admin.fixture/__fixture/proof?*',route=>{
+    await page.route('**/storage/pending.png?*',route=>{
       const bytes=uploadedImages.get(new URL(route.request().url()).searchParams.get('fixture'));
       assert(bytes?.length,'pending proof must match bytes of the actual submitted staged photo');
       return route.fulfill({body:bytes,contentType:'image/jpeg'});
