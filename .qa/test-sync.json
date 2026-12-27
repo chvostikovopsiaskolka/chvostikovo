@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "8f6ff49f790346399690e526ac6cbff28b296614",
-  "fingerprint": "39fa636cf77c96c34dd7677fc9348ceaed5698c20292598dccfcac14bcab1dd3",
+  "fingerprint": "9c8704a225a77434b0ac05479bcc8ed013bf8b5f49c62a92f883e37068eab1d4",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Exact verified LIVE v608 base; 12 reviewed product/test/cache/version paths only. Shared customer app.js and customer-design.js/CSS and passport extras reach multiple flows; mandatory full fallback retained. No test deletion or narrowing. 116 unchanged exact digest rows and 3 named semantic reviews. Scope restricted to Bellin UI. Current build v609/2.0.282 index, SW, auth font/email confirmation consistent; no backend, SQL, auth/SSO, pricing or production fixture data changes. Focused local evidence does not replace required CI.",
