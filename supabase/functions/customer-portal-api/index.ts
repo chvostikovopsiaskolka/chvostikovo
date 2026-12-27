@@ -903,6 +903,48 @@ function passportExtrasDate(value: unknown): string | null {
   return Number.isFinite(stamp.getTime()) && stamp.toISOString().slice(0,10) === value ? value : null;
 }
 
+// V2 is independently hard-off; V1 is still authoritative for the chip and old records.
+async function preventionV2Data(scope:Json,base:Json){
+  if(Deno.env.get('PASSPORT_PREVENTION_V2_ENABLED')!=='true')return base;
+  try{
+    const v2=await rest('rpc/portal_passport_prevention_get_v2',{method:'POST',body:{p_user:scope.p_user_id,p_dog:scope.p_dog_id}}) as Json;
+    if(v2?.enabled===true&&Array.isArray(v2.prevention))return {...base,prevention:v2.prevention,prevention_v2_enabled:true,prevention_v2_writes_enabled:base.writes_enabled===true&&Deno.env.get('PASSPORT_PREVENTION_V2_WRITES_ENABLED')==='true'};
+  }catch{/* Old app functionality survives a separately disabled/unavailable candidate. */}
+  return base;
+}
+async function passportPreventionV2(user:Json,payload:Json,action:string){
+  if(Deno.env.get('PASSPORT_EXTRAS_PILOT_ENABLED')!=='true'||Deno.env.get('PASSPORT_PREVENTION_V2_ENABLED')!=='true'||!await authorizedPassportDog(user,payload.dog_id))return fail('Prevencia nie je dostupná.',403);
+  const scope={p_user:String(user.id),p_dog:payload.dog_id},baseScope={p_user_id:scope.p_user,p_dog_id:scope.p_dog};
+  const uuid=(v:unknown)=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(v);
+  if(!uuid(payload.entry_id))return fail('Skontrolujte údaje prevencie.');
+  try{
+    const capability=await rest('rpc/portal_passport_prevention_get_v2',{method:'POST',body:scope}) as Json;
+    if(capability?.enabled!==true)return fail('Prevencia nie je dostupná.',403);
+    if(action==='get_passport_prevention_photo_v2'){
+      const image=await rest('rpc/portal_passport_prevention_photo_v2',{method:'POST',body:{...scope,p_entry:payload.entry_id}});
+      if(typeof image!=='string'||!image.length)return json({data:{image_data:null}});
+      return json({data:{image_data:'data:image/jpeg;base64,'+image}});
+    }
+    if(Deno.env.get('PASSPORT_EXTRAS_PILOT_WRITES_ENABLED')!=='true'||Deno.env.get('PASSPORT_PREVENTION_V2_WRITES_ENABLED')!=='true')return fail('Ukladanie je pozastavené.',403);
+    const treatment=passportExtrasDate(payload.treatment_on),next=payload.next_reminder===null?null:passportExtrasDate(payload.next_reminder);
+    if(!uuid(payload.operation_id)||!['deworming','external_parasites'].includes(String(payload.kind))||!treatment||treatment>localDateIso()||!(payload.expected_version===null||typeof payload.expected_version==='string'&&payload.expected_version.length<=100)||!['keep','replace','remove'].includes(String(payload.photo_mode))||(payload.next_reminder!==null&&(!next||next<=treatment))||(payload.photo_mode==='replace')!==(typeof payload.image_data==='string'))return fail('Skontrolujte údaje prevencie.');
+    let encoded:string|null=null;
+    if(payload.photo_mode==='replace'){
+      const bytes=await verifiedJpeg(payload.image_data,VACCINE_JPEG_BYTES);
+      let raw='';for(let i=0;i<bytes.length;i+=32768)raw+=String.fromCharCode(...bytes.subarray(i,i+32768));encoded=btoa(raw);
+    }
+    const v2=await rest('rpc/portal_passport_prevention_save_v2',{method:'POST',body:{...scope,p_entry:payload.entry_id,p_kind:payload.kind,p_treatment:treatment,p_next:next,p_expected:payload.expected_version,p_operation:payload.operation_id,p_photo_mode:payload.photo_mode,p_photo_base64:encoded}}) as Json;
+    const base=await rest('rpc/portal_passport_extras_pilot_get_v1',{method:'POST',body:baseScope}) as Json;
+    if(v2?.enabled!==true||!Array.isArray(v2.prevention)||typeof base?.writes_enabled!=='boolean')return fail('Údaje prevencie sa nepodarilo načítať.',503);
+    return json({data:{...base,prevention:v2.prevention,prevention_v2_enabled:true,prevention_v2_writes_enabled:base.writes_enabled===true}});
+  }catch(error){
+    const message=error instanceof Error?error.message:'';
+    if(message==='Prevention unavailable')return fail('Prevencia nie je dostupná.',403);
+    if(message==='Prevention changed')return fail('Záznam sa medzitým zmenil. Znova otvorte preukaz.',409);
+    if(message==='Invalid prevention')return fail('Skontrolujte údaje prevencie.',400);
+    return fail('Prevenciu sa nepodarilo uložiť alebo načítať.',503);
+  }
+}
 async function passportExtrasPilot(user: Json, payload: Json, action: string) {
   const dogId = payload.dog_id;
   if (Deno.env.get('PASSPORT_EXTRAS_PILOT_ENABLED') !== 'true' ||
@@ -940,7 +982,7 @@ async function passportExtrasPilot(user: Json, payload: Json, action: string) {
       (typeof data?.chip_number==='string' && /^[0-9]{15}$/.test(data.chip_number));
     if (!validChip || !Array.isArray(data?.prevention) || typeof data?.writes_enabled!=='boolean')
       return fail('Údaje preukazu sa nepodarilo načítať.',503);
-    return json({data:{chip_number:data.chip_number,prevention:data.prevention,writes_enabled:allowWrites && data.writes_enabled}});
+    return json({data:await preventionV2Data(scope,{chip_number:data.chip_number,prevention:data.prevention,writes_enabled:allowWrites && data.writes_enabled})});
   } catch (error) {
     // Don't return raw database/infra error text or payload details to the client.
     const msg = error instanceof Error ? error.message : '';
@@ -1635,6 +1677,7 @@ Deno.serve(async (req: Request) => {
     if (['get_passport_vet_hours_suggestion','submit_passport_vet_hours_suggestion','withdraw_passport_vet_hours_suggestion'].includes(action)) return await passportVetHoursSuggestion(user,body,action);
     if (['get_passport_vet_appointment_pilot','save_passport_vet_appointment_pilot','cancel_passport_vet_appointment_pilot','get_passport_vet_appointment_details_v1','save_passport_vet_appointment_details_v1','cancel_passport_vet_appointment_details_v1'].includes(action)) return await passportVetAppointment(user,body,action);
     if (action === 'resolve_passport_vet_notice_details_v1') return await vetAppointmentNoticeDetails(user,body);
+    if (['get_passport_prevention_photo_v2','save_passport_prevention_v2_pilot'].includes(action)) return await passportPreventionV2(user,body,action);
     if (action === 'get_passport_extras_pilot' || action === 'save_passport_chip_pilot' || action === 'save_passport_prevention_pilot') {
       return await passportExtrasPilot(user, body, action);
     }

@@ -396,6 +396,9 @@ jobs:
           node tests/customer-image-network-v404.cjs
           node tests/customer-push-routing-v363.cjs
           node tests/customer-vet-appointment-edge.mjs
+          node tests/customer-prevention-v2-edge.mjs
+          node tests/customer-prevention-v2-push.cjs
+          PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-prevention-v2-db.mjs
           node tests/customer-vet-prompt-policy.mjs
           node tests/customer-vet-overview-call-v1.mjs
           PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-vet-appointment-db.mjs
@@ -735,6 +738,8 @@ jobs:
           qa_lane webkit 71 env V3_ENGINE=webkit node tests/customer-maintenance-browser.cjs
           qa_lane other 72 node tests/customer-calendar-sheet-v600-browser.cjs
           qa_lane webkit 73 env V3_ENGINE=webkit node tests/customer-calendar-sheet-v600-browser.cjs
+          qa_lane other 74 node tests/customer-prevention-v2-browser.cjs
+          qa_lane webkit 75 env V3_ENGINE=webkit node tests/customer-prevention-v2-browser.cjs
       - name: Run only proven affected product regressions
         if: steps.impact.outputs.scope == 'scoped' && matrix.lane == 'other'
         env:
@@ -835,7 +840,7 @@ jobs:
           cmp "$a/key" "$b/key"
           scope="$(cat "$a/scope")"
           if [[ "$scope" == full ]]; then
-            diff -u <(seq 1 73) <(cat "$a/passed" "$b/passed" | sort -n)
+            diff -u <(seq 1 75) <(cat "$a/passed" "$b/passed" | sort -n)
           elif [[ "$scope" == scoped ]]; then
             cmp "$a/plan.json" "$b/plan.json"
             test -f "$a/previous.json"

@@ -6,7 +6,7 @@ export function validatePassportExtrasResponse(result) {
      !Array.isArray(data.prevention))throw Error("Invalid pilot response");
   return data;
 }
-export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chipRoot = root, inlineChip = false, decoratePrevention, onAvailable = () => {}, onUnavailable = () => {}, locale = "sk", initialResponse = null }) {
+export function mountPassportExtras({ root, dogId, request, isCurrent, scan, preparePreventionPhoto, today = () => new Date().toISOString().slice(0,10), chipRoot = root, inlineChip = false, decoratePrevention, onAvailable = () => {}, onUnavailable = () => {}, locale = "sk", initialResponse = null }) {
   const en = locale === "en";
   const l = (sk, english) => en ? english : sk;
   const dateLabel=value=>{const parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value??"");return parts?`${Number(parts[3])}. ${Number(parts[2])}. ${parts[1]}`:"-";};
@@ -88,20 +88,24 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
   const kinds={deworming:l("Odčervenie","Deworming"),external_parasites:l("Vonkajšie parazity","External parasites")};
   const states={done:l("Vykonané","Completed"),planned:l("Plánované","Planned")};
   const kind=choose(Object.entries(kinds)), state=choose(Object.entries(states)), date=el("input",null,{type:"date",min:"1900-01-01",max:"2199-12-31"});
-  let entry=null;
+  let entry=null, v2Generation=0, v2Draft=null;
+  const v2Enabled=()=>cardMode&&snapshot?.prevention_v2_enabled===true;
+  const v2Writable=()=>v2Enabled()&&snapshot?.prevention_v2_writes_enabled===true;
   const cardMode=typeof decoratePrevention==="function", cards=[];
   const rail=cardMode?el("div",null,{class:"bellin-vaccine-carousel",role:"region","aria-label":l("Prevencia","Prevention")}):null;
   const title=cardMode?el("h4",l("Prevencia","Prevention")):null;
   const editorTitle=el("legend",l("Prevencia","Prevention"));
   const dialog=cardMode?el("dialog",null,{id:"passportPreventionDialog","aria-labelledby":"passportPreventionTitle"}):null;
   const dialogTitle=dialog?el("h2","",{id:"passportPreventionTitle",tabindex:"-1",autofocus:""}):null;
+  let v2HeaderEdit=null;
   if(dialog){
     const header=el("header");
     const dismiss=button("",()=>dialog.close());
     dismiss.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l9 9m0-9-9 9"/></svg>';
     dismiss.setAttribute("aria-label",l("Zavrieť","Close"));
-    header.append(dialogTitle,dismiss);dialog.append(header,fieldset);
-    dialog.addEventListener("close",()=>{for(const c of cards)c.action.setAttribute("aria-expanded","false");});
+    v2HeaderEdit=button(l('Upraviť','Edit'),()=>{});v2HeaderEdit.className='prevention-v2-header-edit';v2HeaderEdit.hidden=true;
+    dismiss.classList.add('prevention-v2-close');header.append(dialogTitle,v2HeaderEdit,dismiss);dialog.append(header,fieldset);
+    dialog.addEventListener("close",()=>{v2Generation++; v2Draft=null; if(v2HeaderEdit){v2HeaderEdit.hidden=true;v2HeaderEdit.onclick=null;} if(v2Body) v2Body.replaceChildren(); for(const c of cards)c.action.setAttribute("aria-expanded","false");});
   }
   const typeLabel=textBox(l("Typ","Type"),kind);
   function history(){
@@ -123,6 +127,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
       const action=button(l("Doplniť údaje","Add details"),()=>{
         if(!valid()||pending)return;
         if(dialog.open)return;
+        if(v2Enabled()){openPreventionV2(id);return;}
         entry=null;kind.value=id;state.value="done";date.value="";notice.textContent="";
         dialogTitle.textContent=title;history();fieldset.hidden=false;dialog.showModal();
         for(const c of cards)c.action.setAttribute("aria-expanded",String(c.id===id));
@@ -136,6 +141,106 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
     }
   }
 
+  // V2 retains V1 when either backend gate is off. Never infer capability from local state.
+  const v2Body=dialog?el('section',null,{'class':'prevention-v2-body',hidden:''}):null;
+  if(dialog)dialog.append(v2Body);
+  const rowsFor=id=>(snapshot?.prevention||[]).filter(row=>row.kind===id);
+  const recordOrder=(a,b)=>b.treatment_on.localeCompare(a.treatment_on)||Number(String(b.version||'0').split(':')[0])-Number(String(a.version||'0').split(':')[0])||String(b.entry_id).localeCompare(String(a.entry_id));
+  const latestDone=id=>rowsFor(id).filter(row=>row.status==='done').sort(recordOrder)[0]||null;
+  const focusV2=()=>dialogTitle.focus({preventScroll:true});
+  const muted=(text)=>el('p',text,{class:'prevention-v2-muted'});
+  const statusText=()=>el('p','',{role:'status','aria-live':'polite',class:'prevention-v2-status'});
+  const primary=(text,fn)=>{const b=button(text,fn);b.className='prevention-v2-primary';return b;};
+  const quiet=(text,fn)=>{const b=button(text,fn);b.className='prevention-v2-text';return b;};
+  const pair=(title,value)=>{const d=el('div',null,{class:'prevention-v2-pair'});d.append(el('span',title),el('strong',value));return d;};
+  const delta=(a,b)=>Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/86400000);
+  function dueText(row){if(!row?.next_reminder)return l('Bez pripomienky','No reminder');const n=delta(row.next_reminder,today());return n>0?l('Pripomienka o '+n+' dní','Reminder in '+n+' days'):n===0?l('Pripomienka dnes','Reminder today'):l('Termín pripomienky uplynul','Reminder date passed');}
+  function progress(row){const node=el('progress',null,{max:'100',value:'0','aria-label':l('Čas do zvolenej pripomienky','Time until selected reminder')});const span=delta(row.next_reminder,row.treatment_on);if(span>0)node.value=Math.max(0,Math.min(100,100*delta(today(),row.treatment_on)/span));return node;}
+  function setV2(id){v2Generation++;v2HeaderEdit.hidden=true;v2HeaderEdit.onclick=null;v2Body.replaceChildren();v2Body.hidden=false;fieldset.hidden=true;dialogTitle.textContent=kinds[id];dialog.dataset.preventionV2='';}
+  function openPreventionV2(id){setV2(id);dialog.showModal();for(const c of cards)c.action.setAttribute('aria-expanded',String(c.id===id));const row=latestDone(id);if(row||rowsFor(id).length||!v2Writable())showV2Record(id,row);else editV2(id,null);focusV2();}
+  function privatePhoto(row, target, auto=false){
+    const note=statusText();const load=quiet(l('Zobraziť fotografiu','View photo'),async()=>{
+      if(!valid()||!dialog.open||!load.isConnected||load.disabled)return;
+      const generation=v2Generation;load.disabled=true;note.textContent=l('Načítavam…','Loading…');
+      try{const result=await request({action:'get_passport_prevention_photo_v2',dog_id:dogId,entry_id:row.entry_id});
+        if(!valid()||!dialog.open||generation!==v2Generation||!load.isConnected)return;
+        const image=result?.data?.image_data;
+        if(typeof image!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(image))throw Error('No photo');
+        const photo=el('img',null,{class:'prevention-v2-photo',alt:l('Fotografia ošetrenia','Treatment photo')});photo.src=image;load.replaceWith(photo);note.textContent='';
+      }catch{if(valid()&&generation===v2Generation&&load.isConnected){note.textContent=error;load.disabled=false;}}
+    });
+    target.append(load,note);
+    if(auto)target.addEventListener('toggle',()=>{if(target.open&&load.isConnected&&!load.disabled)load.click();});
+  }
+  function showV2Record(id,row){
+    setV2(id);v2Draft=null;
+    if(row){
+      const box=el('div',null,{class:'prevention-v2-summary'});box.append(pair(l('Vykonané','Completed'),dateLabel(row.treatment_on)),pair(l('Ďalšia pripomienka','Next reminder'),row.next_reminder?dateLabel(row.next_reminder):l('Nenastavená','Not set')));
+      if(row.next_reminder)box.append(progress(row),muted(dueText(row)));v2Body.append(box);
+      if(row.has_photo)privatePhoto(row,v2Body);
+      if(v2Writable()){v2HeaderEdit.hidden=false;v2HeaderEdit.onclick=()=>editV2(id,row);}
+    }else v2Body.append(muted(l('Zatiaľ bez vykonaného ošetrenia.','No completed treatment yet.')));
+    const history=rowsFor(id).filter(item=>item.entry_id!==row?.entry_id).sort(recordOrder);
+    if(history.length){
+      const section=el('details',null,{class:'prevention-v2-history'});
+      section.append(el('summary',l('Staršie a plánované záznamy','Older and planned records')));
+      for(const item of history){
+        const record=el('details',null,{class:'prevention-v2-history-record','data-prevention-history-entry':item.entry_id});
+        const label=el('summary');label.append(el('strong',dateLabel(item.treatment_on)),el('span',states[item.status]||''));record.append(label);
+        if(item.status==='done'){
+          record.append(pair(l('Pripomienka','Reminder'),item.next_reminder?dateLabel(item.next_reminder):l('Nenastavená','Not set')));
+          if(item.has_photo)privatePhoto(item,record,true);
+        }else if(item.remind_on)record.append(pair(l('Pôvodná pripomienka','Original reminder'),dateLabel(item.remind_on)));
+        section.append(record);
+      }
+      v2Body.append(section);
+    }
+    if(v2Writable())v2Body.append(primary(l('Pridať nový záznam','Add new record'),()=>editV2(id,null)));
+    focusV2();
+  }
+  function editV2(id,row){if(!valid()||!v2Writable())return;v2Draft={id,row,entry:row?.entry_id||crypto.randomUUID(),date:row?.treatment_on||today(),next:row?.next_reminder||'',file:null,image:null,photoMode:'keep',operation:null,lastKey:null};showV2Step1();}
+  function renderStep(n){setV2(v2Draft.id);v2Body.append(el('div',l('Krok '+n+' z 2','Step '+n+' of 2'),{class:'prevention-v2-step'}));}
+  function showV2Step1(){const d=v2Draft;if(!d||!valid())return;renderStep(1);const treatment=el('input',null,{type:'date',min:'1900-01-01',max:today(),id:'passportPreventionDateV2'});treatment.value=d.date;
+    const picker=el('input',null,{type:'file',accept:'image/jpeg,image/png,.jpg,.jpeg,.png',id:'passportPreventionPhotoV2',class:'prevention-v2-file'});
+    const label=el('label',null,{for:picker.id,class:'vacc-wizard-add-v470 prevention-v2-picker'});label.append(el('span','+ ',{'aria-hidden':'true'}),el('span',l('Vybrať fotografiu','Choose photo')));
+    const info=muted(l('Fotografia nie je povinná.','Photo is optional.'));
+    const proof=el('div',null,{class:'proof-choice'}),preview=el('img',null,{class:'passport-vaccine-proof',alt:l('Vybraná fotografia','Selected photo'),hidden:''});
+    const note=statusText();
+    const remove=button('×',()=>{d.file=null;d.image=null;d.existingImage=null;d.photoMode='remove';picker.value='';preview.hidden=true;preview.removeAttribute('src');label.hidden=false;info.textContent=l('Fotografia nie je povinná.','Photo is optional.');remove.hidden=true;note.textContent='';picker.focus({preventScroll:true});});
+    remove.className='bella-replace';remove.setAttribute('aria-label',l('Odstrániť fotografiu','Remove photo'));remove.hidden=true;proof.append(preview,remove);
+    function showPreview(image){if(!image)return;preview.src=image;preview.hidden=false;remove.hidden=false;label.hidden=true;info.textContent=l('Fotografia je pripravená.','Photo is ready.');}
+    if(d.image)showPreview(d.image);
+    else if(d.row?.has_photo&&d.photoMode==='keep'){
+      if(d.existingImage)showPreview(d.existingImage);
+      else {const generation=v2Generation;note.textContent=l('Načítavam fotografiu…','Loading photo…');
+        request({action:'get_passport_prevention_photo_v2',dog_id:dogId,entry_id:d.row.entry_id}).then(result=>{
+          if(!valid()||!dialog.open||generation!==v2Generation||d.photoMode!=='keep')return;
+          const photo=result?.data?.image_data;if(typeof photo!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo))throw Error('Missing photo');
+          d.existingImage=photo;showPreview(photo);note.textContent='';
+        }).catch(()=>{if(valid()&&dialog.open&&generation===v2Generation&&d.photoMode==='keep'){note.textContent=l('Fotografiu sa nepodarilo načítať. Uložená fotografia zostane zachovaná.','Could not load photo. The existing photo is retained.');}});
+      }
+    }
+    picker.addEventListener('change',async()=>{const file=picker.files?.[0];if(!file)return;
+      const type=String(file.type||'').toLowerCase(),name=String(file.name||'').toLowerCase();
+      if(!(/\.(?:jpe?g|png)$/.test(name)||['image/jpeg','image/png'].includes(type))||file.size>20*1024*1024){picker.value='';note.textContent=l('Vyberte čitateľnú fotografiu JPG alebo PNG.','Choose a readable JPG or PNG image.');return;}
+      const generation=v2Generation;picker.disabled=true;remove.disabled=true;next.disabled=true;note.textContent=l('Spracúvam fotografiu…','Preparing photo…');
+      try{if(typeof preparePreventionPhoto!=='function')throw Error('No converter');const converted=await preparePreventionPhoto(file);
+        if(!valid()||!dialog.open||generation!==v2Generation||picker.files[0]!==file)return;
+        d.file=file;d.image=converted;d.photoMode='replace';showPreview(converted);note.textContent='';
+      }catch{if(valid()&&dialog.open&&generation===v2Generation){picker.value='';note.textContent=l('Fotografiu sa nepodarilo spracovať. Skúste inú.','Could not prepare photo. Try another.');}}
+      finally{if(valid()&&dialog.open&&generation===v2Generation){picker.disabled=false;remove.disabled=false;next.disabled=false;}}
+    });    const next=primary(l('Pokračovať','Continue'),async()=>{if(!valid()||!dialog.open||next.disabled||!v2Writable())return;if(!treatment.value||!treatment.checkValidity()){note.textContent=l('Zadajte dátum vykonaného ošetrenia.','Enter a completed treatment date.');return;}d.date=treatment.value;if(d.file&&!d.image){const generation=v2Generation;next.disabled=true;picker.disabled=true;remove.disabled=true;treatment.disabled=true;note.textContent=l('Spracúvam fotografiu…','Preparing photo…');try{if(typeof preparePreventionPhoto!=='function')throw Error('No converter');d.image=await preparePreventionPhoto(d.file);}catch{if(valid()&&dialog.open&&generation===v2Generation){note.textContent=l('Fotografiu sa nepodarilo spracovať. Skúste inú.','Could not prepare photo. Try another.');next.disabled=false;picker.disabled=false;remove.disabled=false;treatment.disabled=false;}return;}if(!valid()||!dialog.open||generation!==v2Generation||v2Draft!==d)return;}showV2Step2();});
+    v2Body.append(el('h3',l('Dátum ošetrenia','Treatment date')),textBox(l('Kedy bolo ošetrenie vykonané?','When was the treatment completed?'),treatment),label,picker,proof,info,note,next);focusV2();
+  }
+  function showV2Step2(){const d=v2Draft;if(!d||!valid())return;renderStep(2);const reminder=el('input',null,{type:'date',min:today(),max:'2199-12-31',id:'passportPreventionReminderV2'});reminder.value=d.next;const mode=choose([['manual',l('Vlastný dátum','Custom date')],['1',l('O 1 mesiac od ošetrenia','1 month after treatment')],['3',l('O 3 mesiace od ošetrenia','3 months after treatment')],['6',l('O 6 mesiacov od ošetrenia','6 months after treatment')],['none',l('Bez pripomienky','No reminder')]]);mode.value=d.next?'manual':'none';const label=textBox(l('Dátum pripomienky','Reminder date'),reminder);label.hidden=mode.value==='none';const note=statusText();mode.addEventListener('change',()=>{label.hidden=mode.value==='none';if(mode.value==='none'){reminder.value='';return;}if(mode.value==='manual')return;const [y,m,day]=d.date.split('-').map(Number),target=new Date(Date.UTC(y,m-1+Number(mode.value),1));target.setUTCDate(Math.min(day,new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth()+1,0)).getUTCDate()));reminder.value=target.toISOString().slice(0,10);});reminder.addEventListener('input',()=>{mode.value='manual';});
+    const previous=quiet(l('Späť','Back'),()=>{d.next=reminder.value;showV2Step1();});const saveV2=primary(l('Uložiť záznam','Save record'),async()=>{
+      if(!valid()||!dialog.open||pending||saveV2.disabled||!v2Writable())return;const next=mode.value==='none'?null:reminder.value;
+      if(next!==null&&(!next||next<=d.date||next<today()&&next!==d.row?.next_reminder)){note.textContent=l('Vyberte budúci dátum po ošetrení alebo bez pripomienky.','Select a future date after treatment or no reminder.');return;}
+      const key=JSON.stringify([d.date,next,d.photoMode,d.image]);if(key!==d.lastKey){d.operation=crypto.randomUUID();d.lastKey=key;}saveV2.disabled=previous.disabled=mode.disabled=reminder.disabled=true;note.textContent='';const generation=v2Generation;
+      const ok=await run('save_passport_prevention_v2_pilot',{entry_id:d.entry,kind:d.id,treatment_on:d.date,next_reminder:next,expected_version:d.row?.version??null,operation_id:d.operation,photo_mode:d.photoMode,...(d.photoMode==='replace'?{image_data:d.image}:{})});
+      if(!valid()||!dialog.open||generation!==v2Generation)return;if(ok){showV2Record(d.id,latestDone(d.id));return;}note.textContent=error;saveV2.disabled=previous.disabled=mode.disabled=reminder.disabled=false;
+    });v2Body.append(el('h3',l('Pripomienka opakovania','Repeat reminder')),muted(l('Vyberte vlastný termín. Nejde o odporúčanie liečby ani platnosť ošetrenia.','Choose your own date. This is not a treatment recommendation or expiry.')),textBox(l('Kedy pripomenúť?','When to remind?'),mode),label,note,saveV2,previous);focusV2();
+  }
   const add=button(l("Uložiť záznam","Save record"),async()=>{
     if(!date.value){notice.textContent=l("Zadajte dátum ošetrenia.","Enter the treatment date.");return;}
     entry ||= crypto.randomUUID(); // preserve on failed response for idempotent retry
@@ -157,6 +262,17 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
     showChipAction();
     history();
     for(const c of cards){
+      if(v2Enabled()){
+        const row=latestDone(c.id),legacy=rowsFor(c.id)[0];
+        const current=row||legacy;
+        c.status.textContent=row?dueText(row):legacy?states[legacy.status]:l("Zatiaľ bez záznamu","No entry yet");
+        c.details.replaceChildren(el("span",l("Dátum ošetrenia","Treatment date")),el("b",dateLabel(current?.treatment_on)));
+        const copy=current?l("Zobraziť","View"):l("Doplniť údaje","Add details");c.action.textContent=copy;c.action.setAttribute("aria-label",copy+" · "+c.title);
+        c.card.dataset.status=row?"valid":legacy?"pending":"missing";decoratePrevention(c.card,c.card.dataset.status);
+        const bar=c.card.querySelector(".passport-progress");if(bar){bar.replaceChildren();if(row?.next_reminder)bar.append(progress(row));}
+        continue;
+      }
+      if(v2Body&&dialog.hasAttribute('data-prevention-v2')){v2Generation++;v2Draft=null;v2Body.replaceChildren();v2Body.hidden=true;delete dialog.dataset.preventionV2;if(dialog.open)dialog.close();}
       const today=data.prevention.filter(row=>row.kind===c.id)
         .reduce((latest,row)=>!latest||row.treatment_on>latest.treatment_on?row:latest,null);
       const copy=today?(data.writes_enabled?l("Zobraziť a upraviť","View and edit"):l("Zobraziť záznamy","View records")):l("Doplniť údaje","Add details");
@@ -169,7 +285,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
   }
   function toggle(){
     for(const c of controls)c.disabled=pending||snapshot?.writes_enabled!==true;
-    for(const c of cards)c.action.disabled=pending||!(snapshot?.writes_enabled||snapshot?.prevention.some(row=>row.kind===c.id));
+    for(const c of cards)c.action.disabled=pending||!((v2Enabled()?v2Writable():snapshot?.writes_enabled)||snapshot?.prevention.some(row=>row.kind===c.id));
   }
   async function run(action,args={},done=""){
     if(!valid()||pending)return false;
@@ -179,7 +295,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, chi
       const result=await request({action,dog_id:dogId,...args});
       if(!valid())return false;
       const data=validatePassportExtrasResponse(result);
-      draw(data,{renderChip:action!=="save_passport_prevention_pilot"}); statusNode.textContent=done; return true;
+      draw(data,{renderChip:!action.startsWith("save_passport_prevention")}); statusNode.textContent=done; return true;
     } catch { if(valid()){if(snapshot)statusNode.textContent=error;else onUnavailable();} return false; }
     finally { pending=false;if(valid())toggle(); }
   }
