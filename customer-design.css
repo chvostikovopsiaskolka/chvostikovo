@@ -8568,3 +8568,7 @@ html[data-bella-redesign] .passport-allergen-tags+.passport-allergen-note{font-s
 #customerPassportPageV500[data-assigned-guide=details] .bellin-guide-actions button:not(.proof-slide):not([hidden]){min-height:44px}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-bellin-passport-fields] .passport-editor [data-passport-dog-fields]>dl:first-child::before{content:attr(aria-label);grid-column:1/-1;font:650 13px/1.35 ChvoAuthJakarta,system-ui;color:var(--chv-muted);margin-bottom:4px}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-bellin-passport-fields] .passport-editor [data-passport-note-key=allergies] textarea:not([hidden]){height:max(96px,var(--note-height,96px))!important;max-height:none!important}
+/* Keep the native date control and its full year readable even at 320px;
+   the chip is an especially constrained 15-digit input plus a 44px action. */
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-bellin-passport-fields] .passport-editor [data-passport-dog-fields]>dl:first-child>div:has(input[name=birth_date]){grid-column:1/-1!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-bellin-passport-fields] .passport-editor [data-chip-allergies-row]>[data-passport-chip-slot]{padding:8px!important}
