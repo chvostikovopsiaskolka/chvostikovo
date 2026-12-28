@@ -362,7 +362,7 @@ async function messageForWebhook(body: Json) {
     if(Deno.env.get('GRADEBOOK_REVIEW_REMINDER_PILOT_ENABLED')!=='true'||body.type!=='INSERT'||body.schema!=='private'||typeof record.recipient_user_id!=='string'||!record.recipient_user_id)return null;
     const notice=Number(record.id);if(!Number.isSafeInteger(notice)||notice<=0)return null;
     try{const allowed=await rest('rpc/admin_gradebook_review_push_current_v3',{method:'POST',body:JSON.stringify({p_user:record.recipient_user_id,p_notice:notice})});if(allowed!==true)return null;}catch{return null;}
-    return {title:'Žiacka knižka',body:'Skontrolujte dnešné zápisy. Ak nič nezmeníte, zverejnia sa automaticky po 17:15.',tag:'gradebook-review-'+notice,recipientUserId:String(record.recipient_user_id),audience:'admin',ttl:900};
+    return {title:'Žiacka knižka',body:'Skontrolujte dnešné zápisy. Ak nič nezmeníte, zverejnia sa automaticky po 17:15.',tag:'gradebook-review-'+notice,recipientUserId:String(record.recipient_user_id),audience:'admin',ttl:900,adminUrl:'/?workspace=chvostikovo&open=gradebook'};
   }
   if (table === "portal_notifications") {
     if (record.notification_type === 'gradebook_entry') {
@@ -663,7 +663,7 @@ async function dispatch(body: Json) {
     ...message,
     ...(badgeCount === null ? {} : { badgeCount, badgeComputedAt: new Date().toISOString() }),
     badge: "/notification-badge.png?v=20260917-push",
-    data: { url: customer ? ("customerUrl" in message ? message.customerUrl : "/") : "/" },
+    data: { url: customer ? ("customerUrl" in message ? message.customerUrl : "/") : ("adminUrl" in message && message.adminUrl === "/?workspace=chvostikovo&open=gradebook" ? message.adminUrl : "/") },
   });
 
   for (const row of Array.isArray(rows) ? rows : []) {
