@@ -445,6 +445,30 @@ async function getAvailability(userId: string, linkedDogRows?: Array<Json>) {
   return { monday, friday, deadline_label: 'deň vopred 19:00', days, opening_preview };
 }
 
+// A single owner-scoped metadata read restores pending review state after cold start.
+// This never reads or signs a proof image. Omitted means unavailable, not approved.
+async function passportPendingOverview(user: Json, passportDogId: number | null) {
+  if (!passportDogId || Deno.env.get('PASSPORT_VACCINE_PENDING_PROOF_PILOT_ENABLED') !== 'true') return undefined;
+  try {
+    const userId = String(user.id);
+    const types = passportL4PilotEnabled() ? ['rabies','infectious','kennel_cough','lepto_l4'] : ['rabies','infectious','kennel_cough'];
+    const query = 'portal_vaccination_review_events_v234?dog_id=eq.' + passportDogId +
+      '&passport_submitted_by=eq.' + encodeURIComponent(userId) +
+      '&review_status=eq.pending&passport_upload_id=not.is.null&vaccination_type=' + encodeURIComponent(inFilter(types)) +
+      '&select=dog_id,passport_submitted_by,vaccination_type,passport_proposed_until';
+    const rows = await rest(query);
+    if (!Array.isArray(rows) || rows.length > types.length) return undefined;
+    const pending: Record<string,string> = {};
+    for (const row of rows as Array<Json>) {
+      const key = String(row.vaccination_type || '');
+      const until = validIsoDate(row.passport_proposed_until);
+      if (Number(row.dog_id) !== passportDogId || row.passport_submitted_by !== userId || !types.includes(key) || !until || Object.hasOwn(pending,key)) return undefined;
+      pending[key] = until;
+    }
+    return pending;
+  } catch { return undefined; }
+}
+
 async function customerBootstrap(user: Json, token: string) {
   const userId = String(user.id);
   const [profile, linkedDogRows] = await Promise.all([
@@ -453,6 +477,7 @@ async function customerBootstrap(user: Json, token: string) {
     ensureDogSubmission(user),
   ]);
   const passportDogId = passportPilotDog(user, profile, linkedDogRows);
+  const passportPending = passportPendingOverview(user,passportDogId);
   const gradebookCapability = gradebookPilotCapability(userId,passportDogId);
   const gradebookBadge = gradebookPilotBadge(userId,passportDogId,gradebookCapability);
   const dogIds = linkedDogRows.map((dog) => Number(dog.id)).filter(Boolean);
@@ -571,6 +596,7 @@ async function customerBootstrap(user: Json, token: string) {
     profile,
     dogs,
     ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId,passport_vaccine_l4_pilot:passportL4PilotEnabled(),passport_classmates_and_name:true,passport_vet_appointment_pilot:Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED') === 'true',passport_vet_hours_suggestion_pilot:await vetHoursSuggestionCapability(user,passportDogId),passport_vet_appointment_details_pilot:await vetAppointmentDetailsCapability(user,passportDogId)} : {}),
+    passport_pending: await passportPending,
     gradebook_pilot: await gradebookCapability,
     gradebook_badge: await gradebookBadge,
     submissions,
@@ -1104,8 +1130,15 @@ async function passportVaccine(user: Json, payload: Json, action: string) {
   const details = () => rest('rpc/portal_passport_vaccine_detail', {method:'POST',body:scope}) as Promise<Json>;
   const canWrite = Deno.env.get('PASSPORT_VACCINE_PILOT_WRITES_ENABLED') === 'true';
   if (action === 'get_passport_vaccine') {
-    const {proof_path, pending_until} = await details();
-    return json({data:{proof_url:await signedVaccinationProofUrl(proof_path),pending_until,writes_enabled:canWrite}});
+    const {proof_path, pending_until, pending_proof_path} = await details();
+    const prefix = 'dogs/' + dogId + '/passport-drafts/' + kind + '/';
+    const pendingFile = typeof pending_proof_path === 'string' && pending_proof_path.startsWith(prefix)
+      ? pending_proof_path.slice(prefix.length) : '';
+    const pendingPhotoEnabled = Deno.env.get('PASSPORT_VACCINE_PENDING_PROOF_PILOT_ENABLED') === 'true';
+    const pendingProofUrl = pendingPhotoEnabled && pending_until &&
+      /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.jpg$/.test(pendingFile)
+      ? await signedVaccinationProofUrl(pending_proof_path,120) : null;
+    return json({data:{proof_url:await signedVaccinationProofUrl(proof_path),pending_until,pending_proof_url:pendingProofUrl,writes_enabled:canWrite}});
   }
   if (!canWrite) return fail('Príjem návrhov je pozastavený.',403);
   if (action === 'upload_passport_vaccine_proof') {

@@ -1211,12 +1211,14 @@
       form.prepend(expiry);
     }
     if(editing)form.dataset.proofEditLoading='';
-    const finishPhoto=()=>{form.removeAttribute('aria-busy');delete form.dataset.proofEditLoading;delete form.dataset.proofPhotoLoading;if(message.hasAttribute('data-proof-loading')){delete message.dataset.proofLoading;message.textContent='';}};
+    let pendingPhoto=false;
+    const pendingPhotoStatus=document.createElement('span');pendingPhotoStatus.className='proof-pending-photo-status';pendingPhotoStatus.setAttribute('role','status');pendingPhotoStatus.hidden=true;form.insertBefore(pendingPhotoStatus,message);
+    const finishPhoto=()=>{pendingPhotoStatus.hidden=true;form.removeAttribute('aria-busy');delete form.dataset.proofEditLoading;delete form.dataset.proofPhotoLoading;delete form.dataset.pendingProofLoading;if(message.hasAttribute('data-proof-loading')){delete message.dataset.proofLoading;message.textContent='';}};
     photo.onload=()=>{if(current()&&revision===proofRevision(dog.id,entry.key)){finishPhoto();photo.hidden=false;}};
     const unavailable=document.createElement('p');
     unavailable.textContent=tr('Fotografia dokladu nie je dostupná.','Record photo unavailable.');
     photo.onerror=()=>{if(current()&&photo.hasAttribute('src')){
-      discardProof(entry.key);finishPhoto();photo.hidden=true;unavailable.setAttribute('role','status');photo.after(unavailable);
+      discardProof(entry.key);finishPhoto();photo.hidden=true;photo.removeAttribute('src');unavailable.setAttribute('role','status');photo.after(unavailable);
     }};
     function showSubmission(data,reopened=false){
       expiry.remove();stop(data.pending_until);
@@ -1227,12 +1229,19 @@
       }
       form.classList.add('care-read');
       photo.hidden=true;
-      // The production API signs only the approved proof. Never pair it with the proposed date.
       finishPhoto();photo.removeAttribute('src');
-      if(data.pending_until!==entry.submitted)recordSubmission(dog,entry.key,data.pending_until);
+      if(data.pending_until!==entry.submitted){recordSubmission(dog,entry.key,data.pending_until);revision=proofRevision(dog.id,entry.key);}
+      // Refuse the approved proof_url while pending. Only the server's distinct, scoped pending URL is eligible.
+      if(reopened){
+        if(typeof data.pending_proof_url==='string'&&data.pending_proof_url){
+          pendingPhoto=true;photo.alt=tr('Odoslaný doklad čakajúci na kontrolu','Submitted record pending review');
+          pendingPhotoStatus.textContent=tr('Načítavam fotografiu…','Loading photo…');pendingPhotoStatus.hidden=false;
+          form.dataset.pendingProofLoading='';form.setAttribute('aria-busy','true');photo.src=data.pending_proof_url;
+        }else{unavailable.setAttribute('role','status');photo.after(unavailable);}
+      }
     }
     photo.tabIndex=0;photo.setAttribute('role','button');photo.setAttribute('aria-label',tr('Zväčšiť doklad','Enlarge record'));
-    photo.onclick=()=>{if(current()&&readOnly)enlargeProof(dialog,photo)};
+    photo.onclick=()=>{if(current()&&(readOnly||pendingPhoto)&&!photo.hidden)enlargeProof(dialog,photo)};
     photo.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();photo.click();}};
     proofDetail(dog,entry.key,false,!readOnly).then(({data})=>{
       if(!current())return;

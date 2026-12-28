@@ -2,6 +2,7 @@ import {uploadImageEdgeBindings,jpegDataUrl} from './helpers/upload-image-edge-f
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import {AsyncLocalStorage} from 'node:async_hooks';
 import {createHash} from 'node:crypto';
 import {createRequire,stripTypeScriptTypes} from 'node:module';
 import {securityEdgeSourceV336} from './helpers/security-edge-source-v336.mjs';
@@ -27,7 +28,7 @@ await db.exec(`
   create schema auth; create schema storage; create schema private;
   create function auth.uid() returns uuid language sql as $$select nullif(current_setting('fixture.user_id',true),'')::uuid$$;
   create table auth.users(id uuid primary key,email_confirmed_at timestamptz);
-  create table storage.objects(bucket_id text,name text,created_at timestamptz default now(),primary key(bucket_id,name));
+  create table storage.objects(bucket_id text,name text,created_at timestamptz default now(),archived_at timestamptz,is_delete_marker boolean default false,primary key(bucket_id,name));
   create table public.staff(user_id uuid primary key,active boolean);
   create table private.vaccination_state_v234(dog_id bigint,vaccination_type text,valid_until date,
     accepted_proof_id bigint not null default 0,requires_proof_after_id bigint,changed_at timestamptz not null default now(),
@@ -117,6 +118,7 @@ assert.equal((await db.query("select has_function_privilege('authenticated','pub
 
 const result=(body,status=200)=>Response.json(body,{status});
 const uploadedImages=new Map();
+const fixtureRequestActor=new AsyncLocalStorage();let pendingSignSequence=0;
 let failUpload=false,loseSubmitResponse=false,enabled=true,handler;
 async function transport(url,opts={}){
   const u=new URL(url),route=u.pathname,table=route.split('/').at(-1),token=opts.headers?.Authorization;
@@ -136,11 +138,18 @@ async function transport(url,opts={}){
   if(table==='vaccinations')return result((await db.query('select dog_id,vaccination_type,valid_until::text from vaccinations')).rows);
   if(table==='vaccination_proofs')return result((await db.query('select * from vaccination_proofs where is_current')).rows);
   if(table==='portal_shared_bootstrap_v260')return result({enabled:false,memberships:[]});
+  if(table==='portal_vaccination_review_events_v234'){
+    assert.equal(token,'Bearer fixture-service');assert.equal(opts.method,'GET');
+    const dog=Number(u.searchParams.get('dog_id').slice(3)),submitter=u.searchParams.get('passport_submitted_by').slice(3),types=u.searchParams.get('vaccination_type').slice(4,-1).split(',');
+    assert.equal(u.searchParams.get('review_status'),'eq.pending');assert.equal(u.searchParams.get('passport_upload_id'),'not.is.null');
+    assert.equal(u.searchParams.get('select'),'dog_id,passport_submitted_by,vaccination_type,passport_proposed_until');
+    return result((await db.query('select dog_id,passport_submitted_by,vaccination_type,passport_proposed_until::text from portal_vaccination_review_events_v234 where dog_id=$1 and passport_submitted_by=$2 and review_status=$3 and passport_upload_id is not null and vaccination_type=any($4::text[]) order by vaccination_type',[dog,submitter,'pending',types])).rows);
+  }
   if(route.startsWith('/storage/v1/object/sign/')){
     const name=route.split('/'+bucket+'/')[1];
     if(uploadedImages.has(name)){
-      const host=body.expiresIn===120?'https://admin.fixture/__fixture/proof':'https://inbox.fixture/storage/approved.png';
-      return result({signedURL:host+'?fixture='+encodeURIComponent(name)});
+      const host=body.expiresIn===120?(fixtureRequestActor.getStore()==='fixture-staff'?'https://admin.fixture/__fixture/proof':'https://inbox.fixture/storage/pending.png'):'https://inbox.fixture/storage/approved.png';
+      return result({signedURL:host+'?fixture='+encodeURIComponent(name)+(host.includes('/storage/pending.png')?'&signature='+ ++pendingSignSequence:'')});
     }
     return result({signedURL:'https://inbox.fixture/storage/'+(name===verifiedPath?'verified':'shared')+'.png'});
   }
@@ -186,9 +195,9 @@ vm.runInNewContext(stripTypeScriptTypes(securityEdgeSourceV336('customer-portal-
   Request,Response,URL,URLSearchParams,AbortSignal,TextEncoder,crypto,atob,fetch:transport,console,
 });
 async function post(token,body){
-  const res=await handler(new Request(base+'/customer-portal-api',{
+  const res=await fixtureRequestActor.run(token,()=>handler(new Request(base+'/customer-portal-api',{
     method:'POST',headers:{authorization:'Bearer '+token},body:JSON.stringify(body),
-  }));
+  })));
   return {status:res.status,body:await res.json()};
 }
 async function get(token){
@@ -383,6 +392,9 @@ if(process.env.PASSPORT_L4_ONLY==='1'){
 }else{
 try{
   await assertL4Pilot();
+  // Preserve the existing isolated L4 rollback proof before installing the additive pending read contract.
+  await db.exec(fs.readFileSync('supabase/changes/passport-pending-proof-pilot.sql','utf8'));
+  environment.PASSPORT_VACCINE_PENDING_PROOF_PILOT_ENABLED='true';
   const digest=createHash('sha256').update(owner).digest('hex');
   const design=fs.readFileSync('customer-design.js','utf8').replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64}'/,"BELLA_PILOT_ACCOUNT_SHA256_V450='"+digest+"'");
   let mapMode='slow',ranges=0,release,requested;
@@ -422,6 +434,11 @@ try{
     await page.route('**/storage/approved.png?*',route=>{
       const bytes=uploadedImages.get(new URL(route.request().url()).searchParams.get('fixture'));
       assert(bytes?.length,'the approved proof must match the bytes uploaded by the user');
+      return route.fulfill({body:bytes,contentType:'image/jpeg'});
+    });
+    await page.route('**/storage/pending.png?*',route=>{
+      const bytes=uploadedImages.get(new URL(route.request().url()).searchParams.get('fixture'));
+      assert(bytes?.length,'pending proof must match bytes of the actual submitted staged photo');
       return route.fulfill({body:bytes,contentType:'image/jpeg'});
     });
     await page.exposeFunction('passportApiFixture',post);
@@ -1032,6 +1049,34 @@ try{
     assert.doesNotMatch(await dialog.innerText(),/Prijatie potvrdené|2099/,'a replay cannot establish the original submission time');
     assert.equal(await dialog.locator('h2').textContent(),'Doklad uložený','server-confirmed replay still acknowledges saved evidence, not approval');
     assert.deepEqual(await queue(),[draft],'replay returns the same pending event');
+    // The accepted proposal must survive a genuinely fresh app runtime before a detail fetch.
+    const refreshed=await get('fixture-owner');assert.equal(refreshed.status,200);
+    assert.deepEqual(refreshed.body.passport_pending,{rabies:renewal});
+    assert.equal((await get('fixture-other')).body.passport_pending,undefined);
+    const fresh=await fixture(browser,2,width,engine.name(),'',{beforeNavigate:async p=>{
+      await p.route('**/customer-design.js?*',route=>route.fulfill({body:design,contentType:'text/javascript'}));
+      await p.exposeFunction('passportFreshBootFixture',get);
+    }});
+    try{
+      await fresh.page.evaluate(async owner=>{
+        state.session={...state.session,user:{id:owner},access_token:'fixture-owner'};
+        state.data=null;state.selectedDogId=0;
+        const fallback=window.fetch;
+        window.fetch=async(url,opts={})=>{
+          if(String(url).endsWith('/customer-portal-api')&&opts.method==='GET'){
+            const out=await window.passportFreshBootFixture(opts.headers.Authorization.slice(7));
+            return new Response(JSON.stringify(out.body),{status:out.status});
+          }
+          return fallback(url,opts);
+        };
+        await bootstrap(false);
+      },owner);
+      await fresh.page.locator('#overviewVaccine-rabies[data-status=submitted]').waitFor();
+      assert.equal(await fresh.page.locator('#overviewVaccine-rabies button').textContent(),'Doklad uložený');
+      assert.equal(await fresh.page.locator('#overviewVaccine-rabies progress').count(),0);
+      assert.equal(await fresh.page.locator('#passportVaccineDialogV503').count(),0);
+      assert.deepEqual(fresh.errors,[]);
+    }finally{await fresh.context.close();}
     assert.deepEqual(await readApproved(),original);
     await db.query("select set_config('fixture.user_id',$1,false)",[other]);
     await assert.rejects(db.query('select * from portal_staff_vaccine_reviews_v234()'),/Prístup len pre správcu/);
@@ -1045,7 +1090,27 @@ try{
     await dialog.getByText('Očkovanie čaká na kontrolu',{exact:true}).waitFor();
     assert(await dialog.locator('.proof-review-strip').isVisible(),'pending state strip is displayed without representing validity');
     assert.doesNotMatch(await dialog.innerText(),/Navrhovaná platnosť|2099|Zostáva/,'pending modal does not show proposed expiry or countdown');
-    assert.equal(await dialog.locator('form > img').getAttribute('src'),null);
+    const pendingPhoto=dialog.locator('form > img');
+    const pendingDetail=await post('fixture-owner',detail);
+    assert.equal(pendingDetail.status,200);assert(pendingDetail.body.data.pending_proof_url,'owner gets submitted photo distinct from approved photo');
+    assert.notEqual(pendingDetail.body.data.pending_proof_url,pendingDetail.body.data.proof_url);
+    assert.match(new URL(pendingDetail.body.data.pending_proof_url).searchParams.get('fixture'),new RegExp(draft.passport_upload_id));
+    await pendingPhoto.waitFor();const firstPendingImage=await pendingPhoto.getAttribute('src');assert.equal(new URL(firstPendingImage).searchParams.get('fixture'),new URL(pendingDetail.body.data.pending_proof_url).searchParams.get('fixture'));
+    assert(await pendingPhoto.evaluate(img=>img.complete&&img.naturalWidth>0),'actual signed submitted photo decoded');
+    assert.equal((await post('fixture-other',detail)).status,403);
+    // Check an expired/failed image never falls back to the previous approved record.
+    await close();const failedPendingRoute='**/storage/pending.png?*';
+    let failedPendingRequests=0;const denyPending=route=>{failedPendingRequests++;return route.abort();};
+    await page.route(failedPendingRoute,denyPending);await card('rabies').click();
+    await dialog.getByText('Fotografia dokladu nie je dostupná.',{exact:true}).waitFor();
+    assert(await pendingPhoto.isHidden());assert.equal(await pendingPhoto.getAttribute('src'),null);
+    assert.equal(failedPendingRequests,1,'failed signed-image request actually happened');await close();await page.unroute(failedPendingRoute,denyPending);await card('rabies').click();await pendingPhoto.waitFor();
+    const retriedPendingImage=await pendingPhoto.getAttribute('src');assert.notEqual(retriedPendingImage,firstPendingImage,'retry uses newly signed fixture URL');assert.equal(new URL(retriedPendingImage).searchParams.get('fixture'),new URL(firstPendingImage).searchParams.get('fixture'),'retry obtains same actual scoped submitted image');
+    // While private pending proof is visible, a dog change must immediately destroy it and reopening requires fresh owner scope.
+    assert(await page.evaluate(()=>{state.selectedDogId=2;renderAll();return !document.querySelector('#passportVaccineDialogV503,.bellin-proof-viewer');}));
+    await page.evaluate(()=>{state.selectedDogId=1;renderAll();});
+    await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
+    await card('rabies').click();await pendingPhoto.waitFor();
     assert.equal(await dialog.locator('fieldset:visible,progress:visible').count(),0);
     assert.equal(await card('rabies').innerText(),'Doklad uložený');
     for(const id of ['overviewVaccine-rabies','passportVaccine-rabies']){
@@ -1062,6 +1127,7 @@ try{
     if(process.env.PASSPORT_ADMIN_DIST)await decideInAdmin(/Besnota/,'Odmietnuť');
     else assert.equal((await post('fixture-staff',{action:'admin_passport_review_decide',event_id:staffRows[0].event_id,decision:'rejected'})).status,200);
     assert.equal((await queue()).length,1);
+    assert.deepEqual((await get('fixture-owner')).body.passport_pending,{},'staff rejection clears only pending pilot metadata');
     const {rows:legacyRows}=await db.query('select event_id from portal_staff_vaccine_reviews_v234()');
     assert.equal((await db.query('select portal_staff_mark_vaccine_review_v234($1) as marked',[legacyRows[0].event_id])).rows[0].marked,true);
     assert.deepEqual(await readApproved(),original);
@@ -1092,6 +1158,11 @@ try{
       [1,'infectious',renewal],
     ]);
     assert.deepEqual(await readApproved(),original,'infectious draft leaves separate L4 and every approved row alone');
+    const infectiousDetail={...detail,vaccination_type:'infectious'};
+    const infectiousPending=await post('fixture-owner',infectiousDetail);
+    assert.equal(infectiousPending.status,200);assert(infectiousPending.body.data.pending_proof_url);
+    const infectiousPendingPath=new URL(infectiousPending.body.data.pending_proof_url).searchParams.get('fixture');
+    assert.match(infectiousPendingPath,new RegExp(pending[0].passport_upload_id));
 
     for(const [token,dog] of [['fixture-other',1],['fixture-owner',2],['fixture-expired',1]]){
       const expected=token==='fixture-expired'?401:403;
@@ -1159,6 +1230,11 @@ try{
     assert.deepEqual(approved.originals,original.originals);
     assert.equal(approved.proofs.find(row=>row.passport_review_event_id===eventId).storage_path,privatePath);
     assert.deepEqual(await queue(),[],'approval does not enqueue a second review');
+    const infectiousApproved=await post('fixture-owner',infectiousDetail);
+    assert.equal(infectiousApproved.body.data.pending_proof_url,null);
+    assert.equal(infectiousApproved.body.data.pending_until,null);
+    assert.deepEqual((await get('fixture-owner')).body.passport_pending,{},'approval clears pending metadata from fresh bootstrap');
+    assert.equal(new URL(infectiousApproved.body.data.proof_url).searchParams.get('fixture'),infectiousPendingPath,'approval exposes the exact same evidence as approved, never pending');
     const {rows:[unchangedReview]}=await db.query('select to_jsonb(e) as record from public.portal_vaccination_review_events_v234 e where id=$1',[oldReview.record.id]);
     assert.deepEqual(unchangedReview,oldReview,'reviewed legacy event at the exact same type/date is untouched');
     assert.deepEqual(await dispatch.history(),beforeApprovalDispatch,'approval neither dispatches nor reactivates a legacy webhook');
@@ -1194,6 +1270,7 @@ try{
     await dialog.locator('form > img').waitFor();
     assert.deepEqual(await dialog.locator('.proof-expiry').boundingBox(),beforeImage);
     assert.match(await dialog.locator('form > img').getAttribute('src'),/approved.png/);
+    assert(await dialog.locator('.proof-review-strip').isHidden(),'approved proof restores validity rather than pending state strip');
     assert(await dialog.locator('form > img').evaluate(async img=>{await img.decode();return img.naturalHeight>img.naturalWidth&&getComputedStyle(img).objectFit==='contain';}));
     assert.match(await dialog.innerText(),/2099/);assert.match(await dialog.innerText(),/Zostáva/);assert.equal(await dialog.locator('.care-info').count(),0);
     assert(await assertBottomSheet(),'valid vaccination remains a bottom sheet after proof decode');
