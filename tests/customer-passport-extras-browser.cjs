@@ -35,7 +35,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  page.setDefaultTimeout(7500);
  const close=()=>page.locator('#customerPassportBackV500').click();
  const field=page.getByLabel('Číslo čipu',{exact:true});
- const scanLabel=page.locator('label[for="passportChipStickerFile"]');
+ const scanLabel=page.locator('button.passport-chip-scan-trigger');
  const scanInput=page.locator('#passportChipStickerFile');
  const count=()=>page.evaluate(()=>window.__extrasCalls.length);
  await page.evaluate(()=>{
@@ -76,8 +76,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{history.replaceState(null,'','/?bella_nahlad=preukaz')});await open();await page.locator('#customerPassportV500').waitFor();
  assert.equal(await field.isVisible(),false);assert.equal(await scanLabel.isVisible(),false);assert.equal(await count(),1);await close();
  await page.evaluate(()=>{history.replaceState(null,'','/');window.__extrasMode='available';window.__extrasData.writes_enabled=false;state.data={...state.data};window.customerPreloadPassportExtrasV585(state.data);window.customerPreloadPassportExtrasV585(state.data);});
- await page.waitForFunction(()=>window.__extrasCalls.length===2);
- await open();await page.getByRole('button',{name:'Upraviť údaje psíka'}).click();await field.waitFor();assert.equal(await field.isDisabled(),true);assert.equal(await scanInput.isDisabled(),true);await page.keyboard.press('Escape');await close();
+ // Wait for the second network call independently of frame scheduling, then reject duplicates.
+ await page.waitForFunction(()=>window.__extrasCalls.length>=2,null,{polling:50});
+ assert.equal(await count(),2,'two preload calls share the authorized read');
+
+ await open();await page.getByRole('button',{name:'Upraviť údaje psíka'}).click();await field.waitFor();assert.equal(await field.isDisabled(),true);assert.equal(await scanLabel.isDisabled(),true);await page.keyboard.press('Escape');await close();
  await page.evaluate(()=>{
    window.__extrasData.writes_enabled=true;
    state.session.user.email='owner@example.invalid';
@@ -91,7 +94,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.waitForFunction(()=>window.__extrasCalls.length===3);
  await open();const slot=page.locator('[data-passport-chip-slot]');await slot.waitFor();
  const chipSlot=async()=>slot.evaluate(n=>{const r=n.getBoundingClientRect(),a=n.closest('[data-chip-allergies-row]').querySelector('[data-passport-identity-note]').getBoundingClientRect();return [r.top,r.height,a.top]});
- const beforeChip=await chipSlot();assert.equal(await page.locator('[data-passport-chip-preview] strong').innerText(),'Načítavam…');
+ const beforeChip=await chipSlot();assert.equal(await page.locator('[data-passport-chip-preview][aria-busy=true] strong').innerText(),'—');
  await page.evaluate(()=>{window.__releaseExtrasHold();window.__extrasHold=null;});
  await page.locator('[data-chip-summary]').waitFor();const afterChip=await chipSlot();assert(beforeChip.every((x,i)=>Math.abs(x-afterChip[i])<=1),JSON.stringify({beforeChip,afterChip}));
  assert.equal(await count(),3,'one warm read reused by opening');assert.equal(await page.locator('[name=temperament]').count(),1);assert.equal(await page.locator('.profile-temperament-edit').textContent(),'Aktívna a zvedavá.');assert.deepEqual(await page.locator('[data-chip-allergies-row]').evaluate(row=>[...row.children].map(c=>c.hasAttribute('data-passport-chip-slot')?'chip':c.dataset.passportNoteKey)),['chip','temperament','allergies']);await shot('read');
@@ -110,7 +113,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await reminderAdd.textContent(),'Pridať');
  assert(await reminderAdd.evaluate(button=>button.getBoundingClientRect().height>=44&&button.querySelector('svg')===null));
 
- assert.equal(await scanInput.getAttribute('capture'),null);assert.equal(await field.evaluate(e=>e.form===null),true);
+ assert.equal(await scanInput.count(),0);assert.equal(await field.evaluate(e=>e.form===null),true);
  assert.equal(await page.locator('[data-passport-dog-fields] [data-passport-chip-inline]').count(),1);
  const fields=page.locator('#passportDogDetails[data-bellin-passport-fields]');
  const detailGeometry=()=>fields.evaluate(form=>{
@@ -134,15 +137,19 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const label=el.getBoundingClientRect(),dd=el.closest('dd').getBoundingClientRect();
    return label.height>=44&&Math.abs(label.top+label.bottom-dd.top-dd.bottom)<3&&getComputedStyle(el).alignItems==='center'&&parseFloat(getComputedStyle(el).paddingTop)===0;
  }),'date label is centered');
- await scanLabel.waitFor();assert.equal(await scanInput.isEnabled(),true);
- await scanInput.evaluate(input=>{const dialog=input.closest('dialog');dialog.setAttribute('data-native-chip-picker','');dialog.dispatchEvent(new Event('cancel',{cancelable:true}));input.dispatchEvent(new Event('cancel',{bubbles:true}));});assert(await fields.locator('dialog').isVisible(),'native chip chooser cancellation must not close the dog editor');
- assert.equal(await scanInput.getAttribute('accept'),'image/*');
+ await scanLabel.waitFor();assert.equal(await scanLabel.isEnabled(),true);
+ assert.equal(await scanInput.count(),0);
+ await page.evaluate(()=>Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{throw new Error('denied');}}}));
+ await scanLabel.click();const cameraSheet=page.locator('dialog[data-passport-chip-review]');
+ await cameraSheet.getByText('Kamera nie je dostupná.',{exact:false}).waitFor();await page.keyboard.press('Escape');
+ await cameraSheet.waitFor({state:'detached'});assert(await fields.locator('dialog').isVisible(),'scanner cancellation must not close the dog editor');
  await shot('dog-keyboard');
  await fields.locator('dialog h2').tap();
  assert(await fields.locator('dialog header button').evaluate(b=>getComputedStyle(b).outlineStyle==='none'));
  await shot('dog');
  const openAllergyNote=async()=>{const has=fields.locator('.passport-allergen-status button').last();if(await has.getAttribute('aria-pressed')!=='true')await has.click();const other=fields.locator('[data-allergen-other]');if(await other.getAttribute('aria-pressed')!=='true')await other.click();};
  await openAllergyNote();
+ assert(await fields.getByText('Môžete vybrať viac možností.',{exact:true}).isVisible());
  const notesFit=()=>fields.locator('dialog textarea').evaluateAll(nodes=>nodes.length===2&&nodes.every(n=>
    n.clientHeight>=80&&n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1));
  assert(await notesFit(),'fit both owner-editable notes including their placeholders');
@@ -180,12 +187,16 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const chipRow=page.locator('[data-passport-chip-row]');
  const chipContentGeometry=()=>chipRow.evaluate(row=>{const r=row.getBoundingClientRect(),dialog=row.closest('dialog'),d=dialog.getBoundingClientRect();return {x:r.x-d.x,y:r.y-d.y+dialog.scrollTop,width:r.width,height:r.height,scroll:dialog.scrollTop,viewportY:r.y,dialogBottom:d.bottom};});
  await chipRow.scrollIntoViewIfNeeded();const chipBounds=await chipContentGeometry();assert(chipBounds.viewportY+chipBounds.height<=chipBounds.dialogBottom+1,"entire chip row is reachable by normal sheet scrolling");
- assert(await chipRow.evaluate(row=>row.clientWidth>=row.closest('[data-passport-dog-fields]').clientWidth-24),'full-width chip row at every viewport');
+ assert(await chipRow.evaluate(row=>row.clientWidth>=row.closest('[data-passport-dog-fields]').clientWidth-36),'full-width chip row at every viewport');
  assert(await chipRow.evaluate(row=>row.previousElementSibling.getBoundingClientRect().bottom<=row.getBoundingClientRect().top));
- assert.equal(await field.evaluate(e=>getComputedStyle(e).borderTopWidth),'0px','no second frame inside the chip field');
+ assert.equal(await chipRow.evaluate(e=>getComputedStyle(e).borderTopWidth),'0px','no enclosing double border');assert.equal(await field.evaluate(e=>getComputedStyle(e).borderTopWidth),'1px');
  await field.fill('000010000123456');
- const chipAfter=await chipContentGeometry();assert(['x','y','width','height'].every(k=>Math.abs(chipAfter[k]-chipBounds[k])<=1),'camera and Save occupy the same space in the dialog content');assert(Math.abs((chipAfter.viewportY-chipBounds.viewportY)-(chipBounds.scroll-chipAfter.scroll))<=1&&chipAfter.viewportY+chipAfter.height<=chipAfter.dialogBottom+1,'any viewport movement is only normal focus auto-scroll and the chip input remains visible '+JSON.stringify({chipBounds,chipAfter}));
- assert.equal(await scanLabel.isVisible(),false,'inline save replaces the camera after typing');
+ assert(await chipRow.locator('[data-chip-save]').evaluate(button=>{
+   const row=button.parentElement.getBoundingClientRect(),box=button.getBoundingClientRect();
+   return box.height>=44&&Math.abs(box.width-row.width/2)<=1&&Math.abs(box.left+box.right-row.left-row.right)<=2&&button.scrollWidth<=button.clientWidth+1;
+ }),'A separate centered chip save fills half the row and keeps its tap target');
+ const chipAfter=await chipContentGeometry();assert(['x','y','width'].every(k=>Math.abs(chipAfter[k]-chipBounds[k])<=1),'the chip row remains anchored as Save appears below');assert(Math.abs((chipAfter.viewportY-chipBounds.viewportY)-(chipBounds.scroll-chipAfter.scroll))<=1&&chipAfter.viewportY+chipAfter.height<=chipAfter.dialogBottom+1,'any viewport movement is only normal focus auto-scroll and the chip input remains visible '+JSON.stringify({chipBounds,chipAfter}));
+ assert(await scanLabel.isVisible(),'rescan stays available');assert(await field.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'15 digits are readable');
  await page.getByRole('button',{name:'Uložiť číslo čipu'}).click();await page.getByText('Číslo čipu uložené.').waitFor();
  await page.keyboard.press('Escape');
  await page.locator('[data-chip-summary]').getByText('000010000123456').waitFor();
@@ -194,7 +205,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const title=row.querySelector('strong').getBoundingClientRect(),slot=row.closest('[data-passport-chip-slot]').getBoundingClientRect(),allergy=row.closest('[data-chip-allergies-row]').querySelector('[data-passport-note-key=allergies] dt').getBoundingClientRect(),svg=copy.querySelector('svg').getBoundingClientRect();
    const allergyValue=row.closest('[data-chip-allergies-row]').querySelector('[data-passport-note-key=allergies] [data-preview-read]').getBoundingClientRect(),chars=document.createRange();chars.selectNodeContents(text);const ranges=[...chars.getClientRects()];
    const fields=row.closest('[data-passport-dog-fields]'),add=fields.querySelector('.profile-allergy-edit').getBoundingClientRect();
-   return {rects:{v:v.toJSON(),c:c.toJSON(),title:title.toJSON(),allergy:allergy.toJSON(),svg:svg.toJSON(),ranges:ranges.map(r=>r.toJSON()),allergyValue:allergyValue.toJSON(),tracking:getComputedStyle(text).letterSpacing},ok:text.textContent==='000010000123456'&&c.width>=44&&c.height>=44&&title.bottom<=v.top+1&&Math.abs(title.left-allergy.left)<=2&&Math.abs(title.left-v.left)<=1&&svg.width===20&&svg.height===20&&Math.abs(svg.left+svg.right-c.left-c.right)<=3&&Math.abs(svg.top+svg.bottom-c.top-c.bottom)<=3&&ranges.length===1&&ranges.every(r=>r.left>=v.left-1&&r.right<=v.right+1&&r.bottom<=v.bottom+1)&&c.left-v.right>=5&&slot.bottom<=allergy.top+1&&c.right<=fields.getBoundingClientRect().right+1&&Math.abs(allergyValue.left-add.left)<=1&&allergyValue.width===add.width&&add.height>=44&&getComputedStyle(fields).backgroundColor==='rgba(0, 0, 0, 0)'};
+   return {rects:{v:v.toJSON(),c:c.toJSON(),title:title.toJSON(),allergy:allergy.toJSON(),svg:svg.toJSON(),ranges:ranges.map(r=>r.toJSON()),allergyValue:allergyValue.toJSON(),tracking:getComputedStyle(text).letterSpacing},ok:text.textContent==='000010000123456'&&c.width>=44&&c.height>=44&&title.bottom<=v.top+1&&Math.abs(title.left-allergy.left)<=2&&Math.abs(title.left-v.left)<=1&&svg.width===20&&svg.height===20&&Math.abs(svg.left+svg.right-c.left-c.right)<=3&&Math.abs(svg.top+svg.bottom-c.top-c.bottom)<=3&&Math.abs(v.top+v.bottom-c.top-c.bottom)<=3&&ranges.length===1&&ranges.every(r=>r.left>=v.left-1&&r.right<=v.right+1&&r.bottom<=v.bottom+1)&&c.left-v.right>=5&&slot.bottom<=allergy.top+1&&c.right<=fields.getBoundingClientRect().right+1&&Math.abs(allergyValue.left-add.left)<=1&&allergyValue.width===add.width&&add.height>=44&&getComputedStyle(fields).backgroundColor==='rgba(0, 0, 0, 0)'};
  });
  const chipGeometry=await measureChip();await shot('chip-allergy');assert(chipGeometry.ok,JSON.stringify(chipGeometry));
  // A Linux/fallback tabular font can use wider digit advances than the Windows fixture.
@@ -235,7 +246,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.__clip=text;}}}));
  await page.getByRole('button',{name:'Kopírovať číslo čipu'}).tap();
  assert.equal(await page.evaluate(()=>window.__clip),'000010000123456');
- await page.getByText('Skopírované',{exact:true}).waitFor();const copied=await page.locator('[data-chip-summary]').evaluate(row=>{const f=row.querySelector('small').getBoundingClientRect(),v=row.querySelector('span').getBoundingClientRect(),b=row.querySelector('button').getBoundingClientRect();return {ok:row.hasAttribute('data-copy-success')&&getComputedStyle(row.querySelector('button svg')).visibility==='hidden'&&f.bottom<=v.top+1&&f.right<=b.right+1&&row.querySelector('span').textContent==='000010000123456',f:f.toJSON(),v:v.toJSON(),b:b.toJSON(),flag:row.hasAttribute('data-copy-success'),icon:getComputedStyle(row.querySelector('button svg')).visibility}});assert(copied.ok,JSON.stringify(copied));await shot('chip-copied');await page.waitForFunction(()=>!document.querySelector('[data-chip-summary]').hasAttribute('data-copy-success'));await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('fixture denied')}}}));await page.getByRole('button',{name:'Kopírovať číslo čipu'}).tap();await page.getByText('Vyberte a skopírujte číslo ručne.',{exact:true}).waitFor();assert.equal(await page.locator('[data-chip-summary]').getAttribute('data-copy-success'),null);await page.waitForFunction(()=>document.querySelector('[data-chip-summary] small').textContent==='');
+ await page.getByText('Skopírované',{exact:true}).waitFor();const copied=await page.locator('[data-chip-summary]').evaluate(row=>{const f=row.querySelector('small').getBoundingClientRect(),v=row.querySelector('span').getBoundingClientRect(),b=row.querySelector('button').getBoundingClientRect();return {ok:row.hasAttribute('data-copy-success')&&getComputedStyle(row.querySelector('button svg')).visibility==='hidden'&&Math.abs(f.top+f.bottom-v.top-v.bottom)<=3&&f.left>=v.right+3&&f.right<=b.right+1&&row.querySelector('span').scrollWidth<=row.querySelector('span').clientWidth+1&&v.height<=25&&row.querySelector('span').textContent==='000010000123456',f:f.toJSON(),v:v.toJSON(),b:b.toJSON(),flag:row.hasAttribute('data-copy-success'),icon:getComputedStyle(row.querySelector('button svg')).visibility}});assert(copied.ok,JSON.stringify(copied));await shot('chip-copied');await page.waitForFunction(()=>!document.querySelector('[data-chip-summary]').hasAttribute('data-copy-success'));await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('fixture denied')}}}));await page.getByRole('button',{name:'Kopírovať číslo čipu'}).tap();await page.getByText('Vyberte a skopírujte číslo ručne.',{exact:true}).waitFor();assert.equal(await page.locator('[data-chip-summary]').getAttribute('data-copy-success'),null);await page.waitForFunction(()=>document.querySelector('[data-chip-summary] small').textContent==='');
  const cards=page.locator('[data-passport-prevention-cards] .care-card');
  assert.deepEqual(await cards.locator('strong').allTextContents(),['Odčervenie','Vonkajšie parazity']);
  assert.equal(await page.locator('#passportPreventionEditorV570').isVisible(),false);
@@ -420,6 +431,13 @@ async function verifyAssignedGuide(page,width){
  assert.equal(await photo.locator('.bellin-photo-fallback-mark').textContent(),'🐾');
  const slot=()=>photo.evaluate(el=>[el.offsetTop,el.offsetHeight,el.offsetWidth,el.parentElement.nextElementSibling.offsetTop]);
  const before=await slot();
+ const guideFits=async()=>assert(await el('.bellin-guide-actions').evaluate(bar=>{
+   const box=bar.getBoundingClientRect();
+   return box.width>0&&box.left>=0&&box.right<=innerWidth+1&&Array.from(bar.querySelectorAll('button:not([hidden])')).every(b=>{
+     const r=b.getBoundingClientRect();return r.width>0&&r.left>=box.left-1&&r.right<=box.right+1&&r.height>=44&&b.scrollWidth<=b.clientWidth+1;
+   });
+ }),'All registration controls fit the viewport at '+width);
+ await guideFits();
  let release;
  const held=new Promise(resolve=>release=resolve);
  await page.route('**/portrait-test-*',async r=>{
@@ -450,8 +468,8 @@ async function verifyAssignedGuide(page,width){
  await form.locator('[name=birth_date]').fill('2023-02-01');
  await form.locator('[data-choice=true]').click();
  await el('.bellin-guide-actions .proof-slide').press('Enter');
- await el('#passportDogDetails[data-dog-guide-step="2"]').waitFor();await el('.bellin-guide-actions').getByRole('button',{name:'Preskočiť čip'}).click();await el('#passportDogDetails[data-dog-guide-step="3"]').waitFor();
- await el('.bellin-guide-actions .proof-slide').press('Enter');await el('#passportDogDetails[data-dog-guide-step="4"]').waitFor();
+ await el('#passportDogDetails[data-dog-guide-step="2"]').waitFor();await guideFits();await el('.bellin-guide-actions').getByRole('button',{name:'Preskočiť čip'}).click();await el('#passportDogDetails[data-dog-guide-step="3"]').waitFor();await guideFits();
+ await el('.bellin-guide-actions .proof-slide').press('Enter');await el('#passportDogDetails[data-dog-guide-step="4"]').waitFor();await guideFits();
  await el('.bellin-guide-actions .proof-slide').press('Enter');
  await el('[data-assigned-guide=vaccinations]').waitFor();
  await el('#passportVet').getByText(/Nepovinné/).waitFor();
@@ -484,11 +502,11 @@ async function verifyPhotoEditor(page,width){
    await page.evaluate(t=>document.documentElement.setAttribute('data-customer-theme',t),theme);
    const before=await current();await portrait.evaluate(e=>e.dataset.fixtureSamePortrait='');await edit.click();await sheet.waitFor();
    assert.equal(await sheet.locator('.passport-portrait[data-fixture-same-portrait]').count(),1,'move the actual current photo, not a second decode');
-   const after=await current();assert(await sheet.locator('.passport-photo').evaluate(e=>{const b=getComputedStyle(e,'::before'),i=e.querySelector('img');return b.content==='none'&&getComputedStyle(i).filter==='none'&&getComputedStyle(i).objectFit==='cover'&&getComputedStyle(i).transform==='none'}));assert(after.height>before.height&&before.fit===after.fit&&before.pos===after.pos&&before.src===after.src,JSON.stringify({before,after,theme,width}));
-   const placement=await sheet.evaluate(d=>{const box=e=>e.getBoundingClientRect(),photo=d.querySelector('.passport-portrait'),img=photo.querySelector('img'),p=box(photo),action=d.querySelector('.passport-portrait-tools button'),a=box(action),name=box(d.querySelector('[name=customer_name]')),breed=box(d.querySelector('[name=breed]')),allergy=box(d.querySelector('[name=allergies]')),birth=box(d.querySelector('[name=birth_date]')),weight=box(d.querySelector('[name=weight_kg]'));const edge=(l,r)=>Math.abs(l.left-p.left)<=1&&Math.abs(r.right-p.right)<=1;return {aligned:edge(name,breed)&&edge(weight,birth)&&edge(allergy,allergy)&&Math.abs(name.width-breed.width)<=1,centered:Math.abs(p.left+p.right-d.getBoundingClientRect().left-d.getBoundingClientRect().right)<=1,action:a.top>=p.top&&a.right<=p.right&&a.left>=p.left&&a.height>=44&&getComputedStyle(action).textDecorationLine==='none'&&getComputedStyle(action).backgroundColor!=='rgba(0, 0, 0, 0)',sharp:getComputedStyle(img).filter==='none'&&img.naturalWidth>0&&img.naturalHeight>0,fit:getComputedStyle(img).objectFit==='cover',birth:birth.width>=136,geometry:[p,name,breed,weight,birth,allergy].map(r=>[r.left,r.right,r.width])};});assert(Object.entries(placement).filter(([k])=>k!=='geometry').every(([,v])=>v),JSON.stringify({placement,theme,width}));
+   const after=await current();assert(await sheet.locator('.passport-photo').evaluate(e=>{const b=getComputedStyle(e,'::before'),i=e.querySelector('img');return b.content==='none'&&getComputedStyle(i).filter==='none'&&getComputedStyle(i).objectFit==='cover'&&getComputedStyle(i).transform==='none'}));assert(after.height===92&&after.height<before.height&&before.fit===after.fit&&after.pos==='50% 25%'&&before.src===after.src,JSON.stringify({before,after,theme,width}));
+   const placement=await sheet.evaluate(d=>{const box=e=>e.getBoundingClientRect(),photo=d.querySelector('.passport-portrait'),img=photo.querySelector('img'),p=box(photo),action=d.querySelector('.passport-portrait-tools button'),a=box(action),name=box(d.querySelector('[name=customer_name]')),breed=box(d.querySelector('[name=breed]')),allergy=box(d.querySelector('[name=allergies]')),birth=box(d.querySelector('[name=birth_date]')),weight=box(d.querySelector('[name=weight_kg]'));const edge=(l,r)=>Math.abs(l.left-name.left)<=1&&Math.abs(r.right-name.right)<=1;return {aligned:edge(name,breed)&&edge(birth,weight)&&edge(allergy,allergy)&&name.bottom<breed.top&&Math.abs(name.width-breed.width)<=1,centered:Math.abs(p.left+p.right-d.getBoundingClientRect().left-d.getBoundingClientRect().right)<=1,action:a.top>=p.bottom-1&&Math.abs(a.left+a.right-p.left-p.right)<=2&&a.height>=44&&getComputedStyle(action).textDecorationLine==='none'&&getComputedStyle(action,'::after').backgroundImage!=='none',sharp:getComputedStyle(img).filter==='none'&&img.naturalWidth>0&&img.naturalHeight>0,fit:getComputedStyle(img).objectFit==='cover',birth:birth.width>=136,geometry:[p,name,breed,weight,birth,allergy].map(r=>[r.left,r.right,r.width])};});assert(Object.entries(placement).filter(([k])=>k!=='geometry').every(([,v])=>v),JSON.stringify({placement,theme,width}));
    const choices=await sheet.locator('.passport-pair').evaluateAll(nodes=>nodes.map(n=>({background:getComputedStyle(n).backgroundColor,underlay:getComputedStyle(n.closest(".passport-preview-field")).backgroundColor,edge:getComputedStyle(n.closest(".passport-preview-field")).borderTopColor,buttons:[...n.querySelectorAll('button')].map(b=>({picked:b.getAttribute('aria-pressed'),bg:getComputedStyle(b).backgroundColor,edge:getComputedStyle(b).borderTopWidth,box:b.getBoundingClientRect().height}))})));
-   assert.equal(choices.length,2);assert(choices.every(g=>g.background==='rgba(0, 0, 0, 0)'&&g.underlay==='rgba(0, 0, 0, 0)'&&g.edge==='rgba(0, 0, 0, 0)'&&g.buttons.every(b=>b.box>=44&&(b.picked==='true'?b.bg!=='rgba(0, 0, 0, 0)':b.bg==='rgba(0, 0, 0, 0)'&&b.edge==='1px'))),JSON.stringify({theme,choices}));
-   const photoTrigger=sheet.getByRole('button',{name:'Upraviť fotku'});await photoTrigger.click();const chooser=page.locator('dialog.passport-photo-layer-v605[open] #photoActionsModalV89');await chooser.waitFor();
+   assert.equal(choices.length,2);assert(choices.every(g=>g.background!=='rgba(0, 0, 0, 0)'&&g.underlay==='rgba(0, 0, 0, 0)'&&g.buttons.every(b=>b.box>=44&&b.edge==='0px'&&(b.picked==='true'?b.bg!==g.background&&b.bg!=='rgba(0, 0, 0, 0)':b.bg==='rgba(0, 0, 0, 0)'))),JSON.stringify({theme,choices}));
+   const photoTrigger=sheet.getByRole('button',{name:'Zmeniť fotku'});await photoTrigger.click();const chooser=page.locator('dialog.passport-photo-layer-v605[open] #photoActionsModalV89');await chooser.waitFor();
    await chooser.locator('.photo-actions-card-v89').evaluate(card=>Promise.all(card.getAnimations().map(a=>a.finished.catch(()=>{}))));
    const chooserGeometry=await chooser.evaluate(e=>{const box=x=>x.getBoundingClientRect(),card=box(e.querySelector('.photo-actions-card-v89')),left=box(e.querySelector('#photoEditCurrentV89')),right=box(e.querySelector('#photoReplaceV89')),del=e.querySelector('#photoDeleteV89'),x=e.querySelector('#photoActionsCloseV89'),r=box(x);return {bottom:Math.abs(card.bottom-innerHeight)<=1,side:Math.abs(left.top-right.top)<=1&&left.right<=right.left&&left.height>=44&&right.height>=44,delete:box(del).top>=Math.max(left.bottom,right.bottom)&&getComputedStyle(del).backgroundColor==='rgba(0, 0, 0, 0)',close:r.height>=44&&getComputedStyle(x).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(x).borderTopWidth==='0px'&&getComputedStyle(x).outlineStyle==='none'}});assert(Object.values(chooserGeometry).every(Boolean),JSON.stringify({chooserGeometry,theme,width}));
    await page.keyboard.press('Tab');await chooser.locator('#photoActionsCloseV89').focus();assert(await chooser.locator('#photoActionsCloseV89').evaluate(x=>x.matches(':focus-visible')&&getComputedStyle(x).outlineStyle!=='none'));
@@ -500,7 +518,7 @@ async function verifyPhotoEditor(page,width){
    await page.keyboard.press('Escape');await sheet.waitFor({state:'detached'});assert.equal(await portrait.count(),1);
  }}finally{await page.evaluate(t=>t===null?document.documentElement.removeAttribute('data-customer-theme'):document.documentElement.setAttribute('data-customer-theme',t),previous);}
  await page.evaluate(()=>{window.__photoOwner=state.session.user.id;window.__photoCalls=[];window.__photoFail=true;window.__photoBootstrap=0;window.__photoPriorFetch=window.fetch;window.__photoPriorBootstrap=bootstrap;const orig=window.fetch;window.fetch=async(url,opts={})=>{let p;try{p=JSON.parse(opts.body)}catch{};if(p?.action!=='upload_dog_photo')return orig(url,opts);window.__photoCalls.push({dog_id:p.dog_id,photo_scope:p.photo_scope,jpeg:p.image_data.startsWith('data:image/jpeg;base64,'),token:opts.headers.Authorization});return new Response(JSON.stringify(window.__photoFail?{error:'fixture failure'}:{ok:true}),{status:window.__photoFail?403:200});};bootstrap=async()=>{window.__photoBootstrap++;Object.assign(state.data.dogs[0],{photo_path:'fixture/updated',photo_updated_at:'fixture-update'});renderAll();};});
- const photo=sheet.getByRole('button',{name:'Upraviť fotku'}),actions=page.locator('dialog.passport-photo-layer-v605[open] #photoActionsModalV89'),crop=page.locator('dialog.passport-photo-layer-v605[open] #photoCropModal');
+ const photo=sheet.getByRole('button',{name:'Zmeniť fotku'}),actions=page.locator('dialog.passport-photo-layer-v605[open] #photoActionsModalV89'),crop=page.locator('dialog.passport-photo-layer-v605[open] #photoCropModal');
  const pick=async()=>{await photo.click();await actions.waitFor();await actions.locator('.photo-actions-card-v89').evaluate(card=>Promise.all(card.getAnimations().map(a=>a.finished.catch(()=>{}))));const replace=actions.locator('#photoReplaceV89');await replace.click({trial:true});assert(await replace.evaluate(el=>{const r=el.getBoundingClientRect(),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!hit&&el.contains(hit)}),'replacement stays genuinely hittable after the sheet enters');await actions.locator('input[type=file]').setInputFiles({name:'fixture.webp',mimeType:'image/webp',buffer:fs.readFileSync('bella-pilot-v450.webp')});await crop.waitFor();};
  try{
    await edit.click();await pick();

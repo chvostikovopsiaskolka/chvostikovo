@@ -9,7 +9,7 @@ assert.match(csp(worker),/script-src 'self' 'wasm-unsafe-eval'; connect-src 'sel
 const source=fsSync.readFileSync('customer-design.js','utf8');
 assert(source.includes("scan:async photo=>(await import('/vendor/chip-scanner-v1/scanner.js')).scanChipPhoto(photo)"));
 assert(source.includes("dogId!==state.data?.passport_vaccine_pilot_dog_id"));
-const html='<!doctype html><meta charset=utf-8><title>Preukaz fixture</title><div id="fixture"></div><script src="/mount.js" type="module"></script>';
+const html='<!doctype html><meta charset=utf-8><title>Preukaz fixture</title><link rel="stylesheet" href="/passport-extras-bella-v1.css"><div id="fixture"></div><script src="/mount.js" type="module"></script>';
 const setup=`
 import {mountPassportExtras} from "/passport-extras-bella-v1.mjs";
 const scan=async photo=>(await import("/vendor/chip-scanner-v1/scanner.js")).scanChipPhoto(photo);
@@ -24,6 +24,7 @@ const server=http.createServer(async(req,res)=>{
   if(req.method!=='GET')return res.writeHead(405).end();
   if(u.pathname==='/')return res.writeHead(200,{'Content-Type':'text/html','Content-Security-Policy':csp('/')}).end(html);
   if(u.pathname==='/mount.js')return res.writeHead(200,{'Content-Type':'text/javascript'}).end(setup);
+  if(u.pathname==='/passport-extras-bella-v1.css')return res.writeHead(200,{'Content-Type':'text/css'}).end(await fs.readFile('passport-extras-bella-v1.css'));
   if(!['/passport-extras-bella-v1.mjs'].includes(u.pathname)&&!/^\/vendor\/chip-scanner-v1\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+$/.test(u.pathname))return res.writeHead(404).end();
   const file=path.resolve('.'+u.pathname);
   if(!file.startsWith(process.cwd()+path.sep))return res.writeHead(404).end();
@@ -45,17 +46,59 @@ const blank=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" hei
  const page=await c.newPage();await page.goto(origin);
  const control=page.locator('[data-passport-chip-extras]'),field=control.locator('input:not([type=file])'),upload=control.locator('input[type=file]'),note=control.locator('p[role=status]');
  await field.waitFor();assert(!observed.some(x=>x.endsWith('/scanner.js')));
- const labels=control.locator("label[for=passportChipStickerFile]");assert.equal(await labels.count(),1);
- assert(await labels.isVisible());assert.equal(await upload.getAttribute('capture'),null);
- await upload.setInputFiles('tests/fixtures/chip-scanner-synthetic-v1.png');
- const review=page.locator('dialog[data-passport-chip-review]');await review.waitFor({timeout:20000});assert.equal(await field.inputValue(),'');assert.equal(await page.evaluate(()=>window.__calls.length),1);await review.getByRole('button',{name:'Použiť číslo'}).click();await note.getByText('Porovnajte číslo s nálepkou',{exact:false}).waitFor();assert.equal(await field.inputValue(),chip);
- await field.fill('');
- await upload.setInputFiles({name:'printed.svg',mimeType:'image/svg+xml',buffer:print});
- await review.waitFor({timeout:35000});assert.equal(await field.inputValue(),'');await review.getByRole('button',{name:'Použiť číslo'}).click();await note.getByText('Porovnajte číslo s nálepkou',{exact:false}).waitFor();assert.equal(await field.inputValue(),chip);
- await upload.setInputFiles({name:'empty.svg',mimeType:'image/svg+xml',buffer:blank});
- await note.getByText('Skúste ostrejšiu fotku',{exact:false}).waitFor({timeout:35000});assert.equal(await field.inputValue(),chip);
+ const labels=control.locator('button.passport-chip-scan-trigger');assert.equal(await labels.count(),1);
+ assert(await labels.isVisible());assert.equal(await upload.count(),0,'no gallery/file picker');
+ // Only replace the media device and its decoded video frame. The actual
+ // capture, barcode library, OCR worker and save confirmation run locally.
+ await page.evaluate(()=>{
+   window.starts=0;window.stops=0;
+   Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:async opts=>{
+     if(opts.video.facingMode.ideal!=='environment'||opts.audio!==false)throw Error('non rear-camera request');
+     if(window.deny)throw Error('denied');window.starts++;
+     const track=new EventTarget();track.stop=()=>window.stops++;track.getCapabilities=()=>({torch:!!window.flash});
+     track.applyConstraints=async opts=>window.torch=opts.advanced[0].torch;
+     return {getTracks:()=>[track],getVideoTracks:()=>[track]};
+   }}});
+   const proto=HTMLVideoElement.prototype;
+   Object.defineProperty(proto,'srcObject',{writable:true});
+   Object.defineProperty(proto,'videoWidth',{get:()=>1440});
+   Object.defineProperty(proto,'videoHeight',{get:()=>800});
+   proto.play=async()=>{};
+   const draw=CanvasRenderingContext2D.prototype.drawImage;
+   CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
+     if(img.tagName==='VIDEO')return draw.call(this,window.frame,0,0,this.canvas.width,this.canvas.height);
+     return draw.call(this,img,...args);
+   };
+ });
+ const review=page.locator('dialog[data-passport-chip-review]');
+ const shoot=async(bytes,type)=>{
+   await page.evaluate(async src=>{window.frame=new Image();window.frame.src=src;await window.frame.decode();},'data:image/'+type+';base64,'+bytes.toString('base64'));
+   if(!await review.isVisible())await labels.click();
+   await review.getByRole('button',{name:'Načítať číslo'}).click();
+ };
+ assert.equal(await page.evaluate(()=>window.starts),0);
+ await labels.click();assert.equal(await review.getByText('Svetlo').count(),1);assert(!await review.getByText('Svetlo').isVisible());
+ await shoot(await fs.readFile('tests/fixtures/chip-scanner-synthetic-v1.png'),'png');
+ await review.getByText('Rozpoznané číslo').waitFor({timeout:20000});assert.equal(await field.inputValue(),'');
+ assert.equal((await review.locator('strong').innerText()).replace(/\s/g,''),chip);
+ await review.getByRole('button',{name:'Zavrieť skenovanie'}).click();assert.equal(await field.inputValue(),'');
+ await page.evaluate(()=>window.flash=true);
+ await labels.click();await review.getByText('Svetlo').click();assert.equal(await page.evaluate(()=>window.torch),true);
+ await shoot(print,'svg+xml');
+ await review.getByText('Rozpoznané číslo').waitFor({timeout:35000});assert.equal(await field.inputValue(),'');
+ await review.getByRole('button',{name:'Použiť číslo'}).click();assert.equal(await field.inputValue(),chip);
+ await shoot(blank,'svg+xml');
+ await review.getByText('Číslo je nečitateľné',{exact:false}).waitFor({timeout:35000});assert.equal(await field.inputValue(),chip);
+ await review.getByText('Skenovať znova').click();await review.getByText('Načítať číslo').waitFor();
+ await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide')));assert(!await review.isVisible());
+ await labels.click();await review.getByText('Načítať číslo').waitFor();
+ await page.evaluate(()=>window.dog=2);await review.waitFor({state:'detached'});
+ assert(await page.evaluate(()=>window.starts===window.stops&&window.starts===5));
+ await page.evaluate(()=>{window.dog=1;window.deny=true;});
+ await labels.click();await review.getByText('Kamera nie je dostupná.',{exact:false}).waitFor();
+ await review.getByText('Zadať číslo ručne').click();assert.equal(await field.inputValue(),chip);
  assert.equal(await page.evaluate(()=>window.__calls.length),1,'Scan is not a write');
- assert.equal(await labels.isVisible(),false,'a scanned draft replaces camera with explicit Save');
+ assert(await labels.isVisible(),'explicit Save and rescan are separate');
  await page.getByRole('button',{name:'Uložiť číslo čipu'}).click();await note.getByText('Číslo čipu uložené.').waitFor();
  assert.equal(await page.evaluate(()=>window.__saved),chip);assert(await labels.isVisible());assert.deepEqual(denied,[]);
  console.log('PASS '+engine.name()+': lazy on-device barcode, OCR, empty photo, no upload, explicit save');

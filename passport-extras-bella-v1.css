@@ -115,20 +115,56 @@ html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[da
 html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] progress,html[data-bella-redesign][data-customer-theme=dark] [data-passport-prevention-cards] .passport-progress>progress{accent-color:var(--chv-progress)}
 html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] .prevention-v2-body{background:transparent!important;color:var(--chv-ink)!important;border-color:var(--chv-edge-strong)!important}
 
-#customerPassportV500 #passportDogDetails [data-passport-chip-inline] .passport-chip-scan-trigger:not([hidden]){display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:5px;width:auto!important;flex:0 0 auto!important;padding-inline:4px;font-size:12px;white-space:nowrap}
-
-/* v615 candidate: confirm the recognized document number before editing the saved value. */
-[data-passport-chip-review]{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:16px 16px max(16px,env(safe-area-inset-bottom));border:0;background:#17121e;color:#fff;overflow:auto;z-index:10000;font:500 15px/1.4 ChvoAuthJakarta,system-ui}
+/* One explicit capture per user gesture, with a manual path in every state. */
+@layer dog-record {
+  .dog-record-edit [data-passport-chip-inline]{display:block!important;position:static!important;padding:0!important;margin:0!important;border:none!important;min-width:0!important;background:transparent!important}
+  .dog-record-edit [data-passport-chip-inline] legend{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px;width:100%!important;padding:0!important;margin:0 0 12px!important}
+  .dog-record-edit [data-passport-chip-inline] legend small{font-size:12px!important;color:var(--low)!important;font-weight:550;letter-spacing:0}
+  .dog-record-edit [data-passport-chip-row]{display:grid!important;grid-template-columns:minmax(0,1fr) max-content!important;gap:8px!important;align-items:center!important;min-width:0!important;height:auto!important;border-radius:0!important;background:none!important;border:none!important;padding:0!important;outline:none!important;box-shadow:none!important}
+  .dog-record-edit [data-chip-empty] [data-passport-chip-row]{grid-template-columns:minmax(0,1fr)!important}
+  .dog-record-edit [data-passport-chip-row] button:not([hidden]){position:static!important;display:flex!important;align-items:center!important;justify-content:center!important;flex-wrap:wrap!important;gap:5px!important;border-radius:12px!important;min-height:46px!important;height:auto!important;width:100%!important;max-height:none!important;max-width:none!important;margin:0!important;text-align:center!important;padding:8px!important;color:var(--plum)!important;background:var(--tint)!important;border:0!important;font:750 13px/1.35 ChvoAuthJakarta,system-ui!important}
+  .dog-record-edit [data-passport-chip-row] button[hidden],.dog-record-edit [data-chip-summary],.dog-record-edit .passport-chip-scan-trigger small{display:none!important}
+  .dog-record-edit .passport-chip-scan-trigger svg{display:block!important;height:20px!important;width:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.75}
+  .dog-record-edit [data-chip-empty] [data-passport-chip-row] button.passport-chip-scan-trigger:not([hidden]){grid-row:1;min-height:84px!important;max-height:none!important;font-size:16px!important;align-content:center!important}
+  .dog-record-edit [data-chip-empty] .passport-chip-scan-trigger small{display:block!important;flex-basis:100%;font-size:12px!important;font-weight:500!important;color:var(--low)!important}
+  .dog-record-edit [data-passport-chip-row] button[data-chip-save]:not([hidden]){grid-column:1/-1;justify-self:center;width:50%!important;min-width:108px!important;min-height:48px!important;border-radius:15px!important;font-size:15px!important;color:white!important;background:var(--accent)!important}
+  .dog-record-edit #passportChipNumberV1{font-variant-numeric:tabular-nums;font-size:15px!important;padding-inline:8px!important}
+  .dog-record-edit #passportChipNumberV1[aria-invalid=true]{border:2px solid var(--bad)!important}
+  .dog-record-edit #chipStatusV616:not(:empty){display:block!important;margin:7px 0 0!important;min-height:0!important;font:650 12px/1.4 ChvoAuthJakarta,system-ui!important;color:var(--low)!important}
+  .dog-record-edit #chipStatusV616:empty{display:none!important}
+  .dog-record-edit #chipStatusV616[data-validation=valid]:not(:empty){color:var(--good)!important}
+  .dog-record-edit #chipStatusV616[data-validation=invalid]:not(:empty){color:var(--bad)!important}
+  @media(max-width:374px){
+    .dog-record-edit [data-passport-chip-row] button.passport-chip-scan-trigger:not([hidden]){font-size:12px!important;padding-inline:5px!important}
+    .dog-record-edit #passportChipNumberV1{font-size:14px!important}
+  }
+  @media(max-width:315px){.dog-record-edit [data-passport-chip-row]{grid-template-columns:minmax(0,1fr)!important}}
+  dialog[data-passport-chip-review] #passportChipReviewTitle{color:#fff!important;font-size:clamp(16px,4.6vw,19px)!important;margin:0!important;line-height:1.35!important}
+  dialog[data-passport-chip-review] [data-chip-recognized] small{font-size:13px!important;color:#b9dfc8!important}
+  dialog[data-passport-chip-review] [data-chip-review-actions] button:last-child{background:#fff!important;color:#5a2063!important}
+  dialog[data-passport-chip-review]>button:last-child{border:0!important}
+  [data-passport-chip-review] [hidden]{display:none!important}
+  [data-passport-chip-review] [data-chip-review-image]{position:relative}
+  [data-passport-chip-review] video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+  [data-passport-chip-review] [data-chip-target]{position:absolute;left:5%;top:50%;transform:translateY(-50%);width:90%;aspect-ratio:3.6;border:2px solid white;box-sizing:border-box;border-radius:10px;box-shadow:0 0 0 50vmax #100d18a8}
+  [data-passport-chip-review] [data-chip-review-image] button{position:absolute!important;bottom:10px;right:10px}
+  [data-passport-chip-review] header button{border:0!important;font-size:28px!important;background:none!important;color:white!important}
+  [data-passport-chip-review] p{font-size:15px!important;line-height:1.45!important;color:#fff!important;margin:16px 0!important;text-align:center!important}
+  [data-passport-chip-review][data-error] p{color:#ffb7bd!important;font-weight:700}
+  [data-passport-chip-review][data-error] p::before{content:'⚠ '}
+  [data-passport-chip-review][data-error] [data-chip-target]{border-color:#ff8c9a}
+  [data-passport-chip-review] [data-chip-review-actions] button:first-child{grid-column:1/-1;background:#fff!important;color:#632151!important}
+  [data-passport-chip-review][data-error] [data-chip-review-actions] button{grid-column:1/-1}
+}
+[data-passport-chip-review]{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));border:0;background:#17121e;color:#fff;overflow:auto;z-index:10000;font:500 15px/1.4 ChvoAuthJakarta,system-ui}
 [data-passport-chip-review]::backdrop{background:#17121e}
-[data-passport-chip-review] header{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:center;gap:8px;margin-bottom:24px}
+[data-passport-chip-review] header{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;gap:8px;margin-bottom:24px}
 [data-passport-chip-review] h2{color:#fff;font-size:16px;text-align:center;margin:0;outline:none}
 [data-passport-chip-review] button{min-height:44px;padding:8px 12px;border:1px solid #9a8b9b;border-radius:12px;background:transparent;color:#fff;font:650 13px/1.3 ChvoAuthJakarta,system-ui;white-space:normal}
 [data-passport-chip-review] [data-chip-review-image]{display:grid;place-items:center;min-height:160px;height:40dvh;max-height:380px;border:1px solid #6b6173;border-radius:16px;background:#28212f;overflow:hidden}
-[data-passport-chip-review] [data-chip-review-image] img[src]{max-width:100%;max-height:100%;object-fit:contain}
-[data-passport-chip-review] [data-chip-review-image] img:not([src]){display:none}
 [data-passport-chip-review] [data-chip-recognized]{display:grid;gap:4px;padding:16px;border:2px solid #67e49c;background:#23252a;border-radius:16px;margin-block:16px;color:#fff}
-[data-passport-chip-review] [data-chip-recognized] small{font-size:12px;color:#b9dfc8}
+
 [data-passport-chip-review] [data-chip-recognized] strong{font-size:clamp(16px,5vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;letter-spacing:0.02em}
 [data-passport-chip-review] [data-chip-review-actions]{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-[data-passport-chip-review] [data-chip-review-actions] button:last-child{background:#fff;color:#5a2063;border-color:#fff}
+
 [data-passport-chip-review]>button:last-child{display:block;margin:8px auto;border:0;text-decoration:underline}

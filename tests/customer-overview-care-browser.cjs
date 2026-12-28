@@ -53,6 +53,22 @@ const earlyMap=page.locator('#bellaOverviewVetV589 .vet-overview-map-v595');awai
 await page.setViewportSize({width,height:844});
 const passportShortcuts=await page.evaluate(()=>{const a=document.querySelector('#bellaOverviewVaccines .care-link'),b=document.querySelector('#bellaOverviewVetV589 .overview-vet-passport-v595');const info=e=>{const s=getComputedStyle(e),title=e.parentElement.querySelector('h2,h3'),r=e.getBoundingClientRect(),t=title.getBoundingClientRect();return {style:[s.color,s.fontSize,s.fontWeight],aligned:Math.abs(r.top+r.height/2-t.top-t.height/2)<3,right:r.right>=t.right}};return [info(a),info(b)];});assert.deepEqual(passportShortcuts[0].style,passportShortcuts[1].style);assert(passportShortcuts.every(x=>x.aligned&&x.right),JSON.stringify(passportShortcuts));
 const first=await snapshot();console.log('PRODUCT',JSON.stringify(first));assert.deepEqual(first.order.slice(0,4).map(x=>x[0]),['designNearest','customerNoticeOverviewV376','bellaOverviewVetV589','bookingPickerV37']);assert.equal(await page.locator('#bellinOverviewBook').count(),0);assert.equal(await page.locator('#designNearest .design-visits-title>#bookingOverviewActionV485').count(),1);const out=process.env.OVERVIEW_SCREENSHOTS?path.join(process.env.OVERVIEW_SCREENSHOTS,engine.name()+'-'+width):null;if(out)fs.mkdirSync(out,{recursive:true});
+// Verify the real h2 and h3 elements without changing the saved account theme.
+const captions=await page.evaluate(()=>{
+ const root=document.documentElement,attr='data-customer-theme',previous=root.getAttribute(attr);
+ const scope=document.getElementById('bellaOverviewScrollV454');
+ const headings=['#designNearest .design-visits-title h2','#customerNoticeOverviewV376 .customer-notice-title-v381',
+  '#bellaOverviewVetV589 .overview-care-heading h2','#bookingPickerV37 h2:not(.calendar-month-v438)',
+  '#bellaOverviewGradeV589 .overview-care-heading h2','#bellaOverviewVaccines .overview-vaccine-heading h3',
+  '#bellaOverviewVisitsV610 .overview-care-heading h2'];
+ try{return ['light','dark'].map(theme=>{
+   root.setAttribute(attr,theme);
+   return headings.map(selector=>{const el=scope.querySelector(selector);return el?[selector,getComputedStyle(el).color]:[selector,null];});
+ });}finally{if(previous===null)root.removeAttribute(attr);else root.setAttribute(attr,previous);}
+});
+for(const [i,tone] of ['rgb(103, 99, 107)','rgb(188, 183, 194)'].entries()){
+ for(const [selector,color] of captions[i])assert.equal(color,tone,selector+' overview section tone');
+}
 // Full-card geometry refers to the settled header, not its deliberately smaller moving state.
 const waitForExpandedProfile=async()=>{await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.waitForFunction(()=>{const profile=document.querySelector('#bookingDogProfile'),portrait=profile?.querySelector('#bellaOverviewPortrait'),banner=profile?.querySelector('#bellaOverviewSingleV589');return profile&&portrait&&banner&&[profile,portrait,banner].every(el=>el.getAnimations().length===0);});};
 const shot=async(name,scroll=0,waitForExpanded=false)=>{await page.evaluate(y=>{document.querySelector('#bellaOverviewScrollV454').scrollTop=y},scroll);await page.waitForTimeout(130);if(waitForExpanded)await waitForExpandedProfile();if(out)await page.screenshot({path:path.join(out,name+'.png'),animations:'disabled'});};
