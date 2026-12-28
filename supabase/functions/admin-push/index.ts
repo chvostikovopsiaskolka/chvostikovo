@@ -358,6 +358,12 @@ async function messageForWebhook(body: Json) {
     };
   }
 
+  if (table === "admin_payment_reminder_notice_v1") {
+    if(body.type!=='INSERT'||body.schema!=='private'||typeof record.recipient_user_id!=='string'||!record.recipient_user_id)return null;
+    const notice=Number(record.id);if(!Number.isSafeInteger(notice)||notice<=0||![18,19].includes(Number(record.stage)))return null;
+    try{const allowed=await rest('rpc/admin_payment_reminder_push_current_v1',{method:'POST',body:JSON.stringify({p_user:record.recipient_user_id,p_notice:notice})});if(allowed!==true)return null;}catch{return null;}
+    return {title:'Jednorazové platby',body:'Dnešné platby ešte nie sú uzavreté. Skontrolujte spôsob úhrady v admine.',tag:'payment-reminder-'+notice,recipientUserId:String(record.recipient_user_id),audience:'admin',ttl:900,adminUrl:'/?workspace=chvostikovo&open=payments'};
+  }
   if (table === "gradebook_review_notice_v3") {
     if(Deno.env.get('GRADEBOOK_REVIEW_REMINDER_PILOT_ENABLED')!=='true'||body.type!=='INSERT'||body.schema!=='private'||typeof record.recipient_user_id!=='string'||!record.recipient_user_id)return null;
     const notice=Number(record.id);if(!Number.isSafeInteger(notice)||notice<=0)return null;
@@ -663,7 +669,7 @@ async function dispatch(body: Json) {
     ...message,
     ...(badgeCount === null ? {} : { badgeCount, badgeComputedAt: new Date().toISOString() }),
     badge: "/notification-badge.png?v=20260917-push",
-    data: { url: customer ? ("customerUrl" in message ? message.customerUrl : "/") : ("adminUrl" in message && message.adminUrl === "/?workspace=chvostikovo&open=gradebook" ? message.adminUrl : "/") },
+    data: { url: customer ? ("customerUrl" in message ? message.customerUrl : "/") : ("adminUrl" in message && ["/?workspace=chvostikovo&open=gradebook","/?workspace=chvostikovo&open=payments"].includes(String(message.adminUrl)) ? message.adminUrl : "/") },
   });
 
   for (const row of Array.isArray(rows) ? rows : []) {
