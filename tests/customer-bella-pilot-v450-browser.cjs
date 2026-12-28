@@ -245,7 +245,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await contact.locator('button[type=submit]').click();
  await contact.getByText('Synthetic Owner',{exact:true}).waitFor();
  assert.deepEqual(await page.evaluate(()=>window.__passportSaved[1]),{action:'save_profile',full_name:'Synthetic Owner',phone:'+421901123456'});
- assert.equal(await passportPage.locator('.passport-visit-month-v595').count(),0);
+ assert.equal(await passportPage.locator('.passport-visit-month-v595').count(),12,'restored Passport chart retains all months');
+ assert.equal(await passportPage.locator('#passportVisitBarGradientV599Passport').count(),1);
+ assert.equal(await page.locator('#bellaOverviewVisitsV610 #passportVisitBarGradientV599Overview').count(),1);
  assert.equal(await page.locator('#bellaOverviewVisitsV610 .passport-visit-month-v595').count(),12);
  assert.equal(await passportPage.locator('[data-visit-total-v595]').count(),1);
  assert.equal(await passportPage.locator('.passport-vaccine [data-passport-vaccine]').count(),4);
