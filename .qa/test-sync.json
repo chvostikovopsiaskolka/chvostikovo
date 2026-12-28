@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "922414a32bf9b29e6363188caabf49ae26f455b2",
-  "fingerprint": "b7f36e40d6c25f06e5496b0319765f9e2d1f496f8a859dfbf34d4ba9477920bd",
+  "fingerprint": "37acb0b87fb5ac689bc98c2e74b76bf9db47822f14212579537a35a2e9c40258",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact verified LIVE v611; only scoped Bellin compact header, photo, allergy layout, dual visit charts and required release/cache tokens. No backend, database, approved vaccine status, owner authorization, gradebook or real records changed. Existing 121 current reviews verified by immutable digest and four approved expectation updates. Shared client JS/CSS require selector/full mandatory CI; no historical tests removed. Physical iPhone not yet measured.",
+  "scopeEvidence": "Exact verified LIVE v611; only scoped Bellin compact header, photo, allergy layout, dual visit charts and required release/cache tokens. No backend, database, approved vaccine status, owner authorization, gradebook or real records changed. Existing 121 current reviews verified by immutable digest and five approved expectation updates. Shared client JS/CSS require selector/full mandatory CI; no historical tests removed. Physical iPhone not yet measured.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -504,9 +504,25 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "4539538c9bca2ef6166c78f3b84e996c8d896eb7f28144e912001d2408848499",
-      "status": "current",
-      "evidence": "Exact unchanged test digest from current production review; existing assertions preserved. Exact unchanged digest from verified v610 production receipt (4/4 CI and production release verified). V611 only changes build/cache tokens in customer UI; Gradebook V3 server additions use existing scoped contract. All mandatory CI retained."
+      "digest": "7ae4afb4cc2afe5364577f44c70b28b8b8e59af4078d403b3ed04da9913a094e",
+      "status": "updated",
+      "approvedContract": "User approved adding the chart without removing it from Passport. Historical v450 scenario still exercises the same actual owner contact flow and scope.",
+      "evidence": "Mandatory CI failed in both lanes at the pre-existing expectation that Passport contained zero months; actual 12 is precisely the approved restored chart. Update only that expectation and assert each chart has a unique paint server, retain all other old behavior.",
+      "assertions": [
+        {
+          "scenario": "Visit chart placement and duplication",
+          "before": "Passport only had summary metrics while Overview held sole visit SVG.",
+          "after": "Passport contains the summary and its own chart while Overview retains only its chart. Independent SVG IDs and actual identical monthly inputs, year selections remain separate."
+        }
+      ],
+      "retained": [
+        "All original owner contact writes/format, pilot and ordinary account switching, photo/vaccine, mobile navigation, accessibility and logout protections unchanged."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing isolated assembled app with deterministic synthetic account and fixture photos/visits, external traffic blocked; fresh context per viewport/engine, no production data or writes."
+      },
+      "securityPreserved": true
     },
     {
       "path": "tests/customer-calendar-sheet-v600-browser.cjs",
