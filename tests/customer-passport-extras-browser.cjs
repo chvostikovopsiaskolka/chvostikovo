@@ -450,8 +450,8 @@ async function verifyAssignedGuide(page,width){
  await form.locator('[name=birth_date]').fill('2023-02-01');
  await form.locator('[data-choice=true]').click();
  await el('.bellin-guide-actions .proof-slide').press('Enter');
- await el('#passportDogDetails[data-dog-guide-step=2]').waitFor();await el('.bellin-guide-actions').getByRole('button',{name:'Preskočiť čip'}).click();await el('#passportDogDetails[data-dog-guide-step=3]').waitFor();
- await el('.bellin-guide-actions .proof-slide').press('Enter');await el('#passportDogDetails[data-dog-guide-step=4]').waitFor();
+ await el('#passportDogDetails[data-dog-guide-step="2"]').waitFor();await el('.bellin-guide-actions').getByRole('button',{name:'Preskočiť čip'}).click();await el('#passportDogDetails[data-dog-guide-step="3"]').waitFor();
+ await el('.bellin-guide-actions .proof-slide').press('Enter');await el('#passportDogDetails[data-dog-guide-step="4"]').waitFor();
  await el('.bellin-guide-actions .proof-slide').press('Enter');
  await el('[data-assigned-guide=vaccinations]').waitFor();
  await el('#passportVet').getByText(/Nepovinné/).waitFor();
