@@ -138,6 +138,13 @@ async function transport(url,opts={}){
   if(table==='vaccinations')return result((await db.query('select dog_id,vaccination_type,valid_until::text from vaccinations')).rows);
   if(table==='vaccination_proofs')return result((await db.query('select * from vaccination_proofs where is_current')).rows);
   if(table==='portal_shared_bootstrap_v260')return result({enabled:false,memberships:[]});
+  if(table==='portal_vaccination_review_events_v234'){
+    assert.equal(token,'Bearer fixture-service');assert.equal(opts.method,'GET');
+    const dog=Number(u.searchParams.get('dog_id').slice(3)),submitter=u.searchParams.get('passport_submitted_by').slice(3),types=u.searchParams.get('vaccination_type').slice(4,-1).split(',');
+    assert.equal(u.searchParams.get('review_status'),'eq.pending');assert.equal(u.searchParams.get('passport_upload_id'),'not.is.null');
+    assert.equal(u.searchParams.get('select'),'dog_id,passport_submitted_by,vaccination_type,passport_proposed_until');
+    return result((await db.query('select dog_id,passport_submitted_by,vaccination_type,passport_proposed_until::text from portal_vaccination_review_events_v234 where dog_id=$1 and passport_submitted_by=$2 and review_status=$3 and passport_upload_id is not null and vaccination_type=any($4::text[]) order by vaccination_type',[dog,submitter,'pending',types])).rows);
+  }
   if(route.startsWith('/storage/v1/object/sign/')){
     const name=route.split('/'+bucket+'/')[1];
     if(uploadedImages.has(name)){
@@ -1042,6 +1049,34 @@ try{
     assert.doesNotMatch(await dialog.innerText(),/Prijatie potvrdené|2099/,'a replay cannot establish the original submission time');
     assert.equal(await dialog.locator('h2').textContent(),'Doklad uložený','server-confirmed replay still acknowledges saved evidence, not approval');
     assert.deepEqual(await queue(),[draft],'replay returns the same pending event');
+    // The accepted proposal must survive a genuinely fresh app runtime before a detail fetch.
+    const refreshed=await get('fixture-owner');assert.equal(refreshed.status,200);
+    assert.deepEqual(refreshed.body.passport_pending,{rabies:renewal});
+    assert.equal((await get('fixture-other')).body.passport_pending,undefined);
+    const fresh=await fixture(browser,2,width,engine.name(),'',{beforeNavigate:async p=>{
+      await p.route('**/customer-design.js?*',route=>route.fulfill({body:design,contentType:'text/javascript'}));
+      await p.exposeFunction('passportFreshBootFixture',get);
+    }});
+    try{
+      await fresh.page.evaluate(async owner=>{
+        state.session={...state.session,user:{id:owner},access_token:'fixture-owner'};
+        state.data=null;state.selectedDogId=0;
+        const fallback=window.fetch;
+        window.fetch=async(url,opts={})=>{
+          if(String(url).endsWith('/customer-portal-api')&&opts.method==='GET'){
+            const out=await window.passportFreshBootFixture(opts.headers.Authorization.slice(7));
+            return new Response(JSON.stringify(out.body),{status:out.status});
+          }
+          return fallback(url,opts);
+        };
+        await bootstrap(false);
+      },owner);
+      await fresh.page.locator('#overviewVaccine-rabies[data-status=submitted]').waitFor();
+      assert.equal(await fresh.page.locator('#overviewVaccine-rabies button').textContent(),'Doklad uložený');
+      assert.equal(await fresh.page.locator('#overviewVaccine-rabies progress').count(),0);
+      assert.equal(await fresh.page.locator('#passportVaccineDialogV503').count(),0);
+      assert.deepEqual(fresh.errors,[]);
+    }finally{await fresh.context.close();}
     assert.deepEqual(await readApproved(),original);
     await db.query("select set_config('fixture.user_id',$1,false)",[other]);
     await assert.rejects(db.query('select * from portal_staff_vaccine_reviews_v234()'),/Prístup len pre správcu/);
@@ -1092,6 +1127,7 @@ try{
     if(process.env.PASSPORT_ADMIN_DIST)await decideInAdmin(/Besnota/,'Odmietnuť');
     else assert.equal((await post('fixture-staff',{action:'admin_passport_review_decide',event_id:staffRows[0].event_id,decision:'rejected'})).status,200);
     assert.equal((await queue()).length,1);
+    assert.deepEqual((await get('fixture-owner')).body.passport_pending,{},'staff rejection clears only pending pilot metadata');
     const {rows:legacyRows}=await db.query('select event_id from portal_staff_vaccine_reviews_v234()');
     assert.equal((await db.query('select portal_staff_mark_vaccine_review_v234($1) as marked',[legacyRows[0].event_id])).rows[0].marked,true);
     assert.deepEqual(await readApproved(),original);
@@ -1197,6 +1233,7 @@ try{
     const infectiousApproved=await post('fixture-owner',infectiousDetail);
     assert.equal(infectiousApproved.body.data.pending_proof_url,null);
     assert.equal(infectiousApproved.body.data.pending_until,null);
+    assert.deepEqual((await get('fixture-owner')).body.passport_pending,{},'approval clears pending metadata from fresh bootstrap');
     assert.equal(new URL(infectiousApproved.body.data.proof_url).searchParams.get('fixture'),infectiousPendingPath,'approval exposes the exact same evidence as approved, never pending');
     const {rows:[unchangedReview]}=await db.query('select to_jsonb(e) as record from public.portal_vaccination_review_events_v234 e where id=$1',[oldReview.record.id]);
     assert.deepEqual(unchangedReview,oldReview,'reviewed legacy event at the exact same type/date is untouched');
