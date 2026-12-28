@@ -10,7 +10,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
   const en = locale === "en";
   const l = (sk, english) => en ? english : sk;
   const dateLabel=value=>{const parts=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value??"");return parts?`${Number(parts[3])}. ${Number(parts[2])}. ${parts[1]}`:"-";};
-  let alive = true, operation = 0, pending = false, snapshot;
+  let alive = true, operation = 0, pending = false, snapshot, scanDialog=null, pickerTimer=0;
   const valid = () => alive && root.isConnected && isCurrent(dogId);
   const el = (tag, text, attrs = {}) => {
     const node = root.ownerDocument.createElement(tag);
@@ -65,7 +65,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
     summary.append(el("strong",l("Číslo čipu","Microchip number")),el("span","—"),copy,feedback);
     chipRoot.append(summary);
     chipRoot.addEventListener("passport-edit-end",()=>{
-      operation++;chip.value=snapshot?.chip_number??"";camera.value="";chipNotice.textContent="";showChipAction();
+      operation++;closeScanReview();clearPickerGuard();chip.value=snapshot?.chip_number??"";camera.value="";chipNotice.textContent="";showChipAction();
     });
     chip.setAttribute("aria-label",l("Číslo čipu","Microchip number"));
     camera.setAttribute("aria-label",scanLabel);
@@ -77,6 +77,37 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
       scanButton.append(el("span",l("Naskenovať","Scan"),{"data-chip-scan-text":""}),icon);
     }
     chip.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();if(!save.hidden&&!save.disabled)save.click();}});
+  }
+  function clearPickerGuard(){clearTimeout(pickerTimer);camera.closest('dialog[data-passport-photo-editor]')?.removeAttribute('data-native-chip-picker');}
+  // Native iOS file selection owns its cancel event. Do not cascade into the parent editor.
+  if(inlineChip){
+    camera.addEventListener('click',()=>{camera.closest('dialog[data-passport-photo-editor]')?.setAttribute('data-native-chip-picker','');clearTimeout(pickerTimer);});
+    camera.addEventListener('cancel',event=>{event.stopPropagation();clearPickerGuard();});
+    camera.addEventListener('blur',()=>{clearTimeout(pickerTimer);});
+    camera.addEventListener('focus',()=>{if(camera.closest('dialog[data-native-chip-picker]'))pickerTimer=setTimeout(clearPickerGuard,550);});
+  }
+  function closeScanReview(){
+    const dialog=scanDialog;scanDialog=null;if(!dialog)return;
+    dialog.querySelector('img')?.removeAttribute('src');if(dialog.open)dialog.close();dialog.remove();
+  }
+  function showScanReview(candidate,generation,file){
+    closeScanReview();const dialog=el('dialog',null,{'data-passport-chip-review':'','aria-labelledby':'passportChipReviewTitle'});scanDialog=dialog;
+    const header=el('header');const title=el('h2',l('Naskenujte číslo čipu','Scan the microchip number'),{id:'passportChipReviewTitle',tabindex:'-1'});
+    const close=button('×',()=>{operation++;closeScanReview();chipNotice.textContent='';chip.focus({preventScroll:true});});close.setAttribute('aria-label',l('Zavrieť skenovanie','Close scan'));
+    header.append(close,title);const view=el('section',null,{'data-chip-review-image':''}),image=el('img',null,{alt:l('Vybraný doklad','Selected document')});view.append(image);
+    const number=el('strong',candidate.replace(/(\d{3})(?=\d)/g,'$1 '));const recognition=el('div',null,{'data-chip-recognized':''});recognition.append(el('small',l('Rozpoznané číslo','Recognized number')),number);
+    const copy=el('p',l('Skontrolujte, či číslo sedí s dokladom.','Check that the number matches the document.'));
+    const actions=el('div',null,{'data-chip-review-actions':''});const retry=button(l('Skenovať znova','Scan again'),()=>{operation++;closeScanReview();chipNotice.textContent='';camera.click();}),accept=button(l('Použiť číslo','Use number'),()=>{
+      if(!valid()||generation!==operation||!snapshot?.writes_enabled||pending)return;
+      chip.value=candidate;closeScanReview();showChipAction();chipNotice.textContent=l('Porovnajte číslo s nálepkou a potvrďte uloženie.','Compare the number with the sticker, then confirm save.');chip.focus({preventScroll:true});
+    });
+    const manual=button(l('Zadať číslo ručne','Enter number manually'),()=>{operation++;closeScanReview();chipNotice.textContent='';chip.focus({preventScroll:true});});
+    actions.append(retry,accept);dialog.append(header,view,copy,recognition,actions,manual);
+    dialog.addEventListener('cancel',event=>{event.preventDefault();event.stopPropagation();close.click();});
+    chipRoot.append(dialog);dialog.showModal();title.focus({preventScroll:true});
+    if(file.size<=12*1024*1024&&/^image\/(jpeg|png|webp|gif|bmp)$/i.test(file.type||'')){
+      const reader=new FileReader();reader.onload=()=>{if(scanDialog===dialog&&valid()&&typeof reader.result==='string'&&reader.result.startsWith('data:image/'))image.src=reader.result;};reader.readAsDataURL(file);
+    }
   }
   function showChipAction(){
     if(!inlineChip)return;
@@ -302,7 +333,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
   }
   chip.addEventListener("input",()=>{operation++;showChipAction();});
   camera.addEventListener("change",async()=>{
-    const file=camera.files?.[0]; camera.value="";
+    const file=camera.files?.[0]; camera.value="";clearPickerGuard();
     if(!file||!valid()||pending||!snapshot?.writes_enabled)return;
     const generation=++operation, original=chip.value;
     chipNotice.textContent=l("Čítam nálepku…","Reading sticker…");
@@ -310,6 +341,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
       const candidate=await scan(file);
       if(!valid()||generation!==operation||chip.value!==original)return;
       if(!/^[0-9]{15}$/.test(candidate??""))throw Error("No unique chip");
+      if(inlineChip){showScanReview(candidate,generation,file);chipNotice.textContent="";return;}
       if(original && original!==candidate && !root.ownerDocument.defaultView.confirm(l("Nahradiť číslo vo formulári?","Replace the number in this field?"))){chipNotice.textContent="";return;}
       chip.value=candidate;showChipAction();
       chipNotice.textContent=l("Porovnajte číslo s nálepkou a potvrďte uloženie.","Compare the number with the sticker, then confirm save.");
@@ -332,5 +364,5 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
   if(initialResponse&&valid()){try{draw(validatePassportExtrasResponse(initialResponse));}catch{void run("get_passport_extras_pilot");}}
   else void run("get_passport_extras_pilot");
   toggle();
-  return ()=>{alive=false;operation++;(dialog||fieldset).remove();chipSet.remove();title?.remove();rail?.remove();if(cardMode)delete root.dataset.passportPreventionCards;};
+  return ()=>{alive=false;operation++;closeScanReview();clearPickerGuard();(dialog||fieldset).remove();chipSet.remove();title?.remove();rail?.remove();if(cardMode)delete root.dataset.passportPreventionCards;};
 }

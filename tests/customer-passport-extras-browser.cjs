@@ -1,3 +1,4 @@
+require('./customer-allergen-labels-v615.cjs');
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),{createHash}=require('node:crypto');
 const {chromium,webkit}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwright');
 const engine=process.env.V3_ENGINE==='webkit'?webkit:chromium;
@@ -82,7 +83,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    state.session.user.email='owner@example.invalid';
    Object.assign(state.data.profile,{full_name:'Testovací majiteľ',phone:'+421905000000'});
    state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='kennel_cough').valid_until=vaccineDateAddV470(bratislavaToday(),5);
-   Object.assign(state.data.dogs[0],{birth_date:'2019-11-07',breed:'Irish Wolfhound',weight_kg:25,neutered:true,temperament:'Aktívna a zvedavá.'});
+   Object.assign(state.data.dogs[0],{birth_date:'2019-11-07',breed:'Irish Wolfhound',weight_kg:25,neutered:true,allergies:null,temperament:'Aktívna a zvedavá.'});
  });
 
  const shot=async label=>{if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-'+label+'.png'});};
@@ -134,11 +135,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    return label.height>=44&&Math.abs(label.top+label.bottom-dd.top-dd.bottom)<3&&getComputedStyle(el).alignItems==='center'&&parseFloat(getComputedStyle(el).paddingTop)===0;
  }),'date label is centered');
  await scanLabel.waitFor();assert.equal(await scanInput.isEnabled(),true);
+ await scanInput.evaluate(input=>{const dialog=input.closest('dialog');dialog.setAttribute('data-native-chip-picker','');dialog.dispatchEvent(new Event('cancel',{cancelable:true}));input.dispatchEvent(new Event('cancel',{bubbles:true}));});assert(await fields.locator('dialog').isVisible(),'native chip chooser cancellation must not close the dog editor');
  assert.equal(await scanInput.getAttribute('accept'),'image/*');
  await shot('dog-keyboard');
  await fields.locator('dialog h2').tap();
  assert(await fields.locator('dialog header button').evaluate(b=>getComputedStyle(b).outlineStyle==='none'));
  await shot('dog');
+ const openAllergyNote=async()=>{const has=fields.locator('.passport-allergen-status button').last();if(await has.getAttribute('aria-pressed')!=='true')await has.click();const other=fields.locator('[data-allergen-other]');if(await other.getAttribute('aria-pressed')!=='true')await other.click();};
+ await openAllergyNote();
  const notesFit=()=>fields.locator('dialog textarea').evaluateAll(nodes=>nodes.length===2&&nodes.every(n=>
    n.clientHeight>=80&&n.scrollHeight<=n.clientHeight+1&&n.scrollWidth<=n.clientWidth+1));
  assert(await notesFit(),'fit both owner-editable notes including their placeholders');
@@ -309,6 +313,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await field.fill('123456789012345');
  await fields.locator('[name=breed]').fill('Fixture breed');
  await fields.locator('[name=weight_kg]').selectOption('12.7');
+ await openAllergyNote();
+ await fields.locator('[data-allergen=Ryby]').click();
+ await fields.locator('[data-allergen=Kuracie]').click();
  await fields.locator('[name=allergies]').fill('Dlhá poznámka '.repeat(24));
  await page.evaluate(()=>{window.__freshTemperament='Current authoritative care note';window.__holdProfileSave=true;});
  const dogSave=fields.locator('dialog button[type=submit]');const dogSaveBefore=await dogSave.boundingBox();await dogSave.tap();
@@ -318,6 +325,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await count(),5);
  const write=await page.evaluate(()=>window.__profileCalls[0]);
  assert.deepEqual([write.dog_id,write.breed,write.sex,write.neutered,write.weight_kg,write.birth_date],[1,'Fixture breed','female',true,12.7,'2019-11-07']);
+ assert.match(write.allergies,/^Alergény: Kuracie · Ryby\nPoznámka: Dlhá poznámka/);
+ assert.equal(await fields.locator('.passport-allergen-tags>span').count(),2);
  assert(!('chip_number' in write));assert.equal(write.temperament,'Current authoritative care note');assert.equal(await page.evaluate(()=>state.data.dogs[0].temperament),'Current authoritative care note');
  // A deliberate edit must use the owner-entered value, not the untouched-field fallback.
  await fields.getByRole('button',{name:'Upraviť údaje psíka'}).click();const temperament=fields.locator('dialog textarea[name=temperament]');await temperament.fill('Owner edited: pokojná\n<em>zvedavá</em>');await dogSave.tap();await fields.locator('dialog').waitFor({state:'detached'});assert.equal(await page.evaluate(()=>window.__profileCalls.at(-1).temperament),'Owner edited: pokojná\n<em>zvedavá</em>');assert.equal(await page.locator('.profile-temperament-edit').textContent(),'Owner edited: pokojná\n<em>zvedavá</em>');assert.equal(await page.locator('.profile-temperament-edit em').count(),0);
@@ -440,6 +449,9 @@ async function verifyAssignedGuide(page,width){
  await form.locator('[name=breed]').fill('Fixture');
  await form.locator('[name=birth_date]').fill('2023-02-01');
  await form.locator('[data-choice=true]').click();
+ await el('.bellin-guide-actions .proof-slide').press('Enter');
+ await el('#passportDogDetails[data-dog-guide-step=2]').waitFor();await el('.bellin-guide-actions').getByRole('button',{name:'Preskočiť čip'}).click();await el('#passportDogDetails[data-dog-guide-step=3]').waitFor();
+ await el('.bellin-guide-actions .proof-slide').press('Enter');await el('#passportDogDetails[data-dog-guide-step=4]').waitFor();
  await el('.bellin-guide-actions .proof-slide').press('Enter');
  await el('[data-assigned-guide=vaccinations]').waitFor();
  await el('#passportVet').getByText(/Nepovinné/).waitFor();

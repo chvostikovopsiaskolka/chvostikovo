@@ -39,14 +39,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  // Safari may restore focus-visible after the native sheet or foreground resume.
  // Preserve actual touch focus without erasing a subsequent keyboard indication.
  const allergy=page.locator('.profile-allergy-edit');await allergy.tap();const detail=page.locator('dialog[data-passport-photo-editor]');await detail.waitFor();
- await detail.locator('[name=allergies]').fill('Transient test');await detail.locator('header button').tap();await detail.waitFor({state:'detached'});
+ await detail.locator('.passport-allergen-status button').last().click();await detail.locator('[data-allergen-other]').click();await detail.locator('[name=allergies]').fill('Transient test');await detail.locator('header button').tap();await detail.waitFor({state:'detached'});
  await allergy.evaluate(e=>{e.focus({preventScroll:true});dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));document.dispatchEvent(new Event('visibilitychange'));});
  assert(await allergy.evaluate(e=>document.activeElement===e&&getComputedStyle(e).outlineStyle==='none'&&getComputedStyle(e).boxShadow==='none'));
  await page.keyboard.press('Tab');await allergy.focus();assert(await allergy.evaluate(e=>!e.hasAttribute('data-pointer-focus')&&e.matches(':focus-visible')&&getComputedStyle(e).outlineStyle!=='none'));
  for(const nested of [true]){
  const sheet=page.locator('dialog[data-passport-photo-editor]');
  if(nested)await page.locator('#passportDogDetails [data-passport-action=details]').tap();
- const note=sheet.locator('[name=allergies]');await note.fill('Test information');await note.fill('');assert(await note.evaluate(e=>document.activeElement===e&&e.clientHeight>=Math.ceil(parseFloat(getComputedStyle(e).lineHeight)*2+parseFloat(getComputedStyle(e).paddingTop)+parseFloat(getComputedStyle(e).paddingBottom))));
+ await sheet.locator('.passport-allergen-status button').last().click();await sheet.locator('[data-allergen-other]').click();const note=sheet.locator('[name=allergies]');await note.fill('Test information');await note.fill('');assert(await note.evaluate(e=>document.activeElement===e&&e.clientHeight>=Math.ceil(parseFloat(getComputedStyle(e).lineHeight)*2+parseFloat(getComputedStyle(e).paddingTop)+parseFloat(getComputedStyle(e).paddingBottom))));
  if(process.env.PHOTO_SHOTS)await page.screenshot({path:process.env.PHOTO_SHOTS+'/'+engine.name()+'-'+width+'-'+dogs+'-fields.png'});
  const scan=sheet.locator('label[for=passportChipStickerFile]');await scan.waitFor();assert.match(await scan.innerText(),/Naskenovať/);assert(await scan.evaluate(e=>{const r=e.getBoundingClientRect(),i=e.querySelector('svg').getBoundingClientRect(),t=e.querySelector('[data-chip-scan-text]').getBoundingClientRect(),chip=document.querySelector('#passportChipNumberV1');return r.height>=44&&i.right<=r.right&&t.right<=i.left&&Math.abs(t.top+t.height/2-i.top-i.height/2)<=2&&chip.getBoundingClientRect().right<=r.left&&chip.clientWidth>=125}));
 

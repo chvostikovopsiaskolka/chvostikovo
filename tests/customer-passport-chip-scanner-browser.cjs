@@ -48,10 +48,10 @@ const blank=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" hei
  const labels=control.locator("label[for=passportChipStickerFile]");assert.equal(await labels.count(),1);
  assert(await labels.isVisible());assert.equal(await upload.getAttribute('capture'),null);
  await upload.setInputFiles('tests/fixtures/chip-scanner-synthetic-v1.png');
- await note.getByText('Porovnajte číslo s nálepkou',{exact:false}).waitFor({timeout:20000});assert.equal(await field.inputValue(),chip);
+ const review=page.locator('dialog[data-passport-chip-review]');await review.waitFor({timeout:20000});assert.equal(await field.inputValue(),'');assert.equal(await page.evaluate(()=>window.__calls.length),1);await review.getByRole('button',{name:'Použiť číslo'}).click();await note.getByText('Porovnajte číslo s nálepkou',{exact:false}).waitFor();assert.equal(await field.inputValue(),chip);
  await field.fill('');
  await upload.setInputFiles({name:'printed.svg',mimeType:'image/svg+xml',buffer:print});
- await note.getByText('Porovnajte číslo s nálepkou',{exact:false}).waitFor({timeout:35000});assert.equal(await field.inputValue(),chip);
+ await review.waitFor({timeout:35000});assert.equal(await field.inputValue(),'');await review.getByRole('button',{name:'Použiť číslo'}).click();await note.getByText('Porovnajte číslo s nálepkou',{exact:false}).waitFor();assert.equal(await field.inputValue(),chip);
  await upload.setInputFiles({name:'empty.svg',mimeType:'image/svg+xml',buffer:blank});
  await note.getByText('Skúste ostrejšiu fotku',{exact:false}).waitFor({timeout:35000});assert.equal(await field.inputValue(),chip);
  assert.equal(await page.evaluate(()=>window.__calls.length),1,'Scan is not a write');
