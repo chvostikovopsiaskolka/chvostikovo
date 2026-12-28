@@ -1590,7 +1590,7 @@
   function passportNoteHint(key){
     return key==='allergies'?passportCopyV500('Ak má psík alergie alebo iné zdravotné obmedzenia, napíšte nám ich sem.','Tell us about any allergies or other health restrictions your dog has.'):passportCopyV500('Zatiaľ nešpecifikované','Not specified yet');
   }
-  function passportNoteReadHint(key,fieldsPilot){return fieldsPilot&&key==='allergies'?passportCopyV500('Neuveden\u00e9','Not specified'):passportNoteHint(key);}
+  function passportNoteReadHint(key,fieldsPilot){return fieldsPilot?passportCopyV500('Neuveden\u00e9','Not specified'):passportNoteHint(key);}
   function bindPassportDogEditV508(root,dog){
     const tr=passportCopyV500,form=root.querySelector('.passport-identity-preview-form');
     if(!form||form.dataset.editing==='true')return;
@@ -1727,14 +1727,16 @@
       if((weightText&&(!/^\d+(?:\.\d+)?$/.test(weightText)||weight<.1||weight>150))||v('birth_date')>bratislavaToday()){
         message.textContent=tr('Skontrolujte dátum narodenia a váhu (0,1 až 150 kg).','Check birth date and weight (0.1 to 150 kg).');return;
       }
-      const hiddenTemperament=form.hasAttribute('data-bellin-passport-fields')&&!inputs.has('temperament');
+      const temperamentEditor=editors.find(el=>el.name==='temperament');
+      // An untouched field is not an instruction to overwrite a newer authoritative note.
+      const refreshTemperament=form.hasAttribute('data-bellin-passport-fields')&&(!inputs.has('temperament')||v('temperament')===String(start[editors.indexOf(temperamentEditor)]??'').trim());
       const body={action:'save_dog',dog_id:dog.id,dog_name:passportDogV500().name,
         ...(inputs.has('customer_name')?{customer_name:v('customer_name')} : {}),birth_date:v('birth_date'),age_text:dogAgeText(v('birth_date'))||'',breed:v('breed'),weight_kg:weight,sex:v('sex'),neutered:v('neutered')===''?null:v('neutered')==='true',allergies:v('allergies'),temperament:v('temperament'),care_fields_version:2};
       save.disabled=cancel.disabled=true;passportSavePending(save,true);
       message.textContent='';
       try{
-        if(hiddenTemperament){
-          // Existing v2 API requires both care fields. Refresh the authorized dog immediately before the write; never send stale/unknown data.
+        if(refreshTemperament){
+          // Existing v2 API requires both care fields. Preserve a fresher untouched authorized note; an explicit owner edit uses the submitted text.
           const owner=state.session?.user?.id,latest=await api();
           if(!current()||owner!==state.session?.user?.id)return;
           const fresh=latest?.dogs?.find(item=>Number(item.id)===dog.id);
@@ -1748,6 +1750,7 @@
         const customerName=result?.data?.customer_name;
         if(inputs.has('customer_name')&&typeof customerName!=='string')throw new Error(tr('Meno sa nepodarilo uložiť.','The name could not be saved.'));
         Object.assign(passportDogV500(),{...(customerName?{name:customerName,customer_name:customerName}:{}),birth_date:body.birth_date,age_text:body.age_text,breed:body.breed,weight_kg:body.weight_kg,sex:body.sex,neutered:body.neutered,allergies:body.allergies,temperament:body.temperament});
+        if(temperamentEditor&&refreshTemperament)temperamentEditor.value=body.temperament??'';
         updateValues({customer_name:customerName,breed:body.breed,sex:form.elements.sex.selectedOptions[0]?.textContent,
           birth_date:skDate(body.birth_date),weight_kg:body.weight_kg==null?'':body.weight_kg+' kg',
           neutered:form.elements.neutered.selectedOptions[0]?.textContent,allergies:body.allergies,temperament:body.temperament});
@@ -1785,19 +1788,21 @@
     }
     caption.replaceChildren(name,breed,factRow);
     const notes=form.querySelector('[data-chip-allergies-row]');
-    const read=notes?.querySelector('[data-passport-identity-note] [data-preview-read]');
-    if(read){
+    for(const [key,label,klass] of [['temperament',tr('Povaha','Temperament'),'profile-temperament-edit'],['allergies',tr('Alergie','Allergies'),'profile-allergy-edit']]){
+      const read=notes?.querySelector('[data-passport-note-key='+key+'] [data-preview-read]');
+      if(!read)continue;
       let button=read;
       if(read.tagName!=='BUTTON'){
-        button=document.createElement('button');button.type='button';button.className='profile-allergy-edit';button.dataset.previewRead='';
-        if(read.hasAttribute('data-note-empty'))button.dataset.noteEmpty='';
+        button=document.createElement('button');button.type='button';button.className=klass;button.dataset.previewRead='';
         button.addEventListener('pointerdown',()=>{button.dataset.pointerFocus='';});
         button.addEventListener('keydown',()=>delete button.dataset.pointerFocus);
         button.addEventListener('click',()=>form.querySelector('[data-passport-action=details]')?.click());
         read.replaceWith(button);
       }
-      button.textContent=dog.allergies||tr('Neuvedené','Not specified');
-      button.setAttribute('aria-label',tr('Alergie','Allergies')+': '+button.textContent+' · '+tr('Upraviť','Edit'));
+      const value=typeof dog[key]==='string'?dog[key].trim():'';
+      button.toggleAttribute('data-note-empty',!value);
+      button.textContent=value||tr('Neuvedené','Not specified');
+      button.setAttribute('aria-label',label+': '+button.textContent+' · '+tr('Upraviť','Edit'));
     }
     form.setAttribute('data-profile-summary','');
   }
@@ -2439,7 +2444,7 @@
       const choices=inlineSelect?'<span class="passport-pair" role="group" aria-label="'+esc(label)+'">'+options.filter(([v])=>v).map(([v,copy])=>'<button type="button" data-choice="'+v+'">'+esc(copy)+'</button>').join('')+'</span>':'';
       const presentation=inlineSelect?`<span class="passport-select-face" aria-hidden="true"><span data-preview-selected>${txt(value)}</span>${compactChevron}</span>`:'';
       const readValue=fieldsPilot&&inlineSelect?txt(value):!value&&type==='textarea'?passportNoteReadHint(key,fieldsPilot):txt(value);
-      return `<div class="passport-preview-data-tile"${inlineSelect?' data-passport-inline-select':''}${refined&&type==='textarea'?' data-passport-identity-note':''}><dt><label for="${id}">${label}</label></dt><dd><span data-preview-read${refined&&type==='textarea'?' tabindex="0"'+(!value?' data-note-empty':''):''}>${readValue}</span><span class="passport-preview-field" data-preview-edit hidden>${type==='date'?'<span data-preview-date-label aria-hidden="true">'+txt(value)+'</span>':''}${presentation}${editor}${choices}</span></dd></div>`;
+      return `<div class="passport-preview-data-tile"${inlineSelect?' data-passport-inline-select':''}${refined&&type==='textarea'?' data-passport-identity-note'+(fieldsPilot?' data-passport-note-key="'+key+'"':''):''}><dt><label for="${id}">${label}</label></dt><dd><span data-preview-read${refined&&type==='textarea'?' tabindex="0"'+(!value?' data-note-empty':''):''}>${readValue}</span><span class="passport-preview-field" data-preview-edit hidden>${type==='date'?'<span data-preview-date-label aria-hidden="true">'+txt(value)+'</span>':''}${presentation}${editor}${choices}</span></dd></div>`;
     };
     const vetField=(key,sk,en,type,max)=>`<div><dt><label for="passportVet-${key}">${tr(sk,en)}</label></dt><dd>
       <span data-vet-value>—</span>${hasVet?`<input id="passportVet-${key}" name="${key}" type="${type}" required maxlength="${max}" hidden disabled>`:''}</dd></div>`;
@@ -2454,10 +2459,9 @@
       neutered:previewField('neutered',fieldsPilot?'Kastrácia':'Kastrácia / sterilizácia','Neutered / spayed',neutered,dog.neutered==null?'':String(dog.neutered),'select',[['','—'],['true',tr('Áno','Yes')],['false',tr('Nie','No')]]),
     };
     const fieldOrder=refined?['name','breed','sex','neutered','weight','birth']:['name','sex','birth','weight','breed','neutered'];
-    const detailNotes=[
-      previewField('allergies',refined?'Alergie':'Alergie, lieky a iné',refined?'Allergies':'Allergies, medication and health restrictions',dog.allergies,dog.allergies,'textarea'),
-      ...(!fieldsPilot?[previewField('temperament','Povaha',refined?'Temperament':'Temperament and other information',dog.temperament,dog.temperament,'textarea')]:[])
-    ].join('');
+    const allergyNote=previewField('allergies',refined?'Alergie':'Alergie, lieky a iné',refined?'Allergies':'Allergies, medication and health restrictions',dog.allergies,dog.allergies,'textarea');
+    const temperamentNote=previewField('temperament','Povaha',refined?'Temperament':'Temperament and other information',dog.temperament,dog.temperament,'textarea');
+    const detailNotes=fieldsPilot?temperamentNote+allergyNote:allergyNote+temperamentNote;
 
     const chipPreview=refined?`<div data-passport-chip-preview><span>${tr('Číslo čipu','Microchip number')}</span><strong>—</strong><small>${tr('Skenovanie pripravujeme','Scanning is not available yet')}</small></div>`:'';
     const preventionPreview=refined?`<section class="passport-prevention-preview" aria-label="${tr('Ukážka prevencie','Prevention preview')}">
@@ -2482,7 +2486,7 @@
           </div>
           <section data-passport-dog-fields aria-labelledby="passportDetailsHeadingV512"><dl>
             ${fieldOrder.map(key=>identityFields[key]).join('')}
-          </dl>${fieldsPilot?`<dl class="passport-notes passport-identity-notes" data-chip-allergies-row>${detailNotes}<div data-passport-chip-slot>${chipPreview}</div></dl>`:chipPreview}${refined&&!fieldsPilot?`<dl class="passport-notes passport-identity-notes">${detailNotes}</dl>`:''}</section>
+          </dl>${fieldsPilot?`<dl class="passport-notes passport-identity-notes" data-chip-allergies-row><div data-passport-chip-slot>${chipPreview}</div>${detailNotes}</dl>`:chipPreview}${refined&&!fieldsPilot?`<dl class="passport-notes passport-identity-notes">${detailNotes}</dl>`:''}</section>
         </div>
         ${refined?'':`<section class="passport-extra-preview"><dl class="passport-notes">${detailNotes}</dl></section>`}
         <small role="status" data-passport-dog-status></small>

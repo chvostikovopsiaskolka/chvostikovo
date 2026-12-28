@@ -1061,6 +1061,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const signup=$('bellinOverviewBook'),vet=$('bellaOverviewVetV589'),grade=$('bellaOverviewGradeV589'),order=[...tab.children];
    const idx=e=>order.indexOf(e),previous=order.slice(0,idx(pick)).reverse().find(e=>!e.hidden&&getComputedStyle(e).display!=='none');
    return {first:!signup&&tab.firstElementChild===near&&tab.previousElementSibling===profile,calendarFollows:idx(near)<idx(notice)&&(!vet||idx(vet)<idx(pick))&&(!grade||idx(grade)<idx(pick))&&(notice.dataset.bellinUnread==='true'?idx(notice)<idx(pick)&&(!vet||idx(notice)<idx(vet))&&(!grade||idx(notice)<idx(grade)):idx(pick)<idx(notice)),
+     spacingScale:[4,8,16,24,32].map(n=>getComputedStyle(document.documentElement).getPropertyValue('--bellin-space-'+n).trim()),
      carouselGap:parseFloat(getComputedStyle(notice.querySelector('.customer-notice-carousel-v376')).columnGap),
      sectionGap:pick.getBoundingClientRect().top-previous.getBoundingClientRect().bottom,expectedGap:8+(previous.classList.contains('overview-care-card')?parseFloat(getComputedStyle(previous).marginBottom):0),
      profileTop:profile.getBoundingClientRect().top,profileBottom:profile.getBoundingClientRect().bottom,scrollClipTop:tab.getBoundingClientRect().top, separate:profile.parentElement===tab.parentElement&&!tab.contains(nav),
@@ -1075,7 +1076,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>$('bellaOverviewScrollV454').scrollTo({top:0,behavior:'instant'}));
  const topLayout=await dockLayout();
  assert(topLayout.first&&topLayout.calendarFollows&&topLayout.separate&&topLayout.dockOverContent,JSON.stringify(topLayout));
- assert.equal(topLayout.carouselGap,8);
+ assert.equal(topLayout.carouselGap,8);assert.deepEqual(topLayout.spacingScale,['4px','8px','16px','24px','32px']);
  assert(topLayout.scrollClipTop<topLayout.profileTop&&topLayout.noticeTop>=topLayout.profileBottom+8,JSON.stringify(topLayout));
  await page.evaluate(()=>{const sc=$('bellaOverviewScrollV454'),h=$('bookingDogProfile'),cal=$('bookingPickerDaysV37');sc.scrollTop+=cal.getBoundingClientRect().top-h.getBoundingClientRect().top-6;});
  assert(await page.evaluate(()=>{const sc=$('bellaOverviewScrollV454').getBoundingClientRect(),h=$('bookingDogProfile').getBoundingClientRect(),cal=$('bookingPickerDaysV37').getBoundingClientRect();return sc.top<cal.top&&cal.top>h.top-2&&cal.top<h.bottom&&cal.bottom>h.bottom;}),'calendar passes behind the floating card instead of being clipped by the scrollport');
