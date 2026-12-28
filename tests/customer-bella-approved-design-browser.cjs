@@ -1442,8 +1442,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.match(await inlineList.innerText(),/Jednorazový vstup/);
  assert(await tr('#passRenewalModalV38').isHidden(),'23 December expiry offers renewal once for the 28/29 draft');
  await page.evaluate(()=>{void window.showPostBookingPassChoicesV281([{dogId:1,passId:81,date:'2026-12-18',reason:'last',total:10}]);});
+ assert(await tr('#passRenewalModalV38').isHidden(),'last covered visit stays silent');
+ await page.evaluate(()=>{void window.showPostBookingPassChoicesV281([{dogId:1,date:'2026-12-29',reason:'expiry',total:10}]);});
  await visible('#passRenewalModalV38[data-bellin-draft-renewal]');
- assert.match(await tr('#passRenewalModalV38 .bellin-renewal-bubble').innerText(),/posledný vstup.*na túto návštevu sa použije posledný vstup/s);
+ assert.match(await tr('#passRenewalModalV38 .bellin-renewal-bubble').innerText(),/už permanentka nebude platiť.*Neskôr zostane rezervácia jednorazová/s);
  const renewLater=tr('#passRenewalLaterV38'),renewYes=tr('#passRenewalRequestV38');
  assert(await renewLater.evaluate(el=>document.activeElement===el));
  await page.keyboard.press('Shift+Tab');
@@ -2177,7 +2179,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const original=window.fetch;
    window.fetch=async(url,opts={})=>{
      const body=opts.body&&JSON.parse(opts.body);
-     if(!body&&String(url)===API&&opts.method==='GET')return {ok:true,status:200,text:async()=>JSON.stringify({...state.data,dogs:state.data.dogs.map(d=>({...d,temperament:d.temperament??null}))})};
+     if(!body&&String(url)===API&&opts.method==='GET')return {ok:true,status:200,text:async()=>JSON.stringify({...state.data,dogs:state.data.dogs.map(d=>{const fresh={...d,temperament:d.temperament??null};if(window.__freshCareAvailable)fresh.allergies='Pôvodná poznámka';else delete fresh.allergies;return fresh;})})};
      if(body?.action!=='save_dog')return original(url,opts);
      window.__savedDogName=body;
      await new Promise(resolve=>{window.__releaseDogSave=resolve;});
@@ -2195,11 +2197,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const field=el.closest('dd'),tile=field.parentElement,grid=tile.parentElement;
    const label=field.previousElementSibling.getBoundingClientRect();
    const labelText=field.previousElementSibling.textContent;
-   const [name,,,neutered,weight,birth]=[...grid.children].map(node=>node.getBoundingClientRect());
+   const [name,breed,sex,neutered,birth,weight]=[...grid.children].map(node=>node.getBoundingClientRect());
+   const helper=tile.querySelector('small'),age=helper?.getBoundingClientRect();
    return {
-     compact: hit.height>=44&&birth.height<=88&&hit.left>=birth.left&&hit.right<=birth.right+1,
+     compact: hit.height>=44&&hit.bottom-birth.top<=88&&hit.left>=birth.left&&hit.right<=birth.right+1,
+     derivedAge: !el.value?helper.hidden:helper.textContent.startsWith('Vek: ')&&age.top>=hit.bottom-1&&age.bottom<=birth.bottom+1,
      label:label.top>=birth.top-1&&label.bottom<=hit.top+1&&labelText==='Dátum narodenia',
-     fieldOrder:neutered.top>name.bottom&&weight.top>=neutered.bottom&&Math.abs(birth.top-weight.top)<1,
+     fieldOrder:breed.top>name.bottom&&Math.abs(name.width-breed.width)<1&&sex.top>breed.bottom&&neutered.left>=sex.right&&Math.abs(neutered.top-sex.top)<1&&birth.top>=neutered.bottom&&weight.left>=birth.right&&Math.abs(birth.top-weight.top)<1,
      native:el.getAttribute('type')==='date'&&(el.type==='date'||(el.type==='text'&&el.pattern&&el.placeholder==='YYYY-MM-DD'))&&getComputedStyle(el).opacity==='1'&&getComputedStyle(el).visibility==='visible',
      modal:!!el.closest('dialog[open]')&&el.clientWidth>0
    };
@@ -2213,7 +2217,14 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await dogName.inputValue(),'Bella Skúšobná');
  const savingForm=await tr('#passportDogDetails').elementHandle();
  await tr('#passportDogDetails').getByRole('button',{name:'Uložiť'}).tap();
+ // An incomplete bootstrap must not overwrite an untouched allergy record.
+ await tr('[data-passport-dog-status]').filter({hasText:'Nepodarilo sa overiť aktuálne alergie.'}).waitFor({timeout:5000});
+ assert.equal(await page.evaluate(()=>window.__savedDogName),undefined);
+ assert.equal(await dogName.inputValue(),'Bella Skúšobná');
+ await page.evaluate(()=>window.__freshCareAvailable=true);
+ await tr('#passportDogDetails').getByRole('button',{name:'Uložiť'}).tap();
  await page.waitForFunction(()=>typeof window.__releaseDogSave==='function');
+ assert.equal(await page.evaluate(()=>window.__savedDogName.allergies),'Pôvodná poznámka');
  assert(await page.evaluate(()=>!document.dispatchEvent(new Event('chvo-native-back',{cancelable:true}))),'pending save consumes back');
  assert.equal(await sheet.count(),1,'back must not close a pending save');
  assert.equal(await tr('[data-passport-dog-status]').innerText(),'');

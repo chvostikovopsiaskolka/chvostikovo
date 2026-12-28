@@ -1621,7 +1621,7 @@
     status.append(none,has);
     const tagButtons=passportAllergenOptionsV615.map(([key,en])=>{const b=button(tr(key,en),()=>{dirty=true;if(tags.has(key))tags.delete(key);else tags.add(key);draw();});b.dataset.allergen=key;options.append(b);return [key,b];});
     const custom=button(tr('Iné','Other'),()=>{dirty=true;other=!other;draw();});custom.dataset.allergenOther='';options.append(custom);
-    const hint=document.createElement('small');hint.textContent=tr('Vyberte všetky, ktoré platia.','Select all that apply.');
+    const hint=document.createElement('small');hint.textContent=tr('Môžete vybrať viac možností.','You can select more than one option.');
     panel.append(status,hint,options);input.before(panel);input.value=initial.note;
     const originalPlaceholder=input.placeholder;input.placeholder=tr('Doplňte alergie alebo zdravotné obmedzenia.','Add allergies or health restrictions.');
     function draw(){none.setAttribute('aria-pressed',String(mode==='none'));has.setAttribute('aria-pressed',String(mode==='has'));options.hidden=hint.hidden=mode!=='has';
@@ -1637,6 +1637,42 @@
     button.replaceChildren();if(parsed.tags.length){const tags=document.createElement('span');tags.className='passport-allergen-tags';for(const key of parsed.tags){const item=document.createElement('span'),english=passportAllergenOptionsV615.find(([label])=>label===key)?.[1];item.textContent=tr(key,english);tags.append(item);}button.append(tags);}
     if(parsed.note||!parsed.tags.length){const note=document.createElement('span');note.className='passport-allergen-note';note.textContent=parsed.mode==='none'?tr('Žiadne','None'):parsed.note||tr('Neuvedené','Not specified');button.append(note);}
   }
+  // Enhance the existing fields in place. FormData, the four guide steps
+  // and the independent microchip transaction keep their original owners.
+  function dogEditorLayout(form,tr){
+    const breed=form.elements.breed,birth=form.elements.birth_date;
+    const fields=form.querySelector('[data-passport-dog-fields]');
+    const basic=fields.querySelector('dl');
+    const age=document.createElement('small'),helper=document.createElement('small'),list=document.createElement('datalist');
+    const note=form.querySelector('label[for=passportPreview-allergies]'),oldNote=note.textContent;
+    const photo=form.querySelector('[data-passport-action=photo]'),oldPhoto=photo?.textContent;
+    const slot=document.createComment('weight'),weight=form.elements.weight_kg.closest('.passport-preview-data-tile');
+    weight.before(slot);basic.append(weight);
+    note.textContent=tr('Alergie a zdravotné obmedzenia','Allergies and health restrictions');
+    if(photo)photo.textContent=tr('Zmeniť fotku','Change photo');
+    list.id='passportBreedsV616';
+    for(const name of new Set([breed.value,...['Kríženec','Austrálsky ovčiak','Basenji','Bígl','Bišónik','Border kólia','Border teriér','Boxer','Bradáč','Cavalier King Charles španiel','Čivava','Dalmatínsky pes','Francúzsky buldoček','Havanský psík','Jack Russell teriér','Jazvečík','Jorkšírsky teriér','Kokeršpaniel','Labradorský retriever','Maltézsky psík','Mops','Nemecký ovčiak','Pomeranian','Pudel','Samojed','Shih-tzu','Sibírsky husky','Slovenský čuvač','Stafordšírsky bulteriér','Veľký švajčiarsky salašnícky pes','Vyžla','Weimarský stavač','West highland white teriér','Zlatý retriever']].filter(Boolean))){
+      const opt=document.createElement('option');opt.value=name;list.append(opt);
+    }
+    const prior=breed.placeholder;
+    breed.placeholder=tr('Vyhľadajte plemeno','Find a breed');
+    breed.setAttribute('list',list.id);breed.after(list);
+    helper.textContent=tr('Vyberte zo zoznamu alebo napíšte vlastné.','Choose a suggestion or type a breed.');
+    breed.closest('dd').after(helper);
+    const updateAge=()=>{
+      const value=birth.value&&birth.validity.valid&&birth.value<=bratislavaToday()?dogAgeText(birth.value,bratislavaToday()):'';
+      age.textContent=value?tr('Vek: ','Age: ')+value:'';age.hidden=!value;
+    };
+    birth.closest('dd').after(age);birth.addEventListener('input',updateAge);updateAge();
+    form.classList.add('dog-record-edit');
+    return ()=>{
+      form.classList.remove('dog-record-edit');
+      slot.replaceWith(weight);age.remove();helper.remove();list.remove();
+      birth.removeEventListener('input',updateAge);
+      breed.removeAttribute('list');breed.placeholder=prior;note.textContent=oldNote;
+      if(photo)photo.textContent=oldPhoto;
+    };
+  }
   function bindPassportDogEditV508(root,dog){
     const tr=passportCopyV500,form=root.querySelector('.passport-identity-preview-form');
     if(!form||form.dataset.editing==='true')return;
@@ -1646,7 +1682,7 @@
     const account=bellaAccountV450(),current=()=>root.isConnected&&account===bellaAccountV450()&&passportDogV500()?.id===dog.id;
     const start=editors.map(el=>el.value);
     const modal=form.hasAttribute('data-bellin-passport-fields')&&!form.closest('[data-assigned-guide]');
-    let closeEditor,allergenEditor;
+    let closeEditor,allergenEditor,restoreLayout;
     const updateValues=values=>editors.forEach(el=>{
       const read=el.closest('[data-preview-edit]')?.previousElementSibling;
       if(read?.matches('[data-preview-read]')){
@@ -1661,6 +1697,7 @@
     });
     const renderDate=()=>{const el=form.querySelector('input[type=date]');form.querySelector('[data-preview-date-label]').textContent=el.value?skDate(el.value):'—';};
     const setEditing=show=>{
+      if(!show)restoreLayout?.();
       if(!show&&allergenEditor){const input=form.elements.allergies;allergenEditor.dispose(input.value);allergenEditor=null;}
       if(!show&&closeEditor){
         form.querySelector('[data-passport-private-chip-mount]')?.dispatchEvent(new Event('passport-edit-end'));
@@ -1673,6 +1710,7 @@
       for(const node of form.querySelectorAll('[data-preview-read]'))node.classList.toggle('preview-value-hidden',show);
       for(const el of editors)el.disabled=!show;
       pencil.setAttribute('aria-expanded',String(show));pencil.hidden=show;
+      if(show&&form.hasAttribute('data-bellin-passport-fields'))restoreLayout=dogEditorLayout(form,tr);
       if(show&&modal){
         const fields=form.querySelector('[data-passport-dog-fields]');
         const portrait=form.querySelector('.passport-portrait'),tools=form.querySelector('.passport-portrait-tools');
@@ -2314,7 +2352,9 @@
   };
   // A verified, bounded in-memory snapshot can survive a temporary backgrounding.
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&!passportExtrasWarmV585?.result)clearPassportExtrasWarmV585();});
-  window.addEventListener('pagehide',clearPassportExtrasWarmV585);
+  window.addEventListener('pagehide',event=>{
+    if(!event.persisted||!passportExtrasWarmV585?.result||!passportExtrasCurrentV585(passportExtrasWarmV585))clearPassportExtrasWarmV585();
+  });
   window.clearPassportExtrasWarmV594=clearPassportExtrasWarmV585;
   function bindBellinPassportExtrasV1(root,dog,trial){
     const dogId=dog?.id, account=bellaAccountV450(),owner=state.session?.user?.id;
@@ -2334,7 +2374,7 @@
     if(inline)chipPreview.before(chipMount);else details.after(chipMount);
     const warm=passportExtrasCurrentV585(passportExtrasWarmV585)?passportExtrasWarmV585:null;
     const ready=warm?.result&&warm.module?warm:null;
-    if(inline&&!ready){chipPreview.querySelector('strong').textContent=passportCopyV500('Načítavam…','Loading…');chipPreview.querySelector('small')?.remove();}
+    if(inline&&!ready){chipPreview.setAttribute('aria-busy','true');chipPreview.querySelector('small')?.remove();}
     let consumed=false,module;
     const request=async payload=>{
       if(!valid(dogId))throw Error('Stale passport extras');
@@ -2352,7 +2392,7 @@
       }
       return result;
     };
-    const unavailable=()=>{if(inline&&valid(dogId))chipPreview.querySelector('strong').textContent=passportCopyV500('Údaj nedostupný','Unavailable');};
+    const unavailable=()=>{if(inline&&valid(dogId)){chipPreview.removeAttribute('aria-busy');chipPreview.querySelector('strong').textContent=passportCopyV500('Údaj nedostupný','Unavailable');}};
     vaccines.append(preventionMount);
     const mount=loadedModule=>{
       if(!valid(dogId))return;
@@ -2364,7 +2404,7 @@
           if(!valid(dogId))return;
           ensurePassportExtrasStyleV594();
           if(placeholder)placeholder.hidden=true;
-          if(chipPreview)chipPreview.hidden=true;
+          if(chipPreview){chipPreview.removeAttribute('aria-busy');chipPreview.hidden=true;}
           chipMount.hidden=preventionMount.hidden=false;
         }});
     };
@@ -2437,7 +2477,7 @@
       if(page.dataset.assignedGuide==='vaccinations'){leave();return;}
       if(form.dataset.editing==='true'){
         if(guideStep===1){const read=key=>String(form.elements[key]?.value||'').trim();if(!read('customer_name')||!read('breed')||!read('sex')||!read('birth_date')||read('birth_date')>bratislavaToday()){form.querySelector('[data-passport-dog-status]').textContent=tr('Doplňte meno, plemeno, pohlavie a dátum narodenia.','Enter name, breed, sex and birth date.');return;}showDetailStep(2);return;}
-        if(guideStep===2){const visibleSave=form.querySelector('[data-passport-chip-inline] button[aria-label]:not([hidden])');if(visibleSave&&!visibleSave.disabled){form.querySelector('[data-passport-dog-status]').textContent=tr('Uložte číslo čipu alebo tento krok preskočte.','Save the microchip number or skip this step.');return;}showDetailStep(3);return;}
+        if(guideStep===2){const visibleSave=form.querySelector('[data-passport-chip-inline] [data-chip-save]:not([hidden])');if(visibleSave&&!visibleSave.disabled){form.querySelector('[data-passport-dog-status]').textContent=tr('Uložte číslo čipu alebo tento krok preskočte.','Save the microchip number or skip this step.');return;}showDetailStep(3);return;}
         if(guideStep===3){showDetailStep(4);return;}
         const save=form.querySelector('button[type=submit]');
         if(!save.disabled)form.requestSubmit(save);
@@ -3974,7 +4014,7 @@
       const box=profile.getBoundingClientRect(),ticket=profile.querySelector(':scope > #designTicket');
       const paws=ticket?.querySelector('.design-paws');
       const rects=photos.map(el=>el.getBoundingClientRect()),first=rects[0];
-      const size=Math.min(64,Math.floor(first.width*.88)),pad=6,gap=5;
+      const size=Math.min(72,Math.floor(first.width*.92)),pad=6,gap=5;
       if(size<44)return;
       const stack=photos.length===2&&!ticket;
       const height=pad*2+size+(stack?size+gap:0);
@@ -4000,10 +4040,10 @@
         const banner=byId('bellaOverviewSingleV589');if(banner)fade(banner);
         return;
       }
-      const scale=Math.min(1,(box.right-pad-left)/ticketBox.width);
+      const scale=Math.min(1.08,(box.right-pad-left)/ticketBox.width);
       const center=pawBox.top+pawBox.height/2;
       const dx=left-ticketBox.left,dy=box.top+height/2-ticketBox.top-(center-ticketBox.top)*scale;
-      const half=Math.min(size/2/scale,Math.max(22,pawBox.height/2+3));
+      const half=Math.min(size/2/scale,Math.max(25,pawBox.height/2+4));
       const top=Math.max(0,center-ticketBox.top-half),bottom=Math.max(0,ticketBox.bottom-center-half);
       animate(ticket,{transformOrigin:'0 0',transform:'translate(0px,0px) scale(1)',clipPath:'inset(0px 0px 0px 0px round 10px)'},
         {transformOrigin:'0 0',transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')',clipPath:'inset('+top+'px 0px '+bottom+'px round 10px)'});
@@ -4178,7 +4218,8 @@ function overviewCareSectionsV589(dog){
   function header(section,title,sub){const head=make('header',null,'overview-care-heading');head.append(make('h2',title));if(sub)head.append(make('small',sub));section.append(head);}
   const markImage=kind=>{const img=make('img');img.src='/bella-gradebook-'+kind+'-v1.svg?v='+APP_BUILD;img.alt=kind==='bee'?tr('Včielka','Bee'):tr('Ešte trénujeme','Still practising');return img;};
   const action=(tag,txt,cls,fn)=>{const b=make(tag,txt,'overview-care-action '+cls);if(tag==='button'){b.type='button';b.onclick=fn;}return b;};
-  header(vet,tr('Môj veterinár','My vet'));vet.append(make('p',tr('Načítavam údaje…','Loading details…'),'overview-care-muted'));
+  header(vet,tr('Môj veterinár','My vet'));
+  vet.setAttribute('aria-busy','true');
   // Share the existing authorized vet and gradebook reads; no new writes or receipts.
   let renderedVetKey=null,vetRead=0,gradeRead=0,vetRender=0;
   const renderVet=async ({contact,appointment})=>{if(!current())return;const key=JSON.stringify([contact,appointment]);if(renderedVetKey===key){vet.querySelector('[data-vet-refresh-error]')?.remove();entry.refreshVetHours?.();return;}renderedVetKey=key;const rendering=++vetRender;entry.disposeVetMap?.();entry.disposeVetMap=entry.pauseVetMap=entry.resumeVetMap=null;vet.replaceChildren();header(vet,tr('Môj veterinár','My vet'));
@@ -4259,7 +4300,7 @@ function overviewCareSectionsV589(dog){
     };renderAppointment(appointment);
     if(row.children.length)vet.append(row);
   };
-  const refreshVet=()=>{const mine=++vetRead;void loadOverviewVetV589(dog).then(result=>{if(mine===vetRead&&current())return renderVet(result);}).catch(()=>{if(mine===vetRead&&current()&&!vet.querySelector('[data-vet-refresh-error]')){if(!renderedVetKey){vet.replaceChildren();header(vet,tr('Môj veterinár','My vet'));}const error=make('p',tr('Údaje ambulancie sa nepodarilo obnoviť.','Could not refresh clinic details.'),'overview-care-muted');error.dataset.vetRefreshError='';vet.append(error);}});};
+  const refreshVet=()=>{const mine=++vetRead;void loadOverviewVetV589(dog).then(result=>{if(mine===vetRead&&current())return renderVet(result);}).catch(()=>{if(mine===vetRead&&current()&&!vet.querySelector('[data-vet-refresh-error]')){if(!renderedVetKey){vet.replaceChildren();header(vet,tr('Môj veterinár','My vet'));}const error=make('p',tr('Údaje ambulancie sa nepodarilo obnoviť.','Could not refresh clinic details.'),'overview-care-muted');error.dataset.vetRefreshError='';vet.append(error);}}).finally(()=>{if(mine===vetRead&&current())vet.removeAttribute('aria-busy');});};
   const refreshGrade=()=>{const mine=++gradeRead;grade.remove();entry.nodes[1]=null;if(!gradebookPilotDogV1(dog))return;
   window.customerPreloadGradebookV585(state.data);
   const warm=gradebookWarmCurrentV585(gradebookWarmV585)?gradebookWarmV585:null;
@@ -4835,10 +4876,12 @@ function overviewCareSectionsV589(dog){
           return box?.height?Math.max(0,Math.ceil(innerHeight-box.top+6)):null;
         }
         if(typeof ResizeObserver==='function'){
-          let inlineFrame=0;
+          let fitFrame=0;
           const observer=new ResizeObserver(()=>{
-            if(!picker.hasAttribute('data-bellin-inline')){fit();return;}
-            if(!inlineFrame)inlineFrame=requestAnimationFrame(()=>{inlineFrame=0;fit();});
+            // The pilot transport controls also resize their own observed list.
+            // Keep the initial synchronous fit, defer feedback from WebKit layout.
+            if(!picker.hasAttribute('data-bellin-inline')&&!passportDogV500()){fit();return;}
+            if(!fitFrame)fitFrame=requestAnimationFrame(()=>{fitFrame=0;fit();});
           }),dock=picker.ownerDocument.querySelector('.bottom-nav');
           observer.observe(card);observer.observe(tray);observer.observe(list);if(dock)observer.observe(dock);
         }

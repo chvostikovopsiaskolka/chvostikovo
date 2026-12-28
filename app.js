@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v615';
-const APP_VERSION='2.0.288';
+const APP_BUILD='v616';
+const APP_VERSION='2.0.289';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -3429,7 +3429,7 @@ function customerLegalDateTime(value){
   }
   /* v281: the server quote is an internal consistency guard, never a second confirmation step. */
   function postBookingChoicesV281(quote){
-    const byDog=new Map();
+    const byDog=new Map(),pilot=window.customerBellinBookingPreview?.()===true;
     /* A shared pass may have one entry left for two dogs. The other dog is then
        quoted as single: offer a new pass only to that dog, not twice. */
     const dogs=pickerDogsV254();
@@ -3449,12 +3449,15 @@ function customerLegalDateTime(value){
       const id=Number(q.dog_id),total=Number(q.total)||0,number=Number(q.entry_number)||0;
       const reason=q.mode==='pass'&&total>0&&number===total?'last':q.mode==='single'?'single':null;
       if(!reason||!Number.isSafeInteger(id)||id<=0)continue;
+      // In the pilot the last covered day is still paid by the pass.
+      // Keep that row available above for a shared split on the same day.
+      if(pilot&&reason==='last')continue;
       if(reason==='last'&&lastSharedCoveredBySingle.has(id+'|'+String(q.date)))continue;
       if(renewalAlreadyPreparedV299(id,reason==='last'?Number(q.pass_id)||0:0))continue;
       const shared=reason==='single'?sharedRenewalBySingle.get(id+'|'+String(q.date)):null;
       if(shared&&(state.data?.pass_requests||[]).some(p=>p.status==='pending'&&shared.sharedDogIds.some(dogId=>passAllowsDogV244(p,dogId))))continue;
       const existing=byDog.get(id);
-      if(!existing||reason==='last'&&existing.reason!=='last'||shared&&!existing.sharedDogIds)byDog.set(id,{dogId:id,date:String(q.date),reason,total:reason==='last'&&Number(q.total)===20?20:legacyPassRenewalTotalV299(id),passId:Number(q.pass_id)||0,...shared});
+      if(!existing||pilot&&!existing.sharedDogIds&&String(q.date)<existing.date||reason==='last'&&existing.reason!=='last'||shared&&!existing.sharedDogIds)byDog.set(id,{dogId:id,date:String(q.date),reason,total:reason==='last'&&Number(q.total)===20?20:legacyPassRenewalTotalV299(id),passId:Number(q.pass_id)||0,...shared});
     }
     return [...byDog.values()].sort((a,b)=>a.reason===b.reason?a.dogId-b.dogId:a.reason==='last'?-1:1);
   }
@@ -4364,7 +4367,12 @@ function customerLegalDateTime(value){
     let ok=0,renewalDate=null;const failed=[],successDates=[];
     const acceptedBooking=(row,date)=>{
       const taxiMode=selectedTaxiByDateV91.get(date)||'none';
-      if(row&&!row.planned_pass_request_id&&Number(row.projected_pass_total)>0&&Number(row.projected_entry_number)===Number(row.projected_pass_total))renewalDate=date;
+      if(window.customerBellinBookingPreview?.()===true){
+        // A missing projection is not a quote. Only consume confirmed rows.
+        if(!renewalDate&&row&&!row.planned_pass_request_id&&!row.pass_id&&!row.planned_entry_number&&
+           (row.mode==='single'||row.entry_type==='single'||Object.hasOwn(row,'projected_entry_number')&&row.projected_entry_number===null)&&
+           Number(dog.id)!==bellinDraftRenewalDog)renewalDate=date;
+      }else if(row&&!row.planned_pass_request_id&&Number(row.projected_pass_total)>0&&Number(row.projected_entry_number)===Number(row.projected_pass_total))renewalDate=date;
       applyLocalBooking({data:row},{id:-(Date.now()+ok),dog_id:Number(dog.id),reservation_date:date,taxi_mode:taxiMode,status:'pending',can_manage:true},true);
       ok++;successDates.push(date);
     };
@@ -4521,6 +4529,16 @@ function customerLegalDateTime(value){
     document.getElementById('passRenewalModalV38').addEventListener('click',e=>{if(e.target===document.getElementById('passRenewalModalV38'))close()});
   }
   function showPromptV38(dogId,reservationDate){
+    if(window.customerBellinBookingPreview?.()===true){
+      if(!reservationDate||!dogId||renewalAlreadyPreparedV299(dogId)||!lastEntryReservedV38(dogId))return;
+      const rows=futureItems(),pass=currentActivePassV38(dogId);
+      const single=rows.find(r=>Number(r.dog_id)===dogId&&r.reservation_date===reservationDate);
+      if(!single||single.planned_pass_request_id||single.pass_id||single.planned_entry_number||single.projected_entry_number)return;
+      if(!rows.some(r=>r.reservation_date<reservationDate&&passAllowsDogV244(pass,Number(r.dog_id))&&
+        Number(r.projected_pass_total||r.planned_pass_total)===Number(pass.total_entries)&&
+        Number(r.projected_entry_number||r.planned_entry_number)===Number(pass.total_entries)))return;
+      return window.showPostBookingPassChoicesV281([{dogId,date:reservationDate,reason:'single',total:legacyPassRenewalTotalV299(dogId),passId:pass.id}]);
+    }
     if(!dogId||!lastEntryReservedV38(dogId)||renewalAlreadyPreparedV299(dogId,Number(currentActivePassV38(dogId)?.id)||0))return;
     const pass=currentActivePassV38(dogId),account=state.session?.user?.id;
     const lastDay=futureItems().find(r=>passAllowsDogV244(pass,Number(r.dog_id))&&r.reservation_date===reservationDate&&!r.planned_pass_request_id&&Number(r.projected_entry_number||r.planned_entry_number)===Number(r.projected_pass_total||r.planned_pass_total)&&Number(r.projected_pass_total||r.planned_pass_total)>0);
@@ -4563,6 +4581,7 @@ function customerLegalDateTime(value){
       if(state.session?.user?.id!==account)break;
       const dogId=Number(item.dogId);
       const dog=(state.data?.dogs||[]).find(d=>Number(d.id)===dogId);
+      if(item.reason==='last'&&window.customerBellinBookingPreview?.()===true)continue;
       const wantsShared=Array.isArray(item.sharedDogIds)&&item.sharedDogIds.length===2&&item.reason==='single';
       const sharedDogs=wantsShared?item.sharedDogIds.map(id=>(state.data?.dogs||[]).find(d=>Number(d.id)===Number(id))).filter(Boolean):[];
       const expiry=item.reason==='expiry';
@@ -4590,7 +4609,8 @@ function customerLegalDateTime(value){
         const pilot=window.customerBellinBookingPreview?.()===true;
         const expiredPass=pilot&&item.reason==='single'&&!isShared?bellinDraftPassForDay(dog,item.date).expired:null;
         const postExpired=!!expiredPass&&expiredPass.valid_until<bratislavaToday();
-        const ariaStyled=expiry||pilot&&(isLast||postExpired);
+        const afterLast=pilot&&!isShared&&item.reason==='single'&&lastEntryReservedV38(dogId);
+        const ariaStyled=expiry||pilot&&(isLast||postExpired||afterLast);
         modal.toggleAttribute('data-bellin-ordinary-aria',pilot&&!ariaStyled);
         const opener=document.activeElement;
         const dogRecipient=pilot?(/^bella$/i.test(dog.name)?'Bellu':'psíka „'+dog.name+'“'):dog.name;
@@ -4643,7 +4663,7 @@ function customerLegalDateTime(value){
             if(hint)hint.textContent='Záujem je nezáväzný, bez automatického nákupu či platby. Pri voľbe Neskôr zostane rezervácia jednorazová.';
           }else{
             day.textContent=dog.name+' má na '+date+' jednorazovú rezerváciu.';
-            if(hint)hint.textContent='Pri voľbe Neskôr zostane rezervácia jednorazová.';
+            if(hint)hint.textContent=(afterLast?'Záujem je nezáväzný, bez automatického nákupu či platby. ':'')+'Pri voľbe Neskôr zostane rezervácia jednorazová.';
             if(disclaimer)disclaimer.textContent='Záujem je nezáväzný, bez automatického nákupu či platby.';
           }
           if(description)description.textContent='Máte záujem o permanentku na '+renewalTotal+' vstupov?';
