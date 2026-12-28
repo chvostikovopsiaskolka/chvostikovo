@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "444b2e41d0e84635e168d545ca3b01ebe1a39d4b",
-  "fingerprint": "3cde8db1f94f67bc5d9babafe78cee7fefcaeb01a5086c34856d47c1efbae79a",
+  "fingerprint": "1b7c6437023cfe97ab6aa212d652c95d1654b0cca81329cd22478d0fb1e88ffe",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact verified v614 production tree and existing Bellin passport gate. PWA-only editor, 4-step assigned dog guide, explicit on-device chip-review consent and native picker cancellation, existing care text contract with multiple labels and legacy free-text preservation. Reviewed source search for allergies, scanner and assigned guide interactions including historical browser fixtures; no backend, web, security baseline or customer scope changes. Existing mandatory CI remains; local syntax and pure serialization regression PASS. Browser binaries unavailable locally; remote required browser and unit CI pending, no claim of physical iPhone tests. Both remote browser lanes caught the date input narrowing below 136px; gave it an entire grid row and kept chip slot padding at 8px per existing full-width assertion. No assertion weakened; rerun full mandatory CI.",
+  "scopeEvidence": "Exact verified v614 production tree and existing Bellin passport gate. PWA-only editor, 4-step assigned dog guide, explicit on-device chip-review consent and native picker cancellation, existing care text contract with multiple labels and legacy free-text preservation. Reviewed source search for allergies, scanner and assigned guide interactions including historical browser fixtures; no backend, web, security baseline or customer scope changes. Existing mandatory CI remains; local syntax and pure serialization regression PASS. Browser binaries unavailable locally; remote required browser and unit CI pending, no claim of physical iPhone tests. Both remote browser lanes caught the date input narrowing below 136px; gave it an entire grid row and kept chip slot padding at 8px per existing full-width assertion. No assertion weakened; rerun full mandatory CI. Second full browser run caught misalignment with portrait at 320px. Root cause same inset: replaced horizontal card inset with full-width section dividers, restored two-column date width and retained chip action clearance. Existing alignment/date assertions unchanged.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
