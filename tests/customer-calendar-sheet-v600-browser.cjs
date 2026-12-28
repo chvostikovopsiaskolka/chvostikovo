@@ -69,6 +69,20 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    assert(Math.abs(state.calendar-before.calendar)<1,'calendar follows the scroll offset exactly');
  }
 
+ // Test the owner's larger compact profile in the actual active-pass variant.
+ await page.evaluate(()=>{state.data.passes=[{id:8801,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-12-01',valid_until:'2099-12-31'}];renderAll();});
+ await page.locator('#bookingDogProfile > #designTicket .design-paws').waitFor();
+ const compactWithPass=await page.evaluate(async()=>{
+   const s=document.getElementById('bellaOverviewScrollV454'),p=document.getElementById('bookingDogProfile'),im=p.querySelector('#bellaOverviewPortrait'),ticket=p.querySelector(':scope > #designTicket'),paws=ticket.querySelector('.design-paws');
+   const frame=()=>new Promise(r=>requestAnimationFrame(r)); const rect=e=>e.getBoundingClientRect();
+   const snap=()=>{const a=rect(im),b=rect(ticket),c=rect(paws),d=rect(p);return {photo:a.width,passWidth:b.width,pawHeight:c.height,within:b.right<=d.right+1&&a.right<=b.left+1&&c.right<=d.right+1,height:s.scrollHeight,pad:getComputedStyle(s).paddingTop}};
+   s.scrollTop=0;await frame();await frame();await new Promise(r=>setTimeout(r,650));const full=snap();
+   s.scrollTop=64;await frame();await frame();await Promise.all(p.getAnimations().map(a=>a.finished));const compact=snap();
+   await new Promise(r=>setTimeout(r,650));const idle=snap();return {full,compact,idle};
+ });
+ assert(compactWithPass.compact.within&&compactWithPass.compact.photo>=60&&compactWithPass.compact.photo<compactWithPass.full.photo&&compactWithPass.compact.pawHeight>=compactWithPass.full.pawHeight*.90&&compactWithPass.compact.height===compactWithPass.full.height&&compactWithPass.compact.pad===compactWithPass.full.pad&&compactWithPass.idle.photo===compactWithPass.full.photo,JSON.stringify(compactWithPass));
+ console.log('PASS compact active-pass measured geometry',engine.name(),width,JSON.stringify(compactWithPass));
+ await page.evaluate(()=>{state.data.passes=[];renderAll();});
  await page.evaluate(()=>{const s=document.getElementById('bellaOverviewScrollV454'),c=document.getElementById('bookingPickerDaysV37');s.scrollTop=Math.max(0,c.offsetTop-200);});
  await day29.scrollIntoViewIfNeeded();
  const shot=async label=>{if(process.env.CALENDAR_SHOTS)await page.screenshot({path:process.env.CALENDAR_SHOTS+'/'+engine.name()+'-'+width+'-'+label+'.png'});};

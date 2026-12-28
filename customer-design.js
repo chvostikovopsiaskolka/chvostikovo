@@ -1882,20 +1882,20 @@
       return '<g data-visit-month-v595="'+(i+1)+'" data-state="'+status+'" data-count="'+(row.count??'')+'"><title>'+esc(titleCase(row.name)+': '+label)+'</title>'+mark+'<text class="passport-visit-month-v595" x="'+cx+'" y="121" text-anchor="middle">'+esc(row.short)+'</text></g>';
     }).join('');
     const metrics='<div class="passport-visit-metrics-v595"><div><span>'+(unknown?tr('Evidované','Recorded'):tr('Spolu','Total'))+'</span><strong data-visit-total-v595>'+ (known.length?sum:'—')+'</strong></div><div><span>'+tr('Najčastejší deň','Most frequent day')+'</span><strong data-visit-weekday-v595'+(common.length>1?' data-tie="true" aria-label="'+esc(weekdays.map(titleCase).join(' / '))+'"':common.length?'':' aria-label="'+tr('Nezistené','Not known')+'"')+'>'+esc(weekday)+'</strong></div></div>';
-    const chart='<svg class="passport-visit-chart-v595" viewBox="0 0 320 128" role="img" aria-labelledby="passportYearChartTitle passportYearChartDesc"><title id="passportYearChartTitle">'+tr('Počet návštev podľa mesiaca','Visits by month')+' · '+esc(year)+'</title><desc id="passportYearChartDesc">'+esc(data.map(row=>titleCase(row.name)+': '+stateLabel(row)).join('; '))+'</desc><defs><linearGradient id="passportVisitBarGradientV599" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" class="passport-visit-gradient-light-v599"/><stop offset="48%" class="passport-visit-gradient-mid-v599"/><stop offset="100%" class="passport-visit-gradient-dark-v599"/></linearGradient></defs>'+bars+'</svg>'+
+    const graphSuffix=view==="chart"?"Overview":"Passport";const chart='<svg class="passport-visit-chart-v595" viewBox="0 0 320 128" role="img" aria-labelledby="passportYearChartTitle'+graphSuffix+' passportYearChartDesc'+graphSuffix+'"><title id="passportYearChartTitle'+graphSuffix+'">'+tr('Počet návštev podľa mesiaca','Visits by month')+' · '+esc(year)+'</title><desc id="passportYearChartDesc'+graphSuffix+'">'+esc(data.map(row=>titleCase(row.name)+': '+stateLabel(row)).join('; '))+'</desc><defs><linearGradient id="passportVisitBarGradientV599'+graphSuffix+'" x1="0" x2="1" y1="0" y2="0"><stop offset="0%" class="passport-visit-gradient-light-v599"/><stop offset="48%" class="passport-visit-gradient-mid-v599"/><stop offset="100%" class="passport-visit-gradient-dark-v599"/></linearGradient></defs>'+bars+'</svg>'+
       (!known.length?'<p class="passport-year-empty">'+tr('Mesačné údaje zatiaľ nie sú k dispozícii.','No monthly figures yet.')+'</p>':'');
     return view==="metrics"?metrics:view==="chart"?chart:metrics+chart;
   }
   function bellaYearVisits(dog,today){
     const tr=passportCopyV500,source=bellaVisitYearSourceV595(dog,today),year=today.slice(0,4);
-    return '<section id="passportVisitsV503" data-visit-chart-v595><div class="passport-heading"><h3>'+tr('Návštevy v škôlke','Daycare visits')+'</h3><select id="passportVisitYearV595" aria-label="'+tr('Rok návštev','Visit year')+'">'+source.years.map(y=>'<option value="'+esc(y)+'"'+(y===year?' selected':'')+'>'+esc(y)+'</option>').join('')+'</select></div><div class="passport-visit-content-v595">'+bellaVisitYearContentV595(source,today,year,'metrics')+'</div></section>';
+    return '<section id="passportVisitsV503" data-visit-chart-v595><div class="passport-heading"><h3>'+tr('Návštevy v škôlke','Daycare visits')+'</h3><select id="passportVisitYearV595" aria-label="'+tr('Rok návštev','Visit year')+'">'+source.years.map(y=>'<option value="'+esc(y)+'"'+(y===year?' selected':'')+'>'+esc(y)+'</option>').join('')+'</select></div><div class="passport-visit-content-v595">'+bellaVisitYearContentV595(source,today,year,'both')+'</div></section>';
   }
   function bindBellaYearVisitsV595(root,dog){
     const select=root.querySelector('#passportVisitYearV595'),content=root.querySelector('.passport-visit-content-v595'),owner=state.session?.user?.id;
     select?.addEventListener('change',()=>{
       if(!owner||state.session?.user?.id!==owner||passportDogV500()?.id!==dog.id||!content?.isConnected)return;
       const today=bratislavaToday(),source=bellaVisitYearSourceV595(dog,today);if(!source.years.includes(select.value))return;
-      content.innerHTML=bellaVisitYearContentV595(source,today,select.value,'metrics');
+      content.innerHTML=bellaVisitYearContentV595(source,today,select.value,'both');
     });
   }
   let overviewVisitsBindingV610=null;
@@ -3888,7 +3888,7 @@
       const box=profile.getBoundingClientRect(),ticket=profile.querySelector(':scope > #designTicket');
       const paws=ticket?.querySelector('.design-paws');
       const rects=photos.map(el=>el.getBoundingClientRect()),first=rects[0];
-      const size=Math.min(56,Math.floor(first.width*.82)),pad=6,gap=5;
+      const size=Math.min(64,Math.floor(first.width*.88)),pad=6,gap=5;
       if(size<44)return;
       const stack=photos.length===2&&!ticket;
       const height=pad*2+size+(stack?size+gap:0);
