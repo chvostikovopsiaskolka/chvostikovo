@@ -1473,7 +1473,7 @@
     const text=document.createElement('span');text.className='passport-save-label';text.textContent=tr('Uložiť údaje','Save details');
     save.append(text);header.append(heading,cancel);dialog.append(header,...content,save);
     container.append(dialog);
-    dialog.oncancel=event=>{event.preventDefault();if(!cancel.disabled)cancel.click();};
+    dialog.oncancel=event=>{event.preventDefault();if(event.target!==dialog||dialog.hasAttribute('data-native-chip-picker'))return;if(!cancel.disabled)cancel.click();};
     dialog.showModal();
     return ()=>{
       dialog.close();text.remove();
@@ -1591,6 +1591,52 @@
     return key==='allergies'?passportCopyV500('Ak má psík alergie alebo iné zdravotné obmedzenia, napíšte nám ich sem.','Tell us about any allergies or other health restrictions your dog has.'):passportCopyV500('Zatiaľ nešpecifikované','Not specified yet');
   }
   function passportNoteReadHint(key,fieldsPilot){return fieldsPilot?passportCopyV500('Neuveden\u00e9','Not specified'):passportNoteHint(key);}
+  // v615: owner-reported dietary restrictions; human-readable storage in the existing care field.
+  // Only our explicit, recognized format is parsed. Legacy free text stays verbatim.
+  const passportAllergenOptionsV615=[['Kuracie','Chicken'],['Hovädzie','Beef'],['Mliečne výrobky','Dairy'],['Pšenica / lepok','Wheat / gluten'],['Jahňacie','Lamb'],['Sója','Soy'],['Ryby','Fish'],['Bravčové','Pork'],['Kukurica','Corn'],['Ryža','Rice']];
+  function passportAllergenParseV615(value){
+    const raw=typeof value==='string'?value.trim():'';
+    if(!raw)return {mode:'unknown',tags:[],note:'',raw};
+    if(raw==='Žiadne')return {mode:'none',tags:[],note:'',raw};
+    const match=/^Alergény: ([^\n]+)(?:\nPoznámka: ([\s\S]+))?$/.exec(raw);
+    if(match){const tags=match[1].split(' · ');if(tags.length===new Set(tags).size&&tags.every(t=>passportAllergenOptionsV615.some(([key])=>key===t)))return {mode:'has',tags,note:match[2]||'',raw};}
+    return {mode:'has',tags:[],note:raw,raw};
+  }
+  function passportAllergenSerializeV615(mode,tags,note){
+    if(mode==='unknown')return '';
+    if(mode==='none')return 'Žiadne';
+    const chosen=passportAllergenOptionsV615.map(([key])=>key).filter(key=>tags.includes(key));
+    const details=String(note||'').trim();
+    return chosen.length?'Alergény: '+chosen.join(' · ')+(details?'\nPoznámka: '+details:''):details;
+  }
+  function passportAllergenEditorV615(input,changed){
+    const tr=passportCopyV500,initial=passportAllergenParseV615(input.value);
+    const panel=document.createElement('div');panel.className='passport-allergen-editor';
+    const status=document.createElement('div');status.className='passport-allergen-status';status.setAttribute('role','group');status.setAttribute('aria-label',tr('Alergie a obmedzenia','Allergies and restrictions'));
+    const options=document.createElement('div');options.className='passport-allergen-options';options.setAttribute('role','group');options.setAttribute('aria-label',tr('Vyberte alergény','Select allergens'));
+    let mode=initial.mode,tags=new Set(initial.tags),other=!!initial.note,dirty=false;
+    const button=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.setAttribute('aria-pressed','false');b.addEventListener('click',fn);return b;};
+    const setMode=value=>{mode=value;dirty=true;draw();};
+    const none=button(tr('Žiadne','None'),()=>setMode('none')),has=button(tr('Má alergie alebo obmedzenia','Has allergies or restrictions'),()=>setMode('has'));
+    status.append(none,has);
+    const tagButtons=passportAllergenOptionsV615.map(([key,en])=>{const b=button(tr(key,en),()=>{dirty=true;if(tags.has(key))tags.delete(key);else tags.add(key);draw();});b.dataset.allergen=key;options.append(b);return [key,b];});
+    const custom=button(tr('Iné','Other'),()=>{dirty=true;other=!other;draw();});custom.dataset.allergenOther='';options.append(custom);
+    const hint=document.createElement('small');hint.textContent=tr('Vyberte všetky, ktoré platia.','Select all that apply.');
+    panel.append(status,hint,options);input.before(panel);input.value=initial.note;
+    const originalPlaceholder=input.placeholder;input.placeholder=tr('Doplňte alergie alebo zdravotné obmedzenia.','Add allergies or health restrictions.');
+    function draw(){none.setAttribute('aria-pressed',String(mode==='none'));has.setAttribute('aria-pressed',String(mode==='has'));options.hidden=hint.hidden=mode!=='has';
+      for(const [key,b] of tagButtons)b.setAttribute('aria-pressed',String(tags.has(key)));
+      custom.setAttribute('aria-pressed',String(other));input.hidden=mode!=='has'||!other;changed?.();}
+    const onInput=()=>{dirty=true;};input.addEventListener('input',onInput);draw();
+    return {value:()=>dirty?passportAllergenSerializeV615(mode,[...tags],other?input.value:''):initial.raw,
+      unchanged:()=>!dirty,valid:()=>mode!=='has'||tags.size>0||(other&&!!input.value.trim()),
+      dispose:raw=>{input.removeEventListener('input',onInput);panel.remove();input.hidden=false;input.placeholder=originalPlaceholder;input.value=raw??initial.raw;}};
+  }
+  function passportRenderAllergensV615(button,value){
+    const tr=passportCopyV500,parsed=passportAllergenParseV615(value);
+    button.replaceChildren();if(parsed.tags.length){const tags=document.createElement('span');tags.className='passport-allergen-tags';for(const key of parsed.tags){const item=document.createElement('span'),english=passportAllergenOptionsV615.find(([label])=>label===key)?.[1];item.textContent=tr(key,english);tags.append(item);}button.append(tags);}
+    if(parsed.note||!parsed.tags.length){const note=document.createElement('span');note.className='passport-allergen-note';note.textContent=parsed.mode==='none'?tr('Žiadne','None'):parsed.note||tr('Neuvedené','Not specified');button.append(note);}
+  }
   function bindPassportDogEditV508(root,dog){
     const tr=passportCopyV500,form=root.querySelector('.passport-identity-preview-form');
     if(!form||form.dataset.editing==='true')return;
@@ -1600,7 +1646,7 @@
     const account=bellaAccountV450(),current=()=>root.isConnected&&account===bellaAccountV450()&&passportDogV500()?.id===dog.id;
     const start=editors.map(el=>el.value);
     const modal=form.hasAttribute('data-bellin-passport-fields')&&!form.closest('[data-assigned-guide]');
-    let closeEditor;
+    let closeEditor,allergenEditor;
     const updateValues=values=>editors.forEach(el=>{
       const read=el.closest('[data-preview-edit]')?.previousElementSibling;
       if(read?.matches('[data-preview-read]')){
@@ -1615,6 +1661,7 @@
     });
     const renderDate=()=>{const el=form.querySelector('input[type=date]');form.querySelector('[data-preview-date-label]').textContent=el.value?skDate(el.value):'—';};
     const setEditing=show=>{
+      if(!show&&allergenEditor){const input=form.elements.allergies;allergenEditor.dispose(input.value);allergenEditor=null;}
       if(!show&&closeEditor){
         form.querySelector('[data-passport-private-chip-mount]')?.dispatchEvent(new Event('passport-edit-end'));
         closeEditor();closeEditor=null;
@@ -1642,6 +1689,7 @@
         const fit=event=>{
           for(const note of notes){
             if(event&&event.target!==note)continue;
+            if(note.hidden){note.closest('dd').style.removeProperty('--note-height');continue;}
             const cell=note.closest('dd');
             cell.style.removeProperty('--note-height');
             // Measure against current text, reserving room for the empty multiline hint.
@@ -1650,6 +1698,7 @@
             note.style.height='';
           }
         };
+        if(form.hasAttribute('data-bellin-passport-fields'))allergenEditor=passportAllergenEditorV615(form.elements.allergies,()=>fit());
         fit();
         fields.addEventListener('input',fit);
         const observer=new ResizeObserver(([entry])=>{
@@ -1663,6 +1712,8 @@
           form.disposePhotoEditorV605?.();delete form.disposePhotoEditorV605;
           dismiss();placeholder.remove();
         };
+      }else if(show&&form.hasAttribute('data-bellin-passport-fields')&&form.closest('[data-assigned-guide=details]')){
+        allergenEditor=passportAllergenEditorV615(form.elements.allergies);
       }
       animatePassportIcon(show?save:pencil);
       if(!show||!modal)(show?save:pencil).focus({preventScroll:true});
@@ -1710,7 +1761,9 @@
     form.onsubmit=async event=>{
       event.preventDefault();
       if(!current()||save.disabled||form.dataset.editing!=='true')return;
+      if(form.closest('[data-assigned-guide=details]')&&form.dataset.dogGuideStep!=='4')return;
       const inputs=new FormData(form),v=key=>String(inputs.get(key)||'').trim();
+      if(allergenEditor&&(!allergenEditor.valid()||allergenEditor.value().length>3000)){message.textContent=tr('Vyberte alergén alebo doplňte vlastný údaj (najviac 3000 znakov).','Select an allergen or add details (up to 3000 characters).');return;}
       if(inputs.has('customer_name')&&!v('customer_name')){
         message.textContent=tr('Zadajte meno psíka.','Enter the dog’s name.');return;
       }
@@ -1730,19 +1783,21 @@
       const temperamentEditor=editors.find(el=>el.name==='temperament');
       // An untouched field is not an instruction to overwrite a newer authoritative note.
       const refreshTemperament=form.hasAttribute('data-bellin-passport-fields')&&(!inputs.has('temperament')||v('temperament')===String(start[editors.indexOf(temperamentEditor)]??'').trim());
+      const refreshAllergies=!!allergenEditor&&allergenEditor.unchanged();
       const body={action:'save_dog',dog_id:dog.id,dog_name:passportDogV500().name,
-        ...(inputs.has('customer_name')?{customer_name:v('customer_name')} : {}),birth_date:v('birth_date'),age_text:dogAgeText(v('birth_date'))||'',breed:v('breed'),weight_kg:weight,sex:v('sex'),neutered:v('neutered')===''?null:v('neutered')==='true',allergies:v('allergies'),temperament:v('temperament'),care_fields_version:2};
+        ...(inputs.has('customer_name')?{customer_name:v('customer_name')} : {}),birth_date:v('birth_date'),age_text:dogAgeText(v('birth_date'))||'',breed:v('breed'),weight_kg:weight,sex:v('sex'),neutered:v('neutered')===''?null:v('neutered')==='true',allergies:allergenEditor?allergenEditor.value():v('allergies'),temperament:v('temperament'),care_fields_version:2};
       save.disabled=cancel.disabled=true;passportSavePending(save,true);
       message.textContent='';
       try{
-        if(refreshTemperament){
+        if(refreshTemperament||refreshAllergies){
           // Existing v2 API requires both care fields. Preserve a fresher untouched authorized note; an explicit owner edit uses the submitted text.
           const owner=state.session?.user?.id,latest=await api();
           if(!current()||owner!==state.session?.user?.id)return;
           const fresh=latest?.dogs?.find(item=>Number(item.id)===dog.id);
           if(latest?.profile?.status!=='active'||latest.passport_vaccine_pilot_dog_id!==dog.id||latest.passport_classmates_and_name!==true||!fresh||!Object.hasOwn(fresh,'temperament')||!(fresh.temperament===null||typeof fresh.temperament==='string'&&fresh.temperament===fresh.temperament.trim()&&fresh.temperament.length<=3000))
             throw Error(tr('Nepodarilo sa overiť aktuálne údaje psíka. Skúste znova.','Could not verify the current dog details. Try again.'));
-          body.temperament=fresh.temperament;
+          if(refreshTemperament)body.temperament=fresh.temperament;
+          if(refreshAllergies){if(!(fresh.allergies===null||typeof fresh.allergies==='string'&&fresh.allergies.length<=3000))throw Error(tr('Nepodarilo sa overiť aktuálne alergie.','Could not verify current allergies.'));body.allergies=fresh.allergies??'';}
         }
         customerMutationRevisionV145++;
         const result=await api(body);
@@ -1751,6 +1806,7 @@
         if(inputs.has('customer_name')&&typeof customerName!=='string')throw new Error(tr('Meno sa nepodarilo uložiť.','The name could not be saved.'));
         Object.assign(passportDogV500(),{...(customerName?{name:customerName,customer_name:customerName}:{}),birth_date:body.birth_date,age_text:body.age_text,breed:body.breed,weight_kg:body.weight_kg,sex:body.sex,neutered:body.neutered,allergies:body.allergies,temperament:body.temperament});
         if(temperamentEditor&&refreshTemperament)temperamentEditor.value=body.temperament??'';
+        if(allergenEditor)form.elements.allergies.value=body.allergies;
         updateValues({customer_name:customerName,breed:body.breed,sex:form.elements.sex.selectedOptions[0]?.textContent,
           birth_date:skDate(body.birth_date),weight_kg:body.weight_kg==null?'':body.weight_kg+' kg',
           neutered:form.elements.neutered.selectedOptions[0]?.textContent,allergies:body.allergies,temperament:body.temperament});
@@ -1801,7 +1857,7 @@
       }
       const value=typeof dog[key]==='string'?dog[key].trim():'';
       button.toggleAttribute('data-note-empty',!value);
-      button.textContent=value||tr('Neuvedené','Not specified');
+      if(key==='allergies')passportRenderAllergensV615(button,value);else button.textContent=value||tr('Neuvedené','Not specified');
       button.setAttribute('aria-label',label+': '+button.textContent+' · '+tr('Upraviť','Edit'));
     }
     form.setAttribute('data-profile-summary','');
@@ -2331,15 +2387,29 @@
     intro.className='bellin-guide-intro';
     intro.innerHTML='<img src="/customer-aria-welcome-v478.webp" alt="Aria" width="48" height="48"><p></p>';
     action.className='bellin-guide-actions';
-    const next=document.createElement('button'),later=document.createElement('button');
-    next.type=later.type='button';next.className='proof-slide';
+    const next=document.createElement('button'),later=document.createElement('button'),back=document.createElement('button'),skip=document.createElement('button');
+    next.type=later.type=back.type=skip.type='button';back.textContent=tr('Späť','Back');skip.textContent=tr('Preskočiť čip','Skip microchip');back.hidden=skip.hidden=true;next.className='proof-slide';
     next.textContent=tr('Potiahnite pre pokračovanie','Slide to continue');
     next.setAttribute('aria-label',next.textContent+' · '+tr('alebo potvrďte klávesom Enter','or press Enter'));
     later.textContent=tr('Neskôr','Later');
-    action.append(next,later);
+    action.append(back,skip,next,later);
     const valid=()=>page.isConnected&&account===bellaAccountV450()&&id===passportDogV500()?.id&&id===state.data.passport_vaccine_pilot_dog_id;
+    let guideStep=1;
+    const stepTitles=[['Základné údaje','Basic details'],['Číslo čipu (nepovinné)','Microchip (optional)'],['Povaha','Temperament'],['Alergie a obmedzenia','Allergies and restrictions']];
+    const showDetailStep=step=>{
+      guideStep=step;form.dataset.dogGuideStep=String(step);form.querySelector('[data-passport-dog-status]').textContent='';
+      intro.lastElementChild.textContent=tr('Krok '+step+' zo 4 · '+stepTitles[step-1][0],'Step '+step+' of 4 · '+stepTitles[step-1][1]);
+      back.hidden=step===1;skip.hidden=step!==2;later.hidden=true;
+      next.textContent=step===4?tr('Potiahnite pre uloženie','Slide to save'):tr('Potiahnite pre pokračovanie','Slide to continue');
+      next.setAttribute('aria-label',next.textContent+' · '+tr('alebo potvrďte klávesom Enter','or press Enter'));
+      intro.scrollIntoView({block:'start',behavior:'instant'});
+    };
+    back.onclick=()=>{if(valid()&&guideStep>1)showDetailStep(guideStep-1);};
+    skip.onclick=()=>{if(!valid()||guideStep!==2)return;form.querySelector('[data-passport-private-chip-mount]')?.dispatchEvent(new Event('passport-edit-end'));showDetailStep(3);};
     const showVaccines=()=>{
       if(!valid())return;
+      delete form.dataset.dogGuideStep;back.hidden=skip.hidden=true;
+      next.textContent=tr('Potiahnite pre pokračovanie','Slide to continue');next.setAttribute('aria-label',next.textContent);
       page.dataset.assignedGuide='vaccinations';
       intro.lastElementChild.textContent=tr('Doplňte povinné očkovania. Rezervovať môžete až po splnení podmienok. Veterinára a prevenciu môžete doplniť neskôr.','Add the required vaccinations. Booking remains subject to verification. Vet and preventive care details are optional.');
       const vet=byId('passportVet');
@@ -2366,6 +2436,9 @@
       if(!valid())return;
       if(page.dataset.assignedGuide==='vaccinations'){leave();return;}
       if(form.dataset.editing==='true'){
+        if(guideStep===1){const read=key=>String(form.elements[key]?.value||'').trim();if(!read('customer_name')||!read('breed')||!read('sex')||!read('birth_date')||read('birth_date')>bratislavaToday()){form.querySelector('[data-passport-dog-status]').textContent=tr('Doplňte meno, plemeno, pohlavie a dátum narodenia.','Enter name, breed, sex and birth date.');return;}showDetailStep(2);return;}
+        if(guideStep===2){const visibleSave=form.querySelector('[data-passport-chip-inline] button[aria-label]:not([hidden])');if(visibleSave&&!visibleSave.disabled){form.querySelector('[data-passport-dog-status]').textContent=tr('Uložte číslo čipu alebo tento krok preskočte.','Save the microchip number or skip this step.');return;}showDetailStep(3);return;}
+        if(guideStep===3){showDetailStep(4);return;}
         const save=form.querySelector('button[type=submit]');
         if(!save.disabled)form.requestSubmit(save);
       }else if(window.customerDogDetailsCompleteV95(passportDogV500()))showVaccines();
@@ -2377,7 +2450,7 @@
       intro.lastElementChild.textContent=tr('Doplňte údaje psíka. Potom vás prevediem očkovaniami.','Complete your dog’s details. I’ll guide you through vaccinations next.');
       form.before(intro);form.after(action);later.hidden=true;
       form.addEventListener('bellin-details-saved',showVaccines,{once:true});
-      form.querySelector('[data-passport-action=details]').click();
+      form.querySelector('[data-passport-action=details]').click();showDetailStep(1);
     }
     return true;
   };
@@ -2484,7 +2557,7 @@
               <button type="button" data-passport-action="photo">${tr('Upraviť fotku','Edit photo')}</button>
             </div>
           </div>
-          <section data-passport-dog-fields aria-labelledby="passportDetailsHeadingV512"><dl>
+          <section data-passport-dog-fields aria-labelledby="passportDetailsHeadingV512"><dl aria-label="${tr('Základné údaje','Basic details')}">
             ${fieldOrder.map(key=>identityFields[key]).join('')}
           </dl>${fieldsPilot?`<dl class="passport-notes passport-identity-notes" data-chip-allergies-row><div data-passport-chip-slot>${chipPreview}</div>${detailNotes}</dl>`:chipPreview}${refined&&!fieldsPilot?`<dl class="passport-notes passport-identity-notes">${detailNotes}</dl>`:''}</section>
         </div>
