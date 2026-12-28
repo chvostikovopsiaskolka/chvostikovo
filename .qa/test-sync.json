@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "0cd088837b35de02df1d75a43e6ed026917b60e9",
-  "fingerprint": "cdb8610471048be08652d5748b625e3ea803178ec54a9aabda00248b0a3ede56",
+  "fingerprint": "4b16751c2db803ac4063d5fbaf6f865bc95b745196d4600bf47a386bce61502c",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact verified v613 source and tree. Bella-only profile restores existing owner temperament text, keeps untouched-field authoritative refresh and owner scoping, uses shared spacing tokens in current passport/editor and overview. No backend or database changes. Source and test search covered existing historical assertions; two changed fixture files; all other 119 reviewed fixture digests match v613. Local release contract, syntax and visit-area/locale/onboarding/settings tests passed. Cloud browser download 403, full mandatory remote browser and unit CI required before merge. Physical iPhone unverified.",
+  "scopeEvidence": "Exact verified v613 source and tree. Bella-only profile restores existing owner temperament text, keeps untouched-field authoritative refresh and owner scoping, uses shared spacing tokens in current passport/editor and overview. No backend or database changes. Source and test search covered existing historical assertions; two changed fixture files; all other 119 reviewed fixture digests match v613. Local release contract, syntax and visit-area/locale/onboarding/settings tests passed. Cloud browser download 403, full mandatory remote browser and unit CI required before merge. Physical iPhone unverified. Both Chromium and WebKit CI observed 33px section rhythm vs prior 19–30px contract at 320px. Final allergy row trailing padding reduced by 4px; keeps the original measured assertion unchanged. Await mandatory rerun.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
