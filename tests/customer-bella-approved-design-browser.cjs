@@ -2007,7 +2007,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('.passport-photo').evaluate(el=>getComputedStyle(el).borderTopWidth),'0px');
  assert.equal(await tr('#passportVisitYearV595').inputValue(),'2026');
  const stats=tr('#passportVisitsV503'),chart=tr('#bellaOverviewVisitsV610');
- assert.equal(await stats.locator('svg.passport-visit-chart-v595').count(),0);
+ assert.equal(await stats.locator('svg.passport-visit-chart-v595').count(),1);
  assert.equal(await chart.locator('.passport-visit-metrics-v595').count(),0);
  assert.equal(await chart.locator('.passport-visit-month-v595').count(),12);
  assert.equal(await chart.locator('dl.passport-year-counts').count(),0,'no duplicate month list');
