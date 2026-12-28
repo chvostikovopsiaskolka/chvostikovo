@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "0cd088837b35de02df1d75a43e6ed026917b60e9",
-  "fingerprint": "4b16751c2db803ac4063d5fbaf6f865bc95b745196d4600bf47a386bce61502c",
+  "fingerprint": "6610226b1678193d393cb04a8c31148f696ef62e67ee3d8733c2d333835b7320",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact verified v613 source and tree. Bella-only profile restores existing owner temperament text, keeps untouched-field authoritative refresh and owner scoping, uses shared spacing tokens in current passport/editor and overview. No backend or database changes. Source and test search covered existing historical assertions; two changed fixture files; all other 119 reviewed fixture digests match v613. Local release contract, syntax and visit-area/locale/onboarding/settings tests passed. Cloud browser download 403, full mandatory remote browser and unit CI required before merge. Physical iPhone unverified. Both Chromium and WebKit CI observed 33px section rhythm vs prior 19–30px contract at 320px. Final allergy row trailing padding reduced by 4px; keeps the original measured assertion unchanged. Await mandatory rerun.",
+  "scopeEvidence": "Exact verified v613 source and tree. Bella-only profile restores existing owner temperament text, keeps untouched-field authoritative refresh and owner scoping, uses shared spacing tokens in current passport/editor and overview. No backend or database changes. Source and test search covered existing historical assertions; two changed fixture files; all other 119 reviewed fixture digests match v613. Local release contract, syntax and visit-area/locale/onboarding/settings tests passed. Cloud browser download 403, full mandatory remote browser and unit CI required before merge. Physical iPhone unverified. Both Chromium and WebKit CI observed 33px section rhythm vs prior 19–30px contract at 320px. Final allergy row trailing padding reduced by 4px; keeps the original measured assertion unchanged. Await mandatory rerun. Second CI: Chromium and unit pass; WebKit failed unchanged hit assertion during repeated photo sheet reopening (line 492, third pick line 513). Existing same fixture waits entrance for geometry; now await entrance and trial actionability before unchanged hit predicate. No product changes in this fix; full required rerun.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -612,7 +612,7 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "6854066f27b1117c24f1b0ce518c7720420ddd588e88293d3b0f4c808e791c04",
+      "digest": "2e6b43dde2f2638f3d3733ddf3774669e868815a731c2cf931e9d92e09744260",
       "status": "updated",
       "approvedContract": "Restore the owner-editable existing temperament note between chip and allergies, preserve genuinely newer untouched values and all permission checks; common 8-point spacing.",
       "evidence": "Source-reviewed current exact v613 assertion and revised to the owner-approved scope. Node syntax and release contract pass. Required full browser CI is pending; no browser result is claimed.",
@@ -631,15 +631,21 @@
           "scenario": "No overlap and divider",
           "before": "One allergy note shared chip row; old assertions assumed the first note was allergy.",
           "after": "Identify each note by its field key, assert no overlap, preserve divider only below allergy, test long temperament and allergy, preserve 15-digit chip fit, keyboard and large text."
+        },
+        {
+          "scenario": "Photo action sheet hit target after entrance",
+          "before": "Immediate center-point hit check immediately after dialog visibility, racing CSS entrance at repeated third pick.",
+          "after": "Await actual entrance animations and bounded Playwright trial actionability, then require the unchanged center-point DOM hit predicate before selecting the file."
         }
       ],
       "retained": [
         "Original private chip, extra read coalescing, owner scope, date and weight, validation, write errors, modal focus/cancel, image/notes geometry, preview flags, prevention, vaccine and notification regressions.",
-        "Existing unchanged fresh-read negative cases still run with untouched visible note, including missing and error; save failure still retries safely."
+        "Existing unchanged fresh-read negative cases still run with untouched visible note, including missing and error; save failure still retries safely.",
+        "All original photo hit, crop, cancellation, retry and cross-dog/account scope assertions remain; no product change."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Existing isolated synthetic fresh context and fixture-only fetch; new open/edit/clear steps close the same dialog before the next case, reset known notes for appearance cases and never touch live data."
+        "evidence": "Existing isolated synthetic fresh context and fixture-only fetch; new open/edit/clear steps close the same dialog before the next case, reset known notes for appearance cases and never touch live data. Every repeated pick awaits the actual sheet entrance and verifies its actionability without side effects."
       },
       "securityPreserved": true
     },
