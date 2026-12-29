@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "4405cf275e5db76264ab65eac3534d65e8ba4e41",
-  "fingerprint": "c1f85276af652bab8b1af75b4c68500138e98798ed37d99d92ac3daa8d095b65",
+  "fingerprint": "193e235568daa7bfccce93881a5f9640464b257e410e98c9bf8ef8a94755d139",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "Bellin data-bella-redesign scope only, width/paired CTA, spinner and shared plum swipe; version cache. Existing release contract, 1/2 dog node design, compact booking and push formatter passed. Local smoke two-dog and controlled repeated read measured, not exact full artifact; required CI exact candidate remains mandatory. No schema, auth, flags, prices, revenue, dog link or real push.",
@@ -426,16 +426,21 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "7c5051c83269ef8eae65482e3fa9e97a6d948d2890dab7f13c952a65a04425aa",
+      "digest": "2b535f3223609d6227ef2a0e3b20e2074f91fd3b34736ac9597341ef847813df",
       "status": "updated",
       "approvedContract": "Marek explicitly requested Bellin-only consistent CTA width, equal paired controls, plum swipes, real request spinner and speed/two-dog audit.",
       "securityPreserved": true,
-      "evidence": "Named approved UI assertion change, all previous authorization, booking, proof ownership, idempotency, gesture boundary/rollback and other assertions retained.",
+      "evidence": "Named approved UI assertion change, all previous authorization, booking, proof ownership, idempotency, gesture boundary/rollback and other assertions retained. Both initial exact CI browser lanes reached the held-upload spinner assertion and then timed out looking up the now-hidden role. Use the same mounted DOM control with explicit count, hidden state and cleared busy attribute checks.",
       "assertions": [
         {
           "scenario": "real swipe progress, visible request feedback",
           "before": "Resting swipes matched but no half-fill comparison or in-button upload spinner requirement.",
           "after": "Exact light/dark palette at 50%, real hold/release upload produces in-CTA spinner and clears after completion."
+        },
+        {
+          "scenario": "completed upload on date step",
+          "before": "Role lookup excludes hidden CTA and times out after the successful stage transition.",
+          "after": "Exactly one mounted upload CTA must be hidden and its busy attribute must be cleared after date step becomes visible."
         }
       ],
       "retained": [

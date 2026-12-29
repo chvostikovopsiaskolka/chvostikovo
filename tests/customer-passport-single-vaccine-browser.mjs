@@ -1056,7 +1056,12 @@ try{
     assert(await upload.evaluate(b=>{const s=getComputedStyle(b,'::after');return s.content!=='none'&&parseFloat(s.width)>=18&&parseFloat(s.borderTopWidth)>=2&&b.matches(':disabled');}),'request-bound spinner is inside the actual upload CTA');
     await page.evaluate(()=>{window.__holdPassportUpload=false;window.__releasePassportUpload();});
     await date.waitFor();
-    assert.equal(await upload.getAttribute('aria-busy'),null);
+    // The upload control is retained but hidden on the date step; role locators
+    // intentionally exclude hidden controls. Inspect the same mounted CTA.
+    const stagedUpload=dialog.locator('[data-upload-slider]');
+    assert.equal(await stagedUpload.count(),1);
+    assert(await stagedUpload.isHidden(),'upload CTA hidden after staging');
+    assert.equal(await stagedUpload.getAttribute('aria-busy'),null,'staged upload clears the spinner');
     await close(); // A staged upload without a submitted date never enters review.
     assert(await card('kennel_cough').evaluate(button=>document.activeElement===button),'close returns to the one card, not the vaccine grid');
     assert.deepEqual(await queue(),[]);
