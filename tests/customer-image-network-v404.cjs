@@ -113,13 +113,20 @@ assert.equal(require('node:crypto').createHash('sha256').update(previewBytesV425
   'bf86d94db11400f3c5f37b3958537dfe72837556809321ab7eda0f5e6ff725ef',
   'preview bytes must match verified conversion of the unchanged legacy original');
 
-const photoNode=new Function('document','icon',fn+'\nreturn photoNode;')(dom.window.document,()=>'<svg class="paw"></svg>');
+// The isolated photo renderer needs the same pilot dependency as its production closure.
+let pilotDog=null;
+const photoNode=new Function('document','icon','passportDogV500',fn+'\nreturn photoNode;')(dom.window.document,()=>'<svg class="paw"></svg>',()=>pilotDog);
 const dog={dog_id:2,name:'Synthetic dog',photo_url:'https://example.invalid/synthetic.jpg',sex:'female'};
 const tile=photoNode(dog,'design-friend-photo');
 assert(tile.querySelector('img'),'real photo has an image');
 assert(!tile.querySelector('svg'),'no artificial paw appears over downloading photo');
 assert(!tile.classList.contains('design-photo-ready-v404'));
 const img=tile.querySelector('img');
+assert.equal(img.fetchPriority,'low','ordinary account keeps low-priority friend image loading');
+pilotDog={id:1,name:'Synthetic pilot'};
+const pilotTile=photoNode(dog,'design-friend-photo');
+assert.equal(pilotTile.querySelector('img').fetchPriority,'auto','authorized pilot permits normal photo priority');
+pilotDog=null;
 Object.defineProperty(img,'naturalWidth',{configurable:true,value:120});
 img.dispatchEvent(new dom.window.Event('load'));
 (async()=>{

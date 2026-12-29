@@ -39,7 +39,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const activeGradeRead=state.activeTab==='gradebook';if(activeGradeRead)window.__gradebookActiveReads=(window.__gradebookActiveReads||0)+1;
  window.__gradebookCalls.push(p);if(window.__gradebookHold)await window.__gradebookHold;else if(window.__gradebookDelay)await new Promise(r=>setTimeout(r,350));if(window.__gradebookFail)return new Response('{"error":"fixture failure"}',{status:503});
  if(activeGradeRead&&window.__gradebookRotate>0){window.__gradebookRotate--;state.session={...state.session,access_token:'fixture-rotated-'+window.__gradebookCalls.length};return new Response(JSON.stringify({data:{subjects,entries:[]}}));}
- return new Response(JSON.stringify({data:{subjects,entries:window.__gradebookEmpty?[]:[{date:'2026-12-24',visit_id:42,revision:2,marks:{civics:{mark:'pig',note:'Synthetic comment'}},note:'Synthetic note',day_bee:false}]}}));};renderAll();},{id:preview,subjects:defaultCatalog});
+ return new Response(JSON.stringify({data:{subjects,entries:window.__gradebookEmpty?[]:[{date:bratislavaToday(),visit_id:42,revision:2,marks:{civics:{mark:'pig',note:'Synthetic comment'}},note:'Synthetic note',day_bee:false}]}}));};renderAll();},{id:preview,subjects:defaultCatalog});
  await page.waitForFunction(()=>window.customerBellinBookingPreview());await page.locator('#navGradebook').waitFor();assert.equal(await page.locator('#gradebookBadgeV1').innerText(),'2');
  const nav=page.locator('.bottom-nav'),grade=page.locator('#navGradebook'),before=await nav.boundingBox();
  const publishedNote=page.locator('#bellaOverviewGradeV589').getByText('Synthetic note',{exact:true}),entryNote=page.locator('#gb-panel-entries').getByText('Synthetic note',{exact:true});assert.equal(await publishedNote.count(),0,'unresolved preload never fabricates an overview note');const buttons=await nav.locator('button:visible').count();
@@ -62,7 +62,32 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.locator('#bookingDockDogV485').click();await page.locator('#customerPassportPageV500').waitFor();assert.equal((await paint()).mask,'rgb(225, 201, 230)');assert.deepEqual(await paint(),{meta:'#e1c9e6',mask:'rgb(225, 201, 230)',canvas:'none',root:'rgb(225, 201, 230)',body:'rgb(225, 201, 230)',route:true});await assertGradebookDock();
  // The browser fixture cannot reproduce the iOS native status bar: exercise a 59px inset explicitly.
  const safe=await page.evaluate(()=>{const html=document.documentElement,p=document.querySelector('#customerPassportPageV500');html.style.setProperty('--bellin-passport-safe-top','59px');const r=p.querySelector('header').getBoundingClientRect();const result={height:getComputedStyle(html,'::after').height,paint:getComputedStyle(html,'::after').backgroundColor,headerTop:r.top,viewportTop:p.getBoundingClientRect().top};html.style.removeProperty('--bellin-passport-safe-top');return result;});assert.equal(safe.height,'59px');assert.equal(safe.paint,'rgb(225, 201, 230)');assert.ok(safe.headerTop>=59&&safe.viewportTop===0,JSON.stringify(safe));
+ const inspectStatus=async(theme)=>{
+   await page.evaluate(()=>document.documentElement.style.setProperty('--bellin-passport-safe-top','59px'));
+   for(const stage of ['top','sticky','resume']){
+     const y=await page.evaluate(stage=>{
+       const p=document.getElementById('customerPassportPageV500');
+       p.scrollTop=stage==='top'?0:p.scrollHeight;
+       if(stage==='resume')window.dispatchEvent(new Event('pageshow'));
+       return p.scrollTop;
+     },stage);
+     await page.waitForTimeout(170);
+     const bytes=await page.screenshot(process.env.PASSPORT_SCREENSHOTS?{path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-safe-'+theme+'-'+stage+'.png'}:{});
+     const result=await page.evaluate(async data=>{
+       const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();
+       const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;
+       const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0);
+       const rgb=getComputedStyle(document.documentElement,'::after').backgroundColor.match(/\d+/g).slice(0,3).map(Number);
+       return [5,29,55].every(y=>[6,Math.floor(canvas.width/2),canvas.width-6].every(x=>rgb.every((v,i)=>Math.abs(ctx.getImageData(x,y,1,1).data[i]-v)<=1)));
+     },bytes.toString('base64'));
+     assert(result,theme+' status paint '+stage+' scroll='+y);
+     if(stage==='sticky')assert(y>0,'passport actually scrolled');
+   }
+   await page.evaluate(()=>{document.getElementById('customerPassportPageV500').scrollTop=0;document.documentElement.style.removeProperty('--bellin-passport-safe-top');});
+ };
+ await inspectStatus('light');
  await page.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'chvo.customer.theme.v1',newValue:'dark'})));assert.equal((await paint()).meta,'#131216');assert.equal((await paint()).mask,'rgb(19, 18, 22)');assert.equal((await paint()).body,'rgb(19, 18, 22)');
+ await inspectStatus('dark');
  await page.locator('#customerPassportBackV500').click();assert.equal((await paint()).meta,'#131216');assert.equal((await paint()).route,false);
  await page.evaluate(()=>window.dispatchEvent(new StorageEvent('storage',{key:'chvo.customer.theme.v1',newValue:'light'})));assert.equal((await paint()).meta,'#e1c9e6');
  const inactiveIcon=await grade.locator('svg').evaluate(e=>({fill:getComputedStyle(e).fill,stroke:getComputedStyle(e).stroke}));assert.equal(inactiveIcon.fill,'none');assert.equal(inactiveIcon.stroke,'rgb(43, 32, 42)');
@@ -74,6 +99,15 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const navPaint=await page.evaluate(()=>{const home=document.getElementById('navBooking'),book=document.getElementById('navGradebook');const c=e=>getComputedStyle(e);return {homeStroke:c(home.querySelector('svg')).stroke,homeShadow:c(home.querySelector('span:last-child')).textShadow,bookFill:c(book.querySelector('svg')).fill,bookStroke:c(book.querySelector('svg')).stroke,bookBg:c(book).backgroundColor,homeColor:c(home).color};});
  assert.deepEqual(navPaint,{homeStroke:'rgb(43, 32, 42)',homeShadow:'none',bookFill:'none',bookStroke:'rgb(255, 255, 255)',bookBg:'rgb(184, 46, 127)',homeColor:'rgb(43, 32, 42)'});
  await assertGradebookDock(true);
+ await page.locator('#gb-tab-subjects').click();
+ await page.locator('.gradebook-subject-v2 summary').first().click();
+ const saved=await page.evaluate(()=>{const box=document.querySelector('#gradebookTab');box.scrollTop=60;return box.scrollTop;});
+ await page.locator('#bookingDockSettingsV485').click();await page.locator('#bookingDockMenuV485[open]').waitFor();
+ assert.equal(await page.evaluate(()=>state.activeTab),'gradebook');
+ await page.keyboard.press('Escape');await page.locator('#bookingDockMenuV485').waitFor({state:'hidden'});
+ assert(await page.locator('#gb-panel-subjects details[open]').first().isVisible());
+ assert.equal(await page.locator('#gradebookTab').evaluate(e=>e.scrollTop),saved);
+ await page.locator('#gb-tab-entries').click();
  const after=await nav.boundingBox();assert.ok(Math.abs(before.y-after.y)<2&&Math.abs(before.height-after.height)<2);assert.equal(await page.evaluate(()=>window.__gradebookCalls[0].dog_id),1);
  await page.locator('#gb-tab-report').click();await page.locator('#gb-panel-report .gradebook-report-result-v2').first().waitFor();await page.locator('#navBooking').click();await publishedNote.waitFor({state:'visible'});assert.equal(await publishedNote.count(),1,'one latest published note in overview');assert.equal(await page.locator('#gradebookTab').isVisible(),false);assert.equal(await page.locator('#gradebookViewV1').innerText(),'');await assertGradebookDock();
  // Resume and an identical authenticated live resync must not discard the verified warm result.
@@ -107,7 +141,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{state.selectedDogId=1;state.data.gradebook_pilot=true;renderDog();});await grade.waitFor();await grade.click();await page.locator('.gradebook-day-v2 summary').waitFor();assert.equal(await entryNote.isVisible(),false);assert.equal(await page.locator('.gradebook-overall-v1 .gradebook-count-v1').count(),2);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.locator('.gradebook-day-v2 summary').click();await entryNote.waitFor();await page.evaluate(()=>{state.data.gradebook_pilot=false;renderDog();});assert.equal(await grade.isVisible(),false);assert.equal(await page.locator('#gradebookViewV1').innerText(),'');
 
  await page.evaluate(id=>{state.data.gradebook_pilot=true;state.data.gradebook_badge=2;state.data.notifications=[{id:77,notification_type:'gradebook_entry',entity_id:42,read_at:null,created_at:'2026-12-24T10:00:00Z'}];history.replaceState(null,'','/?open=gradebook&visit=42&recipient='+id);renderDog();window.dispatchEvent(new Event('pageshow'));},preview);
- await page.locator('.gradebook-day-v2 summary').click();await entryNote.waitFor();assert.equal(await page.evaluate(()=>location.search),'');await page.locator('#navBooking').click();
+ await page.locator('.gradebook-day-v2[open] summary').waitFor();await entryNote.waitFor();assert.equal(await page.evaluate(()=>location.search),'');await page.locator('#navBooking').click();
  await page.evaluate(()=>{history.replaceState(null,'','/?open=gradebook&visit=42&recipient=other-account');window.dispatchEvent(new Event('pageshow'));});await page.waitForTimeout(100);assert.equal(await page.locator('#gradebookTab').isVisible(),false);assert.equal(await page.evaluate(()=>location.search),'');
 
  await publishedNote.waitFor({state:'visible'});

@@ -137,6 +137,19 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const label=el.getBoundingClientRect(),dd=el.closest('dd').getBoundingClientRect();
    return label.height>=44&&Math.abs(label.top+label.bottom-dd.top-dd.bottom)<3&&getComputedStyle(el).alignItems==='center'&&parseFloat(getComputedStyle(el).paddingTop)===0;
  }),'date label is centered');
+ const dateControl=fields.locator('dialog input[name=birth_date]');
+ for(const filled of [false,true]){
+   const result=await dateControl.evaluate((el,filled)=>{
+     el.value=filled?'2019-11-07':'';el.dispatchEvent(new Event('input',{bubbles:true}));
+     const box=el.getBoundingClientRect(),range=document.createRange(),span=el.parentElement.querySelector('[data-preview-date-label]');
+     range.selectNodeContents(span);const text=range.getBoundingClientRect();
+     return {native:el.type==='date',optional:!el.required,picker:document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===el,
+       visible:text.width>1&&Math.abs(text.top+text.bottom-box.top-box.bottom)<=4,manual:el.placeholder==='YYYY-MM-DD'&&getComputedStyle(el).color!=='transparent'};
+   },filled);
+   assert(result.optional&&result.picker&&(result.native?result.visible:result.manual),JSON.stringify(result));
+ }
+ assert.equal(await fields.locator('input[name=breed][list],datalist').count(),0);
+ assert(await fields.locator('.passport-pair button[aria-pressed=true]').evaluateAll(nodes=>nodes.length>=1&&nodes.every(n=>!getComputedStyle(n,'::before').content.includes('✓'))));
  await scanLabel.waitFor();assert.equal(await scanLabel.isEnabled(),true);
  assert.equal(await scanInput.count(),0);
  await page.evaluate(()=>Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{throw new Error('denied');}}}));
@@ -190,7 +203,16 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await chipRow.evaluate(row=>row.clientWidth>=row.closest('[data-passport-dog-fields]').clientWidth-36),'full-width chip row at every viewport');
  assert(await chipRow.evaluate(row=>row.previousElementSibling.getBoundingClientRect().bottom<=row.getBoundingClientRect().top));
  assert.equal(await chipRow.evaluate(e=>getComputedStyle(e).borderTopWidth),'0px','no enclosing double border');assert.equal(await field.evaluate(e=>getComputedStyle(e).borderTopWidth),'1px');
+ for(const invalid of ['123','12345678901234x','1234567890123456']){
+   await field.fill(invalid);assert.equal(await field.getAttribute('aria-invalid'),'true');
+   assert.equal(await chipRow.locator('[data-chip-format]').textContent(),'×');
+   assert(await chipRow.locator('[data-chip-save]').isHidden());
+   assert.match(await fields.locator('#chipStatusV616').textContent(),/15 číslic/);
+ }
+ await field.fill('');assert.equal(await chipRow.locator('[data-chip-format]').textContent(),'');
  await field.fill('000010000123456');
+ assert.equal(await chipRow.locator('[data-chip-format]').textContent(),'✓');
+ assert.equal(await fields.locator('#chipStatusV616').textContent(),'');
  assert(await chipRow.locator('[data-chip-save]').evaluate(button=>{
    const row=button.parentElement.getBoundingClientRect(),box=button.getBoundingClientRect();
    return box.height>=44&&Math.abs(box.width-row.width/2)<=1&&Math.abs(box.left+box.right-row.left-row.right)<=2&&button.scrollWidth<=button.clientWidth+1;
@@ -502,7 +524,7 @@ async function verifyPhotoEditor(page,width){
    await page.evaluate(t=>document.documentElement.setAttribute('data-customer-theme',t),theme);
    const before=await current();await portrait.evaluate(e=>e.dataset.fixtureSamePortrait='');await edit.click();await sheet.waitFor();
    assert.equal(await sheet.locator('.passport-portrait[data-fixture-same-portrait]').count(),1,'move the actual current photo, not a second decode');
-   const after=await current();assert(await sheet.locator('.passport-photo').evaluate(e=>{const b=getComputedStyle(e,'::before'),i=e.querySelector('img');return b.content==='none'&&getComputedStyle(i).filter==='none'&&getComputedStyle(i).objectFit==='cover'&&getComputedStyle(i).transform==='none'}));assert(after.height===92&&after.height<before.height&&before.fit===after.fit&&after.pos==='50% 25%'&&before.src===after.src,JSON.stringify({before,after,theme,width}));
+   const after=await current();assert(await sheet.locator('.passport-photo').evaluate(e=>{const b=getComputedStyle(e,'::before'),i=e.querySelector('img');return b.content==='none'&&getComputedStyle(i).filter==='none'&&getComputedStyle(i).objectFit==='cover'&&getComputedStyle(i).transform==='none'}));assert(after.height===102&&after.width===102&&after.height<before.height&&before.fit===after.fit&&after.pos==='50% 25%'&&before.src===after.src,JSON.stringify({before,after,theme,width}));
    const placement=await sheet.evaluate(d=>{const box=e=>e.getBoundingClientRect(),photo=d.querySelector('.passport-portrait'),img=photo.querySelector('img'),p=box(photo),action=d.querySelector('.passport-portrait-tools button'),a=box(action),name=box(d.querySelector('[name=customer_name]')),breed=box(d.querySelector('[name=breed]')),allergy=box(d.querySelector('[name=allergies]')),birth=box(d.querySelector('[name=birth_date]')),weight=box(d.querySelector('[name=weight_kg]'));const edge=(l,r)=>Math.abs(l.left-name.left)<=1&&Math.abs(r.right-name.right)<=1;return {aligned:edge(name,breed)&&edge(birth,weight)&&edge(allergy,allergy)&&name.bottom<breed.top&&Math.abs(name.width-breed.width)<=1,centered:Math.abs(p.left+p.right-d.getBoundingClientRect().left-d.getBoundingClientRect().right)<=1,action:a.top>=p.bottom-1&&Math.abs(a.left+a.right-p.left-p.right)<=2&&a.height>=44&&getComputedStyle(action).textDecorationLine==='none'&&getComputedStyle(action,'::after').backgroundImage!=='none',sharp:getComputedStyle(img).filter==='none'&&img.naturalWidth>0&&img.naturalHeight>0,fit:getComputedStyle(img).objectFit==='cover',birth:birth.width>=136,geometry:[p,name,breed,weight,birth,allergy].map(r=>[r.left,r.right,r.width])};});assert(Object.entries(placement).filter(([k])=>k!=='geometry').every(([,v])=>v),JSON.stringify({placement,theme,width}));
    const choices=await sheet.locator('.passport-pair').evaluateAll(nodes=>nodes.map(n=>({background:getComputedStyle(n).backgroundColor,underlay:getComputedStyle(n.closest(".passport-preview-field")).backgroundColor,edge:getComputedStyle(n.closest(".passport-preview-field")).borderTopColor,buttons:[...n.querySelectorAll('button')].map(b=>({picked:b.getAttribute('aria-pressed'),bg:getComputedStyle(b).backgroundColor,edge:getComputedStyle(b).borderTopWidth,box:b.getBoundingClientRect().height}))})));
    assert.equal(choices.length,2);assert(choices.every(g=>g.background!=='rgba(0, 0, 0, 0)'&&g.underlay==='rgba(0, 0, 0, 0)'&&g.buttons.every(b=>b.box>=44&&b.edge==='0px'&&(b.picked==='true'?b.bg!==g.background&&b.bg!=='rgba(0, 0, 0, 0)':b.bg==='rgba(0, 0, 0, 0)'))),JSON.stringify({theme,choices}));

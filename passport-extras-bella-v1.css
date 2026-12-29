@@ -128,7 +128,10 @@ html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[da
   .dog-record-edit [data-chip-empty] [data-passport-chip-row] button.passport-chip-scan-trigger:not([hidden]){grid-row:1;min-height:84px!important;max-height:none!important;font-size:16px!important;align-content:center!important}
   .dog-record-edit [data-chip-empty] .passport-chip-scan-trigger small{display:block!important;flex-basis:100%;font-size:12px!important;font-weight:500!important;color:var(--low)!important}
   .dog-record-edit [data-passport-chip-row] button[data-chip-save]:not([hidden]){grid-column:1/-1;justify-self:center;width:50%!important;min-width:108px!important;min-height:48px!important;border-radius:15px!important;font-size:15px!important;color:white!important;background:var(--accent)!important}
-  .dog-record-edit #passportChipNumberV1{font-variant-numeric:tabular-nums;font-size:15px!important;padding-inline:8px!important}
+  .dog-record-edit [data-chip-field]{position:relative;min-width:0;align-self:center}
+  .dog-record-edit [data-chip-format]:not(:empty){position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#32b16f30;color:var(--good);font:800 14px/1 system-ui;pointer-events:none}
+  .dog-record-edit [aria-invalid=true]+[data-chip-format]{background:#dc374620;color:var(--bad)}
+  .dog-record-edit #passportChipNumberV1{width:100%!important;min-width:0;box-sizing:border-box;font-variant-numeric:tabular-nums;font-size:15px!important;padding-inline:6px 29px!important}
   .dog-record-edit #passportChipNumberV1[aria-invalid=true]{border:2px solid var(--bad)!important}
   .dog-record-edit #chipStatusV616:not(:empty){display:block!important;margin:7px 0 0!important;min-height:0!important;font:650 12px/1.4 ChvoAuthJakarta,system-ui!important;color:var(--low)!important}
   .dog-record-edit #chipStatusV616:empty{display:none!important}
@@ -136,7 +139,7 @@ html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[da
   .dog-record-edit #chipStatusV616[data-validation=invalid]:not(:empty){color:var(--bad)!important}
   @media(max-width:374px){
     .dog-record-edit [data-passport-chip-row] button.passport-chip-scan-trigger:not([hidden]){font-size:12px!important;padding-inline:5px!important}
-    .dog-record-edit #passportChipNumberV1{font-size:14px!important}
+    .dog-record-edit #passportChipNumberV1{font-size:13px!important}
   }
   @media(max-width:315px){.dog-record-edit [data-passport-chip-row]{grid-template-columns:minmax(0,1fr)!important}}
   dialog[data-passport-chip-review] #passportChipReviewTitle{color:#fff!important;font-size:clamp(16px,4.6vw,19px)!important;margin:0!important;line-height:1.35!important}
@@ -153,7 +156,9 @@ html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[da
   [data-passport-chip-review][data-error] p{color:#ffb7bd!important;font-weight:700}
   [data-passport-chip-review][data-error] p::before{content:'⚠ '}
   [data-passport-chip-review][data-error] [data-chip-target]{border-color:#ff8c9a}
-  [data-passport-chip-review] [data-chip-review-actions] button:first-child{grid-column:1/-1;background:#fff!important;color:#632151!important}
+  [data-passport-chip-review] [data-chip-review-actions] button:first-child{grid-column:1/-1;width:min(100%,235px)!important;justify-self:center;background:#fff!important;color:#632151!important}
+  [data-vaccine-camera] [data-chip-target]{aspect-ratio:2.25;max-height:90%}
+  [data-vaccine-camera] [data-chip-review-image] img{width:100%;height:100%;min-height:0;object-fit:contain}
   [data-passport-chip-review][data-error] [data-chip-review-actions] button{grid-column:1/-1}
 }
 [data-passport-chip-review]{box-sizing:border-box;position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));border:0;background:#17121e;color:#fff;overflow:auto;z-index:10000;font:500 15px/1.4 ChvoAuthJakarta,system-ui}

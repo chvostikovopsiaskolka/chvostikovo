@@ -10,7 +10,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 (async()=>{
  let browser;try{
  browser=await engine.launch(engine===webkit?{headless:true,executablePath:process.env.WEBKIT_PATH||undefined}:{headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
- for(const dogs of [1])for(const width of [320,390,430]){
+ for(const dogs of [1])for(const scenario of [320,360,390,430,'contact']){
+ const width=scenario==='contact'?390:scenario;
  const context=await browser.newContext({viewport:{width,height:844},colorScheme:'light',reducedMotion:'no-preference',hasTouch:true,serviceWorkers:'block',...(engine===webkit?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'}:{})}),page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/*',async route=>{
@@ -34,6 +35,41 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  });
  const day28=page.locator('.booking-day-v37[data-date="2026-12-28"]');const day29=page.locator('.booking-day-v37[data-date="2026-12-29"]'),day30=page.locator('.booking-day-v37[data-date="2026-12-30"]');
  await day29.waitFor({state:'visible'});
+ if(scenario==='contact'){
+   const checkContact=async()=>{
+     const chat=page.locator('#supportMessageBodyV52');
+     assert.deepEqual(await page.evaluate(()=>['2026-03-29','2026-10-25'].flatMap(day=>['18:59','19:00'].map(time=>customerManagementClosedV314(day==='2026-03-29'?'2026-03-30':'2026-10-26',new Date(day+'T'+time+(day.endsWith('29')?'+02:00':'+01:00')))))),[false,true,false,true]);
+     await page.evaluate(()=>{window.__calendarTestNowV442='2026-12-27T18:59:00+01:00';state.data.requests=[{id:901,dog_id:1,status:'pending',reservation_date:'2026-12-28',entry_type:'single',can_manage:true}];renderAll();});
+     const cancel=page.locator('#designNearest [data-bella-action=cancel]').first();
+     await cancel.click();await page.locator('[data-cancel-reason=none]').waitFor();await page.keyboard.press('Escape');
+     await page.locator('[data-cancel-reason=none]').waitFor({state:'hidden'});
+     const verify=async (keyword,name='Bella')=>{
+       await chat.waitFor({timeout:5000});
+       const body=await chat.inputValue();assert(body.includes(keyword)&&body.includes(name)&&/28\.\s*12/.test(body),body);
+       await chat.fill(body+' test');assert.equal(await chat.inputValue(),body+' test');
+       await page.locator('#supportChatCloseV52').click();await chat.waitFor({state:'hidden'});
+       assert.equal(await page.evaluate(()=>state.data.messages.length),0);
+     };
+     await page.evaluate(()=>window.__calendarTestNowV442='2026-12-27T19:00:00+01:00');
+     await cancel.click();await verify('zrušenie');
+     await page.evaluate(()=>{state.data.requests[0].status='approved';renderAll();});
+     await cancel.click();await verify('zrušenie');
+     await page.evaluate(()=>{state.data.requests=[];renderAll();});
+     await day28.click();await verify('rezerváciu');
+     assert.equal(await page.evaluate(()=>state.data.requests.length),0);
+     await page.evaluate(()=>{
+       state.data.dogs.push({...state.data.dogs[0],id:2,name:'Iris',photo_url:null});
+       state.data.requests=[1,2].map(dog_id=>({id:900+dog_id,dog_id,status:'approved',reservation_date:'2026-12-28',entry_type:'single',can_manage:true}));
+       renderAll();
+     });
+     await page.locator('#designNearest [data-bella-action=cancel][data-bella-action-dog="2"]').click({timeout:5000});
+     await verify('zrušenie','Iris');
+     assert.equal(await page.evaluate(()=>state.data.requests.length),2);
+     console.log('PASS winter/summer boundary, pending/approved and booking → editable chat, no send',engine.name(),width);
+   };
+   await checkContact();
+   assert.deepEqual(errors,[]);await context.close();continue;
+ }
  // The floating identity card must never resize the shared calendar scrollport.
  const profileScroll=await page.evaluate(async()=>{
    const sc=document.getElementById('bellaOverviewScrollV454'),p=document.getElementById('bookingDogProfile');
@@ -70,18 +106,30 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }
 
  // Test the owner's larger compact profile in the actual active-pass variant.
- await page.evaluate(()=>{state.data.passes=[{id:8801,dog_id:1,status:'active',used_entries:3,total_entries:10,valid_from:'2026-12-01',valid_until:'2099-12-31'}];renderAll();});
+ for(const total of [10,20]){
+ await page.evaluate(total=>{document.documentElement.dataset.customerTheme=total===10?'light':'dark';state.data.passes=[{id:8801,dog_id:1,status:'active',used_entries:total-1,total_entries:total,valid_from:'2026-12-01',valid_until:'2099-12-31'}];renderAll();},total);
  await page.locator('#bookingDogProfile > #designTicket .design-paws').waitFor();
- const compactWithPass=await page.evaluate(async()=>{
+ const compactWithPass=await page.evaluate(async total=>{
    const s=document.getElementById('bellaOverviewScrollV454'),p=document.getElementById('bookingDogProfile'),im=p.querySelector('#bellaOverviewPortrait'),ticket=p.querySelector(':scope > #designTicket'),paws=ticket.querySelector('.design-paws');
    const frame=()=>new Promise(r=>requestAnimationFrame(r)); const rect=e=>e.getBoundingClientRect();
-   const snap=()=>{const a=rect(im),b=rect(ticket),c=rect(paws),d=rect(p);return {photo:a.width,passWidth:b.width,pawHeight:c.height,within:b.right<=d.right+1&&a.right<=b.left+1&&c.right<=d.right+1,height:s.scrollHeight,pad:getComputedStyle(s).paddingTop}};
+   const snap=()=>{const a=rect(im),b=rect(ticket),c=rect(paws),d=rect(p);
+     const last=rect(paws.lastElementChild.querySelector('svg')),clip=getComputedStyle(p).clipPath;
+     const right=parseFloat(clip.match(/^inset\([^ ]+ ([\d.]+)px/)?.[1]||0);
+     if(paws.children.length!==total||paws.lastElementChild.classList.contains('used')||last.width<1||last.right>d.right-right+1||b.right>d.right-right+1)
+       throw Error(JSON.stringify({total,clip,edge:d.right-right,card:b.right,last:last.right,count:paws.children.length}));
+     return {photo:a.width,passWidth:b.width,pawHeight:c.height,within:b.right<=d.right+1&&a.right<=b.left+1&&c.right<=d.right+1,height:s.scrollHeight,pad:getComputedStyle(s).paddingTop}};
    s.scrollTop=0;await frame();await frame();await new Promise(r=>setTimeout(r,650));const full=snap();
    s.scrollTop=64;await frame();await frame();await Promise.all(p.getAnimations().map(a=>a.finished));const compact=snap();
    await new Promise(r=>setTimeout(r,650));const idle=snap();return {full,compact,idle};
- });
+ },total);
  assert(compactWithPass.compact.within&&compactWithPass.compact.photo>=60&&compactWithPass.compact.photo<compactWithPass.full.photo&&compactWithPass.compact.pawHeight>=compactWithPass.full.pawHeight*.90&&compactWithPass.compact.height===compactWithPass.full.height&&compactWithPass.compact.pad===compactWithPass.full.pad&&compactWithPass.idle.photo===compactWithPass.full.photo,JSON.stringify(compactWithPass));
- console.log('PASS compact active-pass measured geometry',engine.name(),width,JSON.stringify(compactWithPass));
+ console.log('PASS compact active-pass measured geometry',engine.name(),width,total,JSON.stringify(compactWithPass));
+ if(process.env.PASSPORT_SCREENSHOTS){
+   await page.evaluate(()=>{document.getElementById('bellaOverviewScrollV454').scrollTop=12;});
+   await page.waitForTimeout(210);await page.screenshot({path:path.join(process.env.PASSPORT_SCREENSHOTS,engine.name()+'-'+width+'-pass-'+total+'.png')});
+ }
+ }
+ await page.evaluate(()=>{document.documentElement.dataset.customerTheme='light';});
  await page.evaluate(()=>{state.data.passes=[];renderAll();});
  await page.evaluate(()=>{const s=document.getElementById('bellaOverviewScrollV454'),c=document.getElementById('bookingPickerDaysV37');s.scrollTop=Math.max(0,c.offsetTop-200);});
  await day29.scrollIntoViewIfNeeded();

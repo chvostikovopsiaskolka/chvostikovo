@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v616';
-const APP_VERSION='2.0.289';
+const APP_BUILD='v617';
+const APP_VERSION='2.0.290';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -960,7 +960,7 @@ async function cancelBooking(btn){
   const reasonChoice=await window.customerChooseCancelReasonV326?.(row);
   if(!reasonChoice||accountId!==state.session?.user?.id)return;
   const reason=reasonChoice==='illness'?'Psík ochorel':reasonChoice==='reschedule'?'Chcem zmeniť termín':null;
-  if(customerManagementClosedV314(row.reservation_date)){
+  if(reasonChoice==='contact'||customerManagementClosedV314(row.reservation_date)){
     const dog=(state.data?.dogs||[]).find(d=>Number(d.id)===Number(row.dog_id));
     window.customerDesignKeepPickerForChat?.();
     window.openCustomerLateBookingMessage?.(Number(row.dog_id),row.reservation_date,'Dobrý deň, prosím o zrušenie rezervácie pre '+(dog?.name||'psíka')+' na '+skDay(row.reservation_date)+' '+skDate(row.reservation_date)+'.'+(reason?' Dôvod: '+reason+'.':''),true);
@@ -4189,7 +4189,8 @@ function customerLegalDateTime(value){
       bookingSuccessShowingV474=false;
       const date=btn.dataset.date;
       /* v281: selecting a date never opens a permanentka modal or makes an extra RPC. */
-      if(btn.dataset.contact==='true'){
+      if(btn.dataset.contact==='true'||(bellinBookingPreview()&&customerManagementClosedV314(date))){
+        if(bellinBookingPreview()&&date<=bratislavaToday()){renderPickerV37();return;}
         if(!window.customerDesignKeepPickerForChat?.())closePickerV37();
         const requestedDogs=pickerDogsV254();
         const message=pairBookingV254
@@ -5100,6 +5101,9 @@ async function togglePushDirect(btn){
   window.openCustomerSupportChatV176=open;
   window.openCustomerLateBookingMessage=(dogId,date,body,messageOnly=false)=>{
     mount();
+    if(messageOnly&&window.customerBellinBookingPreview?.()){
+      if(!state.session?.user?.id||customerSessionNeedsRefreshV357(state.session)||!state.data?.dogs?.some(d=>Number(d.id)===dogId))return;
+    }
     lateBookingContext={dogId,date,messageOnly};
     $('supportMessageBodyV52').value=body;
     open();
@@ -6147,7 +6151,7 @@ function installVaccinationViewerZoomV244(modal){
           !(state.data.notifications||[]).some(n=>n.notification_type==='gradebook_entry'&&Number(n.entity_id)===t.id)||
           !(state.data.dogs||[]).some(d=>d.active!==false&&Number(d.id)===dog)){consume();return;}
         state.selectedDogId=dog;renderDogSelector();renderDog();switchTab('booking');
-        if(document.documentElement.hasAttribute('data-gradebook-pilot')&&window.openGradebookPilotV1){consume();void window.openGradebookPilotV1();}
+        if(document.documentElement.hasAttribute('data-gradebook-pilot')&&window.openGradebookPilotV1){consume();void window.openGradebookPilotV1(t.id);}
       }else{
         const opened=await window.openCustomerAnnouncementV363?.(t.id,()=>{if(state.session?.user?.id===account)consume();});
         if(opened&&state.session?.user?.id===account)consume();

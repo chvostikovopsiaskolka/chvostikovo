@@ -118,7 +118,7 @@ assert.equal((await db.query("select has_function_privilege('authenticated','pub
 
 const result=(body,status=200)=>Response.json(body,{status});
 const uploadedImages=new Map();
-const fixtureRequestActor=new AsyncLocalStorage();let pendingSignSequence=0;
+const fixtureRequestActor=new AsyncLocalStorage();let pendingSignSequence=0,approvedSignSequence=0;
 let failUpload=false,loseSubmitResponse=false,enabled=true,handler;
 async function transport(url,opts={}){
   const u=new URL(url),route=u.pathname,table=route.split('/').at(-1),token=opts.headers?.Authorization;
@@ -149,7 +149,7 @@ async function transport(url,opts={}){
     const name=route.split('/'+bucket+'/')[1];
     if(uploadedImages.has(name)){
       const host=body.expiresIn===120?(fixtureRequestActor.getStore()==='fixture-staff'?'https://admin.fixture/__fixture/proof':'https://inbox.fixture/storage/pending.png'):'https://inbox.fixture/storage/approved.png';
-      return result({signedURL:host+'?fixture='+encodeURIComponent(name)+(host.includes('/storage/pending.png')?'&signature='+ ++pendingSignSequence:'')});
+      return result({signedURL:host+'?fixture='+encodeURIComponent(name)+(host.includes('/storage/pending.png')?'&signature='+ ++pendingSignSequence:host.includes('/storage/approved.png')?'&signature='+ ++approvedSignSequence:'')});
     }
     return result({signedURL:'https://inbox.fixture/storage/'+(name===verifiedPath?'verified':'shared')+'.png'});
   }
@@ -430,6 +430,7 @@ try{
       }});
     });
     await page.route('**/customer-design.js?*',route=>route.fulfill({body:design,contentType:'text/javascript'}));
+    await page.route('**/passport-extras-bella-v1.mjs?*',route=>route.fulfill({body:fs.readFileSync('passport-extras-bella-v1.mjs'),contentType:'text/javascript'}));
      await page.route('**/bella-vet-overview-call-v1.mjs?*',route=>route.fulfill({body:fs.readFileSync('bella-vet-overview-call-v1.mjs'),contentType:'text/javascript'}));
     await page.route('**/storage/approved.png?*',route=>{
       const bytes=uploadedImages.get(new URL(route.request().url()).searchParams.get('fixture'));
@@ -929,6 +930,39 @@ try{
     assert(await picker.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=80&&r.height<=104&&getComputedStyle(e).flexDirection==='column';}),'enlarged empty picker centers plus and label');
     assert(await upload.isHidden());
     assert.equal(await dialog.locator('[data-upload-slider]').isDisabled(),true);
+    // Replace only the camera and sensor. Use the actual modal, crop, JPEG and preview.
+    const camera=dialog.locator('.proof-camera'),lens=dialog.locator('[data-vaccine-camera]');
+    await page.evaluate(()=>{
+      window.cameraTracks={starts:0,stops:0};
+      Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async opts=>{
+        if(opts.audio!==false||opts.video.facingMode.ideal!=='environment')throw Error('invalid camera constraints');
+        const track=new EventTarget();window.cameraTracks.starts++;
+        track.stop=()=>window.cameraTracks.stops++;track.getCapabilities=()=>({});
+        return {getTracks:()=>[track],getVideoTracks:()=>[track]};
+      }}});
+      const p=HTMLVideoElement.prototype;
+      Object.defineProperties(p,{srcObject:{writable:true},videoWidth:{get:()=>1440},videoHeight:{get:()=>900}});
+      p.play=async()=>{};
+      const draw=CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage=function(source,...args){
+        if(!(source instanceof HTMLVideoElement))return draw.call(this,source,...args);
+        window.rowCrop=args;this.fillStyle='white';this.fillRect(0,0,this.canvas.width,this.canvas.height);
+        this.fillStyle='black';this.fillText('synthetic row',12,24);
+      };
+    });
+    const shutter=lens.getByText('Odfotiť riadok',{exact:true}).filter({visible:true}).last();
+    await camera.click();await shutter.waitFor();
+    if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-vaccine-camera.png'});
+    await shutter.click();await lens.getByText('Použiť výrez').waitFor();
+    assert(await page.evaluate(()=>{const [x,y,w,h]=window.rowCrop;return x>0&&y>0&&x+w<1440&&y+h<900&&w/h>1.8&&w/h<3&&window.cameraTracks.stops===1;}));
+    assert.equal(await file.evaluate(e=>e.files.length),0);
+    await lens.getByText('Skenovať znova').click();await shutter.waitFor();await shutter.click();
+    await lens.getByText('Použiť výrez').click();await upload.waitFor();
+    assert(await file.evaluate(e=>e.files[0]?.type==='image/jpeg'));
+    await dialog.locator('.bella-replace').click();await camera.click();await shutter.waitFor();
+    await lens.locator('header button').click();
+    assert.deepEqual(await page.evaluate(()=>window.cameraTracks),{starts:3,stops:3});
+    assert(await upload.isHidden());
     await file.setInputFiles({name:'invalid.txt',mimeType:'text/plain',buffer:Buffer.from('synthetic invalid image')});
     await page.waitForFunction(()=>document.querySelector('#passportVaccineFile')?.files.length===0);
     assert(await upload.isHidden(),'invalid image never enables upload slider');
@@ -1254,7 +1288,11 @@ try{
     assert.deepEqual(bootstrap.body.vaccinations.slice().sort((a,b)=>a.dog_id-b.dog_id||a.vaccination_type.localeCompare(b.vaccination_type)),approved.vaccination);
     let resumePhoto;
     const heldPhoto=new Promise(done=>{resumePhoto=done});
-    await page.route('**/storage/approved.png?*',async route=>{await heldPhoto;await route.fallback()},{times:1});
+    // Hold the infectious proof itself, including any overlapping preload.
+    // Other approved photos can be requested first by a different rail.
+    const heldURL=url=>url.pathname==='/storage/approved.png'&&url.searchParams.get('fixture')===infectiousPendingPath;
+    let heldReads=0;
+    await page.route(heldURL,async route=>{heldReads++;await heldPhoto;await route.fallback()});
     await page.evaluate(async()=>{window.__infectiousReads=0;customerPendingScopes.add('dog');await flushCustomerSync();});
     await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
     await page.waitForFunction(()=>window.__infectiousReads===1);
@@ -1266,8 +1304,11 @@ try{
     assert(await dialog.locator('.passport-vaccine-message').evaluate(e=>e.getBoundingClientRect().height>100&&getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'),'reserved photo loading surface uses semantic color');
     assert(await assertBottomSheet(),'valid vaccination is a bottom sheet while proof is loading');
     const beforeImage=await dialog.locator('.proof-expiry').boundingBox();
+    await page.waitForFunction(()=>!!document.querySelector('#passportVaccineDialogV503 form > img[src]'));
     resumePhoto();
     await dialog.locator('form > img').waitFor();
+    assert(heldReads>0,'the exact authorized image request reached the held route');
+    await page.unroute(heldURL);
     assert.deepEqual(await dialog.locator('.proof-expiry').boundingBox(),beforeImage);
     assert.match(await dialog.locator('form > img').getAttribute('src'),/approved.png/);
     assert(await dialog.locator('.proof-review-strip').isHidden(),'approved proof restores validity rather than pending state strip');

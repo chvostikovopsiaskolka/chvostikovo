@@ -59,7 +59,7 @@ export function subjectReport(entries,catalog=defaultCatalog) {
 }
 // Render safe, actual published data only. Icons are supplied from the approved original assets, not drawn here.
 // No hidden draft, no dog/account name interpolation into HTML, no network caching or speculative grades.
-export function renderGradebook(container,entries,{lang='sk',icons={},catalog=defaultCatalog,onOpenEntry=()=>{}}={}) {
+export function renderGradebook(container,entries,{lang='sk',icons={},catalog=defaultCatalog,today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Bratislava'}).format(new Date()),visitId=null,onOpenEntry=()=>{}}={}) {
  const doc=container.ownerDocument,en=lang==='en',tr=(sk,english)=>en?english:sk;
  const node=(name,caption,cls)=>{const e=doc.createElement(name);if(caption!=null)e.textContent=caption;if(cls)e.className=cls;return e};
  container.replaceChildren();container.classList.add('gradebook-view-v1');
@@ -91,29 +91,51 @@ export function renderGradebook(container,entries,{lang='sk',icons={},catalog=de
  const asDate=date=>new Date(date+'T12:00:00Z');
  const detail=(label,cls)=>{const box=node('details',null,'gradebook-card-v1 '+cls),summary=node('summary');summary.append(node('strong',label));box.append(summary);return {box,summary};};
  const subjectCatalog=catalog.filter(item=>item.active||entries.some(e=>e.marks[item.id]));
- if(!entries.length)entryPanel.append(node('p',tr('Zatiaľ nemáte žiadny zverejnený zápis.','No published entries yet.')));
- for(const entry of entries){
-  const {box,summary}=detail(dateFormat.format(asDate(entry.date)),'gradebook-day-v2');
-  const counts=entryCounts(entry),rail=node('span',null,'gradebook-day-count-v2');
-  for(const kind of ['pig','bee'])if(counts[kind]){const chunk=node('span',null,'gradebook-mini-count-v2');chunk.append(icon(kind),node('b',String(counts[kind])));rail.append(chunk);}
-  if(counts.notes){const badge=node('span',String(counts.notes)+' '+tr(counts.notes===1?'poznámka':counts.notes<5?'poznámky':'poznámok','notes'),'gradebook-note-count-v2');rail.append(badge);}
-  summary.append(rail);const body=node('div',null,'gradebook-expanded-v2');
-  if(entry.day_bee)body.append(node('p',tr('Pochvala za dnešnú návštevu.','Praise for today’s visit.')));
-  for(const item of subjectCatalog){
-   const value=entry.marks[item.id];if(!value)continue;
-   const row=node('div',null,'gradebook-entry-row-v2'),line=node('p',null,'gradebook-subject-line-v1');line.append(node('strong',tr(item.sk,item.en)),icon(value.mark));row.append(line);if(value.note?.trim())row.append(node('p',value.note,'gradebook-note-v1'));body.append(row);
+  const current=today.slice(0,7),targetEntry=entries.find(e=>e.visit_id===visitId);
+  const months=[...new Set([current,...entries.map(e=>e.date.slice(0,7))])].sort().reverse();
+  const monthFormat=new Intl.DateTimeFormat(en?'en-GB':'sk-SK',{month:'long',year:'numeric',timeZone:'UTC'});
+  const selectors=panels.slice(0,2).map(({panel})=>{
+    const select=node('select',null,'gradebook-month');
+    select.setAttribute('aria-label',tr('Mesiac','Month'));
+    for(const month of months){
+      const option=node('option',monthFormat.format(asDate(month+'-01')));option.value=month;select.append(option);
+    }
+    select.onchange=()=>renderMonth(select.value);
+    panel.append(select);return select;
+  });
+  function renderMonth(month,target=null){
+    selectors.forEach((select,i)=>{
+      select.value=month;
+      while(select.nextSibling)select.nextSibling.remove();
+    });
+    const visible=entries.filter(e=>e.date.slice(0,7)===month);
+   if(!visible.length)entryPanel.append(node('p',tr('Zatiaľ nemáte žiadny zverejnený zápis.','No published entries yet.')));
+   for(const entry of visible){
+    const {box,summary}=detail(dateFormat.format(asDate(entry.date)),'gradebook-day-v2');
+    const counts=entryCounts(entry),rail=node('span',null,'gradebook-day-count-v2');
+    for(const kind of ['pig','bee'])if(counts[kind]){const chunk=node('span',null,'gradebook-mini-count-v2');chunk.append(icon(kind),node('b',String(counts[kind])));rail.append(chunk);}
+    if(counts.notes){const badge=node('span',String(counts.notes)+' '+tr(counts.notes===1?'poznámka':counts.notes<5?'poznámky':'poznámok','notes'),'gradebook-note-count-v2');rail.append(badge);}
+    summary.append(rail);const body=node('div',null,'gradebook-expanded-v2');
+    if(entry.day_bee)body.append(node('p',tr('Pochvala za dnešnú návštevu.','Praise for today’s visit.')));
+    for(const item of subjectCatalog){
+     const value=entry.marks[item.id];if(!value)continue;
+     const row=node('div',null,'gradebook-entry-row-v2'),line=node('p',null,'gradebook-subject-line-v1');line.append(node('strong',tr(item.sk,item.en)),icon(value.mark));row.append(line,node('p',tr(item.description_sk,item.description_en),'gradebook-note-v1'));if(value.note?.trim())row.append(node('p',value.note,'gradebook-note-v1'));body.append(row);
+    }
+    if(entry.note.trim())body.append(node('h3',tr('Poznámka zo škôlky','Note from daycare')),node('p',entry.note,'gradebook-note-v1'));
+    if(!counts.bee&&!counts.pig&&!counts.notes)body.append(node('p',tr('Absolvovaná návšteva bez hodnotenia.','Completed visit without a grade.')));
+    box.append(body);box.addEventListener("toggle",()=>{if(box.open)onOpenEntry(entry.visit_id);});entryPanel.append(box);
+      if(entry.visit_id===target){box.open=true;box.scrollIntoView?.({block:'nearest'});}
+   }
+   for(const item of subjectCatalog){
+    const {box,summary}=detail(tr(item.sk,item.en),'gradebook-subject-v2');if(!item.active)summary.append(node('small',tr('Archivované','Archived')));
+    const body=node('div',null,'gradebook-expanded-v2');body.append(node('p',tr(item.description_sk,item.description_en),'gradebook-note-v1'));
+    const row=node('div',null,'gradebook-history-v2');row.tabIndex=0;row.setAttribute('role','list');row.setAttribute('aria-label',tr('História hodnotení','Grade history'));
+    for(const entry of visible){const value=entry.marks[item.id];if(!value)continue;const grade=node('span',null,'gradebook-history-item-v2');grade.setAttribute('role','listitem');grade.append(icon(value.mark),node('small',shortDate.format(asDate(entry.date))));row.append(grade);
+        if(value.note?.trim())body.append(node('p',dateFormat.format(asDate(entry.date))+' · '+value.note,'gradebook-note-v1'));}
+    if(row.children.length)body.firstChild.after(row);else body.append(node('small',tr('Zatiaľ nehodnotené','Not assessed yet')));box.append(body);subjectPanel.append(box);
+   }
   }
-  if(entry.note.trim())body.append(node('h3',tr('Poznámka zo škôlky','Note from daycare')),node('p',entry.note,'gradebook-note-v1'));
-  if(!counts.bee&&!counts.pig&&!counts.notes)body.append(node('p',tr('Absolvovaná návšteva bez hodnotenia.','Completed visit without a grade.')));
-  box.append(body);box.addEventListener("toggle",()=>{if(box.open)onOpenEntry(entry.visit_id);});entryPanel.append(box);
- }
- for(const item of subjectCatalog){
-  const {box,summary}=detail(tr(item.sk,item.en),'gradebook-subject-v2');if(!item.active)summary.append(node('small',tr('Archivované','Archived')));
-  const body=node('div',null,'gradebook-expanded-v2');body.append(node('p',tr(item.description_sk,item.description_en),'gradebook-note-v1'));
-  const row=node('div',null,'gradebook-history-v2');row.setAttribute('role','list');row.setAttribute('aria-label',tr('História hodnotení','Grade history'));
-  for(const entry of entries){const value=entry.marks[item.id];if(!value)continue;const grade=node('span',null,'gradebook-history-item-v2');grade.setAttribute('role','listitem');grade.append(icon(value.mark),node('small',shortDate.format(asDate(entry.date))));row.append(grade);}
-  if(row.children.length)body.append(row);else body.append(node('small',tr('Zatiaľ nehodnotené','Not assessed yet')));box.append(body);subjectPanel.append(box);
- }
+  renderMonth(targetEntry?.date.slice(0,7)||current,targetEntry?.visit_id);
  for(const item of subjectReport(entries,catalog)){
   const card=node('article',null,'gradebook-card-v1 gradebook-report-row-v2');card.append(node('h2',tr(item.sk,item.en)));
   // Approved majority: min 3 published rated observations; exact tie = no final mark.
