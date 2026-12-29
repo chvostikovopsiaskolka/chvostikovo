@@ -462,6 +462,9 @@ try{
           if(opts.method==='POST'&&JSON.parse(opts.body).action==='get_passport_vaccine'&&window.__holdPassportRead){
             await new Promise(resolve=>{window.__releasePassportRead=resolve;});
           }
+          if(opts.method==='POST'&&JSON.parse(opts.body).action==='upload_passport_vaccine_proof'&&window.__holdPassportUpload){
+            await new Promise(resolve=>{window.__releasePassportUpload=resolve;});
+          }
           const outcome=opts.method==='POST'?await window.passportApiFixture(token,JSON.parse(opts.body)):await window.passportGetFixture(token);
           return new Response(JSON.stringify(outcome.body),{status:outcome.status,headers:{Date:'Thu, 17 Dec 2026 23:30:00 GMT'}});
         }
@@ -982,10 +985,19 @@ try{
       for(const el of originalIds)el.id='v610-swipetest-original-'+el.id;
       tray.id='bookingSelectionTrayV498';picker.id='bookingPickerV37';reference.id='bookingPickerSubmitV37';reference.hidden=false;reference.disabled=false;reference.classList.remove('hidden');reference.removeAttribute('data-swipe-state');reference.style.removeProperty('display');
       tray.style.cssText='position:fixed!important;display:block!important;left:-10000px;top:0;width:320px;visibility:hidden!important';picker.style.cssText='display:block!important;';tray.append(picker);picker.append(reference);document.body.append(tray);
-      const result={};try{for(const theme of ['light','dark']){html.dataset.customerTheme=theme;reference.getBoundingClientRect();result[theme]=[style(b),style(reference)];}}
-      finally{tray.remove();for(const el of originalIds)el.id=el.id.replace('v610-swipetest-original-','');if(previous===undefined)delete html.dataset.customerTheme;else html.dataset.customerTheme=previous;if(!original)booking.classList.remove('booking-swipe-v474');}return result;
+      const result={};try{for(const theme of ['light','dark']){
+        html.dataset.customerTheme=theme;reference.getBoundingClientRect();result[theme]=[style(b),style(reference)];
+        b.style.setProperty('--booking-swipe-fill-v476','50%');reference.style.setProperty('--booking-swipe-fill-v476','50%');
+        reference.getBoundingClientRect();result[theme+'Drag']=[style(b),style(reference)];
+        b.style.removeProperty('--booking-swipe-fill-v476');reference.style.removeProperty('--booking-swipe-fill-v476');
+      }}
+      finally{b.style.removeProperty('--booking-swipe-fill-v476');tray.remove();for(const el of originalIds)el.id=el.id.replace('v610-swipetest-original-','');if(previous===undefined)delete html.dataset.customerTheme;else html.dataset.customerTheme=previous;if(!original)booking.classList.remove('booking-swipe-v474');}return result;
     });
     assert(sharedSwipe);assert.deepEqual(...sharedSwipe.light,'vaccine slider reuses exact reservation resting track and thumb');assert.deepEqual(...sharedSwipe.dark,'same reservation swipe styling in dark theme');
+    assert.deepEqual(...sharedSwipe.lightDrag,'half-filled light swipe uses the identical palette');
+    assert.deepEqual(...sharedSwipe.darkDrag,'half-filled dark swipe uses the identical palette');
+    assert.match(sharedSwipe.lightDrag[0][0],/rgb\(88, 53, 79\).*50%/,'plum fill at actual progress');
+    assert.match(sharedSwipe.darkDrag[0][0],/rgb\(113, 69, 96\).*50%/,'dark plum fill at actual progress');
     const stagedBeforeSwipe=uploadedImages.size;
     const swipeBox=await upload.boundingBox();
     await page.mouse.move(swipeBox.x+12,swipeBox.y+swipeBox.height/2);
@@ -1036,8 +1048,20 @@ try{
     await dialog.getByRole('button',{name:'Odstrániť fotografiu'}).click();
     assert.equal(await file.evaluate(e=>e.files.length),0);assert(await upload.isHidden());assert(await picker.evaluate(e=>e.getBoundingClientRect().height>=80&&e.getBoundingClientRect().height<=104));
     await selectPhoto();await upload.waitFor();
+    await page.evaluate(()=>{window.__holdPassportUpload=true});
     await upload.press('Enter');
+    await upload.waitFor({state:'visible'});
+    await page.waitForFunction(()=>!!window.__releasePassportUpload);
+    assert.equal(await upload.getAttribute('aria-busy'),'true');
+    assert(await upload.evaluate(b=>{const s=getComputedStyle(b,'::after');return s.content!=='none'&&parseFloat(s.width)>=18&&parseFloat(s.borderTopWidth)>=2&&b.matches(':disabled');}),'request-bound spinner is inside the actual upload CTA');
+    await page.evaluate(()=>{window.__holdPassportUpload=false;window.__releasePassportUpload();});
     await date.waitFor();
+    // The upload control is retained but hidden on the date step; role locators
+    // intentionally exclude hidden controls. Inspect the same mounted CTA.
+    const stagedUpload=dialog.locator('[data-upload-slider]');
+    assert.equal(await stagedUpload.count(),1);
+    assert(await stagedUpload.isHidden(),'upload CTA hidden after staging');
+    assert.equal(await stagedUpload.getAttribute('aria-busy'),null,'staged upload clears the spinner');
     await close(); // A staged upload without a submitted date never enters review.
     assert(await card('kennel_cough').evaluate(button=>document.activeElement===button),'close returns to the one card, not the vaccine grid');
     assert.deepEqual(await queue(),[]);

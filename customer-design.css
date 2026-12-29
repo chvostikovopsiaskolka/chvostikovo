@@ -7329,7 +7329,7 @@ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-p
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor header{position:static!important;display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor header h2{color:var(--identity-paw,var(--chv-ink));font:800 18px/1.15 "Bella Jakarta",system-ui;margin:0}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor header button{display:grid!important;position:static!important;place-items:center;flex:none;width:44px;height:44px;background:none!important;box-shadow:none!important}
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor>button[type=submit]{display:flex!important;position:static!important;align-items:center;justify-content:center;gap:6px;width:auto!important;min-height:44px!important;margin:14px auto 0!important;border-radius:13px!important;background:#763654!important;padding:8px 18px!important;color:white!important;font:700 15px "Bella Jakarta",system-ui!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor>button[type=submit]{display:flex!important;position:static!important;align-items:center;justify-content:center;gap:6px;width:min(100%,var(--bellin-cta-inline,210px))!important;min-height:44px!important;margin:14px auto 0!important;border-radius:13px!important;background:#763654!important;padding:8px 18px!important;color:white!important;font:700 15px "Bella Jakarta",system-ui!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor>button svg{width:18px;height:18px;filter:none!important;opacity:1!important;stroke:currentColor!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor .passport-field-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportOwnerForm .passport-field-grid input{box-sizing:border-box;width:100%;text-align:left!important;min-height:44px;font:450 16px/1.2 ChvoAuthJakarta,system-ui!important}
@@ -8404,7 +8404,7 @@ html[data-bella-redesign][data-customer-theme=dark] dialog.passport-photo-layer-
 @media(min-width:720px) and (hover:hover) and (pointer:fine){html[data-bella-redesign] dialog.passport-photo-layer-v605 #photoCropModal .photo-modal-card{width:var(--bella-desktop-canvas,400px)!important}}
 
 /* Dog details use an inline spinner and real pending text without resizing the CTA. */
-html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor[data-passport-photo-editor]>button[type=submit]{width:min(190px,100%)!important;max-width:100%;text-align:center;min-height:44px!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor[data-passport-photo-editor]>button[type=submit]{width:min(100%,var(--bellin-cta-inline,210px))!important;max-width:100%;text-align:center;min-height:44px!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor[data-passport-photo-editor]>button[data-passport-saving]{color:white!important;gap:0;cursor:progress;opacity:1!important}
 html[data-bella-redesign] .passport-editor[data-passport-photo-editor]>button[data-passport-saving]::after{content:none!important}
 html[data-bella-redesign] .passport-editor[data-passport-photo-editor]>button[data-passport-saving]>:is(svg,.passport-save-label){display:none!important}
@@ -8657,3 +8657,75 @@ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-p
    micro-captions, controls and existing font weights untouched. */
 html[data-bella-redesign] :is(#bookingTab,#bookingPickerV37,#bookingDockMenuV485,#customerPassportPageV500,#customerPassportV500,#gradebookTab,#customerDesignModal,#passportVaccineDialogV503,#bellaVetDialog) h1{letter-spacing:-.04em}
 html[data-bella-redesign] :is(#bookingTab,#bookingPickerV37,#bookingDockMenuV485,#customerPassportPageV500,#customerPassportV500,#gradebookTab,#customerDesignModal,#passportVaccineDialogV503,#bellaVetDialog) :is(h2,h3){letter-spacing:-.03em}
+
+/* Bellin pilot CTA contract: one visual width (matching the vet call CTA),
+   equal paired actions, and one swipe palette. Keep gesture travel and hit
+   areas independent from visible button width; no effect on other accounts. */
+html[data-bella-redesign]{
+ --bellin-cta-inline:210px;
+ --bellin-swipe-fill:#58354f;--bellin-swipe-track:#b82e7f;--bellin-swipe-label:#fff;
+ --bellin-swipe-thumb:#fff;--bellin-swipe-arrow:#992261;
+}
+html[data-bella-redesign][data-customer-theme=dark]{
+ --bellin-swipe-fill:#714560;--bellin-swipe-track:#3c2941;--bellin-swipe-label:#fff;
+ --bellin-swipe-thumb:#efabd0;--bellin-swipe-arrow:#422237;
+}
+/* Standalone action buttons, not icon-only controls, camera shutters or swipes. */
+html[data-bella-redesign] :is(.passport-editor>button[type=submit],#vetAppointmentDialog .vet-appointment-primary,#passportVaccineDialogV503 .proof-camera,#photoCropSave,#passportPreventionDialog .prevention-v2-primary,#passInterestConfirmationV44 .legal-card>.btn):not([hidden]):not(.hidden){
+ inline-size:min(100%,var(--bellin-cta-inline))!important;max-inline-size:100%;margin-inline:auto!important;
+ min-block-size:44px!important;justify-self:center;align-self:center;box-sizing:border-box;white-space:normal;
+}
+html[data-bella-redesign] #passInterestConfirmationV44 .legal-card>.btn:not([hidden]):not(.hidden){display:block}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-actions,
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-ordinary-aria] .legal-card{
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-actions{
+ inline-size:min(100%,var(--bellin-cta-inline));margin-inline:auto;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] :is(#passRenewalLaterV38,#passRenewalRequestV38){
+ width:100%!important;white-space:normal;overflow-wrap:anywhere;min-width:0;
+}
+html[data-bella-redesign] #bookingTaxiEditV201 .booking-taxi-edit-actions-v201:not(:has(#taxiEditSendV201[hidden])){
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+html[data-bella-redesign] :is(#bookingTaxiEditV201 .booking-taxi-edit-actions-v201,#customerDesignModal[data-bella-modal=cancel] .design-cancel-reasons)>button{
+ min-block-size:44px;min-inline-size:0;box-sizing:border-box;
+}
+/* Existing narrow glyph; preserve accessible 44px target and keyboard focus. */
+html[data-bella-redesign] :is(.notification-popup-close,.legal-close,.booking-picker-close-v37){
+ min-inline-size:44px;min-block-size:44px;display:grid;place-items:center;line-height:1;padding:0;
+ background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html[data-bella-redesign] :is(.notification-popup-close,.legal-close,.booking-picker-close-v37):focus-visible{
+ outline:2px solid currentColor!important;outline-offset:-3px!important;
+}
+/* Match the progress fill at every drag position, not just 0% resting state. */
+html[data-bella-redesign].customer-design :is(#bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474,#passportVaccineDialogV503 form fieldset .proof-slide,#customerPassportV500 .bellin-guide-actions .proof-slide):not([data-swipe-state=success]){
+ background:linear-gradient(to right,var(--bellin-swipe-fill) 0 var(--booking-swipe-fill-v476,0%),var(--bellin-swipe-track) var(--booking-swipe-fill-v476,0%) 100%)!important;
+ color:var(--bellin-swipe-label)!important;
+}
+html[data-bella-redesign].customer-design :is(#bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474,#passportVaccineDialogV503 form fieldset .proof-slide,#customerPassportV500 .bellin-guide-actions .proof-slide):not([data-swipe-state=success])::before{
+ background:var(--bellin-swipe-thumb)!important;color:var(--bellin-swipe-arrow)!important;
+}
+/* In-control progress. aria-busy is tied to actual request lifetime.
+   Existing editor-specific inline spinner remains untouched. */
+html[data-bella-redesign] :is(#bookingPickerSubmitV37,.proof-slide,#vetAppointmentDialog .vet-appointment-primary,#taxiEditSendV201,#passRenewalRequestV38,#passInterestConfirmationCloseV44,#passportPreventionDialog button[data-bellin-cta-save],[data-passport-chip-extras] button[data-chip-save])[aria-busy=true]{
+ position:relative!important;color:transparent!important;opacity:1!important;cursor:progress;
+}
+html[data-bella-redesign] :is(#bookingPickerSubmitV37,.proof-slide,#vetAppointmentDialog .vet-appointment-primary,#taxiEditSendV201,#passRenewalRequestV38,#passInterestConfirmationCloseV44,#passportPreventionDialog button[data-bellin-cta-save],[data-passport-chip-extras] button[data-chip-save])[aria-busy=true]::after{
+ content:""!important;position:absolute;inset:50% auto auto 50%!important;margin:0!important;width:18px;height:18px;
+ border:2px solid rgba(255,255,255,.44);border-top-color:#fff;border-radius:50%;
+ transform:translate(-50%,-50%);animation:bellin-save-spinner .7s linear infinite;pointer-events:none;
+}
+html[data-bella-redesign] #bookingPickerSubmitV37[aria-busy=true] .booking-dots-v477{visibility:hidden}
+html[data-bella-redesign] #passportVaccineDialogV503 form:has(.proof-slide[aria-busy=true]) .proof-busy{display:none!important}
+html[data-bella-redesign] #passportVaccineDialogV503 .proof-slide[aria-busy=true]::before{content:none!important}
+@media(prefers-reduced-motion:reduce){
+ html[data-bella-redesign] :is(#bookingPickerSubmitV37,.proof-slide,#vetAppointmentDialog .vet-appointment-primary,#taxiEditSendV201,#passRenewalRequestV38,#passInterestConfirmationCloseV44,#passportPreventionDialog button[data-bellin-cta-save],[data-passport-chip-extras] button[data-chip-save])[aria-busy=true]::after{animation:none}
+}
+
+/* Match the exact previously higher-specificity editor selector. */
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor>button[data-passport-saving]{position:relative!important}
+html[data-bella-redesign].customer-design :is(#bookingPickerV37 #bookingPickerSubmitV37.booking-swipe-v474,#passportVaccineDialogV503 form fieldset .proof-slide,#customerPassportV500 .bellin-guide-actions .proof-slide)[aria-busy=true]{color:transparent!important}
+html[data-bella-redesign] #vetAppointmentDialog .vet-appointment-primary:not([hidden]),html[data-bella-redesign] #passportPreventionDialog .prevention-v2-primary:not([hidden]){display:block;margin-inline:auto!important}
