@@ -74,7 +74,7 @@ const blank=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" hei
  const shoot=async(bytes,type)=>{
    await page.evaluate(async src=>{window.frame=new Image();window.frame.src=src;await window.frame.decode();},'data:image/'+type+';base64,'+bytes.toString('base64'));
    if(!await review.isVisible())await labels.click();
-   await review.getByRole('button',{name:'Načítať číslo'}).click();
+   await review.getByRole('button',{name:'Naskenovať údaje'}).click();
  };
  assert.equal(await page.evaluate(()=>window.starts),0);
  await labels.click();assert.equal(await review.getByText('Svetlo').count(),1);assert(!await review.getByText('Svetlo').isVisible());
@@ -89,9 +89,9 @@ const blank=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" hei
  await review.getByRole('button',{name:'Použiť číslo'}).click();assert.equal(await field.inputValue(),chip);
  await shoot(blank,'svg+xml');
  await review.getByText('Číslo je nečitateľné',{exact:false}).waitFor({timeout:35000});assert.equal(await field.inputValue(),chip);
- await review.getByText('Skenovať znova').click();await review.getByText('Načítať číslo').waitFor();
+ await review.getByText('Skenovať znova').click();await review.getByText('Naskenovať údaje').waitFor();
  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pagehide')));assert(!await review.isVisible());
- await labels.click();await review.getByText('Načítať číslo').waitFor();
+ await labels.click();await review.getByText('Naskenovať údaje').waitFor();
  await page.evaluate(()=>window.dog=2);await review.waitFor({state:'detached'});
  assert(await page.evaluate(()=>window.starts===window.stops&&window.starts===5));
  await page.evaluate(()=>{window.dog=1;window.deny=true;});

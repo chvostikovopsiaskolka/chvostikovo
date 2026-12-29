@@ -114,7 +114,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await page.evaluate(()=>{
    const order=[...$('bellaOverviewScrollV454').children].map(e=>e.id);
    const news=order.indexOf('customerNoticeOverviewV376'),prompt=order.indexOf('bellinOverviewBook'),calendar=order.indexOf('bookingPickerV37');
-   return prompt>=0&&prompt<calendar&&(news<0||prompt<news&&news<calendar)
+   return prompt>=0&&prompt<calendar&&(news<0||prompt<calendar&&calendar<news)
      &&prompt<order.indexOf('designNearest')&&order.indexOf('designNearest')<calendar;
  }));
  await page.evaluate(()=>{
@@ -212,7 +212,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const vaccines=$('bellaOverviewVaccines'),picker=$('bookingPickerV37'),notices=$('customerNoticeOverviewV376');
    return vaccines?.parentElement===picker?.parentElement&&
      (urgent?!!(vaccines.compareDocumentPosition(picker)&Node.DOCUMENT_POSITION_FOLLOWING):!!(picker.compareDocumentPosition(vaccines)&Node.DOCUMENT_POSITION_FOLLOWING))&&
-     (!notices?.parentElement||(urgent&&notices.dataset.bellinUnread!=='true'?!!(picker.compareDocumentPosition(notices)&Node.DOCUMENT_POSITION_FOLLOWING):!!(notices.compareDocumentPosition(vaccines)&Node.DOCUMENT_POSITION_FOLLOWING)));
+     (!notices?.parentElement||(urgent?!!(picker.compareDocumentPosition(notices)&Node.DOCUMENT_POSITION_FOLLOWING):!!(notices.compareDocumentPosition(vaccines)&Node.DOCUMENT_POSITION_FOLLOWING)));
  },urgent);
  assert.equal(await orderWithVaccines(),true,'all valid cards stay under notices and calendar');
  const sameVaccineBlock=await tr('#bellaOverviewVaccines').elementHandle();
@@ -559,10 +559,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  });
  const aria=tr('#bellaAriaDock');
  assert.equal(await aria.count(),0,'real expiry no longer duplicates the overview card in a floating dock');
- assert.equal(await orderWithVaccines(true),true,'D7 raises actionable cards immediately before calendar, after notices');
+ assert.equal(await orderWithVaccines(true),true,'D7 raises actionable cards immediately before calendar, notices follow');
  assert(await page.evaluate(()=>{
    const order=[...$('bellaOverviewScrollV454').children].map(e=>e.id);
-   const unread=$('customerNoticeOverviewV376').dataset.bellinUnread==='true';const sequence=unread?['bellinOverviewBook','designNearest','customerNoticeOverviewV376','bellaOverviewVaccines','bookingPickerV37']:['bellinOverviewBook','designNearest','bellaOverviewVaccines','bookingPickerV37','customerNoticeOverviewV376'];
+   const sequence=['bellinOverviewBook','designNearest','bellaOverviewVaccines','bookingPickerV37','customerNoticeOverviewV376'];
    return sequence.every((id,i)=>order.includes(id)&&(!i||order.indexOf(sequence[i-1])<order.indexOf(id)));
  }),'when urgent, empty overview keeps CTA, reservations, urgent vaccines before calendar and notice priority');
  assert.equal(await tr('#customerVaccineRenewalV470').count(),0);
@@ -1060,7 +1060,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const nav=document.querySelector('.bottom-nav'),pick=$('bookingPickerV37'),near=$('designNearest');
    const signup=$('bellinOverviewBook'),vet=$('bellaOverviewVetV589'),grade=$('bellaOverviewGradeV589'),order=[...tab.children];
    const idx=e=>order.indexOf(e),previous=order.slice(0,idx(pick)).reverse().find(e=>!e.hidden&&getComputedStyle(e).display!=='none');
-   return {first:!signup&&tab.firstElementChild===near&&tab.previousElementSibling===profile,calendarFollows:idx(near)<idx(notice)&&(!vet||idx(vet)<idx(pick))&&(!grade||idx(grade)<idx(pick))&&(notice.dataset.bellinUnread==='true'?idx(notice)<idx(pick)&&(!vet||idx(notice)<idx(vet))&&(!grade||idx(notice)<idx(grade)):idx(pick)<idx(notice)),
+   return {first:!signup&&tab.firstElementChild===near&&tab.previousElementSibling===profile,calendarFollows:idx(near)<idx(pick)&&idx(pick)<idx(notice)&&(!vet||idx(near)<idx(vet)&&idx(vet)<idx(pick))&&(!grade||(grade.dataset.publishedDate===bratislavaToday()?idx(grade)<idx(vet||pick):idx(grade)>idx(notice))),
      spacingScale:[4,8,16,24,32].map(n=>getComputedStyle(document.documentElement).getPropertyValue('--bellin-space-'+n).trim()),
      carouselGap:parseFloat(getComputedStyle(notice.querySelector('.customer-notice-carousel-v376')).columnGap),
      sectionGap:pick.getBoundingClientRect().top-previous.getBoundingClientRect().bottom,expectedGap:8+(previous.classList.contains('overview-care-card')?parseFloat(getComputedStyle(previous).marginBottom):0),
@@ -1536,6 +1536,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await tr('#customerDesignModal [data-cancel-reason]').evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).textAlign==='center'&&el.getBoundingClientRect().height>=44)));
  assert(await tr('#bookingTaxiEditV201 [data-edit-taxi]').evaluateAll(nodes=>nodes.every(el=>getComputedStyle(el).justifyContent==='space-between')));
  assert.match(await tr('#customerDesignModal').innerText(),/Môj psík ochorel/);
+ assert(await tr('#customerDesignModal [data-cancel-reason]').evaluateAll(([first,a,b])=>{
+   const style=getComputedStyle(first),[one,two,three]=[first,a,b].map(el=>el.getBoundingClientRect());
+   return style.backgroundColor==='rgba(0, 0, 0, 0)'&&style.borderTopWidth==='0px'&&one.bottom<=two.top&&two.top===three.top&&two.right<=three.left&&document.elementFromPoint(one.x+10,one.y+12)===first;
+ }));
  await modalProof('zrusit-rezervaciu');
  await tr('#customerDesignModal .design-modal-close').click();
  assert.deepEqual(await page.evaluate(()=>window.__previewActions.map(a=>[a[0],!!(a[1]||a[2])])),[['taxi',true],['cancel',true]]);
