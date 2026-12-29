@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "c74cbf71e43c81391aa1875e1bdc9bf2b8c8ac5e",
-  "fingerprint": "1899ce47f7ba31181664e7507de66a2936bbf00bb83de05221c6c0f7daf8e255",
+  "fingerprint": "3b6d7996a0ec9fd7254b12c32f7a9464d0173d505498b7b84b3cb0c19320aef3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared PWA shell, calendar, camera, gradebook and private proof dependencies require full mandatory CI. Pilot only. No backend or database in this commit.",
+  "scopeEvidence": "Shared PWA shell, calendar, camera, gradebook and private proof dependencies require full mandatory CI. Pilot only. No backend or database in this commit.; full CI uncovered historical image fixture missing the new lexical pilot dependency, repaired and all original checks preserved with explicit ordinary/pilot assertions.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -322,9 +322,21 @@
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
-      "digest": "cf77e947133b56ab65703b67b4d5edbc03be6b86fa378f00908ddfa56867b9f6",
-      "status": "current",
-      "evidence": "Exact base digest retained. Existing checks remain mandatory under the full v617 shared app and health change scope."
+      "digest": "9cdc59ad532a0a6ab8cc85f99e21e591c243128732677988622d222a84533063",
+      "status": "updated",
+      "evidence": "CI 52474116610 failed in extracted photoNode because actual pilot dependency was absent. Supply a fixture pilot state, exercise both priority branches; full existing v404 test passed locally.",
+      "approvedContract": "Marek approved Bellin pilot v617 photo loading improvements; retain ordinary-account behavior and all existing image regressions.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Friend-booking image priority for ordinary and authorized pilot",
+          "before": "Isolated renderer injected document and icon only; new production passportDogV500 lexical dependency was unresolved.",
+          "after": "Inject synthetic current pilot state; assert low priority for ordinary account, auto for pilot while retaining original loading assertions."
+        }
+      ],
+      "retained": [
+        "Original PNG integrity, visible bitmap, no loading paw, intentional missing photo, bounded preload, private thumbnail account/revision/expiry/logout and notice assertions."
+      ]
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
