@@ -58,7 +58,9 @@ export async function openPassportCamera(options){
     const actions=el("div",null,{"data-chip-review-actions":""});
     result.hidden=capture.hidden=retry.hidden=accept.hidden=true;
     header.append(title,close);frame.append(video,target,torch);actions.append(capture,retry,accept);
-    panel.append(header,frame,status,result,actions,manual);
+    const controls=el("div",null,{"data-chip-review-controls":""});
+    controls.append(status,result,actions,manual);
+    panel.append(header,frame,controls);
     function fail(copy){
       if(!active())return leave(false);
       stop();capture.hidden=true;retry.hidden=false;panel.dataset.error="";

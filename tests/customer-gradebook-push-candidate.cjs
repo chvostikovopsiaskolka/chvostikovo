@@ -32,13 +32,13 @@ vm.createContext(ctx);vm.runInContext(stripTypeScriptTypes(helper+'\n'+source,{m
   assert.equal(r.status,200);return sent.length;
  };
  assert.equal(await dispatchGradebook(false,true),0);assert.equal(await dispatchGradebook(true,false),0);assert.equal(await dispatchGradebook(true,true,'UPDATE'),0);assert.equal(await dispatchGradebook(true,true,'INSERT','dog'),0);assert.equal(await dispatchGradebook(true,true,'INSERT','gradebook_visit',-1),0);
- assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].title,'Zápis do žiackej knižky');const generic=sent[0].body;assert.match(generic,/\?$/);assert.doesNotMatch(generic,/private|včiel|prasiat|[0-9]/i);assert.equal(sent[0].data.url,'/?open=gradebook&visit=42&recipient=synthetic-user');
+ assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].title,'Zápis do žiackej knižky');const generic=sent[0].body;assert.equal(generic,'V žiackej knižke pribudol zápis z dnešnej návštevy. Pozrite si, ako sa vášmu psíkovi darilo.');assert.doesNotMatch(generic,/private|včiel|prasiat|[0-9]/i);assert.equal(sent[0].data.url,'/?open=gradebook&visit=42&recipient=synthetic-user');
 
  countEnabled=true;summary={bees:7,pigs:1};assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].body,generic);assert(!sent[0].body.includes('Private note'));assert.equal(await dispatchGradebook(true,false),0);
  summary={bees:8,pigs:0};assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].body,generic);
  summary={bees:-1,pigs:1};assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].body,generic);
  const variants=new Map();for(let i=40;i<55;i++){assert.equal(await dispatchGradebook(true,true,'INSERT','gradebook_visit',i),1);assert.equal(sent[0].title,'Zápis do žiackej knižky');assert.doesNotMatch(sent[0].body,/private|včiel|prasiat|[0-9]/i);assert.equal(sent[0].data.url,'/?open=gradebook&visit='+i+'&recipient=synthetic-user');assert.equal(native.at(-1).body,sent[0].body);variants.set(i,sent[0].body);}
- assert.equal(new Set(variants.values()).size,5,'five generic variants across successive eligible events');
+ assert.deepEqual([...new Set(variants.values())],[generic],'one approved universal copy across eligible events');
  for(const [i,body] of variants){assert.equal(await dispatchGradebook(true,true,'INSERT','gradebook_visit',i),1);assert.equal(sent[0].body,body,'stable copy for the same event');}
  assert(!queries.some(q=>q.includes('/rpc/portal_gradebook_push_summary_v3')),'never fetch or expose grade counts for customer push');
  const review=async(enabled,current,schema='private',type='INSERT')=>{reviewEnabled=enabled;reviewCurrent=current;sent.length=0;const r=await handler(new Request('https://synthetic.invalid/push',{method:'POST',headers:{'x-push-secret':'fixture-secret'},body:JSON.stringify({table:'gradebook_review_notice_v3',schema,type,record:{id:123,recipient_user_id:'synthetic-staff',body:'private text'}})}));assert.equal(r.status,200);return sent.length;};

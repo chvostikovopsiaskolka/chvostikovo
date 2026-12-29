@@ -373,11 +373,8 @@ async function messageForWebhook(body: Json) {
         const allowed=await rest('rpc/portal_gradebook_push_current_v1',{method:'POST',body:JSON.stringify({p_user:record.recipient_user_id,p_visit:visit,p_event_key:record.event_key})});
         if(allowed!==true)return null;
       }catch{return null;}
-      // Only a generic question belongs on the customer's lock screen.
-      const questions=['Čo sa dnes učili labky?','Aké bolo školské dobrodružstvo?','Čo je nové v žiackej?','Čo dnes zažil váš psík?','Čo nám prezradí žiacka?'];
-      let variant=0;
-      for(const ch of String(record.event_key||id))variant=(variant*31+ch.charCodeAt(0))%questions.length;
-      return {title:'Zápis do žiackej knižky',body:questions[variant],tag:'portal-'+id,
+      // Keep the approved universal lock-screen copy; grade counts and notes stay private.
+      return {title:'Zápis do žiackej knižky',body:'V žiackej knižke pribudol zápis z dnešnej návštevy. Pozrite si, ako sa vášmu psíkovi darilo.',tag:'portal-'+id,
         recipientUserId:String(record.recipient_user_id),audience:'customer',customerUrl:customerNotificationUrlV363(record)};
     }
 
