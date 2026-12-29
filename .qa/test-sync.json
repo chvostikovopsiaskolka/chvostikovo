@@ -1,60 +1,91 @@
 {
   "version": 2,
-  "base": "d2b49545572336e7f4bfa14ce7ed2121bc0ecd48",
-  "fingerprint": "42e9f34e08dbabe44ca1a2f82afdd0ea9d4bccef6c0e29b5bd0c35d3acf76e8a",
+  "base": "3b9465a4592bdb8a01e98028ff6f7e4cb85c745f",
+  "fingerprint": "120ae8d1aa2483c424888c69ada1f4f1f420c40315903c2e063f2449627e3067",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Editorial typography only, full existing public web CI retained. Local source build plus 36 actual route-width-engine test cases and 21 unit tests, no business semantics changes or real submissions.",
+  "scopeEvidence": "Public CTA geometry only. Existing shared signature and real form action rows; no business or backend logic. Full browser and form CI required. Source-built local candidate: typecheck/21 unit/SEO PASS, WebKit layout 36/36 and synthetic form 3/3 after hydration; no actual submissions; production remains untouched. Chromium-body 52559299041 failed the natural 320px introduction label (2 lines); only narrow intro CTA style changed. Exact CI browser candidate artifact 18160753319 with the new CSS rule applied in local isolated WebKit: 320px SK/EN both normal and 0.65px letter-spacing pressure PASS, 390px SK/paid normal and stress PASS; Chromium local binary unavailable, all required CI will rebuild and retest. Both exact c7816 Chromium-body attempts fail only ReviewExcerpts measurement readiness after HOME interactive resize; all 9 CTA first-visit and 8 reviews first-paint/hydration fixtures PASS, form CI PASS. Local exact CI product artifact 18163696034 and Chromium 141.0.7390.0/Playwright 1.56.1 passed original full HOME sequence; official CI .37 unavailable (403). Standardize full and focused geometry fixture readiness using existing visible-track scroll and loop-ready wait; preserve 5s predicate and all review/first-paint checks. Explicitly restore previous scroll in full, no product file changed in this follow-up. Corrected local full preceding HOME sequence using the exact artifact and compatible Chromium PASS at 320/390/1280 including all original geometry assertions and scroll restore. Local browser build differs from CI; required full CI remains mandatory.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "61b96175f963819ce48b88d7e58cc3231f70de36",
-    "route": "CHV-HERO",
+    "snapshotSha": "f6538802ce7c84471e74d881f7ff69dc3f608a91",
+    "route": "no_route",
     "applied": [
       {
-        "reference": "04-Web-stranky-a-UX / HERO-MOBILE-01",
-        "decision": "Use actual site headings and same Plus Jakarta font; no font size change, no form or CTA typography overrides, verified real wraps."
+        "reference": "04-Web-stranky-a-UX / #902 and prior mobile CTA geometry",
+        "decision": "Use live candidate measurements before changing sizes; preserve labels, arrows, brand, native actions and explicit compact controls."
       },
       {
-        "reference": "QA-SCOPE-01",
-        "decision": "Update existing runtime assertion; verify actual source build across both engines and preserve all other required checks."
+        "reference": "10-Bellaris-Component-Library / owner-approved CTA contract (29 Dec 2026)",
+        "decision": "Use 12/24 shared tokens, natural width and 60/40 real primary-text secondary action rows; narrow label fit exception."
+      },
+      {
+        "reference": "QA-SCOPE-01 and Modern Web Guidance form-factor-adaptation, css-layout",
+        "decision": "Update candidate-bound geometry without changing business logic or test selection. Keep full current unit, runtime and form checks."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "8cab311d77048566b88edf3f5bd21d2052ca675552206243f572d00fc7e42acf",
+      "digest": "6aecd185216c132a59dce7fb4cd7402abf029e9f462c06435b2fb72bc7a011a2",
       "status": "updated",
-      "approvedContract": "Marek 29.12. requests a coherent editorial heading hierarchy with large -0.04em and small -0.03em, no layout/copy change.",
+      "approvedContract": "Owner-approved 29 Dec 2026: public content CTA 12px vertical/24px horizontal, content-sized standalone, explicit 60/40 filled primary/transparent text secondary; narrow pair/long-label exceptions retain 44px target and no clipping.",
       "securityPreserved": true,
-      "evidence": "Source-built static Pages before/after actual computed headings: 36/36 Chromium/WebKit, six routes, 320/390/1440. All intended small headings match; no new overflow. Existing CTA/form/consent checks retained.",
+      "evidence": "Final source-built static local Pages (loopback bind only) WebKit 36/36 route-width layout cases, three synthetic hydrated form step-two/back cases passed, actual LIVE baseline 45/45, no real submission, Chromium/WebKit full CI required. CI first-pass Chromium-body failed narrow label; exact prior candidate artifact plus narrow CSS rule in local WebKit confirmed both 320px and 390px geometry. Strengthened both 320px language fixtures; no natural check weakened. Full CI remains required. Both c7816 partition attempts failed identical fresh HOME 1280 measurement wait. Existing focused review preparation differs from full; use the same visible hydrated track in both. Add diagnostic exact width/marker/probe/font per-card upon failure; no relaxed timeout or predicate. CTA checks already passed in both attempts. Local corrected HOME preceding interaction sequence, visible setup, existing full geometry and scroll-state restoration PASS; no CI claim until completed.",
       "assertions": [
         {
-          "scenario": "Editorial tracking rendered on real route",
-          "before": "Homepage hero -0.035em, paid override -0.043em with several -0.025em subheadings, mixed editorial tracking.",
-          "after": "Large -0.04em, smaller -0.03em; keep form/dialog, widget microcopy and tiny review proof exceptions."
+          "scenario": "Visit CTA natural width and arrow",
+          "before": "Fixed 308px and previous large asymmetric arrow reserve.",
+          "after": "Computed intrinsic content+arrow+spacing, symmetric 12/24 or declared 320px exception, retains single-line and arrow/contrast geometry."
+        },
+        {
+          "scenario": "Admission and actual form pairs",
+          "before": "Equal-width admission actions and back style unconstrained; full-width single form CTA.",
+          "after": "60/40 filled primary and text secondary, same row/touch height, transparent secondary, no overflow or text overlap; product CTA 320px check and actual step-two fixtures."
+        },
+        {
+          "scenario": "Intro visit at 320px in SK/EN",
+          "before": "Chromium body 52559299041 measured two lines, 288×61, 16px horizontal padding and 14px Poppins despite font ready.",
+          "after": "Narrow intro-only 8px per side, 6px gap, 13px size and nowrap, 12px vertical, preserves real 19px arrow. Both natural and extra .65px width-pressure fixtures retain strict one-line fit, no overlap and 44px minimum."
+        },
+        {
+          "scenario": "Visible review geometry fixture readiness shared with full layout journey",
+          "before": "Full HOME jumps from previous gallery/cookie interactions to viewport measurement with track offscreen; isolated review flow explicitly scrolls and waits for review loop ready. CI repeatedly timed out at unchanged 5s width reconciliation in full while separate first-paint fixtures passed.",
+          "after": "Both geometry entry points use the existing scroll-into-view and data-review-loop-ready setup; full restores original scroll after geometry, same 320/390/1280, exact 5s actual-vs-measured predicate and all assertions unchanged. Failure reports width, marker, hidden probe width and computed font readiness."
         }
       ],
       "retained": [
-        "Original per-route typeface, layout, CTA interactions, line fit, navigation and no external traffic/submit assertions."
+        "Existing native actions, form state/draft/focus, real form-submit fixture guards, consent, attribution, SEO, photographs, navigation, palette and contrast checks. Full runtime and form CI remain required."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Actual source-built static local Pages, fresh Chromium/WebKit context across routes/widths, blocked external traffic and no writes."
+        "strategy": "after-existing",
+        "evidence": "Pair assertions follow existing actual step advance in isolated fixtures; 320px blog viewport is restored in finally. Local synthetic WebKit journey used blocked external POST and went back without submission. Letter-spacing stress restores original inline style in finally for unchanged subsequent tests. Full geometry captures and restores prior scroll after common visible-track readiness; isolated review and Puppy fixture retain established preparation. Independent first-paint/hydration contracts unchanged."
       }
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "9920f9a4e72e62fb01a510f2eadf76d043be4138d83816342179588f759fa30e",
-      "status": "current",
-      "evidence": "Exact previous main-tested assertion digest retained. Actual focused unit suite 21/21, no weakening of existing form/consent/CTA/security regressions."
+      "digest": "6a303405f6a7ff35d26653588d9d2e9f88815a6a45a62bdd7e1d028eff1ba29c",
+      "status": "updated",
+      "approvedContract": "Owner-approved 29 Dec 2026: public content CTA 12px vertical/24px horizontal, content-sized standalone, explicit 60/40 filled primary/transparent text secondary; narrow pair/long-label exceptions retain 44px target and no clipping.",
+      "securityPreserved": true,
+      "evidence": "21/21 local exact unit tests PASS; old thin HOME CTA 8px receipt replaced by canonical 12/24 token, native spacing/navigation structure untouched.",
+      "assertions": [
+        {
+          "scenario": "Home mobile CTA authored CSS",
+          "before": "46px minimum with 0.5rem vertical padding.",
+          "after": "44px minimum with shared 12/24 token and responsive geometry; previous real-flow spacing retained."
+        }
+      ],
+      "retained": [
+        "Original mobile-nav dock, sidebar, gallery/CTA destination and native form structural guards."
+      ]
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
       "status": "current",
-      "evidence": "Exact previous main-tested assertion digest retained. Actual focused unit suite 21/21, no weakening of existing form/consent/CTA/security regressions."
+      "evidence": "Unchanged exact unit regression digest and current 21/21 local PASS. Shared CSS/form paths require full CI; did not narrow scope."
     }
   ]
 }

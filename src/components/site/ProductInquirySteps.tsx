@@ -40,10 +40,10 @@ export function ProductInquirySteps({
       </div>
 
       {error && <p className="mt-4 rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">{error}</p>}
-      <div className="mt-6 flex items-center gap-3">
+      <div data-public-cta-pair={step > 1 || undefined} className="mt-6 flex items-center justify-center gap-3">
         {step > 1 && (
           <button type="button" onClick={() => onStepChange((step - 1) as 1 | 2)}
-            className="inline-flex min-h-12 items-center gap-1.5 rounded-2xl border border-forest/15 bg-background px-4 font-display text-sm font-bold text-forest">
+            data-public-cta-secondary className="inline-flex items-center gap-1.5 font-display text-sm font-bold text-forest">
             <ArrowLeft aria-hidden="true" className="size-4" /> Späť
           </button>
         )}
@@ -52,12 +52,12 @@ export function ProductInquirySteps({
             if (step === 1 && onNext && !onNext()) return;
             onStepChange((step + 1) as 2 | 3);
           }}
-            className="btn-coral inline-flex min-h-12 flex-1 items-center justify-center gap-2 font-display font-bold">
+            data-public-cta-single={step === 1 || undefined} className="btn-coral inline-flex min-h-12 items-center justify-center gap-2 font-display font-bold">
             Pokračovať <ArrowRight aria-hidden="true" className="size-4" />
           </button>
         ) : (
           <button type="submit" disabled={submitting}
-            className="btn-coral inline-flex min-h-12 flex-1 items-center justify-center gap-2 font-display font-bold disabled:cursor-not-allowed disabled:opacity-60">
+            className="btn-coral inline-flex min-h-12 items-center justify-center gap-2 font-display font-bold disabled:cursor-not-allowed disabled:opacity-60">
             {submitting ? <LoaderCircle aria-hidden="true" className="size-4 animate-spin" /> : <Send aria-hidden="true" className="size-4" />}
             {submitting ? "Odosielam…" : "Odoslať záujem"}
           </button>

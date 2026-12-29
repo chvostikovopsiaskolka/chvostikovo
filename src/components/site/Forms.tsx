@@ -385,8 +385,8 @@ export function HomeFaqContactForm({
           <input id={id + "-email"} name="email" type="email" required maxLength={254} autoComplete="email" className="field" placeholder={t("vas@email.sk", "you@example.com")} />
         </div>
         <PrivacyConsentCheckbox language={language} />
-        <div className="grid grid-cols-[auto_minmax(0,1fr)] gap-2">
-          <button type="button" onClick={() => { setStep(1); setError(null); }} className="min-h-12 rounded-full border border-forest/20 px-4 font-semibold text-forest">{t("Späť", "Back")}</button>
+        <div data-public-cta-pair>
+          <button type="button" onClick={() => { setStep(1); setError(null); }} data-public-cta-secondary className="font-semibold text-forest">{t("Späť", "Back")}</button>
           <button type="submit" disabled={loading} className="btn-coral min-h-12 min-w-0 px-4 py-3 font-bold disabled:opacity-60">{loading ? t("Odosielam…", "Sending…") : t("Poslať", "Send")}</button>
         </div>
       </fieldset>
@@ -733,10 +733,12 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
       </div>
       <PrivacyConsentCheckbox language={language} />
       {error && <p className="text-sm text-destructive">{error}</p>}
-      <button type="submit" disabled={loading} className="btn-coral w-full disabled:opacity-60">
-        {loading ? t("Odosielam…", "Sending…") : t("Prihlásiť psíka", "Submit application")}
-      </button>
-          <button type="button" disabled={loading} onClick={() => goToStep(1)} className="min-h-11 w-full rounded-full border border-forest/20 px-4 font-semibold text-forest hover:bg-secondary/50">{t("Späť", "Back")}</button>
+      <div data-public-cta-pair>
+        <button type="button" disabled={loading} onClick={() => goToStep(1)} data-public-cta-secondary className="font-semibold text-forest">{t("Späť", "Back")}</button>
+        <button type="submit" disabled={loading} className="btn-coral disabled:opacity-60">
+          {loading ? t("Odosielam…", "Sending…") : t("Prihlásiť psíka", "Submit application")}
+        </button>
+      </div>
         </fieldset>
       </div>
       {collapsible && (
