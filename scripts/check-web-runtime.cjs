@@ -4582,6 +4582,15 @@ async function assertTestAriaStatic(browser, engine) {
   }
 }
 
+// Both full and focused geometry runs must view the same hydrated review
+// track before measuring it. First-paint behavior remains covered separately.
+async function prepareVisibleReviewTrack(page,url) {
+  const selector=url.pathname==='/en/dog-daycare-kosice/'?'#reviews':'#recenzie';
+  const track=page.locator(selector+' [data-review-depth]').first();
+  await track.scrollIntoViewIfNeeded();
+  await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-depth]')?.getAttribute('data-review-loop-ready')==='true',selector);
+}
+
 // Shared assertions: the full and isolated review modes must exercise the
 // exact same release regression, not lightweight copies of it.
 async function assertReviewExcerpts(page,url) {
@@ -4595,6 +4604,7 @@ async function assertReviewExcerpts(page,url) {
     // transformed pixels separately with normal motion.
     if(!previousReduced)await page.emulateMedia({reducedMotion:'reduce'});
     try {
+    if(url.pathname!=='/test-aria/')await prepareVisibleReviewTrack(page,url);
     for (const reviewWidth of [320, 390, 1280]) {
       await page.setViewportSize({ width: reviewWidth, height: 900 });
       if(url.pathname==='/psia-skolka-kosice/') {
@@ -4629,7 +4639,17 @@ async function assertReviewExcerpts(page,url) {
             const quoteWidth = review.querySelector('blockquote')?.clientWidth;
             return quoteWidth > 0 && Number(review.dataset.reviewMeasuredWidth) === quoteWidth;
           });
-        }, {selector: quoteSelector, width: reviewWidth}, {timeout: 5000, polling: 50});
+        }, {selector: quoteSelector, width: reviewWidth}, {timeout: 5000, polling: 50}).catch(async cause=>{
+          const widths=await page.locator(quoteSelector).evaluateAll(cards=>cards.map(card=>{
+            const quote=card.querySelector('blockquote'), action=card.querySelector('button');
+            const font=el=>{if(!el)return null;const style=getComputedStyle(el),spec=`${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+              return {spec,ready:document.fonts.check(spec,el.textContent)};};
+            return {author:card.closest('figure')?.querySelector('figcaption')?.textContent,
+              actual:quote?.clientWidth,measured:card.dataset.reviewMeasuredWidth,probe:card.querySelector('[aria-hidden="true"] blockquote')?.clientWidth,
+              quoteFont:font(quote),actionFont:font(action),fontStatus:document.fonts.status,viewport:innerWidth};
+          })).catch(error=>({diagnosticError:String(error)}));
+          throw new Error('Review resize measurement did not settle at '+reviewWidth+': '+JSON.stringify(widths),{cause});
+        });
         const compact = await page.locator(reviewSelector+' [data-review-compact]').evaluateAll(quotes=>quotes.map(wrapper=>{
           const quote=wrapper.querySelector('blockquote'), snippet=quote.querySelector('[data-review-final-fragment]')||quote.querySelector('[data-review-excerpt]');
           const control=quote.querySelector('button');
@@ -5298,12 +5318,9 @@ async function assertReviewCandidate(browser,engine){
       if(response?.status()!==200)throw Error('Review route HTTP: '+url.pathname);
       // Consent behavior is tested separately; use the existing necessary-only
       // fixture here rather than racing the banner's client-side hydration.
-      const reviewSelector=url.pathname==='/en/dog-daycare-kosice/'?'#reviews':'#recenzie';
-      if(['/','/en/dog-daycare-kosice/','/psia-skolka-kosice/','/psia-skolka-pre-steniatka/'].includes(url.pathname)){
-        const track=page.locator(reviewSelector+' [data-review-depth]').first();
-        await track.scrollIntoViewIfNeeded();
-        await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-depth]')?.getAttribute('data-review-loop-ready')==='true',reviewSelector);
-      }
+      // Excerpt fixtures now share the same visible-track setup; the puppy
+      // route has its own separate review/card checks, retaining its setup.
+      if(url.pathname==='/psia-skolka-pre-steniatka/')await prepareVisibleReviewTrack(page,url);
       await assertReviewExcerpts(page,url);
       await assertPublicReviews(page,url);
       if(url.pathname==='/psia-skolka-pre-steniatka/')await assertPuppyHeroFlow(page);
@@ -5859,7 +5876,11 @@ async function assertReviewCandidate(browser,engine){
             if (restoredScroll.rootOverflow === 'hidden' || restoredScroll.bodyPosition === 'fixed')
               throw new Error('Cookie scroll lock was not restored after saving preferences');
           }
-          if (!bellaris && !restricted) await assertReviewExcerpts(page, url);
+          if (!bellaris && !restricted && ['/', '/psia-skolka-kosice/', '/test-aria/', '/en/dog-daycare-kosice/'].includes(url.pathname)) {
+            const previousReviewScroll=await page.evaluate(()=>window.scrollY);
+            try{await assertReviewExcerpts(page, url);}
+            finally{await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),previousReviewScroll);}
+          }
 
           if (!bellaris && isAriaPage && !restricted && !revisedLead) {
             // Desktop release regression: phone and desktop must share the same
