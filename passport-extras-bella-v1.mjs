@@ -388,9 +388,9 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
     const previous=quiet(l('Späť','Back'),()=>{d.next=reminder.value;showV2Step1();});const saveV2=primary(l('Uložiť záznam','Save record'),async()=>{
       if(!valid()||!dialog.open||pending||saveV2.disabled||!v2Writable())return;const next=mode.value==='none'?null:reminder.value;
       if(next!==null&&(!next||next<=d.date||next<today()&&next!==d.row?.next_reminder)){note.textContent=l('Vyberte budúci dátum po ošetrení alebo bez pripomienky.','Select a future date after treatment or no reminder.');return;}
-      const key=JSON.stringify([d.date,next,d.photoMode,d.image]);if(key!==d.lastKey){d.operation=crypto.randomUUID();d.lastKey=key;}saveV2.disabled=previous.disabled=mode.disabled=reminder.disabled=true;note.textContent='';const generation=v2Generation;
+      const key=JSON.stringify([d.date,next,d.photoMode,d.image]);if(key!==d.lastKey){d.operation=crypto.randomUUID();d.lastKey=key;}saveV2.disabled=previous.disabled=mode.disabled=reminder.disabled=true;note.textContent='';if(root.ownerDocument.documentElement.hasAttribute('data-bella-redesign')){saveV2.dataset.bellinCtaSave='';saveV2.setAttribute('aria-busy','true');}const generation=v2Generation;
       const ok=await run('save_passport_prevention_v2_pilot',{entry_id:d.entry,kind:d.id,treatment_on:d.date,next_reminder:next,expected_version:d.row?.version??null,operation_id:d.operation,photo_mode:d.photoMode,...(d.photoMode==='replace'?{image_data:d.image}:{})});
-      if(!valid()||!dialog.open||generation!==v2Generation)return;if(ok){showV2Record(d.id,latestDone(d.id));return;}note.textContent=error;saveV2.disabled=previous.disabled=mode.disabled=reminder.disabled=false;
+      saveV2.removeAttribute('aria-busy');if(!valid()||!dialog.open||generation!==v2Generation)return;if(ok){showV2Record(d.id,latestDone(d.id));return;}note.textContent=error;saveV2.disabled=previous.disabled=mode.disabled=reminder.disabled=false;
     });v2Body.append(el('h3',l('Pripomienka opakovania','Repeat reminder')),muted(l('Vyberte vlastný termín. Nejde o odporúčanie liečby ani platnosť ošetrenia.','Choose your own date. This is not a treatment recommendation or expiry.')),textBox(l('Kedy pripomenúť?','When to remind?'),mode),label,note,saveV2,previous);focusV2();
   }
   const add=button(l("Uložiť záznam","Save record"),async()=>{
@@ -444,6 +444,8 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
   async function run(action,args={},done=""){
     if(!valid()||pending)return false;
     const statusNode=action==="save_passport_chip_pilot"?chipNotice:notice;
+    const loadingButton=action==="save_passport_chip_pilot"?save:action==="save_passport_prevention_pilot"?add:null;
+    if(root.ownerDocument.documentElement.hasAttribute('data-bella-redesign')&&loadingButton){loadingButton.dataset.bellinCtaSave='';loadingButton.setAttribute('aria-busy','true');}
     pending=true; operation++; toggle(); statusNode.textContent="";
     try {
       const result=await request({action,dog_id:dogId,...args});
@@ -451,7 +453,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
       const data=validatePassportExtrasResponse(result);
       draw(data,{renderChip:!action.startsWith("save_passport_prevention")}); statusNode.textContent=done; return true;
     } catch { if(valid()){if(snapshot)statusNode.textContent=error;else onUnavailable();} return false; }
-    finally { pending=false;if(valid())toggle(); }
+    finally { loadingButton?.removeAttribute('aria-busy');pending=false;if(valid())toggle(); }
   }
   chip.addEventListener("input",()=>{operation++;showChipAction();});
   if(!inlineChip)camera.addEventListener("change",async()=>{

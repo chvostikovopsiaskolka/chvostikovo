@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v618';
-const APP_VERSION='2.0.291';
+const APP_BUILD='v619';
+const APP_VERSION='2.0.292';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -1731,7 +1731,7 @@ function openSharedPassRequestV260(dogId){
     let operation=crypto.randomUUID(),lastPayload='',busy=false;
     const finish=row=>{modal.remove();resolve(row)};back.onclick=()=>{if(!busy)finish(null)};
     send.onclick=async()=>{
-      if(busy)return;busy=true;send.disabled=back.disabled=true;
+      if(busy)return;busy=true;send.disabled=back.disabled=true;if(document.documentElement.hasAttribute('data-bella-redesign'))send.setAttribute('aria-busy','true');
       const ids=content.querySelector('[data-pass-scope]').value==='both'?dogs.map(d=>Number(d.id)):[Number(content.querySelector('[data-pass-scope]').value)];
       const total=Number(content.querySelector('[data-pass-total]').value),payload=JSON.stringify([ids,total]);if(lastPayload&&payload!==lastPayload)operation=crypto.randomUUID();lastPayload=payload;
       try{
@@ -1739,7 +1739,7 @@ function openSharedPassRequestV260(dogId){
         const data=await r.json();if(!r.ok)throw Error(data?.message||'Záujem sa nepodarilo odoslať.');if(state.session?.user?.id!==account){finish(null);return}const row=Array.isArray(data)?data[0]:data;
         state.data.pass_requests=state.data.pass_requests||[];if(!state.data.pass_requests.some(p=>Number(p.id)===Number(row.id)))state.data.pass_requests.unshift(row);
         renderPassSummary();renderDog();queueCustomerSync('all',80);toast('Záujem o permanentku sme prijali.');finish(row);
-      }catch(e){content.querySelector('[data-pass-error]').textContent=e.message}finally{busy=false;send.disabled=back.disabled=false}
+      }catch(e){content.querySelector('[data-pass-error]').textContent=e.message}finally{send.removeAttribute('aria-busy');busy=false;send.disabled=back.disabled=false}
     };
   });
 }
@@ -3899,7 +3899,7 @@ function customerLegalDateTime(value){
       if(taxiEditBusyV201||(!taxiEditRequestV201&&!taxiEditReservationV327)||!['pickup','dropoff','pickup_dropoff'].includes(taxiEditSelectionV201))return;
       const row=taxiEditReservationV327?futureItems().find(r=>Number(r.reservation_id)===taxiEditReservationV327):(state.data?.requests||[]).find(r=>Number(r.id)===taxiEditRequestV201);
       if(!allowedTaxiEditV201(row)||row.status!=='approved'||row.taxi_change_status==='pending'){toast('Taxi sa už pri tejto rezervácii nedá zmeniť.');close();return}
-      taxiEditBusyV201=true;$('taxiEditSendV201').disabled=true;
+      taxiEditBusyV201=true;$('taxiEditSendV201').disabled=true;if(document.documentElement.hasAttribute('data-bella-redesign'))$('taxiEditSendV201').setAttribute('aria-busy','true');
       try{
         const accountId=state.session?.user?.id;
         const answer=taxiEditReservationV327?{data:await authFetch('/rest/v1/rpc/portal_request_reservation_taxi_v327',{method:'POST',headers:{Authorization:'Bearer '+state.session.access_token},body:JSON.stringify({p_reservation_id:taxiEditReservationV327,p_taxi_mode:taxiEditSelectionV201})})}:await api({action:'request_taxi_change',request_id:taxiEditRequestV201,taxi_mode:taxiEditSelectionV201});
@@ -3912,7 +3912,7 @@ function customerLegalDateTime(value){
       }catch(error){
         const msg=$('taxiEditErrorV201');msg.textContent=error.message||'Taxi sa nepodarilo objednať.';msg.classList.remove('hidden');
         taxiEditBusyV201=false;$('taxiEditSendV201').disabled=false;
-      }
+      }finally{$('taxiEditSendV201')?.removeAttribute('aria-busy');}
     });
   }
   function openTaxiEditV201(requestId,reservationId){
@@ -4723,14 +4723,14 @@ function customerLegalDateTime(value){
         modal.addEventListener('click',onBackdrop);
         yes.onclick=async()=>{
           if(busy||state.session?.user?.id!==account||expiry&&(window.customerBellinBookingPreview?.()!==true||!bellinDraftPassForDay(dog,item.date).expired)){finish();return}
-          busy=true;yes.disabled=later.disabled=close.disabled=true;
+          busy=true;yes.disabled=later.disabled=close.disabled=true;if(pilot)yes.setAttribute('aria-busy','true');
           try{
             const row=isLast
               ?await requestPass(renewalTotal,{dogId,showConfirmation:false,renewal:true})
               :await requestPostBookingPassV293(isShared?sharedDogs.map(d=>Number(d.id)):[dogId],operationId,renewalTotal);
             if(row){busy=false;finish();toast(isShared?'Záujem o novú spoločnú permanentku ('+sharedNames+') sme odoslali škôlke.':'Záujem o permanentku pre '+dog.name+' sme odoslali škôlke.')}
           }catch(e){toast(e.message||'Záujem sa nepodarilo odoslať.')}
-          finally{busy=false;yes.disabled=later.disabled=close.disabled=false}
+          finally{yes.removeAttribute('aria-busy');busy=false;yes.disabled=later.disabled=close.disabled=false}
         };
         if(ariaStyled){
           ariaMessage=document.createElement('div');ariaMessage.className='bellin-renewal-message';

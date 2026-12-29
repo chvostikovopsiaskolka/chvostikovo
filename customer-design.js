@@ -1311,6 +1311,8 @@
       if(uploadId&&date.value===entry.primary){
         message.textContent=tr('Zadajte nový dátum platnosti.','Enter a different expiry date.');return;
       }
+      const pendingCta=!photoStep.hidden?photoStep.querySelector('button[type=submit]'):dateStep.querySelector('button[type=submit]');
+      if(document.documentElement.hasAttribute('data-bella-redesign'))pendingCta?.setAttribute('aria-busy','true');
       busy=true;photoStep.disabled=dateStep.disabled=true;dots.hidden=false;form.setAttribute('aria-busy','true');
       message.textContent='';
       try{
@@ -1348,7 +1350,7 @@
         if(current())message.textContent=uploadId?tr('Návrh sa nepodarilo potvrdiť. Skúste znova alebo otvorte detail pre aktuálny stav.','Could not confirm the draft. Retry, or reopen to check its status.'):
           tr('Fotografiu sa nepodarilo nahrať. Skúste znova.','Could not upload the photo. Try again.');
       }finally{
-        busy=false;photoStep.disabled=dateStep.disabled=false;dots.hidden=true;form.removeAttribute('aria-busy');
+        pendingCta?.removeAttribute('aria-busy');busy=false;photoStep.disabled=dateStep.disabled=false;dots.hidden=true;form.removeAttribute('aria-busy');
         if(current()&&uploadId&&!dateStep.hidden)dateStep.scrollIntoView({block:'nearest'});
       }
     };
@@ -2335,7 +2337,7 @@
       const name=form.elements.name.value.trim(),address=form.elements.address.value.trim(),phone=phoneControl?phoneControl.number():form.elements.phone.value.replace(/[\s().-]/g,'').replace(/^00/,'+').replace(/^0(?=\d{9}$)/,'+421');
       form.elements.phone.setCustomValidity((trial?/^[+]?[1-9]\d{7,14}$/:/^[+][1-9]\d{7,14}$/).test(phone)?'':tr('Zadajte platné telefónne číslo.','Enter a valid phone number.'));
       if(!form.reportValidity()||!name||!address){if(!name||!address)status.textContent=tr('Zadajte názov a adresu ambulancie.','Enter the clinic name and address.');return;}
-      busy=save.disabled=cancel.disabled=true;
+      busy=save.disabled=cancel.disabled=true;if(document.documentElement.hasAttribute('data-bella-redesign')){save.dataset.passportSaving='';save.setAttribute('aria-busy','true');}
       try{
         if(trial){trial.vet={name,address,phone};contact=trial.vet;}
         else{const result=await api({action:'save_passport_vet',dog_id:dog.id,name,address,phone});if(!current())return;contact=result.data;}
@@ -2343,7 +2345,7 @@
         status.textContent=trial?tr('Uložené v skúšobnom náhľade.','Saved in this preview.'):'';
         pencil.focus({preventScroll:true});
       }catch(error){if(current())status.textContent=error?.message||tr('Údaje sa nepodarilo uložiť.','Could not save your details.');}
-      finally{busy=save.disabled=cancel.disabled=false;}
+      finally{delete save.dataset.passportSaving;save.removeAttribute('aria-busy');busy=save.disabled=cancel.disabled=false;}
     };
     show(false);render();if(!trial)void load();
   }

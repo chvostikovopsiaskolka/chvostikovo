@@ -1432,7 +1432,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      getComputedStyle(m.querySelector('#passRenewalCloseV38')).display==='none'&&
      getComputedStyle(m.querySelector('.pass-interest-disclaimer-v44')).display==='none'&&
      !bubble.textContent.includes('Ária z Chvostíkova')&&
-     a.right<b.left&&Math.abs(a.top-b.top)<1&&a.width<b.width&&
+     a.right<b.left&&Math.abs(a.top-b.top)<1&&Math.abs(a.width-b.width)<=1&&
      a.height>=44&&b.height>=44&&yes.scrollWidth<=yes.clientWidth+1&&getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(n).borderTopWidth==='0px'&&yes.textContent==='Mám záujem';
  }),'the portrait bubble owns the copy and the same-row actions fit without losing an accessible title');
  assert(await tr('#passRenewalLaterV38').evaluate(el=>el===document.activeElement));
@@ -2215,6 +2215,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(Object.values(dateGeometry).every(Boolean),JSON.stringify(dateGeometry));
  if(capture&&process.env.V535_PROOF)await tr('#passportDogDetails .passport-identity').screenshot({path:process.env.V535_PROOF+'/03-uprava-preukazu.png'});
  const sheet=tr('.passport-editor[open]');
+ const profileCta=sheet.locator(':scope > button[type=submit]');
+ assert(await profileCta.evaluate(b=>{const g=b.getBoundingClientRect(),d=b.closest('dialog').getBoundingClientRect();return Math.abs(g.width-210)<=1&&g.height>=44&&Math.abs((g.left+g.right-d.left-d.right)/2)<=2;}),'standalone save is centered at the shared 210px width');
  assert(await sheet.evaluate(el=>{const r=el.getBoundingClientRect();return Math.abs(r.bottom-innerHeight)<=2&&r.left>=-1&&r.right<=innerWidth+1&&getComputedStyle(document.querySelector('.bottom-nav')).visibility==='hidden';}),'dog editor is a bottom sheet with hidden navigation');
  assert(await page.evaluate(()=>!document.dispatchEvent(new Event('chvo-native-back',{cancelable:true}))),'dirty editor consumes back');
  assert.equal(await sheet.count(),1,'back must not discard dirty fields');
