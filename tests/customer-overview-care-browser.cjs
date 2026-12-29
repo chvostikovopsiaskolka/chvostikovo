@@ -63,11 +63,11 @@ const captions=await page.evaluate(()=>{
   '#bellaOverviewVisitsV610 .overview-care-heading h2'];
  try{return ['light','dark'].map(theme=>{
    root.setAttribute(attr,theme);
-   return headings.map(selector=>{const el=scope.querySelector(selector);return el?[selector,getComputedStyle(el).color]:[selector,null];});
+   return headings.map(selector=>{const el=scope.querySelector(selector);return el?[selector,getComputedStyle(el).color,parseFloat(getComputedStyle(el).letterSpacing)/parseFloat(getComputedStyle(el).fontSize)]:[selector,null,null];});
  });}finally{if(previous===null)root.removeAttribute(attr);else root.setAttribute(attr,previous);}
 });
 for(const [i,tone] of ['rgb(103, 99, 107)','rgb(188, 183, 194)'].entries()){
- for(const [selector,color] of captions[i])assert.equal(color,tone,selector+' overview section tone');
+ for(const [selector,color,tracking] of captions[i]){assert.equal(color,tone,selector+' overview section tone');assert(Math.abs(tracking-.045)<.002,selector+' tiny uppercase caption tracking stays readable: '+tracking);}
 }
 // Full-card geometry refers to the settled header, not its deliberately smaller moving state.
 const waitForExpandedProfile=async()=>{await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));await page.waitForFunction(()=>{const profile=document.querySelector('#bookingDogProfile'),portrait=profile?.querySelector('#bellaOverviewPortrait'),banner=profile?.querySelector('#bellaOverviewSingleV589');return profile&&portrait&&banner&&[profile,portrait,banner].every(el=>el.getAnimations().length===0);});};

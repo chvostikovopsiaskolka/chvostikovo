@@ -71,6 +71,7 @@ const blank=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" hei
    };
  });
  const review=page.locator('dialog[data-passport-chip-review]');
+ const assertScannerLayout=async(centered)=>{const a=await review.evaluate(d=>{const r=e=>e.getBoundingClientRect(),head=r(d.querySelector('header')),frame=r(d.querySelector('[data-chip-review-image]')),target=d.querySelector('[data-chip-target]'),controls=r(d.querySelector('[data-chip-review-controls]'));return {center:target?(r(target).top+r(target).bottom)/2:null,frameTop:frame.top,frameBottom:frame.bottom,headerBottom:head.bottom,controlsTop:controls.top,controlsBottom:controls.bottom,height:innerHeight,client:d.clientHeight,scroll:d.scrollHeight}});assert(a.frameTop>=a.headerBottom-1&&a.controlsTop>=a.frameBottom-1&&a.controlsBottom<=a.height+1&&a.scroll<=a.client+1,JSON.stringify(a));if(centered)assert(Math.abs(a.center-a.height/2)<=1,JSON.stringify(a));};
  const shoot=async(bytes,type)=>{
    await page.evaluate(async src=>{window.frame=new Image();window.frame.src=src;await window.frame.decode();},'data:image/'+type+';base64,'+bytes.toString('base64'));
    if(!await review.isVisible())await labels.click();
@@ -78,8 +79,9 @@ const blank=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" hei
  };
  assert.equal(await page.evaluate(()=>window.starts),0);
  await labels.click();assert.equal(await review.getByText('Svetlo').count(),1);assert(!await review.getByText('Svetlo').isVisible());
+ await review.getByRole('button',{name:'Naskenovať údaje'}).waitFor();await assertScannerLayout(true);await page.setViewportSize({width:320,height:568});await assertScannerLayout(false);await page.setViewportSize({width:390,height:844});await assertScannerLayout(true);
  await shoot(await fs.readFile('tests/fixtures/chip-scanner-synthetic-v1.png'),'png');
- await review.getByText('Rozpoznané číslo').waitFor({timeout:20000});assert.equal(await field.inputValue(),'');
+ await review.getByText('Rozpoznané číslo').waitFor({timeout:20000});assert.equal(await field.inputValue(),'');await assertScannerLayout(false);
  assert.equal((await review.locator('strong').innerText()).replace(/\s/g,''),chip);
  await review.getByRole('button',{name:'Zavrieť skenovanie'}).click();assert.equal(await field.inputValue(),'');
  await page.evaluate(()=>window.flash=true);

@@ -145,7 +145,7 @@ html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[da
   dialog[data-passport-chip-review] #passportChipReviewTitle{color:#fff!important;font-size:clamp(16px,4.6vw,19px)!important;margin:0!important;line-height:1.35!important}
   dialog[data-passport-chip-review] [data-chip-recognized] small{font-size:13px!important;color:#b9dfc8!important}
   dialog[data-passport-chip-review] [data-chip-review-actions] button:last-child{background:#fff!important;color:#5a2063!important}
-  dialog[data-passport-chip-review]>button:last-child{border:0!important}
+  dialog[data-passport-chip-review] [data-chip-review-controls]>button:last-child{border:0!important}
   [data-passport-chip-review] [hidden]{display:none!important}
   [data-passport-chip-review] [data-chip-review-image]{position:relative}
   [data-passport-chip-review] video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
@@ -172,4 +172,25 @@ html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[da
 [data-passport-chip-review] [data-chip-recognized] strong{font-size:clamp(16px,5vw,24px);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;letter-spacing:0.02em}
 [data-passport-chip-review] [data-chip-review-actions]{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 
-[data-passport-chip-review]>button:last-child{display:block;margin:8px auto;border:0;text-decoration:underline}
+[data-passport-chip-review] [data-chip-review-controls]>button:last-child{display:block;margin:8px auto;border:0;text-decoration:underline}
+
+/* Approved scanner layout: center the camera/review in the visible screen,
+   preserve the bottom safe-area controls, and return to normal document flow
+   whenever height or the chip-confirmation panel requires more room. */
+[data-passport-chip-review][open]{display:flex!important;flex-direction:column;justify-content:flex-start;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+[data-passport-chip-review][open]>header{flex:0 0 auto;margin-bottom:12px}
+[data-passport-chip-review][open]>[data-chip-review-image]{flex:0 0 auto;margin-block:auto;width:100%;box-sizing:border-box;height:clamp(128px,36dvh,380px)}
+[data-passport-chip-review][open]>[data-chip-review-controls]{display:flex;flex-direction:column;align-items:stretch;flex:0 0 auto;margin-top:auto;min-width:0}
+[data-passport-chip-review][open] [data-chip-review-controls]>p[role=status]{margin:12px 0!important;overflow-wrap:anywhere}
+[data-passport-chip-review][open] [data-chip-review-controls]>button:last-child{align-self:center;max-width:100%;margin:8px auto 0;border:0;text-decoration:underline}
+[data-passport-chip-review][open] [data-chip-recognized]:not([hidden]){margin:0 0 12px}
+[data-passport-chip-review][open] [data-chip-review-actions] button{min-width:0}
+[data-passport-chip-review][open] #passportChipReviewTitle{letter-spacing:-.03em}
+@media (min-height:760px) and (min-width:320px){
+  [data-passport-chip-review][open]:not(:has([data-chip-recognized]:not([hidden])))>[data-chip-review-image]{position:absolute!important;left:16px;right:16px;top:50%;width:auto;height:40dvh;transform:translateY(-50%);margin:0}
+  [data-passport-chip-review][open]:not(:has([data-chip-recognized]:not([hidden])))>[data-chip-review-controls]{position:absolute;inset:auto 16px max(24px,env(safe-area-inset-bottom));margin:0}
+}
+@media (max-height:759px){
+  [data-passport-chip-review][open]>[data-chip-review-image]{min-height:120px;height:clamp(120px,34dvh,320px);margin-block:auto}
+  [data-passport-chip-review][open]>[data-chip-review-controls]{margin-top:0}
+}

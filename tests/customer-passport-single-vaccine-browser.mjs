@@ -952,8 +952,10 @@ try{
     });
     const shutter=lens.getByText('Odfotiť riadok',{exact:true}).filter({visible:true}).last();
     await camera.click();await shutter.waitFor();
+    const assertVaccineLensLayout=async(centered)=>{const a=await lens.evaluate(d=>{const r=e=>e.getBoundingClientRect(),head=r(d.querySelector('header')),frame=r(d.querySelector('[data-chip-review-image]')),controls=r(d.querySelector('[data-chip-review-controls]')),target=d.querySelector('[data-chip-target]'),image=d.querySelector('[data-chip-review-image] img');return {frameTop:frame.top,frameBottom:frame.bottom,headerBottom:head.bottom,controlsTop:controls.top,controlsBottom:controls.bottom,center:target?(r(target).top+r(target).bottom)/2:null,viewport:innerHeight,fit:image?getComputedStyle(image).objectFit:null,scroll:d.scrollHeight,client:d.clientHeight}});assert(a.frameTop>=a.headerBottom-1&&a.controlsTop>=a.frameBottom-1&&a.controlsBottom<=a.viewport+1&&a.scroll<=a.client+1,JSON.stringify(a));if(centered&&a.viewport>=760)assert(Math.abs(a.center-a.viewport/2)<=1,JSON.stringify(a));if(a.fit)assert.equal(a.fit,'contain');};
+    await assertVaccineLensLayout(true);
     if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-vaccine-camera.png'});
-    await shutter.click();await lens.getByText('Použiť výrez').waitFor();
+    await shutter.click();await lens.getByText('Použiť výrez').waitFor();await assertVaccineLensLayout(false);
     assert(await page.evaluate(()=>{const [x,y,w,h]=window.rowCrop;return x>0&&y>0&&x+w<1440&&y+h<900&&w/h>1.8&&w/h<3&&window.cameraTracks.stops===1;}));
     assert.equal(await file.evaluate(e=>e.files.length),0);
     await lens.getByText('Skenovať znova').click();await shutter.waitFor();await shutter.click();

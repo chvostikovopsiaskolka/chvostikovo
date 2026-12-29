@@ -8652,3 +8652,8 @@ html[data-bella-redesign] .passport-allergen-tags+.passport-allergen-note{font-s
 #customerPassportPageV500[data-assigned-guide=details] .bellin-guide-actions .proof-slide{grid-column:1/-1;min-width:0;white-space:normal;height:auto}
 #customerPassportPageV500[data-assigned-guide=details] .bellin-guide-actions button:not(.proof-slide):not([hidden]){min-height:44px}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportDogDetails[data-bellin-passport-fields] .passport-editor [data-passport-note-key=allergies] textarea:not([hidden]){height:max(96px,var(--note-height,96px))!important;max-height:none!important}
+
+/* Bellin pilot: approved typographic hierarchy. Keep form labels, uppercase
+   micro-captions, controls and existing font weights untouched. */
+html[data-bella-redesign] :is(#bookingTab,#bookingPickerV37,#bookingDockMenuV485,#customerPassportPageV500,#customerPassportV500,#gradebookTab,#customerDesignModal,#passportVaccineDialogV503,#bellaVetDialog) h1{letter-spacing:-.04em}
+html[data-bella-redesign] :is(#bookingTab,#bookingPickerV37,#bookingDockMenuV485,#customerPassportPageV500,#customerPassportV500,#gradebookTab,#customerDesignModal,#passportVaccineDialogV503,#bellaVetDialog) :is(h2,h3){letter-spacing:-.03em}
