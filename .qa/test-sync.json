@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "3b9465a4592bdb8a01e98028ff6f7e4cb85c745f",
-  "fingerprint": "08b853d7dcc31ecf97d5aeb9f5adc7f8d0a1b5b848b314cef6a80cb29df0f0ed",
+  "fingerprint": "b5c7a0aee1a520d7802402a41895d736340077bfdaf97e45d844c319367731e9",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Public CTA geometry only. Existing shared signature and real form action rows; no business or backend logic. Full browser and form CI required. Source-built local candidate: typecheck/21 unit/SEO PASS, WebKit layout 36/36 and synthetic form 3/3 after hydration; no actual submissions; production remains untouched.",
+  "scopeEvidence": "Public CTA geometry only. Existing shared signature and real form action rows; no business or backend logic. Full browser and form CI required. Source-built local candidate: typecheck/21 unit/SEO PASS, WebKit layout 36/36 and synthetic form 3/3 after hydration; no actual submissions; production remains untouched. Chromium-body 52559299041 failed the natural 320px introduction label (2 lines); only narrow intro CTA style changed. Exact CI browser candidate artifact 18160753319 with the new CSS rule applied in local isolated WebKit: 320px SK/EN both normal and 0.65px letter-spacing pressure PASS, 390px SK/paid normal and stress PASS; Chromium local binary unavailable, all required CI will rebuild and retest.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -28,11 +28,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "d44bf432f58167f91a90f8f753f6019feaba50beff6807b84ecea79aef540510",
+      "digest": "a1c39398107f3725226acd292982e89a1a5f783b9f5f5eefc86163db60d5c2b0",
       "status": "updated",
       "approvedContract": "Owner-approved 29 Dec 2026: public content CTA 12px vertical/24px horizontal, content-sized standalone, explicit 60/40 filled primary/transparent text secondary; narrow pair/long-label exceptions retain 44px target and no clipping.",
       "securityPreserved": true,
-      "evidence": "Final source-built static local Pages (loopback bind only) WebKit 36/36 route-width layout cases, three synthetic hydrated form step-two/back cases passed, actual LIVE baseline 45/45, no real submission, Chromium/WebKit full CI required.",
+      "evidence": "Final source-built static local Pages (loopback bind only) WebKit 36/36 route-width layout cases, three synthetic hydrated form step-two/back cases passed, actual LIVE baseline 45/45, no real submission, Chromium/WebKit full CI required. CI first-pass Chromium-body failed narrow label; exact prior candidate artifact plus narrow CSS rule in local WebKit confirmed both 320px and 390px geometry. Strengthened both 320px language fixtures; no natural check weakened. Full CI remains required.",
       "assertions": [
         {
           "scenario": "Visit CTA natural width and arrow",
@@ -43,6 +43,11 @@
           "scenario": "Admission and actual form pairs",
           "before": "Equal-width admission actions and back style unconstrained; full-width single form CTA.",
           "after": "60/40 filled primary and text secondary, same row/touch height, transparent secondary, no overflow or text overlap; product CTA 320px check and actual step-two fixtures."
+        },
+        {
+          "scenario": "Intro visit at 320px in SK/EN",
+          "before": "Chromium body 52559299041 measured two lines, 288×61, 16px horizontal padding and 14px Poppins despite font ready.",
+          "after": "Narrow intro-only 8px per side, 6px gap, 13px size and nowrap, 12px vertical, preserves real 19px arrow. Both natural and extra .65px width-pressure fixtures retain strict one-line fit, no overlap and 44px minimum."
         }
       ],
       "retained": [
@@ -50,7 +55,7 @@
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Pair assertions follow existing actual step advance in isolated fixtures; 320px blog viewport is restored in finally. Local synthetic WebKit journey used blocked external POST and went back without submission."
+        "evidence": "Pair assertions follow existing actual step advance in isolated fixtures; 320px blog viewport is restored in finally. Local synthetic WebKit journey used blocked external POST and went back without submission. Letter-spacing stress restores original inline style in finally for unchanged subsequent tests."
       }
     },
     {

@@ -3154,6 +3154,9 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
 @media (max-width:639px) { [data-public-cta-pair] > :is(.btn-coral,.visit-submit) { --public-cta-padding-inline:clamp(10px,3.8vw,16px); } }
 @media (max-width:359px) {
   .home-section-cta, .hero-cta-primary, [data-public-cta-standard], #home-friendship-application { --public-cta-padding-inline:16px; }
+  /* The full introductory-visit label and its 19px arrow must share the
+     288px content area on 320px screens, including Chromium font metrics. */
+  .home-section-cta:is([data-home-visit-interest-cta],[data-paid-visit-inline-trigger]) { --public-cta-padding-inline:8px; gap:6px; white-space:nowrap; font-size:.8125rem; }
   [data-public-cta-pair] > :is(.btn-coral,.visit-submit) { --signature-icon-size:16px !important; }
 }
 /* The small puppy teaser is a real filled action, not an inline text link. */

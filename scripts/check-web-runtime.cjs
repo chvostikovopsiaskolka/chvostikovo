@@ -1439,10 +1439,11 @@ async function assertFirstVisitJourney(browser, engine) {
       if(home||paid){
         await page.evaluate(()=>document.fonts.ready);
         await assertVisitVisualGeometry(page,{paid,home,en});
-        if(route==='/'&&width===390){
-          // Linux Chromium reported a real two-line label despite loaded-font
-          // readiness. Reproduce the same width pressure without pretending
-          // this override is the OS cause; it complements the natural check.
+        if((route==='/'&&(width===320||width===390))||(en&&width===320)){
+          // Linux Chromium has wrapped this complete label at narrow widths
+          // despite loaded-font readiness. Preserve the natural checks and
+          // add controlled width pressure to both 320px language fixtures
+          // as well as the existing 390px Slovak fixture.
           const cta=page.locator('[data-home-visit-interest-cta]');
           const previous=await cta.evaluate(el=>{const before=el.getAttribute('style');el.style.letterSpacing='.65px';return before;});
           try{await assertVisitVisualGeometry(page,{paid,home,en});}
