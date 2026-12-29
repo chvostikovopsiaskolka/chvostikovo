@@ -2435,6 +2435,14 @@ body:has([data-form-dialog], [data-aria-chat], [data-aria-panel], [data-stand-li
 }
 
 [data-marketing-section-rhythm="refined"] { --marketing-heading-face: "Plus Jakarta Sans", var(--font-display); }
+/* Editorial hierarchy: tighter large headings, readable smaller headings.
+   Keep form/dialog labels, tiny review proof, badges and interactive text as-is. */
+main h1:not(:where(.sr-only, form *, [role="dialog"] *, [data-lead-form-shell] *)) {
+  letter-spacing: -0.04em;
+}
+main :is(h2,h3):not(:where(.sr-only, form *, [role="dialog"] *, [data-lead-form-intro], [data-monty-visit-title], [data-lead-form-shell] *, [data-puppy-checker-callout] *, [data-aria-review-proof], [data-pricing-dante-heading] h2)) {
+  letter-spacing: -0.03em;
+}
 
 /* Extend the existing Hero typeface to editorial headings, not controls,
    enquiry steps or dialogs. Existing size, rhythm and weights stay intact. */

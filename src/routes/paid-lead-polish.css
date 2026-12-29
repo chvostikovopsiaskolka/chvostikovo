@@ -54,7 +54,7 @@
   font-size: clamp(17px, 4.8vw, 22px) !important;
   font-weight: 850 !important;
   line-height: 1.18;
-  letter-spacing: -.025em;
+  letter-spacing: -.03em;
   white-space: normal !important;
 }
 
@@ -111,7 +111,7 @@
   font-size:clamp(25px, 7.7vw, 36px);
   font-weight:900;
   line-height:1.04;
-  letter-spacing:-.043em;
+  letter-spacing:-.04em;
 }
 [data-paid-campaign-v2].lead-brand-live [data-paid-title-line] {
   display:block;

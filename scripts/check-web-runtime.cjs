@@ -1841,6 +1841,8 @@ async function assertFirstVisitJourney(browser, engine) {
         const hero=page.locator('main h1[data-marketing-hero-title]:visible').first();
         if(!(await hero.evaluate(el=>getComputedStyle(el).fontFamily.includes('Plus Jakarta Sans'))))
           throw Error('Preserve the current Hero font '+route);
+        const heroTracking=await hero.evaluate(el=>{const style=getComputedStyle(el);return parseFloat(style.letterSpacing)/parseFloat(style.fontSize);});
+        if(Math.abs(heroTracking+.04)>.002)throw Error('Large heading tracking '+route+' '+heroTracking);
         const typography=await page.locator('main[data-marketing-section-rhythm="refined"]').evaluate(main=>{
           const excluded='[data-lead-form-intro], [data-monty-visit-title], [data-lead-form-shell] *, [data-puppy-checker-callout] *, [role="dialog"] *';
           const headings=[...main.querySelectorAll('h1,h2,h3,h4,h5,h6')]
@@ -1849,10 +1851,12 @@ async function assertFirstVisitJourney(browser, engine) {
           return {
             editorial:headings.filter(el=>!el.matches(excluded)).length,
             wrong:headings.filter(el=>jakarta(el)===el.matches(excluded)).map(el=>el.textContent.trim()),
+            smallTracking:headings.filter(el=>el.matches('h2.section-title,h3.section-title')&&!el.matches(excluded+', [data-aria-review-proof], [data-pricing-dante-heading] h2')).map(el=>{const style=getComputedStyle(el);return [el.textContent.trim(),parseFloat(style.letterSpacing)/parseFloat(style.fontSize)]}),
           };
         });
         if(typography.editorial<3||typography.wrong.length)
           throw Error('Display font only on editorial headings '+route+' '+JSON.stringify(typography));
+        if(!typography.smallTracking.length||!typography.smallTracking.some(([,tracking])=>Math.abs(tracking+.03)<.002))throw Error('Missing agreed section-heading tracking '+route+' '+JSON.stringify(typography.smallTracking));
         if(paid){
           for(const plan of ['single','pass']){
             const control=cards.locator('[data-daycare-price-cta="'+plan+'"]');
