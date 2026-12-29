@@ -373,12 +373,11 @@ async function messageForWebhook(body: Json) {
         const allowed=await rest('rpc/portal_gradebook_push_current_v1',{method:'POST',body:JSON.stringify({p_user:record.recipient_user_id,p_visit:visit,p_event_key:record.event_key})});
         if(allowed!==true)return null;
       }catch{return null;}
-      let gradebookBody='V žiackej knižke pribudol nový zápis.';
-      if(Deno.env.get('GRADEBOOK_DEFAULT_BEES_PUSH_ENABLED')==='true')try{
-        const summary=await rest('rpc/portal_gradebook_push_summary_v3',{method:'POST',body:JSON.stringify({p_user:record.recipient_user_id,p_visit:visit,p_event_key:record.event_key})}) as Json|null;
-        if(summary&&Number.isSafeInteger(summary.bees)&&Number.isSafeInteger(summary.pigs)&&Number(summary.bees)>=0&&Number(summary.pigs)>=0)gradebookBody='V žiackej knižke pribudol zápis z dnešnej návštevy. Včielky: '+summary.bees+' · Prasiatka: '+summary.pigs+'. '+(Number(summary.pigs)>0?'Pozrite si, prečo.':'Pozrite si, ako sa vášmu psíkovi darilo.');
-      }catch{/* Existing authorized generic message remains the safe fallback. */}
-      return {title:'Chvostíkovo',body:gradebookBody,tag:'portal-'+id,
+      // Only a generic question belongs on the customer's lock screen.
+      const questions=['Čo sa dnes učili labky?','Aké bolo školské dobrodružstvo?','Čo je nové v žiackej?','Čo dnes zažil váš psík?','Čo nám prezradí žiacka?'];
+      let variant=0;
+      for(const ch of String(record.event_key||id))variant=(variant*31+ch.charCodeAt(0))%questions.length;
+      return {title:'Zápis do žiackej knižky',body:questions[variant],tag:'portal-'+id,
         recipientUserId:String(record.recipient_user_id),audience:'customer',customerUrl:customerNotificationUrlV363(record)};
     }
 
