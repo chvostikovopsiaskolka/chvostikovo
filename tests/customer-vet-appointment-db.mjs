@@ -83,3 +83,6 @@ await db.exec(fs.readFileSync('supabase/changes/passport-vet-appointment-details
 await assert.rejects(typed('get'),/Appointment unavailable/);assert.equal((await call(U,1,'get')).revision,9);
 console.log('PASS typed appointment details: hard-off, ownership, private ACL, bounds, legacy data, replay/conflict, reason privacy, exact current notice, stale/foreign/mismatch/time gating, cancel and legacy cleanup, kill switch.');
 }finally{await db.close();}
+
+// Additional exact production reminder-rule candidate and rollback; retained V1 fixture above.
+await import('./customer-push-reminder-rules-dec29.mjs');
