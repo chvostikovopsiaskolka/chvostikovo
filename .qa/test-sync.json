@@ -1,78 +1,60 @@
 {
   "version": 2,
-  "base": "8bca1652b4ad72c443908809a7087b1bb6c18d1f",
-  "fingerprint": "955dbe696dda12f43af8c0a7e5330a02e9b24e3c617b8b72aaca6d50995673c5",
+  "base": "d2b49545572336e7f4bfa14ce7ed2121bc0ecd48",
+  "fingerprint": "42e9f34e08dbabe44ca1a2f82afdd0ea9d4bccef6c0e29b5bd0c35d3acf76e8a",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact #923 base tree b12c2d666a063da71c8afdffa9b1a813f98fe914. Build/type pass, focused actual 8/8 browser checks, QA core 59/59, no production write. Preserve all existing form/consent/security and required CI gates. No field or physical-device claim.",
+  "scopeEvidence": "Editorial typography only, full existing public web CI retained. Local source build plus 36 actual route-width-engine test cases and 21 unit tests, no business semantics changes or real submissions.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "route": "CHV-FORM-UI",
-    "snapshotSha": "3834cafb535ea064075e8f2e158c441851eabb73",
+    "snapshotSha": "61b96175f963819ce48b88d7e58cc3231f70de36",
+    "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "CHV-FORM-UI and QA-SCOPE-01",
-        "decision": "Only visual spacing/copy; keep submit/CRM/attribution, existing required form and runtime checks unchanged."
+        "reference": "04-Web-stranky-a-UX / HERO-MOBILE-01",
+        "decision": "Use actual site headings and same Plus Jakarta font; no font size change, no form or CTA typography overrides, verified real wraps."
       },
       {
-        "reference": "Modern Web Guidance css-layout,responsive-design,navbar",
-        "decision": "Logical padding in existing fixed flex column keeps footer pinned and internal overflow; existing mobile dock and pointer semantics retained. Existing intrinsic portrait ratio and component container units avoid viewport-tied tail placement."
-      },
-      {
-        "reference": "Existing DogSpeechBubble contract",
-        "decision": "Reuse the single closed silhouette and precise alpha/mouth geometry, modify only existing slimTail variant; no separate SVG seams or new art."
+        "reference": "QA-SCOPE-01",
+        "decision": "Update existing runtime assertion; verify actual source build across both engines and preserve all other required checks."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "b7e0d0fc5df3f5d89240fb8429d5ed4333ff1055e715c082147b513513a83167",
+      "digest": "8cab311d77048566b88edf3f5bd21d2052ca675552206243f572d00fc7e42acf",
       "status": "updated",
-      "approvedContract": "Marek-approved visual corrections only: desktop CTA/navigation shifted down, preserve footer and mobile, exact warning without redundant heading, modest gap, slim seamless Dante tail at mouth.",
+      "approvedContract": "Marek 29.12. requests a coherent editorial heading hierarchy with large -0.04em and small -0.03em, no layout/copy change.",
       "securityPreserved": true,
-      "evidence": "Actual source-built Pages candidate Chromium/WebKit 8/8 at 320,390,1024,1440, height900; mobile dock retained, sidebar absent, desktop CTA top28 footer bottom891 and scrollHeight=clientHeight. SK warning exact canonical sentence with no heading; gap56 mobile/64 desktop (+16), slim single SVG join11px and mouth dy .54/2.59/-0.012/-0.012px respectively, mobile tip within 1–3px of silhouette; no page overflow. First test identified scoped CSS overriding utility and corrected the rule. WebKit aborted image decode during hydration, settled source before retry; no product test weakening. Build/type PASS and QA core 59/59. No actual submits or external traffic.",
+      "evidence": "Source-built static Pages before/after actual computed headings: 36/36 Chromium/WebKit, six routes, 320/390/1440. All intended small headings match; no new overflow. Existing CTA/form/consent checks retained.",
       "assertions": [
         {
-          "scenario": "Home safety note and section spacing",
-          "before": "Safety label duplicated inline; exact 2 lines at desktop, 40/48px gap.",
-          "after": "Canonical warning only; exact wording and no strong heading; centered 1–2 lines; gap >=55/63px SK."
-        },
-        {
-          "scenario": "Desktop sidebar inset",
-          "before": "CTA top12px for grouped home sidebar.",
-          "after": "CTA top28 at checked normal desktop height and scroll region plus footer preserved."
-        },
-        {
-          "scenario": "Dante mouth and smooth silhouette",
-          "before": "14px join and loose desktop mouth tolerance 28px.",
-          "after": "11px maximum join, desktop mouth tolerance <16px, mobile silhouette tolerance and single path preserved."
+          "scenario": "Editorial tracking rendered on real route",
+          "before": "Homepage hero -0.035em, paid override -0.043em with several -0.025em subheadings, mixed editorial tracking.",
+          "after": "Large -0.04em, smaller -0.03em; keep form/dialog, widget microcopy and tiny review proof exceptions."
         }
       ],
       "retained": [
-        "Original form, tracking and consent guards",
-        "Original warning sentence, visit sequence and CTAs",
-        "Original navigation interactions, footer reachability, mobile dock",
-        "Original pricing, image and speech accessibility",
-        "No actual submits"
+        "Original per-route typeface, layout, CTA interactions, line fit, navigation and no external traffic/submit assertions."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each focused width and engine uses fresh loopback context; blocks non-GET/external traffic; extends existing non-mutating DOM assertions and no shared state changes."
+        "evidence": "Actual source-built static local Pages, fresh Chromium/WebKit context across routes/widths, blocked external traffic and no writes."
       }
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "9920f9a4e72e62fb01a510f2eadf76d043be4138d83816342179588f759fa30e",
       "status": "current",
-      "evidence": "Existing assertion byte-identical; reviewed scope is visual layout/copy and isolated Dante slim geometry only. All full required gates retained."
+      "evidence": "Exact previous main-tested assertion digest retained. Actual focused unit suite 21/21, no weakening of existing form/consent/CTA/security regressions."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
       "status": "current",
-      "evidence": "Existing assertion byte-identical; reviewed scope is visual layout/copy and isolated Dante slim geometry only. All full required gates retained."
+      "evidence": "Exact previous main-tested assertion digest retained. Actual focused unit suite 21/21, no weakening of existing form/consent/CTA/security regressions."
     }
   ]
 }

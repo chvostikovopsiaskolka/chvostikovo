@@ -73,7 +73,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
             {t("Profesionálna denná starostlivosť o psíkov", "Professional dog daycare")}
           </p>
 
-          <h1 data-marketing-hero-title className="mt-2.5 text-[clamp(22px,7.2vw,33px)] leading-[1.06] tracking-[-0.035em] text-forest min-[480px]:text-[37px] min-[560px]:text-[43px] sm:text-5xl">
+          <h1 data-marketing-hero-title className="mt-2.5 text-[clamp(22px,7.2vw,33px)] leading-[1.06] tracking-[-0.04em] text-forest min-[480px]:text-[37px] min-[560px]:text-[43px] sm:text-5xl">
             <span className="block">{t("Psia škôlka v Košiciach,", "Dog daycare in Košice")}</span>
             <span className="block">{t("ktorú si ", "your dog ")}<span data-home-mobile-orange-phrase className="text-coral-dark">{t("váš psík zamiluje", "will love")}</span></span>
           </h1>
@@ -114,7 +114,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
               {t("Profesionálna denná starostlivosť o psíkov", "Professional dog daycare")}
             </p>
 
-            <h1 data-marketing-hero-title className="order-2 text-[clamp(2rem,3.2vw,2.95rem)] leading-[1.06] tracking-[-0.035em] text-forest">
+            <h1 data-marketing-hero-title className="order-2 text-[clamp(2rem,3.2vw,2.95rem)] leading-[1.06] tracking-[-0.04em] text-forest">
               <span className="block">{t("Psia škôlka v Košiciach,", "Dog daycare in Košice")}</span>
               <span data-home-hero-title-line className="block">{t("ktorú si váš psík ", "your dog ")}<span className="text-coral-dark">{t("zamiluje", "will love")}</span></span>
             </h1>
