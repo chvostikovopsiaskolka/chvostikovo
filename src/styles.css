@@ -1475,7 +1475,7 @@ body.site-brand:has(#top) #recenzie [data-gesture-track="reviews"],
   .site-brand #top { padding-bottom: 4.25rem; }
   .site-brand #top > div.relative.z-10.mt-11 { margin-top: clamp(1.75rem, 6.5vw, 2.25rem); }
   .site-brand #top [data-home-hero-photos] { margin-top: clamp(1.35rem, 5.5vw, 1.75rem); }
-  .site-brand #top [data-home-hero-interest-cta] { min-height: 46px; padding-block: 0.5rem; }
+  .site-brand #top [data-home-hero-interest-cta] { min-height: 44px; padding-block: var(--public-cta-padding-block); }
 }
 @media (max-width: 359px) {
   .site-brand #top h1 { font-size: clamp(20px, 6.3vw, 24px); }
@@ -2199,7 +2199,7 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
  * Existing compact layouts retain their natural block size (44px minimum). */
 :is(body.site-brand:has(#top) #top .home-hero-cta .hero-cta-primary, .hero-cta-primary, main .btn-coral, [data-form-dialog] .btn-coral, [data-aria-chat] .btn-coral, [data-aria-chat-lead] .btn-coral, [data-aria-lead-hero-cta], [data-aria-chat-interest-cta], [data-aria-bubble-chat-cta]):not(:where(header *, footer *, .mobile-dock *, [data-cookie-consent] *, [data-aria-section-navigation] *, a[href^="tel:"], a[href="/#faq"], a[href*="instagram.com"], a[href*="facebook.com"])) {
   --chv-cta-press: 1;
-  --signature-icon-size: clamp(28px, 4vw, 34px);
+  --signature-icon-size: 20px;
   position: relative;
   box-sizing: border-box;
   min-height: 44px;
@@ -2215,25 +2215,25 @@ body.site-brand:has(#top) #home-hero-learn-more:is(:hover, :active) {
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: center;
-  padding-inline-start: clamp(10px, 3vw, 20px) !important;
-  padding-inline-end: calc(var(--signature-icon-size) + 12px) !important;
+  padding-block: var(--public-cta-padding-block) !important;
+  padding-inline: var(--public-cta-padding-inline) !important;
+  max-inline-size: 100%;
+  gap: 8px;
   transform: none;
   filter: none;
   transition: none;
 }
-/* Form actions are taller: retain the existing right inset and padding calculation. */
+/* Form actions use the same in-flow signature size as other filled CTA. */
 :is(body.site-brand:has(#top) #top .home-hero-cta .hero-cta-primary, .hero-cta-primary, main .btn-coral, [data-form-dialog] .btn-coral, [data-aria-chat] .btn-coral, [data-aria-chat-lead] .btn-coral, [data-aria-lead-hero-cta], [data-aria-chat-interest-cta], [data-aria-bubble-chat-cta]):not(:where(header *, footer *, .mobile-dock *, [data-cookie-consent] *, [data-aria-section-navigation] *, a[href^="tel:"], a[href="/#faq"], a[href*="instagram.com"], a[href*="facebook.com"])):is(form .btn-coral) {
-  --signature-icon-size: clamp(36px, 4vw, 38px);
+  --signature-icon-size: 20px;
 }
 :is(body.site-brand:has(#top) #top .home-hero-cta .hero-cta-primary, .hero-cta-primary, main .btn-coral, [data-form-dialog] .btn-coral, [data-aria-chat] .btn-coral, [data-aria-chat-lead] .btn-coral, [data-aria-lead-hero-cta], [data-aria-chat-interest-cta], [data-aria-bubble-chat-cta]):not(:where(header *, footer *, .mobile-dock *, [data-cookie-consent] *, [data-aria-section-navigation] *, a[href^="tel:"], a[href="/#faq"], a[href*="instagram.com"], a[href*="facebook.com"]))::after {
   content: "";
-  position: absolute;
-  inset-inline-end: 5px;
-  top: 50%;
-  width: var(--signature-icon-size);
-  height: var(--signature-icon-size);
+  position: static;
+  flex: 0 0 var(--signature-icon-size);
+  inline-size: var(--signature-icon-size);
+  block-size: var(--signature-icon-size);
   border-radius: 50%;
-  transform: translateY(-50%);
   background-color: transparent;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2326322b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14m-6-6 6 6-6 6'/%3E%3C/svg%3E");
   background-size: 58%;
@@ -2597,7 +2597,7 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 
 .visit-submit {
   display:inline-flex;align-items:center;justify-content:center;border-radius:999px;
-  padding:.65rem 1rem;background:#b74e14;color:#fff;font:inherit;font-weight:750;
+  padding:var(--public-cta-padding-block) var(--public-cta-padding-inline);gap:8px;min-block-size:44px;background:#b74e14;color:#fff;font:inherit;font-weight:750;
 }
 /* All live short-form CTAs share the light orange and readable brand ink. */
 [data-visit-form-surface] .visit-submit { background:#ffa414; color:#331e2b; }
@@ -2617,11 +2617,10 @@ main[data-marketing-section-rhythm="refined"] :is(h1, h2, h3, h4, h5, h6):not(:w
 [data-visit-continue] {
   position:relative;border:1px solid #ffa414;
   background:#ffa414;color:#331e2b;
-  padding-inline:2.5rem;
+  padding-inline:var(--public-cta-padding-inline);
 }
 [data-visit-continue] > svg {
-  position:absolute;inset-inline-end:.85rem;top:50%;
-  transform:translateY(-50%);pointer-events:none;
+  position:static;flex-shrink:0;pointer-events:none;
 }
 .visit-submit:hover { background:#a14310; }
 [data-visit-continue]:hover { background:#f49a13; }
@@ -3123,15 +3122,44 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
 /* Home only: unboxed visit steps, one contextual action per section. */
 [data-home-visit-details] .home-enrollment-visit > [data-home-visit-stage] { padding:.35rem 0; border:0; border-radius:0; background:none; }
 [data-home-visit-details] [data-home-visit-stage] h3 { border-block-end:1px solid rgb(255 255 255 / 27%); padding-block-end:.55rem; }
-.home-section-cta { display:inline-flex; align-items:center; justify-content:center; gap:.65rem; min-block-size:46px; inline-size:min(100%,308px); position:relative; padding:.75rem 2.4rem; background:var(--coral,#ffa414); color:#26322b; border:1px solid transparent; border-radius:999px; font:750 .95rem/1.25 var(--font-display); text-align:center; cursor:pointer; }
-.home-section-cta svg { position:absolute; inset-inline-end:1rem; }
-/* Reserve room for the label on both platforms even before local fonts settle.
-   Keep natural wrapping for larger accessibility text sizes. */
-.home-section-cta:is([data-home-visit-interest-cta],[data-paid-visit-inline-trigger]) { font-size:.875rem; padding-inline:.5rem 2.4rem; }
-@media (max-width:359px) { .home-section-cta:is([data-home-visit-interest-cta],[data-paid-visit-inline-trigger]) { font-size:.875rem; padding-inline:.4rem 2.5rem; } }
+.home-section-cta { display:inline-flex; align-items:center; justify-content:center; gap:.65rem; min-block-size:44px; inline-size:fit-content; max-inline-size:100%; position:relative; padding:var(--public-cta-padding-block) var(--public-cta-padding-inline); background:var(--coral,#ffa414); color:#26322b; border:1px solid transparent; border-radius:999px; font:750 .95rem/1.25 var(--font-display); text-align:center; cursor:pointer; }
+.home-section-cta svg { flex-shrink:0; }
+/* Preserve the established single-line label where the available space permits. */
+.home-section-cta:is([data-home-visit-interest-cta],[data-paid-visit-inline-trigger]) { font-size:.875rem; }
 [data-home-enrollment][data-home-sk] [data-home-visit-details] { margin-block-start:3.5rem; }
 @media(min-width:640px) { [data-home-enrollment][data-home-sk] [data-home-visit-details] { margin-block-start:4rem; } }
 @media (min-width:768px) { [data-home-visit-details] .home-enrollment-visit > [data-home-visit-safety] { grid-column:1 / -1; grid-row:2; } }
 .home-section-cta:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
 @media (hover:hover) and (pointer:fine) { .home-section-cta:hover { filter:brightness(.96); } }
 @media (prefers-reduced-motion:no-preference) { .home-section-cta { transition:transform 150ms ease-out; } @media (hover:hover) and (pointer:fine) { .home-section-cta:hover { transform:scale(1.02); } } .home-section-cta:active { transform:scale(.97); } }
+
+/* Public website CTA contract, 29 December 2026. Navigation/dock/cookie choices,
+ * photo controls and selection cards retain their own contracts. */
+:root { --public-cta-padding-block: 12px; --public-cta-padding-inline: 24px; }
+/* Standalone form and section buttons follow their label, not the card width. */
+:is([data-visit-continue], [data-home-faq-contact-form] [data-aria-contact-continue], [data-application-expanded-fields] > button[type=submit], #home-friendship-application, [data-product-inquiry-steps] [data-public-cta-single], [data-home-friendship-cta], [data-public-cta-single]):not([hidden]) {
+  inline-size:fit-content; max-inline-size:100%; min-block-size:44px;
+  margin-inline:auto; display:flex; justify-content:center;
+  padding-block:var(--public-cta-padding-block); padding-inline:var(--public-cta-padding-inline);
+}
+[data-public-cta-pair] { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:8px; align-items:stretch; inline-size:100%; max-inline-size:440px; margin-inline:auto; }
+[data-public-cta-pair][data-public-cta-primary-first] { grid-template-columns:minmax(0,3fr) minmax(0,2fr); }
+[data-public-cta-pair] > :is(button,a) { min-inline-size:0; min-block-size:44px; inline-size:100%; margin:0; }
+[data-public-cta-pair] > [data-public-cta-secondary] { display:inline-flex; align-items:center; justify-content:center; gap:4px; background:transparent; color:var(--color-forest); border:0; box-shadow:none; padding:8px 4px; text-align:center; white-space:normal; overflow-wrap:break-word; }
+[data-public-cta-pair] > [data-public-cta-secondary]:hover { text-decoration:underline; background:transparent; }
+[data-public-cta-pair] > [data-public-cta-secondary]:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+/* A pair's primary can be narrower than a standalone button, especially in a dialog.
+   Keep tap height and give its label room on 320px screens. */
+[data-public-cta-pair] > :is(.btn-coral,.visit-submit) { padding-inline:var(--public-cta-padding-inline) !important; padding-block:var(--public-cta-padding-block) !important; }
+@media (max-width:639px) { [data-public-cta-pair] > :is(.btn-coral,.visit-submit) { --public-cta-padding-inline:clamp(10px,3.8vw,16px); } }
+@media (max-width:359px) {
+  .home-section-cta, .hero-cta-primary, [data-public-cta-standard], #home-friendship-application { --public-cta-padding-inline:16px; }
+  [data-public-cta-pair] > :is(.btn-coral,.visit-submit) { --signature-icon-size:16px !important; }
+}
+/* The small puppy teaser is a real filled action, not an inline text link. */
+[data-public-cta-standard] { padding-block:var(--public-cta-padding-block); padding-inline:var(--public-cta-padding-inline); max-inline-size:100%; min-block-size:44px; }
+
+/* Hero and dedicated single actions use their content width, not the available row. */
+[data-home-hero-interest-cta], .hero-cta-desktop-only { inline-size:fit-content; max-inline-size:100%; }
+.hero-cta-pair > .hero-cta-secondary { background:transparent; border-color:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
+.hero-cta-pair > .hero-cta-secondary:hover { text-decoration:underline; background:transparent; }

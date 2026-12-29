@@ -168,7 +168,7 @@ export function AriaPuppyChecker({
                 <button type="button" onClick={() => {
                   if (trackingSource) void trackCookielessInteraction("explore_daycare", trackingSource + "_age_complete", language);
                   setStep("vaccines");
-                }} className={primaryClass + " w-full"}>
+                }} data-public-cta-single className={primaryClass}>
                   {t("Pokračovať na očkovania","Continue to vaccinations")} <ArrowRight size={17} aria-hidden />
                 </button>
               ) : <ContactFallback onInfo={moreInfo} language={language} />}

@@ -172,12 +172,12 @@ export function BlogArticle({ article }: { article: BlogArticleData }) {
                   className="scroll-mt-24 rounded-3xl bg-secondary p-6 shadow-soft sm:p-9">
                   <h2 id="blog-product-heading" className="font-display text-2xl text-forest sm:text-3xl">{standGuide ? "Pozrite si naše vyhotovenia" : "Pozrite si naše vyhotovenie"}</h2>
                   <p className="mt-3 max-w-2xl leading-relaxed text-forest/80">{article.productPage.description}</p>
-                  <div data-blog-cta-pair className="mt-6 grid grid-cols-2 gap-2 sm:gap-3">
+                  <div data-blog-cta-pair data-public-cta-pair data-public-cta-primary-first className="mt-6 grid grid-cols-2 gap-2 sm:gap-3">
                     <a href={article.productPage.href} onClick={trackProductClick}
                       className="btn-coral inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl px-2 py-2 text-center font-display text-xs font-semibold leading-tight sm:px-4 sm:text-sm">
                       {article.productPage.label} <ArrowRight aria-hidden="true" className="size-3 shrink-0 sm:size-4" />
                     </a>
-                    <a href="/produkty" className="border border-forest/15 bg-card text-forest shadow-sm transition hover:border-coral inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl px-2 py-2 text-center font-display text-xs font-semibold leading-tight sm:px-4 sm:text-sm">
+                    <a href="/produkty" data-public-cta-secondary className="border border-forest/15 bg-card text-forest shadow-sm transition hover:border-coral inline-flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-xl px-2 py-2 text-center font-display text-xs font-semibold leading-tight sm:px-4 sm:text-sm">
                       Všetky produkty <ArrowRight aria-hidden="true" className="size-3 shrink-0 sm:size-4" />
                     </a>
                   </div>

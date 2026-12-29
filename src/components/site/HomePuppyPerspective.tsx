@@ -24,7 +24,7 @@ export function HomePuppyPerspective({ detail, language = "sk" }: { detail?: Rea
           <div>
           <p data-home-puppy-lead className="mx-auto mt-3 max-w-[47ch] text-sm leading-relaxed text-forest sm:text-base">V škôlke si šteniatka <strong>postupne zvykajú na nové prostredie</strong>. <strong>Hru, pohyb a oddych</strong> striedame podľa toho, čo zvládajú, aby sme ich nepreťažili fyzicky ani mentálne.</p>
           <a href="/psia-skolka-pre-steniatka/" onClick={() => void trackCookielessInteraction("nav_click", "home_puppy_story_to_puppy", "sk")}
-            className="mt-5 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-[#ad2479] px-4 py-2.5 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
+            data-public-cta-standard className="mt-5 inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-[#ad2479] px-4 py-2.5 text-sm font-bold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
             Viac o škôlke pre šteniatka <ArrowRight size={17} aria-hidden="true" className="shrink-0" />
           </a>
           </div>

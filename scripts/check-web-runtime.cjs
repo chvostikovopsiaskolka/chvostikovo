@@ -313,6 +313,7 @@ async function advanceLeadContact(form, breed = 'Labrador') {
   await form.locator('[data-lead-contact-step]').waitFor({state:'visible',timeout:5000});
   if(await dogs.isVisible())throw new Error('The contact step must not expose the dog step');
   await waitForLeadHeadingFocus(form,2);
+  await assertPublicCtaPairs(form);
   const design=await form.evaluate(el=>{
     const prefix=el.querySelector('[data-phone-prefix]'),phone=el.querySelector('[data-visit-phone]');
     const consent=el.querySelector('[name=visit_consent]'),cta=el.querySelector('[data-lead-contact-step] button[type=submit]');
@@ -2022,8 +2023,8 @@ async function assertFirstVisitJourney(browser, engine) {
         if(await firstVisitRule.count()!==1||!await firstVisitRule.evaluate(e=>{const card=e.getBoundingClientRect(),grid=e.parentElement.getBoundingClientRect();return innerWidth>=1024?Math.abs(card.width-grid.width)<2:card.width<grid.width;}))throw Error('First visit admission card width '+route);
         const [tel,interest]=[actions.locator('a'),actions.locator('button')];
         await centerFixtureControl(interest);
-        const paint=await actions.evaluate(el=>{const [a,b]=[...el.children].map(c=>c.getBoundingClientRect()),p=el.parentElement.getBoundingClientRect();
-          return !!b&&Math.abs(a.width-b.width)<2&&a.height>=(el.closest("#podmienky")&&location.pathname==="/" ? 48 : 44)&&Math.abs(a.height-b.height)<1&&a.right<b.left&&b.right<=p.right+1;
+        const paint=await actions.evaluate(el=>{const [a,b]=[...el.children].map(c=>c.getBoundingClientRect()),p=el.parentElement.getBoundingClientRect(),primary=el.querySelector('button'),secondary=el.querySelector('a'),pr=primary.getBoundingClientRect(),sr=secondary.getBoundingClientRect(),cs=getComputedStyle(primary),ss=getComputedStyle(secondary);
+          return !!b&&Math.abs(pr.width/(pr.width+sr.width)-.6)<.04&&a.height>=44&&Math.abs(a.height-b.height)<1&&a.right<b.left&&b.right<=p.right+1&&ss.backgroundColor==='rgba(0, 0, 0, 0)'&&ss.borderTopWidth==='0px'&&cs.paddingTop==='12px'&&cs.paddingBottom==='12px'&&cs.paddingLeft===cs.paddingRight&&primary.scrollWidth<=primary.clientWidth+1&&secondary.scrollWidth<=secondary.clientWidth+1;
         });
         if(route==='/'&&(!await actions.locator(':scope > a:first-child [data-home-admission-phone-icon] svg').count()||
           !await actions.locator(':scope > button:last-child').count()||
@@ -2100,10 +2101,14 @@ async function assertPaidInlineVisit(page) {
   }));
   const cta=await trigger.evaluate(el=>{
     const r=el.getBoundingClientRect(), parent=el.parentElement.getBoundingClientRect(), icon=el.querySelector('svg');
-    return {height:r.height,width:r.width,expectedWidth:Math.min(308,parent.width),fits:el.scrollWidth<=el.clientWidth+1,label:el.textContent.trim(),arrow:!!icon&&icon.getBoundingClientRect().right<=r.right&&icon.getBoundingClientRect().width>0&&el.classList.contains('home-section-cta')};
+    const css=getComputedStyle(el),padding=[css.paddingTop,css.paddingBottom,css.paddingLeft,css.paddingRight].map(parseFloat),range=document.createRange();
+    range.selectNode([...el.childNodes].find(n=>n.nodeType===3));
+    const text=range.getBoundingClientRect(),ar=icon?.getBoundingClientRect();
+    const natural=text.width+(ar?.width||0)+parseFloat(css.gap)+padding[2]+padding[3]+parseFloat(css.borderLeftWidth)+parseFloat(css.borderRightWidth);
+    return {height:r.height,width:r.width,expectedWidth:Math.min(natural,parent.width),padding,padOK:padding[0]===12&&padding[1]===12&&padding[2]===(innerWidth<=359?16:24)&&padding[3]===padding[2],fits:el.scrollWidth<=el.clientWidth+1,label:el.textContent.trim(),arrow:!!ar&&ar.right<=r.right&&ar.left>=text.right+4&&ar.width>0&&el.classList.contains('home-section-cta')};
   });
   const links=await block.locator('[data-paid-visit-actions] a').count();
-  if(portraits.length!==3||!portraits.every(Boolean)||cta.height<44||!cta.fits||Math.abs(cta.width-cta.expectedWidth)>2||cta.label!=='Dohodnite si úvodnú návštevu'||!cta.arrow||links!==1)throw Error('Paid enrollment portraits or contact action differs: '+JSON.stringify({portraits,cta,links}));
+  if(portraits.length!==3||!portraits.every(Boolean)||cta.height<44||!cta.fits||!cta.padOK||Math.abs(cta.width-cta.expectedWidth)>2||cta.label!=='Dohodnite si úvodnú návštevu'||!cta.arrow||links!==1)throw Error('Paid enrollment portraits or contact action differs: '+JSON.stringify({portraits,cta,links}));
   await centerFixtureControl(trigger);await trigger.click();
   await page.waitForFunction(()=>location.hash==='#aria-hero-form'&&document.activeElement?.id==='aria-hero-form');
   const section=page.locator('#aria-hero-form');
@@ -3294,6 +3299,15 @@ async function assertContactLayout(contact) {
   if(Object.values(layout).some(value=>!value)) throw Error('Contact control order, geometry or style '+JSON.stringify(layout));
 }
 
+async function assertPublicCtaPairs(container) {
+  const pairs=container.locator('[data-public-cta-pair]:visible');
+  for(const pair of await pairs.all()) {
+    const shape=await pair.evaluate(el=>{const secondary=el.querySelector('[data-public-cta-secondary]'),primary=[...el.querySelectorAll(':scope > button,:scope > a')].find(x=>x!==secondary);if(!secondary||!primary)return null;
+      const a=primary.getBoundingClientRect(),b=secondary.getBoundingClientRect(),ps=getComputedStyle(primary),ss=getComputedStyle(secondary);
+      return {ratio:a.width/(a.width+b.width),height:Math.min(a.height,b.height),sameRow:Math.abs(a.top-b.top)<2,transparent:ss.backgroundColor==='rgba(0, 0, 0, 0)'&&ss.borderTopWidth==='0px',padding:ps.paddingTop==='12px'&&ps.paddingBottom==='12px'&&ps.paddingLeft===ps.paddingRight,fit:primary.scrollWidth<=primary.clientWidth+1&&secondary.scrollWidth<=secondary.clientWidth+1};});
+    if(!shape||Math.abs(shape.ratio-.6)>.04||shape.height<44||!shape.sameRow||!shape.transparent||!shape.padding||!shape.fit)throw Error('Shared primary / text-secondary CTA contract: '+JSON.stringify(shape));
+  }
+}
 async function assertSolidVisitContinue(container) {
   const button=container.locator('[data-visit-continue]');
   if(await button.count()!==1)throw Error('Expected exactly one short-form Continue button');
@@ -3302,18 +3316,20 @@ async function assertSolidVisitContinue(container) {
   await centerFixtureControl(button);
   const style=await button.evaluate(el=>{
     const css=getComputedStyle(el),arrow=el.querySelector('svg');
-    const box=el.getBoundingClientRect(),icon=arrow?.getBoundingClientRect();
+    const box=el.getBoundingClientRect(),icon=arrow?.getBoundingClientRect(),range=document.createRange();
+    range.selectNode([...el.childNodes].find(n=>n.nodeType===3));const label=range.getBoundingClientRect();
     const lum=color=>color.match(/\d+/g).slice(0,3).map(n=>Number(n)/255).map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
     return {
       fill:css.backgroundColor,text:css.color,stroke:arrow&&getComputedStyle(arrow).stroke,
       contrast:(lum(css.backgroundColor)+.05)/(lum(css.color)+.05),
-      rightArrow:!!icon&&icon.width>=16&&icon.left>=box.left+box.width*.7&&icon.right<=box.right,
+      rightArrow:!!icon&&icon.width>=16&&icon.left>=label.right+4&&icon.right<=box.right,
+      padding:[css.paddingTop,css.paddingBottom,css.paddingLeft,css.paddingRight].map(parseFloat),natural:box.width<el.parentElement.getBoundingClientRect().width||Math.abs(box.width-label.width-icon.width-56)<2,
       height:box.height,hover:el.matches(':hover'),
     };
   });
   if(!['rgb(255, 164, 20)','rgb(244, 154, 19)'].includes(style.fill)||
     style.text!=='rgb(51, 30, 43)'||style.stroke!==style.text||
-    style.contrast<4.5||!style.rightArrow||style.height<44)
+    style.contrast<4.5||!style.rightArrow||style.height<44||style.padding.join(',')!=='12,12,24,24'||!style.natural)
     throw Error('Continue requires a solid light-orange fill and readable arrow/text: '+JSON.stringify(style));
 }
 
@@ -8521,6 +8537,7 @@ async function assertReviewCandidate(browser,engine){
                 await dlg.getByPlaceholder('napr. 58').fill('65');
                 await dlg.getByRole('button',{name:'Pokračovať'}).click();
                 if (await dlg.locator('[data-product-inquiry-steps][data-step="2"]').count() !== 1) throw new Error('Stand personalization step missing');
+                await assertPublicCtaPairs(dlg);
                 if (await dlg.locator('[data-lead-dialog-intro]').count() || !(await dlg.evaluate(el=>getComputedStyle(el).backgroundColor==='rgba(255, 252, 248, 0.94)'))) throw new Error('Stand step two must hide intro and keep shared light liquid');
                 for(const color of ['Svetlohnedá','Tmavohnedá','Biela','Čierna']){
                   if(!await dlg.getByRole('button',{name:color,exact:true}).count())throw Error('Missing stand personalization color '+color);
@@ -8614,6 +8631,7 @@ async function assertReviewCandidate(browser,engine){
                 await dlg.getByRole('button',{name:'Pokračovať'}).click();
                 if (await dlg.locator('[data-product-inquiry-steps][data-step="2"]').count() !== 1)
                   throw new Error('Target step 2 missing');
+                await assertPublicCtaPairs(dlg);
                 const note=dlg.locator('textarea[data-target-inquiry-field]');
                 await note.focus();
                 if(!await note.evaluate(el=>{const f=getComputedStyle(el);return f.outlineStyle==='solid'&&f.outlineWidth==='2px'&&f.outlineOffset==='-2px'&&f.boxShadow==='none';}))
@@ -8775,6 +8793,10 @@ async function assertReviewCandidate(browser,engine){
                 one.left>=grid.left-3&&two.right<=grid.right+3;
             });
             if (!pairFits) throw new Error('Article product CTA pair must be side by side');
+            await assertPublicCtaPairs(productPage);
+            const previousViewport=productPage.viewportSize();
+            try { await productPage.setViewportSize({width:320,height:844}); await assertPublicCtaPairs(productPage); }
+            finally { if(previousViewport) await productPage.setViewportSize(previousViewport); }
             const guideCarousel = productPage.locator('[data-stand-gallery="autoplay"]');
             if (await guideCarousel.count() !== 1) throw new Error('Stand guide carousel missing above product CTA');
             if (await guideCarousel.locator('figure').count() !== 16) throw new Error('Stand guide must show sixteen distinct realizations');

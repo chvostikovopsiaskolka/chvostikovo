@@ -65,7 +65,7 @@ function RequirementsContact({ language, source, home = false, onInterest }: { l
   const [open, setOpen] = useState(false);
   const en = language === "en";
   const interestLabel = en ? "Free first visit" : home ? "Mám záujem" : "Dohodnite si návštevu";
-  const call = <a href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", source + "_phone", language)}
+  const call = <a data-public-cta-secondary href={`tel:${PHONE}`} onClick={() => void trackCookielessInteraction("phone_click", source + "_phone", language)}
     className={home
       ? "inline-flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-full px-1 text-center text-[11px] font-bold text-forest transition hover:bg-[#fff1e0] sm:text-sm"
       : "inline-flex min-h-11 min-w-0 items-center justify-center rounded-full border border-forest/20 bg-card px-1 text-center text-[11px] font-bold text-forest sm:text-sm"}
@@ -74,7 +74,7 @@ function RequirementsContact({ language, source, home = false, onInterest }: { l
     {en ? PHONE_PRETTY : "Zavolať"}
   </a>;
   return <>
-    <div data-admission-actions className="mt-4 grid min-w-0 grid-cols-2 gap-2">
+    <div data-admission-actions data-public-cta-pair data-public-cta-primary-first={!en && !home || undefined} className="mt-4 grid min-w-0 grid-cols-2 gap-2">
       {(en || home) && call}
       <button type="button" onClick={() => { if (onInterest) { onInterest(interestLabel); return; } trackMarketingInteraction("inquiry_cta", source, interestLabel); void trackCookielessInteraction("inquiry_cta", source, language); setOpen(true); }} className={`btn-coral inline-flex ${home ? "min-h-12" : "min-h-11"} min-w-0 items-center justify-center px-1 text-center text-[11px] font-bold sm:text-sm`}>{interestLabel}</button>
       {!en && !home && call}

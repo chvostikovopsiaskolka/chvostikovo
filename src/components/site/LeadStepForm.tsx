@@ -282,9 +282,9 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
             <a href={t("/ochrana-osobnych-udajov","/en/privacy")} target="_blank" rel="noreferrer" className="underline">{t("Zásady ochrany údajov","Privacy policy")}</a></span>
         </div>
         {state.error && !["dog","breed","owner","phone"].includes(state.error.field||"") && <p id={`${consentId}-error`} role="alert" className="text-sm text-destructive">{state.error.text}</p>}
-        <div className={fixedContact?"grid gap-2":"grid grid-cols-[auto_minmax(0,1fr)] gap-2"}>
-          {!fixedContact&&<button type="button" onClick={()=>move(1)} disabled={state.phase==="submitting"} className="min-h-12 rounded-full border border-forest/20 px-4 font-semibold text-forest">{t("Späť","Back")}</button>}
-          <button type="submit" disabled={state.phase==="submitting"} className="visit-submit min-h-12">
+        <div data-public-cta-pair={!fixedContact || undefined} className={fixedContact?"flex justify-center":"grid gap-2"}>
+          {!fixedContact&&<button type="button" onClick={()=>move(1)} disabled={state.phase==="submitting"} data-public-cta-secondary className="font-semibold text-forest">{t("Späť","Back")}</button>}
+          <button type="submit" disabled={state.phase==="submitting"} data-public-cta-single={fixedContact || undefined} className="visit-submit min-h-12">
             {state.phase==="submitting"?t("Odosielam…","Sending…"):t("Odoslať","Send")}
           </button>
         </div>

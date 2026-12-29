@@ -442,7 +442,8 @@ assert(homePage.indexOf('<About homeLayout />') < homePage.indexOf('<DaycarePhot
        "Existing carousel belongs just below the Home Why/About sequence, once only");
 assert(hero.includes('hero-cta-primary min-h-[46px] w-full') &&
        css.includes('--hero-content-top: 2.25rem; /* mobile home Hero') &&
-       css.includes('[data-home-hero-interest-cta] { min-height: 46px; padding-block: 0.5rem; }') &&
+       css.includes('[data-home-hero-interest-cta] { min-height: 44px; padding-block: var(--public-cta-padding-block); }') &&
+       css.includes('--public-cta-padding-block: 12px; --public-cta-padding-inline: 24px;') &&
        css.includes('margin-top: clamp(1.75rem, 6.5vw, 2.25rem)'),
        "Mobile Hero needs a smaller CTA and real-flow spacing without changing desktop");
 
