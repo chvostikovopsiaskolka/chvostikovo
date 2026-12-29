@@ -28,15 +28,19 @@ vm.createContext(ctx);vm.runInContext(stripTypeScriptTypes(helper+'\n'+source,{m
  }
  const dispatchGradebook=async (enabled,current,type='INSERT',entity='gradebook_visit',id=42)=>{
   gbEnabled=enabled;gbCurrent=current;sent.length=0;
-  const r=await handler(new Request('https://synthetic.invalid/push',{method:'POST',headers:{'x-push-secret':'fixture-secret'},body:JSON.stringify({table:'portal_notifications',type,record:{id:110,recipient_user_id:'synthetic-user',notification_type:'gradebook_entry',entity_type:entity,entity_id:id,event_key:'gradebook:42',title:'Private title',body:'Private note',push_title:'Private title',push_body:'Private note'}})}));
+  const r=await handler(new Request('https://synthetic.invalid/push',{method:'POST',headers:{'x-push-secret':'fixture-secret'},body:JSON.stringify({table:'portal_notifications',type,record:{id:110,recipient_user_id:'synthetic-user',notification_type:'gradebook_entry',entity_type:entity,entity_id:id,event_key:'gradebook:'+id,title:'Private title',body:'Private note',push_title:'Private title',push_body:'Private note'}})}));
   assert.equal(r.status,200);return sent.length;
  };
  assert.equal(await dispatchGradebook(false,true),0);assert.equal(await dispatchGradebook(true,false),0);assert.equal(await dispatchGradebook(true,true,'UPDATE'),0);assert.equal(await dispatchGradebook(true,true,'INSERT','dog'),0);assert.equal(await dispatchGradebook(true,true,'INSERT','gradebook_visit',-1),0);
- assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].title,'Chvostíkovo');assert.equal(sent[0].body,'V žiackej knižke pribudol nový zápis.');assert.equal(sent[0].data.url,'/?open=gradebook&visit=42&recipient=synthetic-user');
+ assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].title,'Zápis do žiackej knižky');const generic=sent[0].body;assert.match(generic,/\?$/);assert.doesNotMatch(generic,/private|včiel|prasiat|[0-9]/i);assert.equal(sent[0].data.url,'/?open=gradebook&visit=42&recipient=synthetic-user');
 
- countEnabled=true;summary={bees:7,pigs:1};assert.equal(await dispatchGradebook(true,true),1);assert.match(sent[0].body,/Včielky: 7 · Prasiatka: 1. Pozrite si, prečo\./);assert(!sent[0].body.includes('Private note'));assert.equal(await dispatchGradebook(true,false),0);
- summary={bees:8,pigs:0};assert.equal(await dispatchGradebook(true,true),1);assert.match(sent[0].body,/Včielky: 8 · Prasiatka: 0. Pozrite si, ako sa vášmu psíkovi darilo\./);
- summary={bees:-1,pigs:1};assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].body,'V žiackej knižke pribudol nový zápis.');
+ countEnabled=true;summary={bees:7,pigs:1};assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].body,generic);assert(!sent[0].body.includes('Private note'));assert.equal(await dispatchGradebook(true,false),0);
+ summary={bees:8,pigs:0};assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].body,generic);
+ summary={bees:-1,pigs:1};assert.equal(await dispatchGradebook(true,true),1);assert.equal(sent[0].body,generic);
+ const variants=new Map();for(let i=40;i<55;i++){assert.equal(await dispatchGradebook(true,true,'INSERT','gradebook_visit',i),1);assert.equal(sent[0].title,'Zápis do žiackej knižky');assert.doesNotMatch(sent[0].body,/private|včiel|prasiat|[0-9]/i);assert.equal(sent[0].data.url,'/?open=gradebook&visit='+i+'&recipient=synthetic-user');assert.equal(native.at(-1).body,sent[0].body);variants.set(i,sent[0].body);}
+ assert.equal(new Set(variants.values()).size,5,'five generic variants across successive eligible events');
+ for(const [i,body] of variants){assert.equal(await dispatchGradebook(true,true,'INSERT','gradebook_visit',i),1);assert.equal(sent[0].body,body,'stable copy for the same event');}
+ assert(!queries.some(q=>q.includes('/rpc/portal_gradebook_push_summary_v3')),'never fetch or expose grade counts for customer push');
  const review=async(enabled,current,schema='private',type='INSERT')=>{reviewEnabled=enabled;reviewCurrent=current;sent.length=0;const r=await handler(new Request('https://synthetic.invalid/push',{method:'POST',headers:{'x-push-secret':'fixture-secret'},body:JSON.stringify({table:'gradebook_review_notice_v3',schema,type,record:{id:123,recipient_user_id:'synthetic-staff',body:'private text'}})}));assert.equal(r.status,200);return sent.length;};
  assert.equal(await review(false,true),0);assert.equal(await review(true,false),0);assert.equal(await review(true,true,'public'),0);assert.equal(await review(true,true,'private','UPDATE'),0);assert.equal(await review(true,true),1);assert.equal(native.at(-1).audience,'admin');assert.equal(native.at(-1).recipientUserId,'synthetic-staff');assert.equal(native.at(-1).ttl,900);assert.equal(sent[0].data.url,'/?workspace=chvostikovo&open=gradebook');assert.equal(native.at(-1).adminUrl,'/?workspace=chvostikovo&open=gradebook');assert(!sent[0].body.includes('private text'));
  const handlers={},navigations=[],opens=[];
