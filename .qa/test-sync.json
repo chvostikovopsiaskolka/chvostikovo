@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "048c6401554d5745c00ceca119682f1bb9a6542d",
-  "fingerprint": "88c1ed6e7eaad0399df28157368939589e41d209c30eefdfdf9d794313e4358b",
+  "fingerprint": "bf28ca233de4708edf7c1ad033d24f040cfb2cb864ee561573de77d966c03b9c",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -922,5 +922,5 @@
   ],
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared PWA shell, booking, health proof and editor changes. All existing unit and browser assertions retained. Checked legacy passport and title geometry, permission boundaries, photo review, dark-mode fields, CTA spacing, navigation and gradebook controls. No test exclusion or workflow change. Verified refreshSession in the session-only runtime and owner-scoped photo dialog after bounding the optional DOM callback. Reviewed the mobile calendar sheet as well as its historical approved design assertions after a 14px WebKit resize mismatch."
+  "scopeEvidence": "Shared PWA shell, booking, health proof and editor changes. All existing unit and browser assertions retained. Checked legacy passport and title geometry, permission boundaries, photo review, dark-mode fields, CTA spacing, navigation and gradebook controls. No test exclusion or workflow change. Retain exact proof-expiry geometry before and after image decode for short system text metrics (48, 49, 54 and 57px). The original strict rectangle equality remains mandatory. Verified refreshSession in the session-only runtime and owner-scoped photo dialog after bounding the optional DOM callback. Reviewed the mobile calendar sheet as well as its historical approved design assertions after a 14px WebKit resize mismatch."
 }

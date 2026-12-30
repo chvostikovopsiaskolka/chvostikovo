@@ -8376,7 +8376,8 @@ html[data-bella-redesign] #passportVaccineDialogV503 .proof-loading-copy-v610{po
 html[data-bella-redesign] #passportVaccineDialogV503 .care-read{
  --proof-size:min(34dvh,340px);--placeholder:color-mix(in srgb,var(--chv-ink) 12%,var(--chv-card));
 }
-html[data-bella-redesign] #passportVaccineDialogV503 .care-read[data-proof-photo-loading]{
+/* Keep the same status space after decode, including with shorter system font metrics. */
+html[data-bella-redesign] #passportVaccineDialogV503 .care-read:is([data-proof-photo-loading],:has(>img:not([hidden]))){
  position:relative;min-height:calc(var(--proof-size) + 64px)
 }
 html[data-bella-redesign] #passportVaccineDialogV503 .care-read[data-proof-photo-loading]>:is(.proof-expiry,.proof-review-pending){visibility:hidden}
