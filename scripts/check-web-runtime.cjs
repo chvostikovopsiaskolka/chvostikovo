@@ -4787,6 +4787,12 @@ async function assertSidebarHeadingType(page) {
     throw new Error('Sidebar headings must use the same local display face on every route '+page.url()+' '+JSON.stringify(styles));
 }
 
+async function assertPlainCarouselArrows(page,selector) {
+  const actual=await page.locator(selector).evaluateAll(nodes=>nodes.filter(el=>getComputedStyle(el).display!=='none').map(el=>{
+    const s=getComputedStyle(el),r=el.getBoundingClientRect();return {width:r.width,height:r.height,background:s.backgroundColor,backgroundImage:s.backgroundImage,border:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],shadow:s.boxShadow,icon:!!el.querySelector('svg'),name:el.getAttribute('aria-label')};
+  }));
+  if(actual.some(x=>x.width<44||x.height<44||x.background!=='rgba(0, 0, 0, 0)'||x.backgroundImage!=='none'||x.border.some(b=>b!=='0px')||(x.shadow!=='none'&&!/^(?:(?:inset )?rgba\(0,\s*0,\s*0,\s*0\) 0px 0px 0px 0px(?:, )?)+$/.test(x.shadow))||!x.icon||!x.name))throw Error('Plain carousel arrow target and decoration '+selector+': '+JSON.stringify(actual));
+}
 async function assertReviewSummary(page,url) {
   const route=url.pathname.replace(/\/$/,'')||'/';
   const en=route==='/en/dog-daycare-kosice';
@@ -4942,6 +4948,7 @@ async function assertPublicReviews(page,url) {
         await centeredOn(lastIndex);
         const forward=page.locator(reviewSelector+' [data-review-step="1"]'),back=page.locator(reviewSelector+' [data-review-step="-1"]');
         if(await forward.isVisible()!==(reviewWidth>=768)||await back.isVisible()!==(reviewWidth>=768))throw Error('Review arrow desktop-only visibility');
+        await assertPlainCarouselArrows(page,reviewSelector+' [data-review-step]');
         if(reviewWidth>=768)await activateFixtureControl(forward);else{await track.focus();await track.press('ArrowRight');}
         await centeredOn(0);
         if(reviewWidth>=768)await activateFixtureControl(back);else{await track.focus();await track.press('ArrowLeft');}
@@ -5004,6 +5011,7 @@ async function assertPublicReviews(page,url) {
             await activateFixtureControl(dots.last()); await centeredOn(last,lowerSelector);
             const forward=page.locator(lowerSelector+' [data-review-step="1"]'),back=page.locator(lowerSelector+' [data-review-step="-1"]');
             if(await forward.isVisible()!==(reviewWidth>=768)||await back.isVisible()!==(reviewWidth>=768))throw Error('Lower review arrow desktop-only visibility');
+            await assertPlainCarouselArrows(page,lowerSelector+' [data-review-step]');
             if(reviewWidth>=768)await activateFixtureControl(forward);else{await lower.focus();await lower.press('ArrowRight');} await centeredOn(0,lowerSelector);
             if(reviewWidth>=768)await activateFixtureControl(back);else{await lower.focus();await lower.press('ArrowLeft');} await centeredOn(last,lowerSelector);
             await activateFixtureControl(dots.first()); await centeredOn(0,lowerSelector);

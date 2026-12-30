@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "a11ef9bea0541287117168c10b384ebd9ea864cf",
-  "fingerprint": "ebe53af65cd1c02edf25e4281acd2a4c93a9871b369b1bd1edb52fcbef790449",
+  "fingerprint": "452b46840b95f394b30d792ab4939a7b5ca7249a0e8aa11f48656fbe088b753d",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Public review display and transparent verification only. Exact source-built Pages 25 prerendered pages, 21 WebKit route-width assertions and two direct legal checks PASS; typecheck, 28 existing tests and static public contracts PASS. Temporary loopback preview config restored; existing asset restoration not included. No production writes. Full runtime and form CI required.",
+  "scopeEvidence": "Public review display and transparent verification only. Exact source-built Pages 25 prerendered pages, 21 WebKit route-width assertions and two direct legal checks PASS; typecheck, 28 existing tests and static public contracts PASS. Temporary loopback preview config restored; existing asset restoration not included. No production writes. Full runtime and form CI required. Owner-approved follow-up: only below-track review and existing gallery fallback arrows become transparent, with zero borders/shadow and 44px targets. Actual public gallery uses mosaic, so fallback unmounted; no artificial route or lightbox modification. New exact source-built Pages 25 pages, typecheck, current static public/mobile contracts and 9/9 WebKit arrow route-width cases PASS. Mobile arrows still hidden, desktop computed 44px pure arrows. Tailwind serializes shadow-none as five fully transparent zero-size shadows; regression permits only these non-visible forms or none.",
   "context": {
     "source": "github-fallback",
     "project": "chvostikovo",
@@ -19,17 +19,21 @@
       {
         "reference": "QA-SCOPE-01",
         "decision": "Preserve full runtime and form CI, current layout and behavioral regressions."
+      },
+      {
+        "reference": "Owner approved 30 Dec public arrow treatment",
+        "decision": "Use only below-track carousel arrow controls, preserve mobile review visibility, focus and existing native interactions, no photo lightbox or product/blog changes."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "e693b7c2f88e8ce0acf8d205bb6fa9c70b6d5f2afaa5d4f7aa54c300ab60e93f",
+      "digest": "306acd814aa98f4e083ff470570634c62f28588e981221972a42c9d500444cb5",
       "status": "updated",
-      "approvedContract": "Owner approved exact localized subtle review heading line and mobile-only arrows hidden; preserve swipe/dots and desktop arrows; footer disclosure of existing verification practice, no heading link.",
+      "approvedContract": "Owner approved exact localized subtle review heading line and mobile-only arrows hidden; preserve swipe/dots and desktop arrows; footer disclosure of existing verification practice, no heading link. Owner follow-up: no visible background, border or shadow on below-track carousel arrows; retain 44px accessible target and existing placement.",
       "securityPreserved": true,
-      "evidence": "Source-built isolated WebKit at 320/390/1280 verified 21 route-width combinations, both localized legal routes. Full existing browser CI required.",
+      "evidence": "Source-built isolated WebKit at 320/390/1280 verified 21 route-width combinations, both localized legal routes. Full existing browser CI required. New exact source-built WebKit 9/9 route-width cases passed: HOME/SK paid/EN at 320/390/1280, computed arrow 44px desktop, fully transparent no border or visible shadow; mobile hidden. Dormant Gallery fallback class audited; no artificial live surface introduced.",
       "assertions": [
         {
           "scenario": "Review attribution note",
@@ -45,14 +49,20 @@
           "scenario": "Footer verification transparency",
           "before": "Existing Operator details omitted review verification practice.",
           "after": "Localized footer modal disclosure matches actual manual verification; direct legal pages include same statement."
+        },
+        {
+          "scenario": "Plain desktop review arrows",
+          "before": "Visible desktop review arrows 36px with card fill and outline border; existing gallery fallback 44px filled with shadow.",
+          "after": "44px transparent arrows without any decoration, same existing centered row and accessible names/icon; hidden mobile review controls unchanged. Browser assertion requires zero border and no visible shadows (including Tailwind zero transparent serialization)."
         }
       ],
       "retained": [
-        "Original review content hashes, photo and count assertions, native first paint swipe, desktop arrow clicks, existing loop/dots/accessibility/layout geometry and consent/legal flows."
+        "Original review content hashes, photo and count assertions, native first paint swipe, desktop arrow clicks, existing loop/dots/accessibility/layout geometry and consent/legal flows.",
+        "Existing full-screen over-image PhotoLightbox controls, desktop and mobile carousel interaction, exact verification copy and 52 count unchanged."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "New summary assertions observe existing document; loop fixture uses existing track focus on mobile rather than hidden arrow clicks. Footer modal opened and closed in same fresh fixture; prior legal flows preserved."
+        "evidence": "New summary assertions observe existing document; loop fixture uses existing track focus on mobile rather than hidden arrow clicks. Footer modal opened and closed in same fresh fixture; prior legal flows preserved. Arrow fixture reads computed style only before existing loop interactions; no new state changes."
       }
     },
     {

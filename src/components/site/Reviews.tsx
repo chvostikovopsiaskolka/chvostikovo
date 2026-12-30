@@ -550,7 +550,7 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, 
     const Icon = direction === -1 ? ChevronLeft : ChevronRight;
     const label = direction === -1 ? (language === "en" ? "Previous reviews" : "Predchádzajúce recenzie") : (language === "en" ? "Next reviews" : "Ďalšie recenzie");
     return <button type="button" aria-label={label} data-review-step={direction} onClick={() => step(direction)}
-      className="hidden size-9 shrink-0 place-items-center rounded-full border border-forest/15 bg-card text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest md:inline-grid">
+      className="hidden size-11 shrink-0 place-items-center rounded-full border-0 bg-transparent text-forest shadow-none hover:text-coral-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest md:inline-grid">
       <Icon aria-hidden="true" size={16} />
     </button>;
   }
