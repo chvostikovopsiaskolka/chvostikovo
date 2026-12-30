@@ -303,7 +303,7 @@ async function refreshSession(){
     if(!s?.access_token||!s?.refresh_token)throw Object.assign(new Error('Server nevrátil úplnú reláciu. Skúste znova.'),{authRefreshTransient:true});
     saveSession(s,remember);
     // Only the completed, server-authorized rotation can continue a pilot draft.
-    if(previous.user?.id===s.user?.id)document.getElementById('passportVaccineDialogV503')?.resumeProofSession?.(previous,s);
+    if(previous.user?.id===s.user?.id)globalThis.document?.getElementById?.('passportVaccineDialogV503')?.resumeProofSession?.(previous,s);
     startCustomerLive(true);return s;
   };
   // Web Locks are available in current Chromium/WebKit. The legacy fallback
