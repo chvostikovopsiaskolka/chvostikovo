@@ -1608,8 +1608,10 @@ async function assertFirstVisitJourney(browser, engine) {
             mobileFull,align,noOverflow:document.documentElement.scrollWidth<=innerWidth+2};
         },{en});
         if(Object.values(content).some(v=>!v))throw Error('Localized enrollment, semantic pricing H2 and daycare timeline '+route+' '+width+': '+JSON.stringify(content));
-        const first=section.locator('[data-first-visit-step="1"] p');
-        if(await first.textContent()!==(en?'Call us or fill in the form.':'Zavolajte nám alebo vyplňte formulár.'))throw Error('Retain first contact entry '+route);
+        const first=section.locator('[data-first-visit-step="1"]');
+        const contactHeading=first.locator('h3');
+        const contactText=await contactHeading.evaluate(el=>[...el.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim());
+        if(await contactHeading.count()!==1||await first.locator('p').count()!==0||contactText!==(en?'Call us or fill in the form.':'Zavolajte nám alebo vyplňte formulár.'))throw Error('Retain single, non-duplicated first contact heading '+route);
         const noFee=section.locator('[data-first-visit-step="2"] strong').last();
         if(await noFee.textContent()!==(en?'The introductory visit is free.':'Úvodná návšteva je bezplatná.'))throw Error('Retain emphasized no-fee visit '+route);
       }else if(!paid){
@@ -7656,7 +7658,9 @@ async function assertReviewCandidate(browser,engine){
                 return {intro:dog.bottom<=heading.top+1&&Math.abs((dog.left+dog.right-section.left-section.right)/2)<2,
                   hero:rects.length>0&&align(rects.map(r=>r.top))&&rects.every(r=>r.left>=ctaBounds.left&&r.right<=ctaBounds.right-20),
                   rows:steps.length===3&&rows('[data-first-visit-number]').length===0&&rows('h3').length===3&&align(rows('h3'))&&
-                    align(rows('h3 + p'))&&rows('h3 + p').length===3,
+                    align(rows('h3 + p'))&&rows('h3 + p').length===2&&
+                    steps[0].querySelectorAll('p').length===0&&steps[0].querySelector('h3')?.textContent==='Zavolajte nám alebo vyplňte formulár.'&&
+                    steps.slice(1).every(step=>step.querySelectorAll('h3 + p').length===1),
                   requirement:Math.abs(box(requirement).width-box(requirement.parentElement).width)<2,
                   taxi:card.width>=440&&car.width>=card.width*.47&&car.right<=card.right,
                   viewport:document.documentElement.scrollWidth<=innerWidth+2};
@@ -7957,7 +7961,7 @@ async function assertReviewCandidate(browser,engine){
                     })(),
                     firstVisitNotDuplicated:!document.querySelector('#prva-navsteva [aria-controls]') &&
                       document.querySelectorAll('#prva-navsteva [data-first-visit-step]').length===3 &&
-                      document.querySelector('#prva-navsteva [data-first-visit-step="1"] p').textContent==='Zavolajte nám alebo vyplňte formulár.' && !document.querySelector('#prva-navsteva [data-first-visit-inline-cta]') && !!document.querySelector('#preco-chvostikovo + [data-first-visit-inline-form] #prva-navsteva-form'),
+                      document.querySelector('#prva-navsteva [data-first-visit-step="1"] h3')?.textContent==='Zavolajte nám alebo vyplňte formulár.' && !document.querySelector('#prva-navsteva [data-first-visit-step="1"] p') && !document.querySelector('#prva-navsteva [data-first-visit-inline-cta]') && !!document.querySelector('#preco-chvostikovo + [data-first-visit-inline-form] #prva-navsteva-form'),
                     frostForm:(() => {
                       const el=document.querySelector('#informujte-sa [data-home-inquiry-card]');
                       const style=getComputedStyle(el);

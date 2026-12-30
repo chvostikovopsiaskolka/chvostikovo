@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "72699828c2a3b9115ff92181dd2a6af130d2c929",
-  "fingerprint": "99738ec6bd36e3c0dc6f1c4311a012864b7a155eb9c32a0e88c8bb8cd4f08c06",
+  "fingerprint": "e78d438c50cfcea3a61fdf81fffc03571611058148c2564b3e1b0c4ac5cf77b0",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Actual exact source build 25 prerendered pages. WebKit 9/9 SK/EN/paid routes at 320/390/1280 including active production font and CTA fit, 3/3 real CTA opens existing single form (external writes blocked). Chromium 141 9/9 SK/EN/paid routes at 320/390/1280 with actual production fonts, 3/3 real CTA open existing single form; total 18 geometry/content checks and 6 CTA checks passed. Responsive screenshots inspected. One Chromium test harness font promise was garbage-collected after completed SK cases; corrected serialization and ran only remaining EN/paid cases. Mandatory full CI remains. Existing structural mobile-dock contract PASS. Unit selector suite attempted in shallow checkout; historical commit missing; CI must run complete. Canonical #1028 shadow {\"classification\":\"full\",\"families\":[],\"files\":[],\"reason\":\"unsupported presentation syntax\"}. No active scope reduction or workflows edited. Build-only asset restoration and loopback config excluded.",
+  "scopeEvidence": "Actual exact source build 25 prerendered pages. WebKit 9/9 SK/EN/paid routes at 320/390/1280 including active production font and CTA fit, 3/3 real CTA opens existing single form (external writes blocked). Chromium 141 9/9 SK/EN/paid routes at 320/390/1280 with actual production fonts, 3/3 real CTA open existing single form; total 18 geometry/content checks and 6 CTA checks passed. Responsive screenshots inspected. One Chromium test harness font promise was garbage-collected after completed SK cases; corrected serialization and ran only remaining EN/paid cases. Mandatory full CI remains. Existing structural mobile-dock contract PASS. Unit selector suite attempted in shallow checkout; historical commit missing; CI must run complete. Canonical #1028 shadow {\"classification\":\"full\",\"families\":[],\"files\":[],\"reason\":\"unsupported presentation syntax\"}. No active scope reduction or workflows edited. Build-only asset restoration and loopback config excluded. Follow-up exact CI 52794620153 both body lanes failed identical obsolete HOME fixture expecting 3 h3+p rows and waiting for removed step1 p. The owner explicitly approved one contact heading with no duplicate body. Found third related stale no-duplication query and synchronized all three, leaving unrelated non-HOME legacy fixture intact. No product file changes after previous candidate. Same exact source-built 25-page artifact: real tablet 820px existing complete predicate PASS 4/4 (Chromium/WebKit fresh/blocked storage); all three h3 have identical top within each engine and two present p tops exactly identical (0px delta), first p absent. Current original focused first-visit full journey PASS WebKit 6/6 and Chromium 2/6 SK/EN 320/390/1440; remaining cases running where count below six. Prior same product 18/18 geometry and 6/6 CTA preserved; all required CI retained.",
   "context": {
     "source": "github-fallback",
     "fallbackReason": "Initial MCP phrase routed CHV-MESSAGES rather than public web; exact route UI-MINOR corrected using canonical GitHub main and real web source.",
@@ -25,11 +25,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "49a941c4b5404b71c7ca04619081df29f407471e884846130b72a79eaf878f96",
+      "digest": "4081a58a895bd1330cee4aba5041134ae6e414e78802ef266373ee96a8b47440",
       "status": "updated",
       "approvedContract": "Marek 17:37 approved shared SK/EN HOME and paid introductory visit wording, including Povedzte and Prvé dni; first step sentence once, HOME warning icon and subtler dividers. Preserve consent, form, campaign layout and tracking.",
       "securityPreserved": true,
-      "evidence": "Focused exact geometry and wording and CTA native behavior on same actual build. Existing full CI required. Both engine exact candidate 18/18 geometry/content and 6/6 real CTA open checks PASS. Production fonts ready; no external writes.",
+      "evidence": "Focused exact geometry and wording and CTA native behavior on same actual build. Existing full CI required. Both engine exact candidate 18/18 geometry/content and 6/6 real CTA open checks PASS. Production fonts ready; no external writes. Same-artifact existing tablet predicate PASS 4/4 both storage modes and both engines, exact row alignment 0px, original focused full first-visit journey WebKit 6/6 Chromium 2/6 at receipt creation.",
       "assertions": [
         {
           "scenario": "Shared enrollment and visit wording",
@@ -40,6 +40,11 @@
           "scenario": "Visible HOME warning and visual hierarchy",
           "before": "Warning text alone, older dark box and stronger dividers.",
           "after": "White decorative triangle left, centered warning copy, subtle border and larger heading gap. Preserve casing and existing geometry, CTA and form."
+        },
+        {
+          "scenario": "HOME approved no-duplicate first heading: tablet, contact and separate form",
+          "before": "Older fixture unnecessarily required three body paragraphs, and later waited on step1 p despite approved removal; exact CI proved rows false and textContent timeout.",
+          "after": "Require exactly three aligned H3, exactly two aligned actual body paragraphs (one per subsequent step), explicit no p in first step, exact first contact heading text including EN badge-independent direct heading text. Preserve existing independent no duplicated inline CTA, separate inline form, full visit, all original geometry, form, safety and non-HOME legacy contracts."
         }
       ],
       "retained": [
