@@ -1398,7 +1398,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    return shape&&icon&&getComputedStyle(shape.parentElement).display==='none'&&getComputedStyle(cal,'::before').content!=='none'&&icon.getBoundingClientRect().width===0;
  }),'selecting days preserves the glass grid without reintroducing a contour or icon');
  assert.equal(await tr('.bellin-selection-close').count(),0);
- assert(await tr('#bookingPickerSubmitV37').evaluate(el=>el.clientWidth>=el.parentElement.clientWidth-24),'full-width swipe');
+ const swipeMargins=await tr('#bookingPickerSubmitV37').evaluate(el=>{
+   const bar=el.getBoundingClientRect(),tray=el.parentElement.getBoundingClientRect(),list=document.querySelector('#bookingPickerTaxiByDayV91 .bella-selected-compact').getBoundingClientRect();
+   return [bar.left-tray.left,tray.right-bar.right,list.left-tray.left,tray.right-list.right];
+ });
+ assert(swipeMargins.every(m=>Math.abs(m-16)<=1),'centered list and swipe with 8px extra on each side '+JSON.stringify(swipeMargins));
  if(dogs===1){
    await page.evaluate(()=>{
      window.__draftAllocationFixture=[state.data.passes,state.data.requests,state.data.reservations];
@@ -1760,7 +1764,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(passportCaptions.dark.every(c=>c[0]==='rgb(188, 183, 194)'&&c[1]==='13px'&&c[2]===(c[4]?'850':'750')&&c[3]==='uppercase'),'approved lighter captions, dark mode');
  assert.equal(await tr('.customer-winter-lights-v479:visible').count(),0,'Bellin Passport has no winter light strand behind the panel');
  const sections=tr('.bella-passport-sections button');
- assert.deepEqual(await sections.allTextContents(),['Psík','Majiteľ','Veterinár','Návštevy']);
+ assert.deepEqual(await sections.allTextContents(),['Psík','Majiteľ','Očkovania','Veterinár','Návštevy']);
  const sectionOrder=()=>tr('#customerPassportV500').evaluate(root=>[...root.children].map(node=>node.id||node.className));
  const initialOrder=await sectionOrder();
  const checkManualSection=async(id,index)=>{
@@ -1769,9 +1773,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    assert.equal(await tr('.bella-passport-sections [aria-pressed=true]').count(),1);
    assert.deepEqual(await sectionOrder(),initialOrder,'manual scrolling never reorders or remounts sections');
  };
- await checkManualSection('passportOwnerDetails',1);await checkManualSection('passportVet',2);await checkManualSection('passportVisitsV503',3);
+ await checkManualSection('passportOwnerDetails',1);await checkManualSection('customerPassportVaccinesV501',2);await checkManualSection('passportVet',3);await checkManualSection('passportVisitsV503',4);
  await page.evaluate(()=>dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
- assert.equal(await sections.nth(3).getAttribute('aria-pressed'),'true');
+ assert.equal(await sections.nth(4).getAttribute('aria-pressed'),'true');
  await page.evaluate(()=>$('customerPassportPageV500').scrollTo({top:0,behavior:'instant'}));
  await page.waitForFunction(()=>document.querySelector('.bella-passport-sections button').getAttribute('aria-pressed')==='true');
  await page.evaluate(()=>document.fonts.ready);
@@ -1794,7 +1798,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true})));
  assert(await sections.first().evaluate(el=>el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle==='solid'&&getComputedStyle(el).outlineColor==='rgb(152, 36, 97)'&&(!CSS.supports('-webkit-tap-highlight-color','transparent')||getComputedStyle(el).webkitTapHighlightColor==='rgba(0, 0, 0, 0)')),'resume keeps visible keyboard focus without tap tint');
  const groups=[['passportOwnerDetails'],['passportVet'],['passportDogDetails']];
- for(const [index,ids] of [[1,groups[0]],[2,groups[1]],[0,groups[2]]]){
+ for(const [index,ids] of [[1,groups[0]],[2,['customerPassportVaccinesV501']],[3,groups[1]],[0,groups[2]]]){
    await sections.nth(index).press('Enter');
    assert.deepEqual(await sectionOrder(),[...ids,...initialOrder.filter(id=>!ids.includes(id))]);
    assert.equal(await sections.nth(index).getAttribute('aria-pressed'),'true');
@@ -1840,7 +1844,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      return r.height>=44&&b.height>=44&&r.left>=b.left-.5&&r.right<=b.right+.5&&r.top>=b.top-.5&&r.bottom<=b.bottom+.5&&
        !!label&&label.control===el&&label.getBoundingClientRect().bottom<=r.top+1&&css.opacity==='1'&&css.backgroundColor==='rgb(255, 255, 255)'&&
        parseFloat(css.fontSize)>=16&&getComputedStyle(value).visibility==='hidden';
-   }),'native input fits its stable row and masks the former read value');
+   }),'native input fits its stable row and masks the former read value '+await control.getAttribute('id'));
  }
  assert.equal(await select.inputValue(),'female');
  assert(await select.isHidden());
@@ -1877,7 +1881,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const owner=tr('#passportOwnerDetails');
  await modalProof('preukaz-data');
  assert(await owner.evaluate(e=>e.open));
- await owner.locator('summary').click();assert.equal(await owner.locator('[data-passport-owner-read]').isVisible(),false);
+ await owner.locator('summary').click();assert.equal(await owner.locator('[data-passport-owner-read]').isVisible(),true,'owner stays expanded');
  await owner.locator('summary').click();assert.equal(await owner.locator('[data-passport-owner-read]').isVisible(),true);
  const ownerGeometry=()=>owner.evaluate(section=>[section.offsetHeight,section.querySelector('.passport-owner-email').offsetTop]);
  const ownerBefore=await ownerGeometry();
@@ -2202,10 +2206,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const label=field.previousElementSibling.getBoundingClientRect();
    const labelText=field.previousElementSibling.textContent;
    const [name,breed,sex,neutered,birth,weight]=[...grid.children].map(node=>node.getBoundingClientRect());
-   const helper=tile.querySelector('small'),age=helper?.getBoundingClientRect();
+   const helper=tile.querySelector('small');
    return {
      compact: hit.height>=44&&hit.bottom-birth.top<=88&&hit.left>=birth.left&&hit.right<=birth.right+1,
-     derivedAge: !el.value?helper.hidden:helper.textContent.startsWith('Vek: ')&&age.top>=hit.bottom-1&&age.bottom<=birth.bottom+1,
+     noAgeHelper: !helper,
      label:label.top>=birth.top-1&&label.bottom<=hit.top+1&&labelText==='Dátum narodenia',
      fieldOrder:breed.top>name.bottom&&Math.abs(name.width-breed.width)<1&&sex.top>breed.bottom&&neutered.left>=sex.right&&Math.abs(neutered.top-sex.top)<1&&birth.top>=neutered.bottom&&weight.left>=birth.right&&Math.abs(birth.top-weight.top)<1,
      native:el.getAttribute('type')==='date'&&(el.type==='date'||(el.type==='text'&&el.pattern&&el.placeholder==='YYYY-MM-DD'))&&getComputedStyle(el).opacity==='1'&&getComputedStyle(el).visibility==='visible',

@@ -954,7 +954,13 @@ try{
       };
     });
     const shutter=lens.getByText('Odfotiť riadok',{exact:true}).filter({visible:true}).last();
+    assert.equal((await picker.textContent()).trim(),'+Nahrať fotku');
+    assert.equal(await camera.textContent(),'Odfotiť očkovanie');
+    const [left,right]=await Promise.all([picker.boundingBox(),camera.boundingBox()]);
+    assert(left.x+left.width<=right.x&&Math.abs(left.y-right.y)<1&&Math.abs(left.height-right.height)<1&&right.height>=44,JSON.stringify({left,right}));
     await camera.click();await shutter.waitFor();
+    assert.equal(await lens.getByText(/Vybrať z galérie/).count(),0);
+    assert.match(await lens.innerText(),/Do rámika zaostrite len riadok/);
     const assertVaccineLensLayout=async(centered)=>{const a=await lens.evaluate(d=>{const r=e=>e.getBoundingClientRect(),head=r(d.querySelector('header')),frame=r(d.querySelector('[data-chip-review-image]')),controls=r(d.querySelector('[data-chip-review-controls]')),target=d.querySelector('[data-chip-target]'),image=d.querySelector('[data-chip-review-image] img');return {frameTop:frame.top,frameBottom:frame.bottom,headerBottom:head.bottom,controlsTop:controls.top,controlsBottom:controls.bottom,center:target?(r(target).top+r(target).bottom)/2:null,viewport:innerHeight,fit:image?getComputedStyle(image).objectFit:null,scroll:d.scrollHeight,client:d.clientHeight}});assert(a.frameTop>=a.headerBottom-1&&a.controlsTop>=a.frameBottom-1&&a.controlsBottom<=a.viewport+1&&a.scroll<=a.client+1,JSON.stringify(a));if(centered&&a.viewport>=760)assert(Math.abs(a.center-a.viewport/2)<=1,JSON.stringify(a));if(a.fit)assert.equal(a.fit,'contain');};
     await assertVaccineLensLayout(true);
     if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-vaccine-camera.png'});
@@ -1157,6 +1163,10 @@ try{
     assert.match(new URL(pendingDetail.body.data.pending_proof_url).searchParams.get('fixture'),new RegExp(draft.passport_upload_id));
     await pendingPhoto.waitFor();const firstPendingImage=await pendingPhoto.getAttribute('src');assert.equal(new URL(firstPendingImage).searchParams.get('fixture'),new URL(pendingDetail.body.data.pending_proof_url).searchParams.get('fixture'));
     assert(await pendingPhoto.evaluate(img=>img.complete&&img.naturalWidth>0),'actual signed submitted photo decoded');
+    assert(await pendingPhoto.evaluate(img=>{
+      const form=img.closest('form'),status=form.querySelector('.proof-review-pending strong').getBoundingClientRect(),strip=form.querySelector('.proof-review-strip').getBoundingClientRect();
+      return status.bottom<=strip.top&&strip.bottom<=img.getBoundingClientRect().top&&getComputedStyle(img).objectFit==='contain';
+    }),'pending status precedes the strip and the uncropped submitted photo');
     assert.equal((await post('fixture-other',detail)).status,403);
     // Check an expired/failed image never falls back to the previous approved record.
     await close();const failedPendingRoute='**/storage/pending.png?*';
@@ -1325,17 +1335,18 @@ try{
     await card('infectious').click();
     await dialog.locator('form[data-proof-photo-loading][aria-busy=true]').waitFor();
     assert.equal(await dialog.locator('.proof-placeholder').count(),0);
-    assert(await dialog.locator('.proof-expiry progress').isVisible());
+    assert(await dialog.locator('.proof-expiry progress').isHidden(),'no partial validity before the proof decodes');
     await dialog.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
-    assert(await dialog.locator('.passport-vaccine-message').evaluate(e=>e.getBoundingClientRect().height>100&&getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'),'reserved photo loading surface uses semantic color');
+    assert(await dialog.locator('form.care-read').evaluate(e=>e.getBoundingClientRect().height>160&&getComputedStyle(e,'::after').backgroundImage.split('linear-gradient').length===5),'reserved status, bar and proof skeleton');
     assert(await assertBottomSheet(),'valid vaccination is a bottom sheet while proof is loading');
-    const beforeImage=await dialog.locator('.proof-expiry').boundingBox();
+    const beforeImage=await dialog.locator('.proof-expiry').evaluate(e=>e.getBoundingClientRect().toJSON());
     await page.waitForFunction(()=>!!document.querySelector('#passportVaccineDialogV503 form > img[src]'));
     resumePhoto();
     await dialog.locator('form > img').waitFor();
     assert(heldReads>0,'the exact authorized image request reached the held route');
     await page.unroute(heldURL);
-    assert.deepEqual(await dialog.locator('.proof-expiry').boundingBox(),beforeImage);
+    assert.deepEqual(await dialog.locator('.proof-expiry').evaluate(e=>e.getBoundingClientRect().toJSON()),beforeImage);
+    assert(await dialog.locator('.proof-expiry progress').isVisible());
     assert.match(await dialog.locator('form > img').getAttribute('src'),/approved.png/);
     assert(await dialog.locator('.proof-review-strip').isHidden(),'approved proof restores validity rather than pending state strip');
     assert(await dialog.locator('form > img').evaluate(async img=>{await img.decode();return img.naturalHeight>img.naturalWidth&&getComputedStyle(img).objectFit==='contain';}));

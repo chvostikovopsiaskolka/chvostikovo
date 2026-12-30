@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v619';
-const APP_VERSION='2.0.292';
+const APP_BUILD='v620';
+const APP_VERSION='2.0.293';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -301,7 +301,10 @@ async function refreshSession(){
     if(state.session!==previous&&state.session?.user?.id===previous.user?.id)return state.session;
     if(state.session!==previous)throw Object.assign(new Error('Účet sa zmenil. Skúste znova.'),{code:'session_changed'});
     if(!s?.access_token||!s?.refresh_token)throw Object.assign(new Error('Server nevrátil úplnú reláciu. Skúste znova.'),{authRefreshTransient:true});
-    saveSession(s,remember);startCustomerLive(true);return s;
+    saveSession(s,remember);
+    // Only the completed, server-authorized rotation can continue a pilot draft.
+    if(previous.user?.id===s.user?.id)globalThis.document?.getElementById?.('passportVaccineDialogV503')?.resumeProofSession?.(previous,s);
+    startCustomerLive(true);return s;
   };
   // Web Locks are available in current Chromium/WebKit. The legacy fallback
   // still coalesces this page and reconciles storage before/after the request.
@@ -1898,9 +1901,12 @@ function showPassportPhotoLayerV605(node,target,close){
   if(!target.current())return;
   const host=document.createElement('dialog');host.className='passport-photo-layer-v605';
   host.setAttribute('aria-label',node.querySelector('.photo-modal-head strong')?.textContent||'Fotka psíka');
-  host.__passportPhotoEditorV605=target.editor;node.__passportPhotoLayerV605=host;
+  host.__passportPhotoEditorV605=target.editor;
+  host.__passportReturn=target.trigger;node.__passportPhotoLayerV605=host;
   document.body.append(host);host.append(node);
-  host.addEventListener('cancel',e=>{e.preventDefault();close();});host.showModal();
+  host.addEventListener('cancel',e=>{if(e.target===host){e.preventDefault();close();}});
+  if(target.trigger?.isConnected)target.trigger.focus({preventScroll:true});
+  host.showModal();
   if(document.documentElement.hasAttribute('data-bella-redesign')&&['photoActionsModalV89','photoCropModal'].includes(node.id)){
     const title=node.querySelector('.photo-modal-head strong'),x=node.querySelector('.photo-modal-head button');
     if(title){title.tabIndex=-1;title.focus({preventScroll:true});}
@@ -1921,7 +1927,9 @@ function releasePassportPhotoLayerV605(node){
   const host=node?.__passportPhotoLayerV605;if(!host)return;
   delete node.__passportPhotoLayerV605;
   host.__bellinPhotoCleanup?.();
+  const trigger=host.__passportReturn;
   if(host.open)host.close();document.body.append(node);host.remove();
+  if(trigger?.isConnected&&!trigger.disabled&&trigger.getClientRects().length)trigger.focus({preventScroll:true});
 }
 function closePassportPhotoLayersV605(editor){
   if($('photoActionsModalV89')?.__passportPhotoLayerV605?.__passportPhotoEditorV605===editor)closePhotoActionsV89();
