@@ -4,7 +4,7 @@ import { FormDialog } from "./FormDialog";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { trackMarketingInteraction } from "@/lib/analytics";
-import { BookOpen, ArrowRight } from "lucide-react";
+import { BookOpen, ArrowRight, TriangleAlert } from "lucide-react";
 import { ChvostikovoPaw } from "./ChvostikovoPaw";
 import { DaycareCheck } from "./DaycareCheck";
 import { FirstVisitPhoto } from "./FirstVisitPhoto";
@@ -27,15 +27,15 @@ const copy = {
     join: "Ako prihlásiť psíka do škôlky?",
     visit: "Ako prebieha úvodná návšteva v psej škôlke?",
     enroll: [
-      ["Ozvite sa nám", <>Zavolajte nám alebo vyplňte formulár.</>],
-      ["Porozprávame sa po telefóne", <>Poviete nám, aký je váš psík a prečo hľadáte škôlku. <strong>Spomeňte aj náročné situácie:</strong> čoho sa bojí, kedy zavrčí alebo či mal konflikt s iným psom. Dohodneme si termín. <strong>Úvodná návšteva je bezplatná.</strong></>],
-      ["Prídete k nám aj so psíkom", <>Ukážeme vám škôlku a spoločne zistíme, či mu pobyt u nás môže vyhovovať.</>],
+      ["Zavolajte nám alebo vyplňte formulár.", null],
+      ["Porozprávame sa o vašom psíkovi", <>Povedzte nám, aký je váš psík. <strong>Budeme radi, ak spomeniete aj tie „nepekné“ situácie</strong>, napríklad čoho sa bojí, či už mal konflikt s iným psom a podobne. Následne si dohodneme termín. <strong>Úvodná návšteva je bezplatná.</strong></>],
+      ["Prídete k nám aj so psíkom", <>Ukážeme vám škôlku a spoločne zistíme, či sa mu u nás bude páčiť.</>],
     ],
     visitSafety: VISIT_SAFETY.sk,
     visitSteps: [
-      ["Pozrieme sa, ako sa cíti", <>Prejdeme si priestory. Sledujeme, ako sa v nich psík cíti a ako reaguje na ostatných. <strong>S kolektívom ho zoznamujeme postupne.</strong> Návšteva trvá približne hodinu, najviac hodinu a pol.</>],
-      ["Ak potrebuje viac času", <>Ak je psík neistý, bojazlivý alebo ešte nebol v kolektíve psov, <strong>môžeme skúsiť ďalšiu návštevu s vami alebo bez vás</strong>. Niektoré psy sa bez majiteľa správajú inak, pretože pri sebe nemajú svoju obvyklú oporu. Potom vám povieme, ako návštevu zvládol.</>],
-      ["Dohodneme, čo ďalej", <><strong>Ak sa psík u nás cíti dobre a sadne si s kolektívom</strong>, zapíšeme ho a ukážeme vám, ako si rezervovať prvý deň. Prvé návštevy mu pomôžu zvyknúť si a zistiť, že sa poňho vrátite.</>],
+      ["Necháme psíka spoznať škôlku", <>Ukážeme vám a vášmu psíkovi priestory, prejdeme si výbeh a budeme sledovať, ako sa v nich cíti a ako reaguje na ostatných psíkov. <strong>S kolektívom ho zoznámime postupne.</strong> Prvá návšteva trvá približne hodinu až hodinu a pol.</>],
+      ["Ak potrebuje viac času", <>Ak je psík neistý, bojazlivý alebo ešte nebol vo väčšom kolektíve psov, <strong>môžeme skúsiť ďalšiu návštevu s vami alebo bez vás</strong>. Niektoré psíky sa bez majiteľa správajú inak, pretože pri sebe nemajú svoju „obvyklú oporu“. Potom vám povieme, ako návštevu zvládol a čo odporúčame ďalej.</>],
+      ["Prvé dni v škôlke", <><strong>Ak sa psík u nás cíti dobre a sadne si s kolektívom hneď na prvej návšteve</strong>, zapíšeme ho a ukážeme vám, ako mu rezervovať prvý deň cez našu zákaznícku aplikáciu. Prvé návštevy mu pomôžu zvyknúť si a zistiť, že sa poňho vrátite a nemusí sa ničoho báť.</>],
     ],
     care: "Ako sa postaráme o psíka v psej škôlke",
     careSteps: [
@@ -60,15 +60,15 @@ const copy = {
     join: "How do I enrol my dog in daycare?",
     visit: "What happens at the introductory dog daycare visit?",
     enroll: [
-      ["Get in touch", <>Call us or fill in the form.</>],
-      ["Let’s talk on the phone", <>Tell us a little about your dog and why you're looking for daycare. <strong>Please mention difficult situations too:</strong> what scares them, when they growl or whether they've had a conflict with another dog. We'll arrange a time. <strong>The introductory visit is free.</strong></>],
-      ["Come and meet us with your dog", <>We'll show you around and see together whether daycare might suit your dog.</>],
+      ["Call us or fill in the form.", null],
+      ["Let's talk about your dog", <>Tell us what your dog is like. <strong>We'd love to hear about the less pleasant situations too</strong>, such as what scares them or whether they've had a conflict with another dog. Then we'll arrange a time. <strong>The introductory visit is free.</strong></>],
+      ["Come and meet us with your dog", <>We'll show you around and see together whether your dog will enjoy being here.</>],
     ],
     visitSafety: VISIT_SAFETY.en,
     visitSteps: [
-      ["We see how your dog feels", <>We show you around and watch how your dog feels in the space and responds to other dogs. <strong>We introduce them gradually.</strong> The visit usually takes about an hour, or up to 90 minutes.</>],
-      ["We give them time", <>If your dog is just unsure, <strong>we can try a short visit with or without you</strong> and let you know how they got on.</>],
-      ["We agree on the next step", <><strong>If your dog feels comfortable and gets on with the group</strong>, we’ll enrol them and show you how to book their first day. Those first visits help them learn that you’ll come back for them.</>],
+      ["Let your dog get to know the daycare", <>We'll show you and your dog around, walk through the outdoor run and watch how they feel in the space and respond to other dogs. <strong>We'll introduce them to the group gradually.</strong> The first visit lasts around an hour to an hour and a half.</>],
+      ["If they need more time", <>If your dog is unsure, fearful or has never been in a larger group of dogs, <strong>we can try another visit with or without you</strong>. Some dogs behave differently without their owner because their usual source of support isn't there. Then we'll tell you how they got on and what we recommend next.</>],
+      ["The first days at daycare", <><strong>If your dog feels comfortable and gets on with the group during the first visit</strong>, we'll enrol them and show you how to book their first day through our customer app. Those first visits help them settle in, learn that you'll come back for them and feel safe.</>],
     ],
     care: "How we care for your dog at daycare",
     careSteps: [
@@ -92,7 +92,9 @@ const copy = {
 } as const;
 
 /** Shared exact introductory steps for the campaign and main website. */
+export function enrollmentSteps(language: Language = "sk") { return copy[language].enroll; }
 export function introductoryVisitSteps(language: Language = "sk") { return copy[language].visitSteps; }
+
 
 const dayPhotos = [
   { src: arrival, width: 1200, height: 1600, position: "50% 40%" },
@@ -130,7 +132,7 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
           <FirstVisitPhoto language={language} number={i + 1} />
           <div className="home-enrollment-copy">
             <h3>{english && <span data-first-visit-number aria-hidden="true">0{i + 1}</span>}{heading}</h3>
-            <p>{body}</p>
+            {body && <p>{body}</p>}
           </div>
         </li>)}
       </ol>
@@ -145,7 +147,7 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
               <h3>{english && <span aria-hidden="true">0{i + 1}</span>}{heading}</h3><p>{body}</p>
             </li>
           ))}
-          <li data-home-visit-safety className="visit-safety-note"><p>{t.visitSafety}</p></li>
+          <li data-home-visit-safety className="visit-safety-note"><TriangleAlert data-home-visit-warning-icon size={23} aria-hidden="true" /><p>{t.visitSafety}</p></li>
         </ol>
         <div className="mt-5 text-center"><button ref={visitTrigger} type="button" className="home-section-cta" data-home-visit-interest-cta onClick={openVisit}>{visitLabel}<ArrowRight size={19} aria-hidden="true" /></button></div>
       </div>

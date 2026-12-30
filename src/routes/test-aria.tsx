@@ -2,7 +2,7 @@ import { VISIT_SAFETY } from "@/content/visit-safety";
 import { DaycareIntro, DAYCARE_TAGLINE_FIRST } from "@/components/site/DaycareIntro";
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
 import { Fragment, useEffect, useRef, useState } from "react";
-import { introductoryVisitSteps } from "@/components/site/HomeDaycareSections";
+import { enrollmentSteps, introductoryVisitSteps } from "@/components/site/HomeDaycareSections";
 import leadAriaHead from "@/assets/aria-fluffy-head.webp";
 import plushAriaHead from "@/assets/aria-plush.webp";
 import leadHeroPhotoOne from "@/assets/lead-hero-user-1.jpg";
@@ -151,12 +151,6 @@ const LEAD_HERO_PHOTOS = [
 
 const PAID_VISIT_TITLE = "Dohodnite si úvodnú návštevu";
 const PAID_VISIT_INLINE_SOURCE = "lead_landing_aria_first_visit_modal";
-const PAID_ENROLLMENT_STEPS = [
-  ["Ozvite sa nám", "Vyplňte formulár alebo nám zavolajte."],
-  ["Porozprávame sa po telefóne", "Poviete nám, aký je váš psík, aj o prípadných náročných situáciách. Dohodneme si termín návštevy."],
-  ["Prídete k nám aj so psíkom", "Spoznáte nás aj priestory škôlky. Úvodná návšteva je bezplatná."],
-] as const;
-
 export function AriaPreviewPage() {
   const isLiveLead = useRouterState({ select: (state) => state.location.pathname.replace(/\/$/, "") === "/psia-skolka-kosice" });
   const heroFormIntro = (
@@ -585,10 +579,10 @@ export function AriaPreviewPage() {
     <div className="relative z-10 mx-auto max-w-5xl px-4">
       <h2 className="text-center font-display text-2xl font-extrabold sm:text-4xl">Ako prihlásiť psíka do škôlky?</h2>
       <ol data-paid-enrollment-steps className="mt-5 grid gap-3 text-center text-sm sm:grid-cols-3 sm:gap-4 sm:text-base">
-        {PAID_ENROLLMENT_STEPS.map(([title, copy], i) => <li key={title}>
+        {enrollmentSteps("sk").map(([title, copy], i) => <li key={title}>
           <FirstVisitPhoto number={i + 1} />
           <h3 className="font-display font-extrabold">{title}</h3>
-          <p className="mt-1 leading-relaxed">{copy}</p>
+          {copy && <p className="mt-1 leading-relaxed">{copy}</p>}
         </li>)}
       </ol>
       <div data-paid-visit-process className="mt-8 pt-5 sm:mt-10 sm:pt-6">

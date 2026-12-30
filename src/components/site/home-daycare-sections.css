@@ -127,3 +127,12 @@
 }
 
 [data-home-enrollment][data-home-sk] .home-enrollment-visit > [data-home-visit-safety] > p { margin:0; }
+
+/* HOME editorial refinement only; shared paid/test visit notes stay unchanged. */
+[data-home-enrollment] .home-enrollment-visit > [data-home-visit-stage] h3 { border-block-end-color:rgb(255 255 255 / 15%); }
+[data-home-enrollment] [data-home-visit-details] .home-enrollment-visit > [data-home-visit-safety] {
+  display:grid; grid-template-columns:23px minmax(0,1fr) 23px; align-items:center;
+  gap:.5rem; background:rgb(80 29 60 / 45%); border-color:rgb(255 255 255 / 16%); text-align:center;
+}
+[data-home-visit-warning-icon] { color:white; grid-column:1; }
+[data-home-enrollment] [data-home-visit-details] .home-enrollment-visit > [data-home-visit-safety] > p { grid-column:2; margin:0; text-align:center; }

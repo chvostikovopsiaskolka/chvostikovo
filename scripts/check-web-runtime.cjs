@@ -1380,15 +1380,17 @@ async function assertHomeEnrollmentDetails(page){
   const details=block.locator('[data-home-visit-stage]');
   if(await enrollment.count()!==3||await details.count()!==3||
      await block.getByRole('button',{name:'Zistite viac o úvodnej návšteve'}).count()!==0||
-     !await enrollment.nth(1).locator('strong').getByText('Spomeňte aj náročné situácie:',{exact:true}).isVisible()||
+     await enrollment.nth(0).locator('p').count()!==0||
+     !await enrollment.nth(0).locator('h3').getByText('Zavolajte nám alebo vyplňte formulár.',{exact:true}).isVisible()||
+     !await enrollment.nth(1).locator('strong').getByText('Budeme radi, ak spomeniete aj tie „nepekné“ situácie',{exact:true}).isVisible()||
      !await enrollment.nth(1).locator('strong').getByText('Úvodná návšteva je bezplatná.',{exact:true}).isVisible()||
-     !await details.nth(0).getByText('najviac hodinu a pol',{exact:false}).isVisible()||
-     !await details.nth(0).locator('strong').getByText('S kolektívom ho zoznamujeme postupne.',{exact:true}).isVisible()||
+     !await details.nth(0).getByText('hodinu až hodinu a pol',{exact:false}).isVisible()||
+     !await details.nth(0).locator('strong').getByText('S kolektívom ho zoznámime postupne.',{exact:true}).isVisible()||
      !await details.nth(1).locator('strong').getByText(/ďalšiu návštevu s vami alebo bez vás/).isVisible()||
-     !await block.locator('[data-home-visit-safety]').getByText(/prejaví známky agresie počas úvodnej návštevy/).isVisible()||
+     !await block.locator('[data-home-visit-safety]').getByText(/počas úvodnej návštevy prejaví známky agresie/).isVisible()||
      await block.locator('[data-first-visit-number], [data-home-visit-paw-trail]').count()!==0||
      !await block.locator('[data-home-visit-accent]').getByText('úvodná návšteva',{exact:true}).isVisible()||
-     !await details.nth(2).getByText('ako si rezervovať prvý deň',{exact:false}).isVisible())
+     !await details.nth(2).getByText('ako mu rezervovať prvý deň cez našu zákaznícku aplikáciu',{exact:false}).isVisible())
     throw new Error('Homepage needs visible truthful-owner, duration, safety and first-booking guidance in its two groups of steps');
 }
 async function assertVisitVisualGeometry(page,{paid=false,home=false,en=false}={}) {
@@ -1465,8 +1467,8 @@ async function assertFirstVisitJourney(browser, engine) {
            await process.locator('[data-paid-visit-stages] h4').count()!==3)
           throw Error('Compact paid enrollment and introductory visit structure');
         const copy=await section.textContent();
-        if(!['Úvodná návšteva je bezplatná.','náročných situáciách','S kolektívom ho zoznamujeme postupne.','rezervovať prvý deň'].every(term=>copy.includes(term))||
-           !(await process.locator('[data-paid-visit-safety]').textContent()).includes('známky agresie')||!await process.locator('[data-paid-visit-safety]').evaluate(el=>el.previousElementSibling?.lastElementChild?.querySelector('h4')?.textContent==='Dohodneme, čo ďalej'))throw Error('Paid first visit safety or enrollment guidance absent');
+        if(!['Úvodná návšteva je bezplatná.','„nepekné“ situácie','S kolektívom ho zoznámime postupne.','rezervovať prvý deň'].every(term=>copy.includes(term))||
+           !(await process.locator('[data-paid-visit-safety]').textContent()).includes('známky agresie')||!await process.locator('[data-paid-visit-safety]').evaluate(el=>el.previousElementSibling?.lastElementChild?.querySelector('h4')?.textContent==='Prvé dni v škôlke'))throw Error('Paid first visit safety or enrollment guidance absent');
       }else if(heading!==(home?(en?'How do I enrol my dog in daycare?':'Ako prihlásiť psíka do škôlky?'):'Prvá návšteva v 3 krokoch')||await intro.locator('p br').count()!==(home?0:1)||
         /Ako to funguje|How it works/.test(await intro.textContent())||await section.locator('[data-home-first-visit-notice], [data-home-free-visit]').count()||
         await section.locator('[data-first-visit-step]').count()!==3||await section.locator('[data-first-visit-inline-cta]').count())throw Error('Shared first visit structure '+route);
@@ -1536,13 +1538,15 @@ async function assertFirstVisitJourney(browser, engine) {
               (en?enrollment.querySelector('[data-home-visit-paw-trail]').querySelectorAll('svg').length===8:
               !enrollment.querySelector('[data-home-visit-paw-trail], [data-first-visit-number], .home-enrollment-visit h3 [aria-hidden]')&&
               getComputedStyle(details.querySelector('[data-home-visit-accent]')).color==='rgb(255, 198, 108)')&&
-              /náročné situácie|difficult situations/.test(enrollment.querySelector('[data-first-visit-step="2"] p').textContent),
+              /nepekné“ situácie|less pleasant situations/.test(enrollment.querySelector('[data-first-visit-step="2"] p').textContent)&&!enrollment.querySelector('[data-first-visit-step="1"] p'),
             safetyCopyAndSpacing:(()=>{
               const para=details.querySelector('[data-home-visit-safety] p');
-              const expected=en?'If your dog shows signs of aggression during the introductory visit, we cannot admit them to the group, for the safety of the dogs and our carers.':'Ak psík prejaví známky agresie počas úvodnej návštevy, pre bezpečnosť psíkov a opatrovateľov ho nemôžeme prijať do kolektívu.';
+              const expected=en?'If your dog shows signs of aggression during the introductory visit, we cannot admit them to the daycare group, for the safety of the dogs and our carers.':'Ak psík počas úvodnej návštevy prejaví známky agresie, pre bezpečnosť psíkov a opatrovateľov ho nemôžeme prijať medzi škôlkarov.';
               const intake=enrollment.querySelector('.home-enrollment-intake');
               const gap=details.getBoundingClientRect().top-intake.getBoundingClientRect().bottom;
-              return !!para&&para.textContent.trim()===expected&&!para.querySelector('strong')&&(en||gap>=(innerWidth>=640?63:55));
+              const icon=details.querySelector('[data-home-visit-warning-icon]'), note=para.closest('[data-home-visit-safety]');
+              const a=icon?.getBoundingClientRect(),b=para.getBoundingClientRect(),n=note.getBoundingClientRect();
+              return !!para&&para.textContent.trim()===expected&&!para.querySelector('strong')&&(en||gap>=(innerWidth>=640?71:63))&&!!icon&&icon.getAttribute('aria-hidden')==='true'&&getComputedStyle(icon).color==='rgb(255, 255, 255)'&&a.right<b.left&&getComputedStyle(para).textAlign==='center'&&Math.abs((b.left+b.right-n.left-n.right)/2)<2;
             })(),
             desktopSafety:(()=>{
               if(innerWidth<1024)return true;
@@ -2152,10 +2156,10 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
       document.querySelectorAll('[data-paid-enrollment-steps] li').length===3&&
       document.querySelectorAll('[data-paid-enrollment-steps] [data-first-visit-cutout]').length===3&&
       document.querySelectorAll('ol[data-paid-visit-stages] > li > h4').length===3&&
-      [...document.querySelectorAll('[data-paid-visit-stages] > li')].every((li,i)=>li.querySelector('h4')?.textContent===['Pozrieme sa, ako sa cíti','Ak potrebuje viac času','Dohodneme, čo ďalej'][i]&&getComputedStyle(li).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(li.querySelector('h4')).borderBottomWidth==='1px'&&!!li.querySelector('p strong'))&&
+      [...document.querySelectorAll('[data-paid-visit-stages] > li')].every((li,i)=>li.querySelector('h4')?.textContent===['Necháme psíka spoznať škôlku','Ak potrebuje viac času','Prvé dni v škôlke'][i]&&getComputedStyle(li).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(li.querySelector('h4')).borderBottomWidth==='1px'&&!!li.querySelector('p strong'))&&
       !!document.querySelector('[data-paid-visit-process] [data-paid-visit-inline-trigger]')&&
       document.querySelector('#aria-hero-form [data-monty-contact] a[href^="tel:"]')?.getAttribute('href')==='tel:+421951069395'&&
-      document.querySelector('[data-paid-visit-safety]')?.textContent.includes('známky agresie počas úvodnej návštevy')&&parseFloat(getComputedStyle(document.querySelector('[data-paid-visit-safety]')).marginTop)>=16&&
+      document.querySelector('[data-paid-visit-safety]')?.textContent.includes('počas úvodnej návštevy prejaví známky agresie')&&parseFloat(getComputedStyle(document.querySelector('[data-paid-visit-safety]')).marginTop)>=16&&
       ['Ahojte, sme Adriana a Marek.','roky s nimi pracujeme','dvoch írskych vlkodavov, jedného weimarského stavača a jedného ruského barzoja','s pokojom zverili vlastných psíkov','už druhý rok'].every(copy=>document.querySelector('#aria-about [data-paid-about-intro]')?.textContent.includes(copy))&&
       !!document.querySelector('[data-paid-enrollment] h3')&&
       document.getElementById('aria-caretakers')?.nextElementSibling?.id==='lead-benefits'&&
