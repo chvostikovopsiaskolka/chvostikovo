@@ -1550,16 +1550,25 @@
     node.replaceChildren(link);
   }
 
+  function reservePassportSaveV621(save){
+    if(!save||save.querySelector('.passport-save-resting-v621'))return;
+    const rest=document.createElement('span');rest.className='passport-save-resting-v621';rest.append(...save.childNodes);
+    const label=document.createElement('span');label.className='passport-save-pending-label';label.setAttribute('aria-hidden','true');
+    const spinner=document.createElement('span');spinner.className='passport-save-inline-spinner';spinner.setAttribute('aria-hidden','true');
+    label.append(spinner,document.createTextNode(passportCopyV500('Ukladám údaje…','Saving details…')));save.append(rest,label);
+  }
   function passportSavePending(save,pending){
     if(pending&&!save.closest('.passport-editor'))return;
     if(pending){
+      if(save.closest('dialog[data-passport-photo-editor]'))reservePassportSaveV621(save);
       save.dataset.passportSaving='';save.setAttribute('aria-busy','true');
-      if(save.closest('dialog[data-passport-photo-editor]')){
-        const label=document.createElement('span');label.className='passport-save-pending-label';
-        const spinner=document.createElement('span');spinner.className='passport-save-inline-spinner';spinner.setAttribute('aria-hidden','true');
-        label.append(spinner,document.createTextNode(passportCopyV500('Ukladám údaje…','Saving details…')));save.append(label);
-      }
-    }else{delete save.dataset.passportSaving;save.removeAttribute('aria-busy');save.querySelector('.passport-save-pending-label')?.remove();}
+      save.querySelector('.passport-save-resting-v621')?.setAttribute('aria-hidden','true');
+      save.querySelector('.passport-save-pending-label')?.removeAttribute('aria-hidden');
+    }else{
+      delete save.dataset.passportSaving;save.removeAttribute('aria-busy');
+      save.querySelector('.passport-save-resting-v621')?.removeAttribute('aria-hidden');
+      save.querySelector('.passport-save-pending-label')?.setAttribute('aria-hidden','true');
+    }
   }
   function passportEditor(container,title,controls,content){
     const tr=passportCopyV500,dialog=document.createElement('dialog');
@@ -1578,6 +1587,7 @@
     dialog.showModal();
     return ()=>{
       dialog.close();text.remove();
+      const rest=save.querySelector('.passport-save-resting-v621');if(rest)rest.replaceWith(...rest.childNodes);save.querySelector('.passport-save-pending-label')?.remove();
       for(const [slot,node] of origins)slot.replaceWith(node);
       dialog.remove();
     };
@@ -1806,7 +1816,7 @@
         placeholder.className='passport-editor-portrait-placeholder';placeholder.setAttribute('aria-hidden','true');
         placeholder.style.height=bounds.height+'px';portrait.before(placeholder);
         const dismiss=passportEditor(fields.parentElement,tr('Údaje psíka','Dog details'),form.querySelector('.passport-header-actions'),[portrait,tools,fields,message]);
-        const dialog=fields.closest('dialog');dialog.dataset.passportPhotoEditor='';
+        const dialog=fields.closest('dialog');dialog.dataset.passportPhotoEditor='';reservePassportSaveV621(dialog.querySelector(':scope > button[type=submit]'));
         const photoFrame=document.createElement('div');photoFrame.className='passport-editor-photo-frame';
         portrait.before(photoFrame);photoFrame.append(portrait,tools);
         form.disposePhotoEditorV605=()=>closePassportPhotoLayersV605(dialog);

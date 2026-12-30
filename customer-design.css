@@ -8457,7 +8457,10 @@ html[data-bella-redesign][data-customer-theme=dark] dialog.passport-photo-layer-
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor[data-passport-photo-editor]>button[type=submit]{width:fit-content!important;max-width:100%;text-align:center;min-height:44px!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor[data-passport-photo-editor]>button[data-passport-saving]{color:white!important;gap:0;cursor:progress;opacity:1!important}
 html[data-bella-redesign] .passport-editor[data-passport-photo-editor]>button[data-passport-saving]::after{content:none!important}
-html[data-bella-redesign] .passport-editor[data-passport-photo-editor]>button[data-passport-saving]>:is(svg,.passport-save-label){display:none!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-editors] .passport-editor[data-passport-photo-editor]>button[type=submit]{display:grid!important;grid-template-columns:minmax(0,1fr);align-content:center}
+html[data-bella-redesign] .passport-editor[data-passport-photo-editor]>button>:is(.passport-save-resting-v621,.passport-save-pending-label){grid-area:1/1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0}
+html[data-bella-redesign] .passport-editor[data-passport-photo-editor]>button:not([data-passport-saving])>.passport-save-pending-label{visibility:hidden;pointer-events:none}
+html[data-bella-redesign] .passport-editor[data-passport-photo-editor]>button[data-passport-saving]>.passport-save-resting-v621{visibility:hidden;pointer-events:none}
 html[data-bella-redesign] .passport-save-pending-label{display:inline-flex;align-items:center;justify-content:center;gap:8px;color:inherit}
 html[data-bella-redesign] .passport-save-inline-spinner{display:block;width:18px;height:18px;flex:none;border:2px solid rgba(255,255,255,.42);border-top-color:#fff;border-radius:50%;animation:bellin-inline-save-spin .7s linear infinite}
 @keyframes bellin-inline-save-spin{to{transform:rotate(360deg)}}

@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "dd92121d4ad2b17ee64b0fe7acda5ca6611f8b7f",
-  "fingerprint": "52af98b46570ad506aead672876b49eadea758a26495aaa60a0dfe47d0c95937",
+  "fingerprint": "3b124b6b13a5d975e8e91c5aa22804e0fc021774177b6d708e3c3a97a4175a90",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -483,18 +483,18 @@
       "path": "tests/customer-passport-extras-browser.cjs",
       "digest": "5eb3b8bde5b7abf3fdf667b2e7990fcea2ce4e331cbca2d63d6593e3bc4d391c",
       "status": "updated",
-      "evidence": "Normal runtime fixture boot; Explicit pre-window fixture clock for existing normal-runtime tests; scenario-specific clock continues to override as before.",
+      "evidence": "Dog editor save and normal runtime boot; Explicit pre-window fixture; existing exact ≤1px width and height checks retained. Implementation reserves natural size of both labels in one grid cell, no actual state change until saving and no invented fixed width.",
       "approvedContract": "Marek 29–30 December v621 approved pilot CTA/calendar and iOS-only maintenance/update behavior",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Normal runtime fixture boot",
-          "before": "Wall-clock-dependent first navigation could fall in newly approved iOS maintenance window.",
-          "after": "Explicit pre-window fixture clock for existing normal-runtime tests; scenario-specific clock continues to override as before."
+          "scenario": "Dog editor save and normal runtime boot",
+          "before": "Clock-dependent first navigation could fall in iOS maintenance. Original stable button geometry assertion caught natural-width resize between ready and pending labels.",
+          "after": "Explicit pre-window fixture; existing exact ≤1px width and height checks retained. Implementation reserves natural size of both labels in one grid cell, no actual state change until saving and no invented fixed width."
         }
       ],
       "retained": [
-        "Original functional, scope, data, visual, auth, booking or lifecycle assertions and native fixture behavior unchanged."
+        "Original real pending spinner+text, aria-busy, disabled, exact geometry, actual owner-scoped save, long notes, current authoritative care text, camera/health/session and no extra writes retained."
       ],
       "isolation": {
         "strategy": "reset",
