@@ -72,6 +72,12 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
   const saveLabel=tr('Uložiť termín','Save appointment'),cancelLabel=tr('Zrušiť termín','Cancel appointment');
   const save=el('button',saveLabel,{type:'submit','class':'vet-appointment-primary'});
   const confirm=button(cancelLabel,()=>void cancelAppointment(),{'class':'vet-appointment-primary'});confirm.hidden=true;
+  const saveDone=tr('Uložené ✓','Saved ✓'),cancelDone=tr('Zrušené ✓','Cancelled ✓');
+  // Both labels occupy the same grid cell; preserve natural CTA geometry on success.
+  for(const [control,rest,done] of [[save,saveLabel,saveDone],[confirm,cancelLabel,cancelDone]]){
+    control.replaceChildren(el('span',rest,{'class':'vet-appointment-rest-v621'}),el('span',done,{'class':'vet-appointment-done-v621','aria-hidden':'true'}));
+  }
+  function showResultLabel(control,saved){const rest=control.querySelector('.vet-appointment-rest-v621'),done=control.querySelector('.vet-appointment-done-v621');rest.setAttribute('aria-hidden',String(saved));done.setAttribute('aria-hidden',String(!saved));if(saved)control.dataset.saved='';else delete control.dataset.saved;}
   form.append(note,fields,notify,save);dialog.append(head,form,confirm,status);doc.body.append(dialog);
   const say=s=>{feedback.textContent=s;status.textContent=s;};
   const ready=()=>state?.writes_enabled===true&&!!contact;
@@ -100,7 +106,7 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
   let conflict=false;
   dialog.addEventListener('close',()=>{viewEpoch++;reason.value='';kind.value='';if(conflict&&!dialogOnly)void load();});
   const changed=()=>tr('Termín sa medzitým zmenil. Zatvorte panel a skontrolujte aktuálny termín.','This appointment changed. Close the panel and check the current appointment.');
-  function resetFeedback(){conflict=false;status.textContent='';status.classList.remove('vet-appointment-sr');for(const [button,label] of [[save,saveLabel],[confirm,cancelLabel]]){button.textContent=label;delete button.dataset.saved;}}
+  function resetFeedback(){conflict=false;status.textContent='';status.classList.remove('vet-appointment-sr');for(const button of [save,confirm])showResultLabel(button,false);}
   function showForm(){form.hidden=false;confirm.hidden=true;resetFeedback();render();}
   function open(editing){if(!valid()||busy||dialog.open||!ready())return;const a=editing?record():null;
     viewEpoch++;editId=a?.appointment_id??crypto.randomUUID();editRevision=state?.appointment?.revision??0;
@@ -112,7 +118,7 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
   const error=()=>tr('Termín sa nepodarilo uložiť. Skúste znova.','Could not save your appointment. Try again.');
   async function load(){const n=++op;try{const result=await request({action:action('get'),dog_id:dogId});if(!valid()||n!==op)return;if(typeof result.data?.writes_enabled!=='boolean'||(!result.data.appointment&&result.data.appointment!==null))return;state=result.data;onState?.(state,contact);retry.hidden=true;feedback.textContent='';render();}catch{if(valid()&&n===op){card.hidden=dialogOnly;intro.hidden=true;add.hidden=edit.hidden=cancel.hidden=update.hidden=true;retry.hidden=false;actions.hidden=false;hideMenu();detail.replaceChildren();say(tr('Termín sa nepodarilo načítať.','Could not load appointment.'));}}}
   async function mutate(payload){if(!valid()||busy||conflict||recheck)return;busy=true;const n=++op;resetFeedback();feedback.textContent='';render();let ok=false;
-    try{const result=await request({...payload,dog_id:dogId});if(!valid()||n!==op)return;if(typeof result.data?.writes_enabled!=='boolean'||!result.data.appointment)throw Error();state=result.data;onState?.(state,contact);ok=true;feedback.textContent='';const isCancel=payload.action===action('cancel'),cta=isCancel?confirm:save,label=isCancel?tr('Zrušené ✓','Cancelled ✓'):tr('Uložené ✓','Saved ✓');cta.setAttribute('aria-busy','false');cta.dataset.saved='';cta.textContent=label;status.classList.add('vet-appointment-sr');status.textContent=label;await new Promise(resolve=>setTimeout(resolve,850));if(!valid()||n!==op)return;dialog.close();}
+    try{const result=await request({...payload,dog_id:dogId});if(!valid()||n!==op)return;if(typeof result.data?.writes_enabled!=='boolean'||!result.data.appointment)throw Error();state=result.data;onState?.(state,contact);ok=true;feedback.textContent='';const isCancel=payload.action===action('cancel'),cta=isCancel?confirm:save,label=isCancel?cancelDone:saveDone;cta.setAttribute('aria-busy','false');showResultLabel(cta,true);status.classList.add('vet-appointment-sr');status.textContent=label;await new Promise(resolve=>setTimeout(resolve,850));if(!valid()||n!==op)return;dialog.close();}
     catch(err){
       if(valid()&&n===op){
         conflict=details&&['Appointment changed','Termín sa zmenil. Znova otvorte preukaz.'].includes(err.message);

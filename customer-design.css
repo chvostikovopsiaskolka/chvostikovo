@@ -8818,3 +8818,6 @@ html[data-bella-redesign].customer-design :is(#bookingPickerV37 #bookingPickerSu
   html[data-bella-redesign] .bellin-swipe-hint-v621:not(:disabled):not(.booking-swipe-drag-v474):not([aria-busy=true]){background-image:linear-gradient(100deg,var(--bellin-swipe-label) 15%,#f2a0c9 47%,var(--bellin-swipe-label) 75%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;animation:bellinSwipeShimmerV621 .7s ease-in-out 1!important}
  }
 }
+
+/* Natural veterinarian button width remains stable when showing the saved state. */
+html[data-bella-redesign] #vetAppointmentDialog .vet-appointment-primary:not([hidden]){display:grid!important;place-items:center}

@@ -139,3 +139,8 @@ html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appoi
  html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro .vet-appointment-intro-notify[data-bellin-cutout][data-bellin-reminder-flat]>.bellin-cutout-shape{visibility:hidden!important}
 }
 html[data-bella-redesign] #customerPassportV500>.vet-appointment-card.vet-appointment-empty .vet-appointment-actions .vet-appointment-primary:not([hidden]){width:min(100%,210px)!important;margin:4px auto 0!important;min-height:44px!important}
+
+/* Stable visible success/rest labels also in the ordinary (non-Bellin) pilot. */
+#vetAppointmentDialog .vet-appointment-primary:not([hidden]){display:grid;place-items:center}
+#vetAppointmentDialog .vet-appointment-primary>:is(.vet-appointment-rest-v621,.vet-appointment-done-v621){grid-area:1/1;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#vetAppointmentDialog .vet-appointment-primary:not([data-saved])>.vet-appointment-done-v621,#vetAppointmentDialog .vet-appointment-primary[data-saved]>.vet-appointment-rest-v621{visibility:hidden}

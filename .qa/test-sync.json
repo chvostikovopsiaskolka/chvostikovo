@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "dd92121d4ad2b17ee64b0fe7acda5ca6611f8b7f",
-  "fingerprint": "c9f4c9b8c1b97dfb5a0ccd13c77e484abdd1a2b879537ea6e39cfdeabc253924",
+  "fingerprint": "fbb434d02d6bbae29fde31e1c2c0d00548c6bd5a6186f5eb25a5b9d60ad59a5c",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -893,20 +893,20 @@
     },
     {
       "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "78f39da9db5f886068a9a1cb1b543ce5d6dc4547cc0e9aed8d7dfbf2f792c6d4",
+      "digest": "4ed21a0abac696c51dfacac88294eb51ca9a961d13151663d5b62ff9df2e093a",
       "status": "updated",
-      "evidence": "Real overview mounting and painted layout; Activate exact existing overview tab via actual click; wait for actual vaccine rail, card, fonts, photo/art geometry and exact new CTA color before existing assertions.",
+      "evidence": "Real overview mounting and painted layout; Activate exact existing overview tab via actual click; wait for actual vaccine rail, card, fonts, photo/art geometry and exact new CTA color before existing assertions; measure default and temporary system fallback font in one synchronous locator evaluation so animation-driven DOM replacement cannot detach nodes between calls, restore style.",
       "approvedContract": "Marek 29–30 December v621 approved pilot CTA/calendar and iOS-only maintenance/update behavior",
       "securityPreserved": true,
       "assertions": [
         {
           "scenario": "Real overview mounting and painted layout",
           "before": "Exact v620 baseline reproduced missing overview vaccine rail when synthetic login did not explicitly navigate to overview. Fixed duration waits also sampled portrait before layout settled and rabies CTA before repaint.",
-          "after": "Activate exact existing overview tab via actual click; wait for actual vaccine rail, card, fonts, photo/art geometry and exact new CTA color before existing assertions."
+          "after": "Activate exact existing overview tab via actual click; wait for actual vaccine rail, card, fonts, photo/art geometry and exact new CTA color before existing assertions; measure default and temporary system fallback font in one synchronous locator evaluation so animation-driven DOM replacement cannot detach nodes between calls, restore style."
         }
       ],
       "retained": [
-        "Original 320/390/1280 layout and image/typography geometry, exact color 7/8-day boundary, pass stability, passport viewport and scope/ordinary account assertions retained."
+        "Original 320/390/1280 layout and image/typography geometry including exact three one-line normal and fallback measurements, exact color 7/8-day boundary, pass stability, passport viewport and scope/ordinary account assertions retained."
       ],
       "isolation": {
         "strategy": "reset",
