@@ -95,12 +95,68 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await modal.locator('.prevention-v2-history-record img').waitFor();
  assert.equal(await page.evaluate(()=>window.__extrasCalls.filter(x=>x.action.action==='get_passport_prevention_photo_v2').length),1);
  await shot('prevention-v2-history');
+ const oldRecord=modal.locator('.prevention-v2-history-record').last();
+ await oldRecord.locator('img').tap();
+ await modal.locator('.bellin-proof-viewer[open] button').first().tap();
+ const editRecord=oldRecord.locator('[data-prevention-edit-record]');
+ assert.equal(await editRecord.getAttribute('data-prevention-edit-record'),'00000000-0000-4000-8000-000000000003');
+ await editRecord.tap();
+ assert.equal(await modal.locator('#passportPreventionDateV2').inputValue(),'2026-10-12');
  await modal.getByLabel('Zavrieť').click();await modal.waitFor({state:'hidden'});
  await page.locator('[data-prevention-edit=external_parasites]').click();await modal.waitFor();assert.equal(await modal.locator('#passportPreventionDateV2').isVisible(),true);await modal.locator('#passportPreventionDateV2').fill('2026-12-20');
+ if(theme==='dark')assert.deepEqual(await modal.locator('#passportPreventionDateV2').evaluate(el=>[getComputedStyle(el).backgroundColor,getComputedStyle(el).color,getComputedStyle(el.labels[0]).color]),['rgb(48, 46, 53)','rgb(246, 244, 247)','rgb(246, 244, 247)'],'date and label remain legible on a dark surface');
+ const pair=modal.locator('.passport-photo-choices');
+ assert(await pair.evaluate(e=>{const [a,b]=Array.from(e.children,x=>x.getBoundingClientRect());return a.right<=b.left&&a.height>=44&&Math.abs(a.height-b.height)<1&&Math.abs(a.top-b.top)<1;}));
+ await page.evaluate(()=>Object.defineProperty(navigator,'mediaDevices',{configurable:true,value:{getUserMedia:async()=>{throw new DOMException('Denied','NotAllowedError')}}}));
+ await pair.getByText('Odfotiť záznam').tap();
+ await modal.getByText(/Kamera nie je dostupná/).waitFor();
+ await page.evaluate(()=>{state.data=structuredClone(state.data);renderAll();document.dispatchEvent(new Event('visibilitychange'));dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));});
+ assert.equal(await modal.locator('#passportPreventionDateV2').inputValue(),'2026-12-20');
+ assert(await modal.evaluate(e=>e.open&&e.matches(':modal')));
  await shot('prevention-v2-picker');const png=await page.evaluate(async()=>{const image=new Image();image.src=window.__historyPhoto;await image.decode();const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;canvas.getContext('2d').drawImage(image,0,0);return canvas.toDataURL('image/png').split(',')[1]});
  await modal.locator('#passportPreventionPhotoV2').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await modal.locator('.proof-choice img:not([hidden])').waitFor();assert.match(await modal.locator('.proof-choice img').getAttribute('src'),/^data:image\/jpeg;base64,/);await shot('prevention-v2-step1');await modal.getByLabel('Odstrániť fotografiu').click();assert.equal(await modal.locator('.proof-choice img').isVisible(),false);await modal.locator('#passportPreventionPhotoV2').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});await modal.locator('.proof-choice img:not([hidden])').waitFor();await modal.getByRole('button',{name:'Pokračovať'}).click();await modal.locator('#passportPreventionReminderV2').waitFor({state:'attached'});await modal.locator('.prevention-v2-body select').selectOption('manual');await modal.locator('#passportPreventionReminderV2').fill('2027-02-01');await shot('prevention-v2-step2');
  await page.evaluate(()=>window.__preventionFail=true);await modal.getByRole('button',{name:'Uložiť záznam'}).click();await modal.locator('.prevention-v2-status').getByText(/nepodarilo/).waitFor();await page.evaluate(()=>window.__preventionFail=false);await modal.getByRole('button',{name:'Uložiť záznam'}).click();await modal.locator('.prevention-v2-summary').waitFor();
  const saves=await page.evaluate(()=>window.__extrasCalls.map(c=>c.action).filter(a=>a.action==='save_passport_prevention_v2_pilot'));assert.equal(saves.length,2);assert.equal(saves[0].operation_id,saves[1].operation_id);assert.equal(saves[0].entry_id,saves[1].entry_id);assert.equal(saves[0].next_reminder,'2027-02-01');assert.match(saves[0].image_data,/^data:image\/jpeg;base64,/);assert.equal(saves[0].photo_mode,'replace');assert.equal(saves[0].dog_id,1);assert.equal(await modal.locator('.prevention-v2-summary strong').nth(1).textContent(),'1. 2. 2027');assert.equal(await modal.locator('.prevention-v2-history').count(),0);await modal.getByRole('button',{name:'Zobraziť fotografiu'}).click();await modal.locator('.prevention-v2-photo').waitFor();assert.match(await modal.locator('.prevention-v2-photo').getAttribute('src'),/^data:image\/jpeg;base64,/);await shot('prevention-v2-saved');await modal.locator('header .prevention-v2-header-edit').click();await modal.locator('.proof-choice img:not([hidden])').waitFor();assert.equal(await modal.locator('header .prevention-v2-header-edit').isVisible(),false);assert.equal(await modal.getByLabel('Odstrániť fotografiu').isVisible(),true);
  const geometry=await modal.evaluate(e=>{const r=e.getBoundingClientRect();return {w:r.width,x:r.left,right:r.right,viewport:innerWidth,scroll:e.scrollWidth};});assert(geometry.x>=-1&&geometry.right<=geometry.viewport+1&&geometry.scroll<=geometry.w+2,JSON.stringify(geometry));
+ if(width===390&&theme==='light'){
+ await modal.getByLabel('Zavrieť').click();await modal.waitFor({state:'hidden'});await close();
+ await page.evaluate(()=>{state.data.vaccinations.find(v=>v.dog_id===1&&v.vaccination_type==='rabies').valid_until='2026-12-27';renderAll();});
+ await open();
+ await page.evaluate(()=>{
+  saveSession({...state.session,refresh_token:'fixture-refresh'},false);
+  const old=api;
+  window.__testReads=0;
+  api=(p,...args)=>{
+    if(p?.action!=='get_passport_vaccine')return old(p,...args);
+    window.__testReads++;
+    return Promise.resolve({data:{writes_enabled:true,proof_url:null,pending_until:null}});
+  };
+  authFetch=async()=>({...state.session,access_token:'fixture-rotated',refresh_token:'fixture-renewed'});
+  startCustomerLive=()=>{};
+ });
+ const vaccineButton=page.locator('#passportVaccine-rabies button').first();
+ await vaccineButton.tap();
+ const vaccineDialog=page.locator('#passportVaccineDialogV503');
+ const oldFile=await vaccineDialog.locator('input[type=file]').elementHandle();
+ await vaccineDialog.locator('.proof-camera').waitFor();
+ await vaccineDialog.locator('input[type=file]').setInputFiles({name:'fixture.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+ await vaccineDialog.locator('[data-upload-slider]').waitFor();
+ await page.evaluate(async()=>{
+   await refreshSession();
+   state.data=structuredClone(state.data);renderAll();
+   document.dispatchEvent(new Event('visibilitychange'));dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+   renderAll();
+ });
+ await page.waitForFunction(()=>document.querySelector('#passportVaccineDialogV503 [data-upload-slider]')?.matches(':enabled'));
+ assert(await oldFile.evaluate(el=>el.isConnected&&el.files.length===1&&el.closest('dialog').open));
+ assert(await page.evaluate(()=>window.__testReads>=2));
+ await vaccineDialog.locator('header button').tap();
+ await vaccineDialog.waitFor({state:'detached'});
+ assert(await vaccineButton.evaluate(el=>document.activeElement===el),'touch restore targets the control, not the grid');
+ await vaccineButton.tap();await vaccineDialog.waitFor();
+ await page.evaluate(()=>{state.session={...state.session,access_token:'fixture-unverified'};renderAll()});
+ await vaccineDialog.waitFor({state:'detached'});
+ console.log('PASS authorized rotation retains selected draft; unverified replacement closes it');
+ }
  assert.deepEqual(errors,[]);await context.close();console.log('PASS actual Bellin prevention V2, read-only view, two steps, PNG to JPEG, failure retry same operation, private photo, legacy planned',engine.name(),width,theme);
  } }finally{await browser?.close()}})().catch(e=>{console.error(e);process.exitCode=1;});

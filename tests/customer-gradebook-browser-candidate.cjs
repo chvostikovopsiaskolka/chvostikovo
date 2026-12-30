@@ -95,12 +95,28 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await page.evaluate(()=>window.__gradebookCalls.filter(c=>c.action==='get_gradebook_pilot').length),1);
  assert.equal(await page.evaluate(()=>window.__gradebookCalls.some(c=>c.action==='mark_gradebook_read')),false);
  await grade.click();await page.locator('.gradebook-loading-v585').waitFor({state:'visible'});await page.evaluate(()=>{window.__releaseGradebookHold();window.__gradebookHold=null;});await page.locator('.gradebook-day-v2 summary').waitFor();assert.equal(await page.evaluate(()=>window.__gradebookCalls.filter(c=>c.action==='get_gradebook_pilot').length),1,'one warm request, consumed by opening');assert.equal(await page.locator('.gradebook-loading-v585').count(),0);assert.equal(await page.locator('#gradebookViewV1').getAttribute('aria-busy'),null);await page.evaluate(()=>window.__gradebookDelay=false);assert.equal(await entryNote.isVisible(),false);assert.equal(await page.evaluate(()=>window.__gradebookCalls.some(c=>c.action==='mark_gradebook_read')),false);assert.equal(await page.locator('.gradebook-overall-v1 .gradebook-count-v1').count(),2);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await page.locator('.gradebook-day-v2 summary').click();await entryNote.waitFor();await page.locator('#gradebookBadgeV1').waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>window.__gradebookCalls.some(c=>c.action==='mark_gradebook_read'&&c.visit_ids[0]===42)),true);assert.equal(await page.locator('#bookingTab').isVisible(),false);assert.equal(await page.locator('#gradebookTab').isVisible(),true);assert.equal(await grade.getAttribute('aria-current'),'page');assert.equal(await grade.locator('xpath=..').locator('button[aria-current=page]').count(),1);await page.locator('.gradebook-count-v1 img').evaluateAll(async imgs=>{if(imgs.length!==2)throw Error('missing approved top mascots');await Promise.all(imgs.map(img=>img.decode()));});const colors=await page.evaluate(()=>[getComputedStyle(document.getElementById('navBooking')).backgroundColor,getComputedStyle(document.getElementById('navGradebook')).backgroundColor]);assert.notEqual(colors[0],colors[1],'only gradebook has selected dock background');assert.equal(await page.locator('#navBooking').getAttribute('aria-current'),null);
+ const checkMonth=async panel=>{
+   const toolbar=page.locator('#gb-panel-'+panel+' .gradebook-month-tools');
+   await toolbar.waitFor();
+   assert(await toolbar.evaluate(bar=>{
+     const select=bar.querySelector('select'),ctx=document.createElement('canvas').getContext('2d'),css=getComputedStyle(select);
+     ctx.font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily;
+     const heading=document.createRange();heading.selectNodeContents(document.querySelector('#gradebookViewV1 h1'));
+     const compact=getComputedStyle(bar,'::after').content!=='none';
+     const text=compact?bar.dataset.shortMonth:select.selectedOptions[0].label;
+     return (!compact||text===select.value.slice(5)+'/'+select.value.slice(0,4))&&ctx.measureText(text).width<=select.clientWidth+1&&
+       heading.getClientRects().length===1&&heading.getBoundingClientRect().right<=bar.getBoundingClientRect().left+1&&
+       [...bar.children].every(c=>c.clientWidth>=44&&c.clientHeight>=44)&&bar.getBoundingClientRect().right<=innerWidth;
+   }),'selected month fits next to the heading with two full touch targets');
+   if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-book-'+panel+'.png'});
+ };
+ await checkMonth('entries');
  const headingTracking=await page.locator('#gradebookViewV1 h1').evaluate(e=>{const s=getComputedStyle(e);return parseFloat(s.letterSpacing)/parseFloat(s.fontSize)});assert(Math.abs(headingTracking+.04)<.002,'large heading tracking: '+headingTracking);
  const bookPaint=await paint();assert.equal(bookPaint.meta,overview.meta);assert.equal(bookPaint.mask,overview.mask);assert.equal(bookPaint.canvas,overview.canvas,'gradebook shares the exact overview canvas');
  const navPaint=await page.evaluate(()=>{const home=document.getElementById('navBooking'),book=document.getElementById('navGradebook');const c=e=>getComputedStyle(e);return {homeStroke:c(home.querySelector('svg')).stroke,homeShadow:c(home.querySelector('span:last-child')).textShadow,bookFill:c(book.querySelector('svg')).fill,bookStroke:c(book.querySelector('svg')).stroke,bookBg:c(book).backgroundColor,homeColor:c(home).color};});
  assert.deepEqual(navPaint,{homeStroke:'rgb(43, 32, 42)',homeShadow:'none',bookFill:'none',bookStroke:'rgb(255, 255, 255)',bookBg:'rgb(184, 46, 127)',homeColor:'rgb(43, 32, 42)'});
  await assertGradebookDock(true);
- await page.locator('#gb-tab-subjects').click();
+ await page.locator('#gb-tab-subjects').click();await checkMonth('subjects');
  await page.locator('.gradebook-subject-v2 summary').first().click();
  const saved=await page.evaluate(()=>{const box=document.querySelector('#gradebookTab');box.scrollTop=60;return box.scrollTop;});
  await page.locator('#bookingDockSettingsV485').click();await page.locator('#bookingDockMenuV485[open]').waitFor();

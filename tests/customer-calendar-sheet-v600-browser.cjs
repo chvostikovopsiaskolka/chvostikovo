@@ -158,6 +158,24 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await day29.tap();await day30.tap();await day28.tap();await page.waitForTimeout(100);
  await shot('selected');
  await assertVisible('interrupted opening',['2026-12-28','2026-12-29','2026-12-30']);for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.setAttribute('data-customer-theme',t),theme);const edges=await tray.locator('#bookingPickerTaxiByDayV91').evaluate(list=>{const box=list.getBoundingClientRect();return [...list.querySelectorAll('.bella-selected-compact')].map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {left:r.left-box.left,right:box.right-r.right,radius:parseFloat(s.borderRadius),shadow:s.boxShadow,overflow:e.scrollWidth>e.clientWidth+1}})});assert(edges.length===3&&edges.every(e=>e.left>=6&&e.right>=6&&e.radius>=12&&e.shadow!=='none'&&!e.overflow),JSON.stringify({theme,edges}));await shot('selected-'+theme);}await page.evaluate(()=>document.documentElement.setAttribute('data-customer-theme','light'));const threeRows=await tray.locator('[data-bella-remove-day]').evaluateAll(nodes=>nodes.map(e=>{const r=e.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {date:e.dataset.bellaRemoveDay,hit:!!hit&&e.contains(hit),inside:r.top>=0&&r.bottom<=innerHeight};}));assert(threeRows.length===3&&threeRows.every(r=>r.hit&&r.inside),'all three selected rows are painted and tappable: '+JSON.stringify(threeRows));
+ // A viewport change can reach CSS before WebKit delivers either resize callback.
+ // Force both layouts in one task, so an eventual JS refit cannot hide the gap.
+ const immediate=await tray.evaluate(t=>{
+   const sc=document.getElementById('bellaOverviewScrollV454');
+   const measure=()=>[t.getBoundingClientRect().height,sc.getBoundingClientRect().bottom-t.getBoundingClientRect().top];
+   const before=measure();
+   sc.style.setProperty('--bellin-sheet-limit','286px');
+   const capped=measure();
+   t.fitBookingTrayV498(); // remeasure while short, then expand before the next resize event
+   sc.style.removeProperty('--bellin-sheet-limit');
+   return [before,capped,measure()];
+ });
+ assert(immediate[0][0]>286&&immediate[1][0]===286&&immediate[2][0]===immediate[0][0]&&immediate.every(([,delta])=>Math.abs(delta)<=1.5),'same-frame sheet clearance '+JSON.stringify(immediate));
+ assert(await tray.locator('.bella-selected-compact').evaluateAll(rows=>rows.length===3&&rows.every(row=>{
+   const badge=row.querySelector('.bella-selected-pass'),taxi=row.querySelector('.bella-taxi-trigger'),box=row.getBoundingClientRect();
+   const b=badge.getBoundingClientRect(),t=taxi.getBoundingClientRect();
+   return b.top>=box.top-1&&b.bottom<=box.bottom+1&&b.right<=t.left&&t.height>=44&&taxi.scrollWidth<=taxi.clientWidth+1;
+ })),'pass labels and transport targets fit the selected rows');
  for(const height of [780,680,550,844]){
    await page.setViewportSize({width,height});await page.waitForTimeout(120);
    await assertVisible('viewport '+height,['2026-12-28','2026-12-29','2026-12-30']);

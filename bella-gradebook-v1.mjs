@@ -101,14 +101,26 @@ export function renderGradebook(container,entries,{lang='sk',icons={},catalog=de
       const option=node('option',monthFormat.format(asDate(month+'-01')));option.value=month;select.append(option);
     }
     select.onchange=()=>renderMonth(select.value);
-    panel.append(select);return select;
+    const toolbar=node('div',null,'gradebook-month-tools');
+    const arrow=(direction,caption)=>{
+      const button=node('button',direction===1?'‹':'›');
+      button.type='button';button.setAttribute('aria-label',caption);
+      button.onclick=()=>{const month=months[select.selectedIndex+direction];if(month)renderMonth(month);};
+      return button;
+    };
+    toolbar.append(arrow(1,tr('Predchádzajúci mesiac','Previous month')),select,arrow(-1,tr('Nasledujúci mesiac','Next month')));
+    panel.append(toolbar);return select;
   });
   function renderMonth(month,target=null){
     selectors.forEach((select,i)=>{
       select.value=month;
-      while(select.nextSibling)select.nextSibling.remove();
+      const toolbar=select.parentElement;
+      toolbar.dataset.shortMonth=month.slice(5)+'/'+month.slice(0,4);
+      toolbar.firstElementChild.disabled=select.selectedIndex===months.length-1;
+      toolbar.lastElementChild.disabled=select.selectedIndex<=0;
+      while(toolbar.nextSibling)toolbar.nextSibling.remove();
     });
-    const visible=entries.filter(e=>e.date.slice(0,7)===month);
+    const visible=entries.filter(e=>e.date.slice(0,7)===month).sort((a,b)=>b.date.localeCompare(a.date)||b.visit_id-a.visit_id);
    if(!visible.length)entryPanel.append(node('p',tr('Zatiaľ nemáte žiadny zverejnený zápis.','No published entries yet.')));
    for(const entry of visible){
     const {box,summary}=detail(dateFormat.format(asDate(entry.date)),'gradebook-day-v2');
