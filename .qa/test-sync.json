@@ -1,92 +1,71 @@
 {
   "version": 2,
-  "base": "7b285efbb8b8c52b1390f209928920ef55366555",
-  "fingerprint": "665964048dd5cd41069b5fcce712495cb70c0972f9c7094063646903bf0d479d",
+  "base": "72699828c2a3b9115ff92181dd2a6af130d2c929",
+  "fingerprint": "e78d438c50cfcea3a61fdf81fffc03571611058148c2564b3e1b0c4ac5cf77b0",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner-approved mobile-only SK/EN HOME layout: existing kicker/H1, two photos, CTA, 100+ and one visible 52 rating; animated paws end at hero core; form disclosed once immediately before separate white first reviews; campaign layout unchanged except compact mobile cookie above Aria. Source-built Pages 25 prerendered pages, actual WebKit 6 mobile responsive form journeys SK/EN × 320/390/430 (one form, correct order, actual next/back and retained data, EN resize retains form), 3 paid mobile cookie stack cases, 2 desktop comparisons at 1280 against exact LIVE #945 artifact: root/H1/proof/review/label all 0px deltas. 28/28 unit, TypeScript, mobile dock, public content and SEO contracts PASS. Temporary build-only loopback config and asset restoration excluded. Local WebKit version differs CI; full mandatory form/runtime CI remains required. No real network submissions. Follow-up: owner selected previously previewed three-line SK H1 at 390px, unchanged 28.08px font and adaptive lower hero spacing. Initial required CI 52748459515 identified actual rating width overflow (both engines); locally reproduced WebKit 322px scroll width versus 304px available at 320px. Final source-built Pages 25 pages, exact existing assertReviewSummary 8/8 SK/EN × 320/390/430/1280, also after disclosure at all six mobile cases (one form before reviews), first-visit cookie panel clear above rating, SK reference 390 hero end 589.22px, review heading top 613.22px and rating bottom 569.22px. New CSS mobile-only, desktop summary passes; prior baseline geometry evidence retained. Fixed 10/11.92/13.04px rating fonts, no relaxed assertions. Full exact new CI mandatory. Follow-up exact CI 52771139655: WebKit and form PASS; Chromium 390 SK fit FAIL 385px/374px. Local Chromium 141 with actual production Poppins loaded reproduced 384.84375px/374px, and 318.375px/304px at 320. WebKit glyph widths differed (343.139/374 at390). Measured responsive correction first with temporary CSS: all 16/16 exact assertReviewSummary across SK/EN 320/390/430/1280 in both engines; final source-built Pages 25 pages uses clamp(9px, 2.85vw, 14px) and -.01em tracking, restoring positive reserve. Final Chromium SK 320 text 295.3125px/304px and 390 342.671875px/374px; all final WebKit SK/EN tested viewports and return from desktop PASS. Exact original Chromium first-visit journey HOME 320 and 390 passed locally; transient CI pre-form necessary-only notice timeout not reproduced, no changes to consent, form, timeout or test behavior, only failure diagnostics. Full exact new CI mandatory.",
+  "scopeEvidence": "Actual exact source build 25 prerendered pages. WebKit 9/9 SK/EN/paid routes at 320/390/1280 including active production font and CTA fit, 3/3 real CTA opens existing single form (external writes blocked). Chromium 141 9/9 SK/EN/paid routes at 320/390/1280 with actual production fonts, 3/3 real CTA open existing single form; total 18 geometry/content checks and 6 CTA checks passed. Responsive screenshots inspected. One Chromium test harness font promise was garbage-collected after completed SK cases; corrected serialization and ran only remaining EN/paid cases. Mandatory full CI remains. Existing structural mobile-dock contract PASS. Unit selector suite attempted in shallow checkout; historical commit missing; CI must run complete. Canonical #1028 shadow {\"classification\":\"full\",\"families\":[],\"files\":[],\"reason\":\"unsupported presentation syntax\"}. No active scope reduction or workflows edited. Build-only asset restoration and loopback config excluded. Follow-up exact CI 52794620153 both body lanes failed identical obsolete HOME fixture expecting 3 h3+p rows and waiting for removed step1 p. The owner explicitly approved one contact heading with no duplicate body. Found third related stale no-duplication query and synchronized all three, leaving unrelated non-HOME legacy fixture intact. No product file changes after previous candidate. Same exact source-built 25-page artifact: real tablet 820px existing complete predicate PASS 4/4 (Chromium/WebKit fresh/blocked storage); all three h3 have identical top within each engine and two present p tops exactly identical (0px delta), first p absent. Current original focused first-visit full journey PASS WebKit 6/6 and Chromium 2/6 SK/EN 320/390/1440; remaining cases running where count below six. Prior same product 18/18 geometry and 6/6 CTA preserved; all required CI retained.",
   "context": {
-    "source": "mcp",
+    "source": "github-fallback",
+    "fallbackReason": "Initial MCP phrase routed CHV-MESSAGES rather than public web; exact route UI-MINOR corrected using canonical GitHub main and real web source.",
     "project": "chvostikovo",
-    "snapshotSha": "72f6c1f81c54c468960cd906b4aed4cbe8ce0aa4",
-    "route": "CHV-HERO",
+    "snapshotSha": "e0728499ef9fd314a6a86b01f40a20d3d801e5b3",
+    "route": "UI-MINOR",
     "applied": [
       {
-        "reference": "01-Chvostikovo/04-Web-stranky-a-UX and HERO-MOBILE-01",
-        "decision": "Use existing hero, review, Monty/form, photo and native CSS paw components; explicit mobile mode and responsive geometry; preserve actual desktop and campaign paths."
+        "reference": "QA-SCOPE-01 #1028",
+        "decision": "Same-artifact both-engine focused preflight on actual shared HOME SK/EN and paid, real loaded fonts and native CTA; structural shared export and warning icon not pure copy, preserve required CI."
       },
       {
-        "reference": "QA-SCOPE-01 / #1021 canonical shadow only",
-        "decision": "Preserve all existing required controls; structural form-placement and shared CSS changes require full. Compare common classifier with actual project selector; no active scope or CI changes."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX",
+        "decision": "Use existing shared enrollment/introductory steps and warning safety object; avoid duplicate text, no form or tracking change."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "8eb069be79e63aba4d0b8f778ce307205239aeec953d337feb81f78f3a471ba1",
+      "digest": "4081a58a895bd1330cee4aba5041134ae6e414e78802ef266373ee96a8b47440",
       "status": "updated",
-      "approvedContract": "Owner approved HOME SK/EN mobile hero separation, existing lead CTA reveals one inline form immediately before review section, 52/5 visible once, exact new headings and unchanged sources; desktop unchanged; paid mobile cookie above Aria only.",
+      "approvedContract": "Marek 17:37 approved shared SK/EN HOME and paid introductory visit wording, including Povedzte and Prvé dni; first step sentence once, HOME warning icon and subtler dividers. Preserve consent, form, campaign layout and tracking.",
       "securityPreserved": true,
-      "evidence": "Exact source-built local WebKit 6 real mobile lead journeys plus 3 paid cookie stack widths and 2 baseline desktop geometry cases. Existing full CI required; tests use synthetic requests only. Fresh/blocked-storage/consent/analytics/payload/keyboard and actual carousel behavior unchanged. Final 8/8 exact preexisting summary geometry plus six actual mobile CTA disclosure checks; narrow overflow reproduced and fixed. New assertion keeps same H1 font/fit and natural exact three-line SK at 390px. Chromium 141 actual production-font CI failure reproduced exactly and repaired; WebKit and Chromium exact same assertions passed across 16 locale/viewport combinations under measured temporary CSS before final source build. Existing first-visit fixture passed 320 and 390 in Chromium. Diagnostics only add font family/readiness and first-visit page/hydration/consent-presence evidence on failure.",
+      "evidence": "Focused exact geometry and wording and CTA native behavior on same actual build. Existing full CI required. Both engine exact candidate 18/18 geometry/content and 6/6 real CTA open checks PASS. Production fonts ready; no external writes. Same-artifact existing tablet predicate PASS 4/4 both storage modes and both engines, exact row alignment 0px, original focused full first-visit journey WebKit 6/6 Chromium 2/6 at receipt creation.",
       "assertions": [
         {
-          "scenario": "Mobile HOME hero and review page order",
-          "before": "Review carousel inside animated hero, mobile metric in first heading and duplicate lower rating.",
-          "after": "Animated paw bounds end at hero core; visible first rating in core, white next review region with approved headline and source; lower headline changed only mobile and only one visible rating. Existing first-paint swipe and count/portrait checks remain."
+          "scenario": "Shared enrollment and visit wording",
+          "before": "Older introductory headings, repeated first heading and paragraph, old phrase and warning.",
+          "after": "Approved exact SK/EN first single sentence, new safety and visit headings, faithful paid shared copy. Preserve free visit, gradual group introduction, duration, optional revisit, truthful behavior and booking guidance."
         },
         {
-          "scenario": "Existing first-visit CTA, form and desktop",
-          "before": "SK form disclosed after carousel; EN mounted separate desktop/mobile forms.",
-          "after": "Mobile one existing Monty and form immediately between core and reviews, same input/submit behavior and tracking source; EN responsive form stays mounted once. Desktop closed layout baseline geometry identical, existing desktop sidebar behavior retained."
+          "scenario": "Visible HOME warning and visual hierarchy",
+          "before": "Warning text alone, older dark box and stronger dividers.",
+          "after": "White decorative triangle left, centered warning copy, subtle border and larger heading gap. Preserve casing and existing geometry, CTA and form."
         },
         {
-          "scenario": "First-visit cookie readability and placement",
-          "before": "HOME fixture required first review byline visible before banner; campaign no explicit geometric separation from Aria.",
-          "after": "HOME approved hero proof must stay above banner, first review can be below fold; CTA and synthetic Continue still reachable. Paid mobile initial notice bottom at least 8px above existing guide under stable viewport; unchanged 44px buttons, privacy controls, close and consent assertions."
-        },
-        {
-          "scenario": "Selected lower HOME hero and three-line title",
-          "before": "Original candidate did not lower the entire hero content; narrow 320px rating overflowed 322px into a 304px lane; earlier CI failed exact fit.",
-          "after": "Responsive lower hero retains first-fold content, existing desktop and 390px SK H1 uses natural three lines at 28.08px; long localized rating explicitly fits on one line at 320/390/430. The exact existing fit/star/reserve/cookie/form assertions remain and diagnostic geometry reports the actual widths."
-        },
-        {
-          "scenario": "Cross-engine rating fit and first-visit diagnostic evidence",
-          "before": "Chromium used wider production-font glyph metrics than WebKit; CI fit failed at390 and old local measurement missed this. The fresh necessary-only notice timeout did not identify route, width, or hydration state.",
-          "after": "Responsive mobile-only rating font and slight optical letter spacing keep exact full localized string and star inside the original lane without modifying desktop or H1. All prior meaningful fit/consent/first-visit assertions and timeout remain; failures report actual font readiness and page/notice state."
+          "scenario": "HOME approved no-duplicate first heading: tablet, contact and separate form",
+          "before": "Older fixture unnecessarily required three body paragraphs, and later waited on step1 p despite approved removal; exact CI proved rows false and textContent timeout.",
+          "after": "Require exactly three aligned H3, exactly two aligned actual body paragraphs (one per subsequent step), explicit no p in first step, exact first contact heading text including EN badge-independent direct heading text. Preserve existing independent no duplicated inline CTA, separate inline form, full visit, all original geometry, form, safety and non-HOME legacy contracts."
         }
       ],
       "retained": [
-        "Existing conversion payload/consent/attribution, review texts/photos/52/5, desktop/paid/test/puppy content and full current runtime, keyboard, swipe, SEO, map and contracts."
+        "All existing paid form relocation/order, consent, attribution, synthetic writes, navigation, review, SEO and security controls."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "New summary geometry is read-only. Existing isolated HOME CTA and cookie fixtures already use synthetic and blocked external traffic. New form order checked after real click, no forced interactions. Mobile cookie check scoped to paid first-visit existing fixture; desktop and other routes unchanged."
+        "evidence": "Wording/geometry checks are read-only; existing real form controls reused, local focused test blocks all external writes."
       }
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "eba9b5370bdfbe76f940eecd2a9d6ccd348cc665988530ec2399a0d37425036b",
-      "status": "updated",
-      "approvedContract": "Owner approved HOME SK/EN mobile hero separation, existing lead CTA reveals one inline form immediately before review section, 52/5 visible once, exact new headings and unchanged sources; desktop unchanged; paid mobile cookie above Aria only.",
-      "securityPreserved": true,
-      "evidence": "Actual current static mobile dock guard PASS; source now places existing one EN/SK form before original Reviews component and preserves sidebar and paid/test form code.",
-      "assertions": [
-        {
-          "scenario": "Hero structural order",
-          "before": "Static guard required Reviews before SK form and separate EN route form.",
-          "after": "Existing Hero now owns one respective mobile form before reviews; EN route does not duplicate it. Preserve all campaign form/static assertions and unchanged shared CTA/navigation guards."
-        }
-      ],
-      "retained": [
-        "All previous paid/test form, CTA, navigation, responsive photo, dock and source contract checks."
-      ]
+      "status": "current",
+      "evidence": "Exact unchanged existing mobile dock structural guard passed from candidate."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
       "status": "current",
-      "evidence": "Exact untouched source; 28/28 local existing Node suite PASS including selector fail-closed and partition guards. Keep full current CI."
+      "evidence": "Existing unchanged selector fixture reviewed; local shallow clone lacks historical commit for some checks, mandatory CI retained without any scope reduction."
     }
   ]
 }
