@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "dd92121d4ad2b17ee64b0fe7acda5ca6611f8b7f",
-  "fingerprint": "fbb434d02d6bbae29fde31e1c2c0d00548c6bd5a6186f5eb25a5b9d60ad59a5c",
+  "fingerprint": "fa861d17a507a605157d2311f3e8ec959463e18c42941dc429acc28a3fc12350",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -469,9 +469,25 @@
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "908f3f2bcce7d9735818b6705dd01a45c21a3343bf4a2772e6574ae85286f1aa",
-      "status": "current",
-      "evidence": "Byte-identical to checked v620; preserve all existing assertions, mandatory workflow scope unchanged."
+      "digest": "2dfc3d492c2f3011d6b4d32cb6e72d3a24e7675ef1188ad524e104a190316101",
+      "status": "updated",
+      "evidence": "Approved booking calendar collapse and explicit reveal; Assert calendar hidden via collapse attribute and visible section order excluding calendar; actual click Add reservation reveals calendar and restores exact original order before remaining test.",
+      "approvedContract": "Marek 29–30 December v621 approved pilot CTA/calendar and iOS-only maintenance/update behavior",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Approved booking calendar collapse and explicit reveal",
+          "before": "Old fixture expected visible calendar on first overview despite approved reservation.",
+          "after": "Assert calendar hidden via collapse attribute and visible section order excluding calendar; actual click Add reservation reveals calendar and restores exact original order before remaining test."
+        }
+      ],
+      "retained": [
+        "All original map warm, vet appointment, gradebook/date, notice, booking selections, photos, ordinary-account and typography geometry assertions retained."
+      ],
+      "isolation": {
+        "strategy": "reset",
+        "evidence": "Only isolated synthetic browser fixtures; explicit date and account scope, no real customer data or writes. New conditional calendar proof is after existing contact regressions in the isolated context; restore snapshot before closing."
+      }
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
@@ -503,9 +519,25 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "52f470f72c9f1833d14cf2cbb889f7447ee4b00a5d37e521aa6a344aa3e5c5e6",
-      "status": "current",
-      "evidence": "Byte-identical to checked v620; preserve all existing assertions, mandatory workflow scope unchanged."
+      "digest": "fa42d71456f3c7a98ec0a8ee935bb891cc93860210e42a96b1f20411b228b178",
+      "status": "updated",
+      "evidence": "Wait for actual approved proof revision; Before entering rail, wait for the real approved expiry and pending metadata cleared; retain exact one read expectation and print synthetic read, card, state and hold diagnostic if it times out. Not a proven root cause.",
+      "approvedContract": "Marek 29–30 December v621 approved pilot CTA/calendar and iOS-only maintenance/update behavior",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Wait for actual approved proof revision",
+          "before": "One CI WebKit run timed out on exactly one speculative read after explicit sync; same exact focused scenario passed locally. flushCustomerSync can join existing in-flight sync and queue requested scope.",
+          "after": "Before entering rail, wait for the real approved expiry and pending metadata cleared; retain exact one read expectation and print synthetic read, card, state and hold diagnostic if it times out. Not a proven root cause."
+        }
+      ],
+      "retained": [
+        "All original one-read warm and TTL, skeleton, controlled proof image, approval/rollback, upload, scope and authorization assertions retained."
+      ],
+      "isolation": {
+        "strategy": "reset",
+        "evidence": "Only isolated synthetic browser fixtures; explicit date and account scope, no real customer data or writes. New conditional calendar proof is after existing contact regressions in the isolated context; restore snapshot before closing."
+      }
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
