@@ -41,13 +41,11 @@
     #customerMaintenanceV1::backdrop{background:#773762}
     #customerMaintenanceV1 .maintenance-inner{box-sizing:border-box;min-height:100%;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 32px) 18px calc(env(safe-area-inset-bottom,0px) + 32px);gap:18px}
     #customerMaintenanceV1 .maintenance-logo{width:128px;max-width:45%;height:auto;object-fit:contain;filter:brightness(0) invert(1);margin-block-end:0}
-    #customerMaintenanceV1 .maintenance-conversation{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(100%,360px);padding-top:42px}
-    #customerMaintenanceV1 .maintenance-aria{position:relative;min-width:0;width:clamp(112px,45vw,178px);aspect-ratio:1024/893;isolation:isolate;margin:0}
+    #customerMaintenanceV1 .maintenance-conversation{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(100%,360px);padding-top:29px}
+    #customerMaintenanceV1 .maintenance-aria{position:relative;min-width:0;width:clamp(94px,35vw,138px);aspect-ratio:1024/893;isolation:isolate;margin:0}
     #customerMaintenanceV1 .maintenance-aria>img:not(.maintenance-helmet){display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 7px 8px #54244055)}
-    #customerMaintenanceV1 .maintenance-helmet{position:absolute;width:82%;height:auto;left:8%;top:-34%;filter:drop-shadow(0 2px 2px #653b2455);transform:rotate(-4deg);pointer-events:none}
+    #customerMaintenanceV1 .maintenance-helmet{position:absolute;width:73%;height:auto;left:13%;top:-25%;filter:drop-shadow(0 2px 2px #653b2455);transform:rotate(8deg);pointer-events:none}
     #customerMaintenanceV1 .maintenance-bubble{position:relative;margin:0;box-sizing:border-box;width:100%;min-width:0;padding:24px 23px;border:1px solid #ebdbe5;background:#fff;color:#653450;border-radius:28px;box-shadow:0 6px 20px #54244035;line-height:1.55;overflow-wrap:anywhere;isolation:isolate}
-    #customerMaintenanceV1 .bella-aria-tail{position:absolute;left:calc(50% - 17px);top:-24px;width:34px;height:26px;overflow:visible;pointer-events:none}
-    #customerMaintenanceV1 .bella-aria-tail path{fill:#fff;stroke:#ebdbe5;stroke-width:1px;stroke-linejoin:round}
     #customerMaintenanceTitleV1{margin:0 0 11px;font-size:clamp(17px,4.7vw,21px);font-family:"Bella Jakarta",system-ui,sans-serif;font-weight:800!important;line-height:1.28;letter-spacing:-.3px;color:#54263f!important}
     #customerMaintenanceMessageV1{margin:0;font-size:clamp(14px,3.8vw,16px);font-weight:600;line-height:1.5;color:#63364f}
     #customerMaintenanceV1 .maintenance-thanks{display:block;margin-top:12px;font-family:"Bella Jakarta",system-ui,sans-serif;font-weight:800!important;color:#54263f!important}
@@ -62,7 +60,6 @@
     <section class="maintenance-bubble bella-aria-bubble">
       <h1 id="customerMaintenanceTitleV1">${en?'We are hard at work on a new version of the app.':'Usilovne pracujeme na novej verzii aplikácie.'}</h1>
       <p id="customerMaintenanceMessageV1">${en?'You cannot sign in to the app at the moment.':'Momentálne sa do aplikácie nedá prihlásiť.'}<strong class="maintenance-thanks">${en?'Thank you for your patience.':'Ďakujeme za trpezlivosť.'}</strong></p>
-      <svg class="bella-aria-tail" viewBox="0 0 34 26" aria-hidden="true" focusable="false"><path d="M1 25 C10 23 14 9 23 1 C21 11 23 22 33 25" vector-effect="non-scaling-stroke"/></svg>
     </section>
     </div>
   </div>`;
