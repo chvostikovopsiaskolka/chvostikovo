@@ -1425,7 +1425,10 @@ async function assertFirstVisitJourney(browser, engine) {
       const page=await context.newPage();await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
       const cookies=page.locator('[data-cookie-consent]');
       const necessary=cookies.locator('[data-cookie-action="necessary"]');
-      await necessary.waitFor({state:'visible',timeout:10000});
+      await necessary.waitFor({state:'visible',timeout:10000}).catch(async cause=>{
+        const state=await page.evaluate(()=>({ready:document.readyState,hydrated:!!document.querySelector('.mobile-dock[data-hydrated="true"]'),notice:!!document.querySelector('[data-cookie-consent]'),necessary:!!document.querySelector('[data-cookie-action="necessary"]'),storedConsent:!!localStorage.getItem('chvostikovo-cookies')})).catch(()=>null);
+        throw new Error('First-visit necessary-only notice not visible '+route+' '+width+' '+JSON.stringify(state),{cause});
+      });
       await activateFixtureControl(necessary);
       await cookies.waitFor({state:'hidden',timeout:6000}).catch(cause=>{
         throw new Error('First-visit necessary-only did not close the notice '+route+' '+width,{cause});
@@ -4830,7 +4833,7 @@ async function assertReviewSummary(page,url) {
       const hero=summary.hasAttribute('data-hero-review-summary'),starStyle=star&&getComputedStyle(star);
       const spacing=!hero||innerWidth<640||Math.min(parseFloat(starStyle.marginLeft),parseFloat(starStyle.marginRight))>=5;
       const lane=hero?summary.closest('[data-hero-review-lane]')?.getBoundingClientRect():null; const availableViewport=Math.min(document.documentElement.clientWidth,document.body.clientWidth); const reserve=!hero||availableViewport>339||!!lane&&lane.width>=availableViewport-17&&lane.left>=7&&lane.right<=availableViewport-7;
-      return {hero,expected:hero?expectedHeroText:expectedText,spacing,reserve,text:summary.textContent.trim(),geometry:{left:r.left,right:r.right,client:summary.clientWidth,scroll:summary.scrollWidth,font:s.fontSize,lane:lane?.width},single:r.height<=parseFloat(s.lineHeight)+2,within:r.left>=0&&r.right<=innerWidth+1&&summary.scrollWidth<=summary.clientWidth+1,visible:r.height>0,star:star?.textContent==='★'&&star?.getAttribute('aria-hidden')==='true'&&getComputedStyle(star).color==='rgb(245, 179, 1)'&&summary.querySelectorAll('[data-review-summary-star]').length===1};
+      return {hero,expected:hero?expectedHeroText:expectedText,spacing,reserve,text:summary.textContent.trim(),geometry:{left:r.left,right:r.right,client:summary.clientWidth,scroll:summary.scrollWidth,font:s.fontSize,letterSpacing:s.letterSpacing,fontFamily:s.fontFamily,fontLoaded:document.fonts.check(`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`,summary.textContent),lane:lane?.width},single:r.height<=parseFloat(s.lineHeight)+2,within:r.left>=0&&r.right<=innerWidth+1&&summary.scrollWidth<=summary.clientWidth+1,visible:r.height>0,star:star?.textContent==='★'&&star?.getAttribute('aria-hidden')==='true'&&getComputedStyle(star).color==='rgb(245, 179, 1)'&&summary.querySelectorAll('[data-review-summary-star]').length===1};
     });
     let homeGaps=null;
     if(home&&innerWidth<1024){

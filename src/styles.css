@@ -3187,8 +3187,10 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
   [data-home-hero-layout] [data-home-mobile-rating] [data-review-summary] { white-space:nowrap; }
 }
 @media (max-width:639px) {
-  /* Keep the established hero rating typography after moving it outside H2. */
-  [data-home-hero-layout] [data-home-mobile-rating] [data-review-summary] { font-size:clamp(10px, 1px + 2.8vw, 14px); }
+  /* The full localized one-line rating has wider glyph metrics in Chromium
+     than WebKit, even with the production Poppins loaded. Reserve a little
+     room at both ends of the narrow mobile lane without changing the H1. */
+  [data-home-hero-layout] [data-home-mobile-rating] [data-review-summary] { font-size:clamp(9px, 2.85vw, 14px); letter-spacing:-.01em; }
 }
 @media (min-width:1024px) {
   [data-home-hero-layout][data-home-en-form-open] { display:flex; flex-direction:column; }
