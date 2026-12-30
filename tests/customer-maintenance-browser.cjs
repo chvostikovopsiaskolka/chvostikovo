@@ -78,4 +78,76 @@ async function test(browser,f,width,height,remember,beforeStart,required=false,p
  assert.deepEqual(errs,[]);
  }finally{await context.close()}
 }
-(async()=>{for(const t of process.env.V3_ENGINE?[process.env.V3_ENGINE==='webkit'?webkit:chromium]:[chromium,webkit]){const b=await t.launch();try{for(const f of fixtures)await test(b,f,390,844,false,false);await test(b,fixtures[0],390,844,false,false,false,true);await test(b,fixtures[0],320,520,true,false);await test(b,fixtures[0],430,844,false,false);await test(b,fixtures[0],844,390,false,false);await test(b,fixtures[1],390,844,true,false);await test(b,fixtures[0],390,844,true,true);await test(b,fixtures[0],320,520,true,true,true);await test(b,fixtures.find(f=>f.name==='android-native'),390,844,false,true,true);}finally{await b.close()}}})().catch(e=>{console.error(e);process.exitCode=1});
+
+// Only synthetic IDs/tokens are used. The existing maintenance test already
+// substitutes the deployment flag in isolated browser responses; likewise
+// substitute just the local prefilter digest (server auth still mandatory).
+async function ownerAccess(browser,scenario){
+ const f=fixtures[0], context=await browser.newContext({viewport:{width:390,height:844},userAgent:f.ua,hasTouch:true,isMobile:true,serviceWorkers:'block',reducedMotion:'reduce'});
+ const ownerId='synthetic-owner',otherId='synthetic-other',ownerHash=require('node:crypto').createHash('sha256').update(ownerId).digest('hex');
+ const calls=[],requests=[],errors=[];let loads=0,refreshCount=0,authCount=0,bootstrapCount=0;
+ try{
+ await context.addInitScript(({scenario,ownerId,otherId})=>{
+   Object.defineProperty(navigator,'maxTouchPoints',{value:5,configurable:true});Object.defineProperty(navigator,'serviceWorker',{value:undefined,configurable:true});
+   if(scenario==='offline')Object.defineProperty(navigator,'onLine',{value:false,configurable:true});
+   Date.now=()=>Date.parse('2026-12-30T12:00:00Z');
+   if(scenario!=='guest'&&!localStorage.getItem('owner-fixture-once')){
+     localStorage.setItem('owner-fixture-once','1');
+     localStorage.setItem('chvostikovo_customer_session',JSON.stringify({access_token:scenario.startsWith('expired')?'expired-token':'owner-token',refresh_token:'synthetic-refresh',expires_at:Math.floor(Date.now()/1000)+(scenario.startsWith('expired')?-100:3600),user:{id:scenario==='other'?otherId:ownerId}}));
+   }
+ },{scenario,ownerId,otherId});
+ const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+ const respond=(r,data,status=200)=>r.fulfill({status,headers,contentType:'application/json',body:JSON.stringify(data)});
+ await context.route('**/*',async r=>{
+   const u=new URL(r.request().url()),method=r.request().method();
+   if(u.hostname!=='test.maintenance'){
+     if(method==='OPTIONS')return r.fulfill({status:200,headers,body:''});
+     requests.push(u.pathname);const payload=r.request().postDataJSON?.()||{};
+     if(u.pathname.endsWith('/customer-portal-api')&&payload.action==='maintenance_access'){
+       authCount++;
+       if(scenario==='transport')return r.abort();
+       if(scenario==='timeout'){await new Promise(resolve=>setTimeout(resolve,7500));return respond(r,{data:{allowed:true}}).catch(()=>{});}
+       if(r.request().headers().authorization==='Bearer expired-token')return respond(r,{error:'expired'},401);
+       return respond(r,{data:{allowed:scenario!=='denied'}});
+     }
+     if(u.pathname==='/auth/v1/token'&&u.searchParams.get('grant_type')==='refresh_token'){
+       refreshCount++;return respond(r,{access_token:'fresh-token',refresh_token:'fresh-refresh',expires_at:Math.floor(Date.parse('2026-12-30T12:00:00Z')/1000)+3600,user:{id:scenario==='expired-wrong'?otherId:ownerId}});
+     }
+     if(u.pathname==='/auth/v1/logout')return respond(r,{});
+     if(u.pathname.endsWith('/customer-portal-api')){bootstrapCount++;return respond(r,{profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2099-01-01',push_prompt_answered_at:'2099-01-01'},dogs:[{id:1,name:"Synthetic",sex:"female"}],notifications:[],passes:[],requests:[],reservations:[],messages:[],vaccinations:[],vaccination_proofs:[],availability:{days:[]}});}
+     return respond(r,[]);
+   }
+   const rel=u.pathname==='/'?'index.html':u.pathname.slice(1);calls.push(rel);if(rel==='index.html')loads++;
+   if(rel==='customer-maintenance-v1.js')return r.fulfill({contentType:'text/javascript',body:maintenanceCode.replace(/const ownerDigest='[a-f0-9]{64}';/,`const ownerDigest='${ownerHash}';`)});
+   const file=path.join(root,rel);if(!fs.existsSync(file)||!fs.statSync(file).isFile())return r.fulfill({status:404,body:''});
+   return r.fulfill({body:fs.readFileSync(file),contentType:types[path.extname(file)]||'application/octet-stream',headers:rel==='index.html'?{'content-security-policy':csp}:{}});
+ });
+ const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto('https://test.maintenance/',{waitUntil:'load'});
+ const allowed=['owner','expired','logout','switch'].includes(scenario);
+ if(allowed){
+   await p.waitForFunction(()=>document.documentElement.hasAttribute('data-customer-runtime-started')&&!document.documentElement.hasAttribute('data-customer-maintenance')&&document.getElementById('loading')?.classList.contains('hidden')===true,null,{timeout:20000});
+   await p.locator('#appView').waitFor({state:'visible',timeout:15000});
+   assert.equal(await p.locator('#customerMaintenanceV1').isVisible(),false);assert.equal(authCount,scenario==='expired'?2:1);assert.equal(refreshCount,scenario==='expired'?1:0);assert.equal(bootstrapCount,1);
+   assert.deepEqual(calls.filter(n=>external.includes(n)),['telemetry-v345.js','customer-locale-v409.js','app.js','dual-dog-overview-v246.js','back-swipe.js','customer-design.js','customer-polls-pilot-v432.js']);
+   if(scenario==='expired')assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo_customer_session')).access_token),'fresh-token');
+   if(scenario==='logout'){
+     await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.locator('#logoutBtn').evaluate(el=>el.click())]);
+     await p.locator('#customerMaintenanceV1').waitFor();assert.equal(loads,2);assert.equal(await p.evaluate(()=>localStorage.getItem('chvostikovo_customer_session')),null);assert(requests.includes('/auth/v1/logout'));assert.equal(await p.locator('#authView').isVisible(),false);
+   }
+   if(scenario==='switch'){
+     await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.evaluate(id=>{localStorage.setItem('chvostikovo_customer_session',JSON.stringify({access_token:'other-token',refresh_token:'other-refresh',user:{id}}));window.dispatchEvent(new StorageEvent('storage',{key:'chvostikovo_customer_session'}));},otherId)]);
+     await p.locator('#customerMaintenanceV1').waitFor();assert.equal(loads,2);assert.equal(authCount,1);assert.equal(await p.locator('#authView').isVisible(),false);
+   }
+ }else{
+   // Wait for the bounded synthetic decision, without expecting auth for
+   // anonymous, non-owner or offline cases.
+   await p.locator('#customerMaintenanceV1').waitFor();
+   if(scenario==='timeout')await p.waitForTimeout(7300);else await p.waitForTimeout(350);
+   assert.equal(await p.locator('#customerMaintenanceV1').isVisible(),true);assert.equal(calls.filter(n=>external.includes(n)).length,0);assert.equal(bootstrapCount,0);
+   assert.equal(authCount,['guest','other','offline'].includes(scenario)?0:1);assert.equal(refreshCount,scenario==='expired-wrong'?1:0);
+   if(scenario==='expired-wrong')assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo_customer_session')).access_token),'expired-token');
+ }
+ assert.deepEqual(errors,[]);console.log('PASS maintenance owner scenario',scenario,'verification',authCount,'refresh',refreshCount,'bootstrap',bootstrapCount);
+ }finally{await context.close()}
+}
+(async()=>{for(const t of process.env.V3_ENGINE?[process.env.V3_ENGINE==='webkit'?webkit:chromium]:[chromium,webkit]){const b=await t.launch();try{for(const scenario of ['guest','other','offline','denied','transport','timeout','expired-wrong','owner','expired','logout','switch'])await ownerAccess(b,scenario);if(process.env.MAINTENANCE_OWNER_ONLY)continue;for(const f of fixtures)await test(b,f,390,844,false,false);await test(b,fixtures[0],390,844,false,false,false,true);await test(b,fixtures[0],320,520,true,false);await test(b,fixtures[0],430,844,false,false);await test(b,fixtures[0],844,390,false,false);await test(b,fixtures[1],390,844,true,false);await test(b,fixtures[0],390,844,true,true);await test(b,fixtures[0],320,520,true,true,true);await test(b,fixtures.find(f=>f.name==='android-native'),390,844,false,true,true);}finally{await b.close()}}})().catch(e=>{console.error(e);process.exitCode=1});
