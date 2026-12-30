@@ -4268,7 +4268,7 @@
     deadline.textContent=showDeadline?tr('Prosíme o rezerváciu do nedele '+date+' do 20:00','Please book by Sunday '+date+' at 20:00'):'';
     const names=bellinCalendarStateV621().dogs.map(d=>String(d.name||'').trim()).filter(Boolean).map(n=>/^bella$/i.test(n)?'Bellku':n);
     const name=names.join(tr(' a ',' and '));
-    button.textContent=name?tr('Prihláste '+name+' do škôlky','Book daycare for '+name):tr('Prihláste psíka do škôlky','Book daycare for your dog');
+    button.textContent=name?tr((names.length>1?'Prihláste ':'Prihlásiť ')+name+' do škôlky','Book daycare for '+name):tr('Prihlásiť psíka do škôlky','Book daycare for your dog');
     return prompt;
   }
 

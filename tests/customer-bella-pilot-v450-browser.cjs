@@ -463,7 +463,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await page.evaluate(()=>{window.__noticeFixture=[];return loadAnnouncements(true);});
  assert.equal(await page.evaluate(()=>window.customerBellaPilotEnabledV453()),false);
  assert.equal(await page.locator('#designNearest .design-booking-guidance-v442').isVisible(),false,'the Bellin prompt retains only the new guidance, even without announcements');
- assert.match(await page.locator('#bellinOverviewBook').textContent(),/Prosíme o rezerváciu do nedele.*20:00.*Prihlásiť Bellku do škôlky/);
+ assert.match(await page.locator('#bellinOverviewBook').textContent(),dogs===2?/Prosíme o rezerváciu do nedele.*20:00.*Prihláste Bellku a Iris do škôlky/:/Prosíme o rezerváciu do nedele.*20:00.*Prihlásiť Bellku do škôlky/);
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-29T08:00:00.000Z';renderAll();});
  assert.equal(await page.evaluate(()=>window.customerOverviewBookingGuidanceV442().next.text),'Rezervujte dnes do 20:00.');
  await page.evaluate(()=>{window.__calendarTestNowV442='2026-11-28T08:00:00.000Z';renderAll();});

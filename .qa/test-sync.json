@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "dd92121d4ad2b17ee64b0fe7acda5ca6611f8b7f",
-  "fingerprint": "3b124b6b13a5d975e8e91c5aa22804e0fc021774177b6d708e3c3a97a4175a90",
+  "fingerprint": "c9f4c9b8c1b97dfb5a0ccd13c77e484abdd1a2b879537ea6e39cfdeabc253924",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -151,7 +151,7 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "4f45362357242c7915a669e331461a8b90ad56aef6af88c3d4dedc8f7c964d6a",
+      "digest": "e377864335a6f6e5b147b0642e4483036dadf82e1d346945a9c0025831c0dcb5",
       "status": "updated",
       "evidence": "Approved booking calendar/CTA geometry; Plural and singular personalized prompt, natural 12/24px save with exact center, 40/60 primary-secondary pair, explicit reveal via actual header following approved booking while preserving checks that need visible calendar.",
       "approvedContract": "Marek 29–30 December v621 approved pilot CTA/calendar and iOS-only maintenance/update behavior",
@@ -173,20 +173,20 @@
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "fd720af9236ed4abfb6e534d6362b8a9a273d27229a5eeb85497d200a4a01872",
+      "digest": "9b2a18318e253ac27b1f8b54de9da1ddd1ea251caa55d5c1ef15d153cb3a369a",
       "status": "updated",
-      "evidence": "Normal runtime fixture boot; Explicit pre-window fixture clock for existing normal-runtime tests; scenario-specific clock continues to override as before.",
+      "evidence": "Personalized booking prompt; Preserve original singular copy; plural exact Bellku a Iris with deadline preserved.",
       "approvedContract": "Marek 29–30 December v621 approved pilot CTA/calendar and iOS-only maintenance/update behavior",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Normal runtime fixture boot",
-          "before": "Wall-clock-dependent first navigation could fall in newly approved iOS maintenance window.",
-          "after": "Explicit pre-window fixture clock for existing normal-runtime tests; scenario-specific clock continues to override as before."
+          "scenario": "Personalized booking prompt",
+          "before": "Single dog text expected also for both-dog fixture.",
+          "after": "Preserve original singular copy; plural exact Bellku a Iris with deadline preserved."
         }
       ],
       "retained": [
-        "Original functional, scope, data, visual, auth, booking or lifecycle assertions and native fixture behavior unchanged."
+        "Original actual scoped booking, notice, deadline, household, ordinary login, logout and geometry assertions retained."
       ],
       "isolation": {
         "strategy": "reset",
@@ -890,6 +890,28 @@
       "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
       "status": "current",
       "evidence": "Byte-identical to checked v620; preserve all existing assertions, mandatory workflow scope unchanged."
+    },
+    {
+      "path": "tests/customer-bella-desktop-browser.cjs",
+      "digest": "78f39da9db5f886068a9a1cb1b543ce5d6dc4547cc0e9aed8d7dfbf2f792c6d4",
+      "status": "updated",
+      "evidence": "Real overview mounting and painted layout; Activate exact existing overview tab via actual click; wait for actual vaccine rail, card, fonts, photo/art geometry and exact new CTA color before existing assertions.",
+      "approvedContract": "Marek 29–30 December v621 approved pilot CTA/calendar and iOS-only maintenance/update behavior",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Real overview mounting and painted layout",
+          "before": "Exact v620 baseline reproduced missing overview vaccine rail when synthetic login did not explicitly navigate to overview. Fixed duration waits also sampled portrait before layout settled and rabies CTA before repaint.",
+          "after": "Activate exact existing overview tab via actual click; wait for actual vaccine rail, card, fonts, photo/art geometry and exact new CTA color before existing assertions."
+        }
+      ],
+      "retained": [
+        "Original 320/390/1280 layout and image/typography geometry, exact color 7/8-day boundary, pass stability, passport viewport and scope/ordinary account assertions retained."
+      ],
+      "isolation": {
+        "strategy": "reset",
+        "evidence": "Only isolated synthetic browser fixtures; explicit date and account scope, no real customer data or writes. New conditional calendar proof is after existing contact regressions in the isolated context; restore snapshot before closing."
+      }
     },
     {
       "path": "tests/liquid-v3-fixture.cjs",

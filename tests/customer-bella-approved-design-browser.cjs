@@ -100,7 +100,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await tr('#designWeekDeadline').isVisible(),false,'pilot gate immediately suppresses the Sunday promo');
  await tr('#designNearest[data-bellin-empty]').waitFor({state:'attached'});
  const bookPrompt=tr('#bellinOverviewBook');
- const bookDog=bookPrompt.getByRole('button',{name:dogs===2?'Prihláste Bellku a Iris do škôlky':'Prihláste Bellku do škôlky',exact:true});
+ const bookDog=bookPrompt.getByRole('button',{name:dogs===2?'Prihláste Bellku a Iris do škôlky':'Prihlásiť Bellku do škôlky',exact:true});
  await bookDog.waitFor();
  assert.equal(await tr('#designNearest').isVisible(),false);
  assert.equal(await bookPrompt.locator('img').count(),0);
