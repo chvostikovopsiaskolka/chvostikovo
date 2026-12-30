@@ -78,14 +78,22 @@ const blank=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" hei
    await review.getByRole('button',{name:'Naskenovať údaje'}).click();
  };
  assert.equal(await page.evaluate(()=>window.starts),0);
- await labels.click();assert.equal(await review.getByText('Svetlo').count(),1);assert(!await review.getByText('Svetlo').isVisible());
+ const torch=review.locator('button[aria-label="Svetlo"]');
+ await labels.click();assert.equal(await torch.count(),1);assert(!await torch.isVisible());
+ assert.equal(await torch.locator('svg[aria-hidden="true"] path').count(),1);
  await review.getByRole('button',{name:'Naskenovať údaje'}).waitFor();await assertScannerLayout(true);await page.setViewportSize({width:320,height:568});await assertScannerLayout(false);await page.setViewportSize({width:390,height:844});await assertScannerLayout(true);
  await shoot(await fs.readFile('tests/fixtures/chip-scanner-synthetic-v1.png'),'png');
  await review.getByText('Rozpoznané číslo').waitFor({timeout:20000});assert.equal(await field.inputValue(),'');await assertScannerLayout(false);
  assert.equal((await review.locator('strong').innerText()).replace(/\s/g,''),chip);
  await review.getByRole('button',{name:'Zavrieť skenovanie'}).click();assert.equal(await field.inputValue(),'');
  await page.evaluate(()=>window.flash=true);
- await labels.click();await review.getByText('Svetlo').click();assert.equal(await page.evaluate(()=>window.torch),true);
+ await labels.click();
+ const lightSwitch=review.getByRole('button',{name:'Svetlo',exact:true});
+ await lightSwitch.waitFor();assert.equal(await lightSwitch.getAttribute('aria-pressed'),'false');
+ for(const active of [true,false]){
+   await lightSwitch.click();assert.equal(await page.evaluate(()=>window.torch),active);
+   assert.equal(await lightSwitch.getAttribute('aria-pressed'),String(active));
+ }
  await shoot(print,'svg+xml');
  await review.getByText('Rozpoznané číslo').waitFor({timeout:35000});assert.equal(await field.inputValue(),'');
  await review.getByRole('button',{name:'Použiť číslo'}).click();assert.equal(await field.inputValue(),chip);
