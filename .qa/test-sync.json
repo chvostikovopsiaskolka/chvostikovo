@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "dd92121d4ad2b17ee64b0fe7acda5ca6611f8b7f",
-  "fingerprint": "34b64db73b657e0fa912e30509bdbfa6d7ea4acb29c2c36be18b1a782f1d7e41",
+  "fingerprint": "52af98b46570ad506aead672876b49eadea758a26495aaa60a0dfe47d0c95937",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -329,20 +329,20 @@
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
-      "digest": "f46fc0adf362c9872eb710626c14e9ff97ef9fd50ea22b5cfe44d4612b64cc17",
+      "digest": "afcc2b025c98e3ca614cd92602d4839eee66c617fbaf2d0399f50769ef95e88e",
       "status": "updated",
-      "evidence": "Normal runtime fixture boot; Explicit pre-window fixture clock for existing normal-runtime tests; scenario-specific clock continues to override as before.",
+      "evidence": "Monotonic fixture boot time; Pre-window fixture clock origin persists across navigation in isolated session.",
       "approvedContract": "Marek 29–30 December v621 approved pilot CTA/calendar and iOS-only maintenance/update behavior",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Normal runtime fixture boot",
-          "before": "Wall-clock-dependent first navigation could fall in newly approved iOS maintenance window.",
-          "after": "Explicit pre-window fixture clock for existing normal-runtime tests; scenario-specific clock continues to override as before."
+          "scenario": "Monotonic fixture boot time",
+          "before": "Wall clock first navigation can land within maintenance window; fixed offset reset on reload.",
+          "after": "Pre-window fixture clock origin persists across navigation in isolated session."
         }
       ],
       "retained": [
-        "Original functional, scope, data, visual, auth, booking or lifecycle assertions and native fixture behavior unchanged."
+        "Original inbox/announcement/owner scoping/confirmation and all browser assertions remain unchanged."
       ],
       "isolation": {
         "strategy": "reset",
@@ -893,20 +893,20 @@
     },
     {
       "path": "tests/liquid-v3-fixture.cjs",
-      "digest": "6604786eb05683e768426b16c71209101b9cfa4f150c09506a3d5e37d5553e99",
+      "digest": "0495896cc7257b0554ce0c88bcf8729440e8742436d9ef35b53334e6e8bc58c9",
       "status": "updated",
-      "evidence": "Normal runtime fixture boot; Explicit pre-window fixture clock for existing normal-runtime tests; scenario-specific clock continues to override as before.",
+      "evidence": "Monotonic normal-runtime fixture across navigation; Explicit pre-window fixture reference persisted per synthetic session; time is monotonic across reload, preserving the existing five-minute confirmed-email freshness check.",
       "approvedContract": "Marek 29–30 December v621 approved pilot CTA/calendar and iOS-only maintenance/update behavior",
       "securityPreserved": true,
       "assertions": [
         {
-          "scenario": "Normal runtime fixture boot",
-          "before": "Wall-clock-dependent first navigation could fall in newly approved iOS maintenance window.",
-          "after": "Explicit pre-window fixture clock for existing normal-runtime tests; scenario-specific clock continues to override as before."
+          "scenario": "Monotonic normal-runtime fixture across navigation",
+          "before": "Wall-clock first navigation can land within maintenance; initial fixed offset mistakenly reset to base on each navigation, reproducing callback blank email due to future timestamp.",
+          "after": "Explicit pre-window fixture reference persisted per synthetic session; time is monotonic across reload, preserving the existing five-minute confirmed-email freshness check."
         }
       ],
       "retained": [
-        "Original functional, scope, data, visual, auth, booking or lifecycle assertions and native fixture behavior unchanged."
+        "Full welcome/registration, recovery, email verified return, login/session, and all other original fixture behavior and assertions retained."
       ],
       "isolation": {
         "strategy": "reset",
