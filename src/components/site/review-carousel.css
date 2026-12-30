@@ -44,3 +44,7 @@
 [data-review-schoolmate-copy] { --review-note-fill: color-mix(in oklab, oklch(0.932 0.032 68) 60%, transparent); }
 [data-review-schoolmate-copy]:not(:has([data-review-speech-outline])) { background-color: var(--review-note-fill); }
 [data-review-speech-outline] { fill: var(--review-note-fill); }
+
+/* A quiet provenance line; retain rating proof and the native review track. */
+.review-verification-note { margin-block: 3px 0 !important; color: color-mix(in srgb, currentColor 76%, transparent); font-size: 10px; font-weight: 500; line-height: 1.3; }
+@media (min-width: 768px) { .review-verification-note { font-size: 12px; } }

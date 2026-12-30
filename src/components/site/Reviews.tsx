@@ -550,7 +550,7 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, 
     const Icon = direction === -1 ? ChevronLeft : ChevronRight;
     const label = direction === -1 ? (language === "en" ? "Previous reviews" : "Predchádzajúce recenzie") : (language === "en" ? "Next reviews" : "Ďalšie recenzie");
     return <button type="button" aria-label={label} data-review-step={direction} onClick={() => step(direction)}
-      className="inline-grid size-9 shrink-0 place-items-center rounded-full border border-forest/15 bg-card text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest">
+      className="hidden size-9 shrink-0 place-items-center rounded-full border border-forest/15 bg-card text-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest md:inline-grid">
       <Icon aria-hidden="true" size={16} />
     </button>;
   }
@@ -814,6 +814,10 @@ export function ReviewRating({ language, hero = false }: { language: "sk" | "en"
   </span>;
 }
 
+function ReviewVerification({ language }: { language: "sk" | "en" }) {
+  return <p data-review-verification className="review-verification-note">{language === "en" ? "Verified reviews from Google and Facebook" : "Overené recenzie z Google a Facebooku"}</p>;
+}
+
 export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup, depthLower = false, ratingOnly = false }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower"; depthLower?: boolean; ratingOnly?: boolean } = {}) {
   const pathname = useRouterState({ select: state => state.location.pathname.replace(/\/$/, "") || "/" });
   const editorialUpdates = EDITORIAL_REVIEW_PATHS.has(pathname);
@@ -846,17 +850,19 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
         {ratingOnly && pathname === "/psia-skolka-kosice" && variant === "lead" ? (
-          <div data-lead-review-heading><h2 data-aria-review-proof className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">Čo o nás napísali majitelia škôlkarov</h2></div>
+          <div data-lead-review-heading><h2 data-aria-review-proof className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">Čo o nás napísali majitelia škôlkarov</h2>{editorialUpdates && <ReviewVerification language={language} />}</div>
         ) : ratingOnly ? (
-          <div data-lead-review-heading={variant === "lead" || undefined} data-hero-review-lane={variant === "hero" && publicHero || undefined} className={variant === "hero" && publicHero ? "-mx-2 sm:mx-0" : undefined}><h2 data-aria-review-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-2 font-display text-sm font-bold text-[#26322b] sm:text-base">{editorialUpdates ? <ReviewRating language={language} hero={variant === "hero" && publicHero} /> : <><span>{t("5 z 5 na Google", "5/5 on Google")}</span><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span></>}</h2></div>
+          <div data-lead-review-heading={variant === "lead" || undefined} data-hero-review-lane={variant === "hero" && publicHero || undefined} className={variant === "hero" && publicHero ? "-mx-2 sm:mx-0" : undefined}><h2 data-aria-review-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-2 font-display text-sm font-bold text-[#26322b] sm:text-base">{editorialUpdates ? <ReviewRating language={language} hero={variant === "hero" && publicHero} /> : <><span>{t("5 z 5 na Google", "5/5 on Google")}</span><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span></>}</h2>{editorialUpdates && <ReviewVerification language={language} />}</div>
         ) : afterPricing ? (
           <div className="space-y-2">
             <h2 className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">{t("Čo hovoria ďalší majitelia psíkov", "What other dog owners say")}</h2>
+            {editorialUpdates && <ReviewVerification language={language} />}
             <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#26322b] sm:text-base">{editorialUpdates ? <ReviewRating language={language} /> : <><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span>{t("5 z 5 na Google", "5/5 on Google")}</>}</p>
           </div>
         ) : variant === "lead" ? (
           <div data-lead-review-heading className="space-y-2">
             <h2 data-aria-review-proof className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">{t("Viac ako 100 spokojných psíkov", "Over 100 happy dogs")}</h2>
+            {editorialUpdates && <ReviewVerification language={language} />}
             <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#26322b] sm:text-base">{editorialUpdates ? <ReviewRating language={language} /> : <><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span>{t("5 z 5 na Google", "5/5 on Google")}</>}</p>
           </div>
         ) : variant === "hero" ? (
@@ -868,6 +874,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
         ) : (
           <>
             <h2 className="section-title whitespace-nowrap text-[clamp(14px,4.7vw,36px)] leading-tight">{t("Viac ako 100 spokojných psíkov", "Over 100 happy dogs")}</h2>
+            {editorialUpdates && <ReviewVerification language={language} />}
             <p className="mt-2.5 text-sm text-[#26322b] sm:text-base">{editorialUpdates ? <ReviewRating language={language} /> : <><span className="text-[#F5B301]" aria-hidden="true">★</span>{" "}{t("5 z 5 na Google", "5/5 on Google")}</>}</p>
           </>
         )}

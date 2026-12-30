@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { EMAIL, PHONE, PHONE_PRETTY } from "@/content/site";
+import { EMAIL, PHONE, PHONE_PRETTY, REVIEW_VERIFICATION_COPY } from "@/content/site";
 
 const title = "Údaje prevádzkovateľa | Chvostíkovo";
 const description =
@@ -85,6 +85,10 @@ function OperatorDetails() {
               </a>
             </li>
           </ul>
+        </div>
+        <div data-review-verification-policy>
+          <H2>{REVIEW_VERIFICATION_COPY.sk.heading}</H2>
+          <p className="mt-1">{REVIEW_VERIFICATION_COPY.sk.body}</p>
         </div>
       </div>
     </main>
