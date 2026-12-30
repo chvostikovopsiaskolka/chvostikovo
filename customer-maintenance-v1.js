@@ -27,7 +27,8 @@
   let hidden=document.visibilityState==='hidden',resumed=false;
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden'){hidden=true;return;}
-    if(hidden&&!resumed){resumed=true;location.reload();}
+    if(hidden&&!resumed&&document.documentElement.hasAttribute('data-customer-maintenance')){resumed=true;location.reload();}
+    else hidden=false;
   });
   if(document.getElementById('customerMaintenanceV1'))return;
   const dialog=document.createElement('dialog');
@@ -68,4 +69,98 @@
   dialog.showModal();
   document.getElementById('customerMaintenanceFallbackV1').hidden=true;
   dialog.addEventListener('cancel',e=>e.preventDefault());
+
+  // Cached identity is only an offline prefilter; the server verifies the
+  // bearer and active configured pilot before any customer script is loaded.
+  const ownerDigest='288c196a3d8f47da8e96737e2c1753be2db7b1864c406c95e312c7687e0dcd66';
+  const sessionKey='chvostikovo_customer_session';
+  const supabase='https://tlhcqwsluyqpywymjoxn.supabase.co';
+  const publicKey='sb_publishable_43vD4AvQwchu1V2MwDbniA_j2tLiLi_';
+  function readStored(){
+    for(const storage of [localStorage,sessionStorage]){
+      try{const raw=storage.getItem(sessionKey),session=JSON.parse(raw||'null');if(session?.access_token)return {storage,raw,session};}catch(_){}
+    }
+    return null;
+  }
+  async function digest(id){if(typeof id!=='string'||!id||!crypto.subtle)return '';const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(id));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+  const unchanged=entry=>{const current=readStored();return current?.storage===entry.storage&&current.raw===entry.raw;};
+  async function request(url,body,access,signal){
+    return fetch(supabase+url,{method:'POST',cache:'no-store',signal,headers:{apikey:publicKey,'Content-Type':'application/json',...(access?{Authorization:'Bearer '+access}:{})},body:JSON.stringify(body)});
+  }
+  async function verify(entry,signal){
+    let session=entry.session;
+    if(!unchanged(entry))return null;
+    let response=await request('/functions/v1/customer-portal-api',{action:'maintenance_access'},session.access_token,signal);
+    // Only the prefiltered candidate may rotate its existing refresh token;
+    // never try a refresh for a denied permission, offline or transport error.
+    if(response.status===401&&typeof session.refresh_token==='string'&&session.refresh_token&&unchanged(entry)){
+      const refreshed=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:session.refresh_token},null,signal);
+      if(!refreshed.ok)return null;
+      const next=await refreshed.json();
+      if(!next?.access_token||!next?.refresh_token||next.user?.id!==session.user?.id||await digest(next.user.id)!==ownerDigest||!unchanged(entry))return null;
+      session=next;
+      response=await request('/functions/v1/customer-portal-api',{action:'maintenance_access'},session.access_token,signal);
+    }
+    if(!response.ok||signal.aborted||!unchanged(entry))return null;
+    if((await response.json())?.data?.allowed!==true||signal.aborted||!unchanged(entry))return null;
+    if(session!==entry.session){
+      if(await digest(session.user?.id)!==ownerDigest||!unchanged(entry))return null;
+      entry.storage.setItem(sessionKey,JSON.stringify(session));
+      if(readStored()?.session.access_token!==session.access_token)return null;
+    }
+    return session;
+  }
+  async function tryOwner(){
+    if(navigator.onLine===false||location.hash||new URLSearchParams(location.search).has('email_confirmed'))return;
+    const entry=readStored();if(!entry||await digest(entry.session.user?.id)!==ownerDigest||!unchanged(entry))return;
+    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),7000);
+    let approved;
+    try{
+      const check=()=>verify(entry,abort.signal);
+      approved=entry.storage===localStorage&&navigator.locks?.request?await navigator.locks.request(sessionKey+':refresh',{signal:abort.signal},check):await check();
+    }finally{clearTimeout(timer);}
+    if(!approved||abort.signal.aborted||readStored()?.session.access_token!==approved.access_token)return;
+    const account=approved.user.id;
+    let closed=false,resolveReady;
+    const ready=new Promise(resolve=>{resolveReady=resolve;});
+    const permits=session=>!closed&&!!session?.access_token&&session?.user?.id===account;
+    const lock=()=>{
+      if(closed)return;closed=true;
+      document.documentElement.setAttribute('data-customer-maintenance','');
+      if(dialog.isConnected&&!dialog.open)try{dialog.showModal()}catch(_){}
+      if(!dialog.open)document.getElementById('customerMaintenanceFallbackV1').hidden=false;
+    };
+    // The guard is in-memory and contains no exported ID or token. It is not
+    // authorization: all existing API operations still use real bearer auth.
+    Object.defineProperty(window,'__customerMaintenanceOwnerV1',{value:Object.freeze({ready,permits,lock,reload:()=>location.reload()}),configurable:false,writable:false});
+    window.addEventListener('storage',event=>{if(event.key===sessionKey&&!permits(readStored()?.session)){lock();location.reload();}});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!permits(readStored()?.session)){lock();location.reload();}});
+    if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));
+    if(!permits(readStored()?.session))return lock();
+    // Trusted fixed markup only. Classic scripts and stylesheet execute in
+    // parser order; module is deferred until classics finish, as before.
+    const nodes=[...document.getElementById('customerRuntimeScriptsV1').content.children];
+    if(nodes.some(node=>!((node.tagName==='SCRIPT'&&node.getAttribute('src')&&!node.textContent.trim())||(node.tagName==='LINK'&&node.rel==='stylesheet'&&node.getAttribute('href')))||new URL(node.getAttribute(node.tagName==='SCRIPT'?'src':'href'),location.href).origin!==location.origin))return lock();
+    const load=node=>new Promise((resolve,reject)=>{
+      const clone=document.createElement(node.tagName.toLowerCase());
+      for(const attr of node.attributes)clone.setAttribute(attr.name,attr.value);
+      if(clone.tagName==='SCRIPT')clone.async=false;
+      let timer=setTimeout(()=>reject(new Error('runtime timeout')),15000);
+      clone.addEventListener('load',()=>{clearTimeout(timer);resolve();},{once:true});
+      clone.addEventListener('error',()=>{clearTimeout(timer);reject(new Error('runtime load'));},{once:true});
+      document.body.append(clone);
+    });
+    let failed=false;const onError=()=>{failed=true;};window.addEventListener('error',onError);
+    try{
+      for(const node of [...nodes.filter(n=>n.getAttribute('type')!=='module'),...nodes.filter(n=>n.getAttribute('type')==='module')]){
+        if(failed||!permits(readStored()?.session))return lock();
+        await load(node);
+      }
+      if(failed||!permits(readStored()?.session))return lock();
+      document.documentElement.setAttribute('data-customer-runtime-started','');
+      dialog.close();document.documentElement.removeAttribute('data-customer-maintenance');
+      resolveReady();
+    }catch(_){lock();}finally{window.removeEventListener('error',onError);}
+  }
+  void tryOwner().catch(()=>{});
 })();

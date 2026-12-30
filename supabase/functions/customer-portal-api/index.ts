@@ -1707,6 +1707,12 @@ Deno.serve(async (req: Request) => {
     let body:Json={};try{body=JSON.parse(rawBody)}catch{}
     const action = String(body.action || '');
     if(!staff){const scope=action==='send_message'?'message_user':action.startsWith('upload_')?'upload_user':'mutation_user';const limited=await securityLimitV336(req,scope,String(user.id),SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}
+    if (action === 'maintenance_access') {
+      // Application maintenance is a presentation gate, never an auth bypass.
+      // Reuse the server-authenticated, currently configured active pilot.
+      try { return json({ data: { allowed: await authorizedPassportDog(user, Number(Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID'))) } }); }
+      catch (_) { return json({ data: { allowed: false } }); }
+    }
     if (action === 'get_gradebook_pilot') return await gradebookPilotEntries(user,body);
     if (action === 'mark_gradebook_read') return await gradebookPilotRead(user,body);
     if (action === 'get_passport_pending_classmates') return await pendingPassportClassmates(user, body);
