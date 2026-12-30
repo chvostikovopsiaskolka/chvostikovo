@@ -3830,6 +3830,7 @@
         event.preventDefault();event.stopPropagation();
         const picker=byId('bookingPickerV37');
         if(!picker||picker.classList.contains('hidden'))byId('navBookAddV220')?.click();
+        else scrollToBellinCalendar();
         return;
       }
       if(passportDogV500()&&button.id==='bellaReservationsDock'){
@@ -3999,8 +4000,21 @@
     settings.addEventListener('click',event=>open('settings',settings,event));
     customerHooks.afterSwitchTab.push(()=>{if(dialog.open)dialog.close();});
   }
+  let bellinCalendarKeyV621='',bellinCalendarRevealedV621=false;
+  function bellinCalendarStateV621(){
+    // Use the existing portal's assigned, active dogs and canonical active reservations.
+    // A booked row processed as attended is already excluded by futureItems().
+    const dogs=(state.data?.dogs||[]).filter(d=>d.active!==false),ids=new Set(dogs.map(d=>Number(d.id)));
+    const rows=futureItems().filter(r=>ids.has(Number(r.dog_id)));
+    const approved=new Set(rows.filter(r=>r.status==='approved').map(r=>Number(r.dog_id)));
+    const key=JSON.stringify([bellaAccountV450(),dogs.map(d=>Number(d.id)),rows.map(r=>[r.dog_id,r.reservation_date,r.status])]);
+    if(key!==bellinCalendarKeyV621){bellinCalendarKeyV621=key;bellinCalendarRevealedV621=false;}
+    return {dogs,hasAny:rows.length>0,allApproved:dogs.length>0&&dogs.every(d=>approved.has(Number(d.id)))};
+  }
   function scrollToBellinCalendar(){
     if(!passportDogV500())return;
+    bellinCalendarStateV621();bellinCalendarRevealedV621=true;
+    byId('bookingPickerV37')?.removeAttribute('data-calendar-collapsed-v621');
     if(document.documentElement.dataset.bellaScreen==='reservations')byId('navBooking')?.click();
     placeBellaInlineCalendar();
     requestAnimationFrame(()=>{
@@ -4161,7 +4175,17 @@
           document.querySelector('dialog[open],#bookingSelectionTrayV498:not([hidden])'))return;
         shrink();compact=effects.length>0;
       }
-      clearTimeout(timer);timer=setTimeout(()=>{baseline=last;expand();},360);
+      clearTimeout(timer);const lastScroll=last;
+      timer=setTimeout(()=>{
+        // WebKit can delay the visual timeline while its scroll event arrives on time.
+        // Never reverse an unfinished shrink: it would appear to skip the compact state.
+        const finish=()=>{if(compact&&last===lastScroll){baseline=last;expand();}};
+        if(effects.some(effect=>effect.playState==='running')){
+          Promise.allSettled(effects.map(effect=>effect.finished)).then(()=>{
+            if(compact&&last===lastScroll){clearTimeout(timer);timer=setTimeout(finish,100);}
+          });
+        }else finish();
+      },360);
     }
     const controller=new AbortController(),options={signal:controller.signal,passive:true};
     scroll.addEventListener('scroll',move,options);
@@ -4232,8 +4256,9 @@
     const date=showDeadline?skDate(next.deadline).replace(/\s*\d{4}$/,''):'';
     deadline.hidden=!showDeadline;
     deadline.textContent=showDeadline?tr('Prosíme o rezerváciu do nedele '+date+' do 20:00','Please book by Sunday '+date+' at 20:00'):'';
-    const name=String(dog.name||'').trim();
-    button.textContent=name?tr('Prihlásiť '+(/^bella$/i.test(name)?'Bellku':name)+' do škôlky','Book daycare for '+name):tr('Prihlásiť psíka do škôlky','Book daycare for your dog');
+    const names=bellinCalendarStateV621().dogs.map(d=>String(d.name||'').trim()).filter(Boolean).map(n=>/^bella$/i.test(n)?'Bellku':n);
+    const name=names.join(tr(' a ',' and '));
+    button.textContent=name?tr('Prihláste '+name+' do škôlky','Book daycare for '+name):tr('Prihláste psíka do škôlky','Book daycare for your dog');
     return prompt;
   }
 
@@ -4438,7 +4463,8 @@ function overviewCareSectionsV589(dog){
   });
   function placeBellinSections(scroll,notice,picker,nearest){
     if(!scroll||!picker?.hasAttribute('data-bellin-inline')||!nearest)return;
-    const reserved=!!nearest.querySelector('.design-visit-card:is([data-status=approved],[data-status=pending])');
+    const booking=bellinCalendarStateV621(),reserved=booking.hasAny;
+    picker.toggleAttribute('data-calendar-collapsed-v621',booking.allApproved&&!bellinCalendarRevealedV621&&!(window.bellinDraftDates?.()||[]).length);
     const empty=!reserved&&nearest.dataset.date==='empty'&&!!nearest.querySelector('.design-visit-empty');
     // Draft dates belong only to the selection tray. Overview shows persisted reservations.
     const prompt=reserved?null:bellinOverviewBookingPrompt();

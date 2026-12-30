@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v620';
-const APP_VERSION='2.0.293';
+const APP_BUILD='v621';
+const APP_VERSION='2.0.294';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -2102,7 +2102,7 @@ async function registerSW(){if('serviceWorker'in navigator)try{await navigator.s
 const CUSTOMER_UPDATE_INTERVAL=5*60*1000;
 const CUSTOMER_UPDATE_CHECK_KEY='chvostikovo-release-check-v1';
 const CUSTOMER_UPDATE_ATTEMPT_KEY='chvostikovo-release-reload-v1';
-let customerUpdateCheckInFlight=null,customerUpdateLastCheck=0,customerUpdatePending='',customerUpdateReloading=false,customerUpdateApplyTimer=0;
+let customerUpdateCheckInFlight=null,customerUpdateLastCheck=0,customerUpdatePending='',customerUpdateRequired=false,customerUpdateReloading=false,customerUpdateApplyTimer=0,customerPreflightUsedV621=false;
 const customerUpdateFieldBaselines=new WeakMap(),customerUpdateDirtyFields=new Set();
 function customerUpdateFieldValue(el){return el.type==='checkbox'||el.type==='radio'?String(el.checked):String(el.value??el.textContent??'')}
 function customerUpdateVisible(el){return !!el?.getClientRects().length&&getComputedStyle(el).visibility!=='hidden'}
@@ -2118,8 +2118,45 @@ function customerUpdateSafe(){
   }
   return true;
 }
+function customerReleaseNumberV621(build){const m=/^v([1-9][0-9]{0,6})$/.exec(build||'');return m?Number(m[1]):0}
+function setCustomerReleaseV621(release){
+  const build=release?.build,current=customerReleaseNumberV621(APP_BUILD),next=customerReleaseNumberV621(build),min=customerReleaseNumberV621(release?.minimumSupportedBuild);
+  // A required release must be an explicitly published newer numbered build, never a downgrade
+  // or unknown response. Optional update behavior remains compatible with older markers.
+  if(typeof build!=='string'||! /^[A-Za-z0-9_-]{1,100}$/.test(build))return;
+  customerUpdatePending=build===APP_BUILD||(current&&next&&next<current)?'':build;
+  customerUpdateRequired=!window.Capacitor&&!window.ChvoNative?.active&&!!customerUpdatePending&&current>0&&next>current&&min>current&&min<=next&&release?.channel==='beta';
+}
+function showRequiredCustomerUpdateV621(){
+  if(!customerUpdateRequired||!customerUpdatePending)return false;
+  if($('customerRequiredUpdateV621'))return true;
+  const dialog=document.createElement('dialog');dialog.id='customerRequiredUpdateV621';dialog.setAttribute('aria-labelledby','customerRequiredUpdateTitleV621');dialog.setAttribute('aria-modal','true');
+  const en=document.documentElement.lang==='en';
+  dialog.innerHTML='<div class="required-update-inner-v621"><img class="required-update-logo-v621" src="/email-logo-800-v1.png" alt="Chvostíkovo"><img class="required-update-aria-v621" src="/customer-aria-welcome-v478.webp" alt=""><section class="required-update-bubble-v621"><h1 id="customerRequiredUpdateTitleV621">'+(en?'A new version is available.':'Je k dispozícii nová aktualizácia.')+'</h1><p>'+(en?'Update the app to continue.':'Aktualizujte aplikáciu, aby ste mohli pokračovať.')+'</p><button class="required-update-action-v621" type="button">'+(en?'Update':'Aktualizovať')+'</button></section></div>';
+  const button=dialog.querySelector('button');
+  dialog.addEventListener('cancel',e=>e.preventDefault());
+  button.addEventListener('click',()=>{
+    if(customerUpdateReloading)return;
+    customerUpdateReloading=true;button.disabled=true;button.setAttribute('aria-busy','true');
+    // User initiated, never automatic repeat; storage may be unavailable in installed PWA.
+    try{sessionStorage.setItem(CUSTOMER_UPDATE_ATTEMPT_KEY,customerUpdatePending)}catch(_){}
+    window.location.reload();
+  });
+  document.body.append(dialog);
+  if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');button.focus();
+  return true;
+}
+async function customerPreflightRequiredV621(){
+  if(customerPreflightUsedV621||window.ChvoNative?.active||window.Capacitor)return false;
+  customerPreflightUsedV621=true;
+  const pending=window.__customerReleasePreflightV621;if(!pending)return false;
+  const release=await pending;
+  if(release){customerUpdateLastCheck=Date.now();try{sessionStorage.setItem(CUSTOMER_UPDATE_CHECK_KEY,String(customerUpdateLastCheck))}catch(_){};setCustomerReleaseV621(release);}
+  return customerUpdateRequired&&showRequiredCustomerUpdateV621();
+}
 function applyPendingCustomerUpdate(){
   if(!customerUpdatePending||customerUpdateReloading||!customerUpdateSafe())return false;
+  if(customerUpdateRequired)return showRequiredCustomerUpdateV621();
   try{
     if(sessionStorage.getItem(CUSTOMER_UPDATE_ATTEMPT_KEY)===customerUpdatePending)return false;
     // Persist before reloading: even a stale HTML response cannot cause a reload loop.
@@ -2136,6 +2173,7 @@ function scheduleCustomerUpdateApply(){
   customerUpdateApplyTimer=setTimeout(()=>{customerUpdateApplyTimer=0;applyPendingCustomerUpdate()},250);
 }
 async function checkCustomerRelease(){
+  if(window.Capacitor||window.ChvoNative?.active)return;
   if(document.visibilityState!=='visible'||navigator.onLine===false||customerUpdateReloading)return;
   if(applyPendingCustomerUpdate())return;
   if(customerUpdateCheckInFlight)return customerUpdateCheckInFlight;
@@ -2149,9 +2187,7 @@ async function checkCustomerRelease(){
     try{
       const response=await fetch('/version.json',{cache:'no-store',credentials:'same-origin',signal:controller.signal});
       if(!response.ok)return;
-      const release=await response.json(),build=release?.build;
-      if(typeof build!=='string'||! /^[A-Za-z0-9_-]{1,100}$/.test(build))return;
-      customerUpdatePending=build===APP_BUILD?'':build;
+      const release=await response.json();setCustomerReleaseV621(release);
       applyPendingCustomerUpdate();
     }catch(_){}finally{clearTimeout(timer)}
   })().finally(()=>{customerUpdateCheckInFlight=null});
@@ -2408,7 +2444,7 @@ function showCustomerFirstEntry(){
   window.addEventListener('offline',fallback,{once:true});
   window.addEventListener('pagehide',fallback,{once:true});
 }
-async function init(){registerSW();if(readRememberLoginChoiceV500()==='no')$('rememberLogin').checked=false;if(handleRecoveryHash()||handleVerifiedEmailReturn()){loading(false);return}state.session=currentSession();if(state.session)await bootstrap();else{showAuth('login');showCustomerFirstEntry()}}
+async function init(){registerSW();if(await customerPreflightRequiredV621())return;if(readRememberLoginChoiceV500()==='no')$('rememberLogin').checked=false;if(handleRecoveryHash()||handleVerifiedEmailReturn()){loading(false);return}state.session=currentSession();if(state.session)await bootstrap();else{showAuth('login');showCustomerFirstEntry()}}
 $('authCreateAccountV403')?.addEventListener('click',()=>showAuth('signup'));$('authHaveAccountV403')?.addEventListener('click',()=>showAuth('login'));$('authBackV403')?.addEventListener('click',()=>showAuth('login'));
 $('showLogin').addEventListener('click',()=>showAuth('login'));$('showSignup').addEventListener('click',()=>{showAuth('signup');const view=$('authView');view.focus({preventScroll:true});view.scrollTop=0;window.scrollTo({top:0,left:0,behavior:'instant'})});$('forgotPasswordBtn').addEventListener('click',()=>showAuth('forgot'));$('backToLogin').addEventListener('click',()=>showAuth('login'));
 const pendingLoginEmail=localStorage.getItem('chvostikovo_pending_login_email');if(pendingLoginEmail&&!$('loginEmail').value)$('loginEmail').value=normalizeCustomerEmailV418(pendingLoginEmail);
@@ -3961,6 +3997,13 @@ function customerLegalDateTime(value){
     button.setAttribute('data-swipe-ignore','');
     let gesture=null,suppressProofClick=false;
     const proof=button.hasAttribute('data-passport-proof-swipe');
+    // One visual hint only on a real not-ready -> ready transition, never a submission.
+    if(document.documentElement.hasAttribute('data-bella-redesign')){
+      const ready=()=>button.isConnected&&!button.disabled&&!button.hidden&&button.getAttribute('aria-busy')!=='true'&&button.dataset.swipeState!=='success';
+      let wasReady=ready(),hintTimer;
+      const observer=new MutationObserver(()=>{const next=ready();if(next&&!wasReady){button.classList.add('bellin-swipe-hint-v621');clearTimeout(hintTimer);hintTimer=setTimeout(()=>button.classList.remove('bellin-swipe-hint-v621'),780)}else if(!next){button.classList.remove('bellin-swipe-hint-v621');clearTimeout(hintTimer)}wasReady=next;});
+      observer.observe(button,{attributes:true,attributeFilter:['disabled','hidden','aria-busy','data-swipe-state']});
+    }
     const reset=()=>{gesture=null;button.style.removeProperty('--booking-swipe-x-v474');button.style.removeProperty('--booking-swipe-fill-v476');button.classList.remove('booking-swipe-drag-v474');};
     button.addEventListener('pointerdown',e=>{
       if(button.matches(':disabled')||(!confirm&&(submittingV37||checkingRenewalV157))||e.isPrimary===false||e.button!==0)return;
