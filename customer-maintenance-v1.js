@@ -1,12 +1,12 @@
 // Parser-inserted boot entry. Single immutable same-origin script; existing SW/CSP remains compatible.
 (function(){
   'use strict';
-  // Prepared in v621; enable only in the separately approved v622 maintenance release.
-  const maintenanceEnabled=false;
-  const start=Date.parse('2026-12-30T06:00:00Z'),end=Date.parse('2027-01-01T07:00:00Z');
+  // v622: approved maintenance holds until the flag is explicitly disabled in a later release.
+  const maintenanceEnabled=true;
+  const start=Date.parse('2026-12-30T06:00:00Z');
   const ua=navigator.userAgent||'',now=Date.now();
   const ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&Number(navigator.maxTouchPoints||0)>1);
-  const pause=maintenanceEnabled&&ios&&!window.Capacitor&&!window.ChvoNative?.active&&!/Android/i.test(ua)&&now>=start&&now<end;
+  const pause=maintenanceEnabled&&ios&&!window.Capacitor&&!window.ChvoNative?.active&&!/Android/i.test(ua)&&now>=start;
   if(!pause){
     // Share an early, bounded, no-store version check with the app runtime.
     if(!window.Capacitor&&!window.ChvoNative?.active&&navigator.onLine!==false){
@@ -21,15 +21,14 @@
   }
   document.documentElement.setAttribute('data-customer-maintenance','');
   document.getElementById('customerMaintenanceFallbackV1').hidden=false;
-  window.__customerMaintenanceWindowV1={end};
-  let resumed=false;
-  function recover(){
-    if(resumed||Date.now()<end)return;
-    resumed=true;location.reload();
-  }
-  addEventListener('pageshow',recover);addEventListener('focus',recover);
-  document.addEventListener('visibilitychange',recover);
-  setTimeout(recover,Math.max(1,end-Date.now()+100));
+  // No timed reopening or customer API calls. Only reload the public shell on
+  // a genuine foreground return so the operator's later release can take effect.
+  window.__customerMaintenanceWindowV1={manualRelease:true};
+  let hidden=document.visibilityState==='hidden',resumed=false;
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden'){hidden=true;return;}
+    if(hidden&&!resumed){resumed=true;location.reload();}
+  });
   if(document.getElementById('customerMaintenanceV1'))return;
   const dialog=document.createElement('dialog');
   if(typeof dialog.showModal!=='function')return;
