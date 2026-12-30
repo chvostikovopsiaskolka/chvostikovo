@@ -161,3 +161,100 @@ test('CSS variable fallback literals stay local while variable identities and de
  const a=cssUnits(before['styles.css']),b=cssUnits(before['styles.css'].replace('#123456','#654321'));
  assert.equal(a.shell,b.shell);assert.equal(a.units[0].property,'color');assert.equal(a.units[0].id,b.units[0].id);
 });
+
+test('portable presentation proof separates body copy, headings and local CSS without approving execution',async()=>{
+ const {classifyPresentationDiff}=await import('./qa-source-graph.mjs');
+ const proof=(a,b)=>classifyPresentationDiff({changes:Object.keys(a).map(path=>({path,status:'M'})),readBefore:p=>a[p],readAfter:p=>b[p]});
+ const plain='export const Card=()=> <section><p>Old review text</p></section>';
+ assert.deepEqual(proof({'src/Card.tsx':plain},{'src/Card.tsx':plain.replace('Old','New')}).families,['content','visual']);
+ const headline='export const Page=()=> <main><h1>Old title</h1></main>';
+ assert.deepEqual(proof({'src/Page.tsx':headline},{'src/Page.tsx':headline.replace('Old','New')}).families,['content','seo-heading','visual']);
+ const a={'src/Card.tsx':plain,'src/style.css':'.card{padding:10px;color:#112233}'},b={...a,'src/Card.tsx':plain.replace('Old','New'),'src/style.css':a['src/style.css'].replace('10px','12px')};
+ assert.equal(proof(a,b).classification,'presentation-candidate');
+ assert.equal(proof(a,b).files.length,2);
+ for(const [path,before,after] of [
+  ['src/Form.tsx','export const F=()=> <form><p>Old</p></form>','export const F=()=> <form><p>New</p></form>'],
+  ['src/Card.tsx','export const F=()=> <div role="button">Old</div>','export const F=()=> <div role="button">New</div>'],
+  ['src/Card.tsx','export const F=()=> <Widget><p>Old</p></Widget>','export const F=()=> <Widget><p>New</p></Widget>'],
+  ['src/Card.tsx',plain,plain.replace('<p>','<p onClick={submit}>')],
+  ['src/Terms.tsx',plain,plain.replace('Old','New')],
+  ['src/Card.tsx','export const F=()=> <p>{content}</p>','export const F=()=> <p>{changed}</p>'],
+  ['src/style.css','body{padding:10px}','body{padding:20px}'],
+  ['src/style.css','.old{padding:10px}','.new{padding:10px}'],
+  ['src/main.js','const msg="Old"','const msg="New"'],
+ ]) assert.equal(proof({[path]:before},{[path]:after}).classification,'full',path);
+});
+
+test('conditional display literals fail closed without positive render-state coverage',async()=>{
+ const {classifyPresentationDiff}=await import('./qa-source-graph.mjs');
+ const path='src/ContactSection.tsx';
+ const old='Interaktívnu Google mapu zobrazíme po povolení funkčných cookies.';
+ const next=old.replace('cookies.','cookies v nastaveniach.');
+ const proof=(source,literal='Old',replacement='New')=>classifyPresentationDiff({changes:[{path,status:'M'}],readBefore:()=>source,readAfter:()=>source.replace(literal,replacement)});
+ // Exact consent JSX shape observed in WetPet public ContactSection; only
+ // irrelevant surrounding markup removed. No project-specific path rule.
+ const map='export function ContactSection(){return <section><p>Unconditional copy</p><div>{mapAllowed ? (<iframe src={contact.mapEmbed}/>) : (<div><MapPin/><p className="max-w-xs text-sm text-foreground">'+old+'</p><button onClick={()=>openSettings()}>Nastavenia cookies a mapa</button></div>)}</div></section>}';
+ assert.equal(proof(map,old,next).classification,'full');
+ assert.deepEqual(proof(map,'Unconditional copy','Updated copy').families,['content','visual']);
+ const negative=[
+  'export function Card(){return enabled?<p>Old</p>:<p>Other</p>}',
+  'export function Card(){return <section>{enabled&&<p>Old</p>}</section>}',
+  'export function Card(){return <section>{enabled||<p>Old</p>}</section>}',
+  'export function Card(){return <section>{node??<p>Old</p>}</section>}',
+  'export function Card(){if(enabled)return <p>Old</p>;return <p>Other</p>}',
+  'export function Card(){if(!enabled)return null;return <p>Old</p>}',
+  'export function Card(){if(!enabled){throw Error("guard")}return <p>Old</p>}',
+  'export function Card(){switch(status){case 1:return <p>Old</p>;default:return null}}',
+  'export function Card(){for(const item of items){return <p>Old</p>}return null}',
+  'export const Card=()=>items.map(item=><p>Old</p>)',
+  'export const Card=()=>render(()=> <p>Old</p>)',
+  'export const Card=()=> <section>{render(<p>Old</p>)}</section>',
+  'export function Card(){try{return <p>Old</p>}catch{return null}}',
+ ];
+ for(const source of negative)assert.equal(proof(source).classification,'full',source);
+ for(const source of [
+  'export const Card=()=> <section><p>Old</p></section>',
+  'export function Card(){const value=read();return <section><p>Old</p></section>}',
+  'export function Card(){const callback=()=>{if(flag)return true;return false};return <section><h2>Old</h2></section>}',
+  'export function Card(){return <section><p>Old</p>{enabled&&<p>Other</p>}</section>}',
+ ])assert.equal(proof(source).classification,'presentation-candidate',source);
+});
+
+test('receipt review prose does not create CSS edges; actual receipt and runtime JSON dependencies remain',async()=>{
+ const receipt='.qa/test-sync.json', style='src/styles.css', theme='src/theme.json';
+ const data={
+  [receipt]:JSON.stringify({scopeEvidence:'Verified .proof-paint and .runtime-consumer; no runtime stylesheet'}),
+  [style]:'.proof-paint{padding:10px}.runtime-consumer{padding:20px}',
+  [theme]:JSON.stringify({className:'runtime-consumer'}),
+  'src/Hero.tsx':'import "./styles.css";export function Hero(){return <div className="proof-paint"/>}',
+  'tests/hero.test.ts':'import {Hero} from "../src/Hero";console.assert(Hero());',
+  'tests/receipt.test.ts':'import {readFileSync} from "node:fs";const record=readFileSync(".qa/test-sync.json","utf8");console.assert(record.length);',
+  'tests/theme.test.ts':'import settings from "../src/theme.json";console.assert(settings.className);',
+ };
+ const before=await adapter.snapshot(ctx(data)),after=await adapter.snapshot(ctx({...data,[receipt]:JSON.stringify({scopeEvidence:'Updated proof mentions .runtime-consumer only'})}));
+ const get=(graph,id)=>graph.nodes.find(n=>n.id===id);
+ const receiptNode=get(before,receipt), receiptAfter=get(after,receipt);
+ assert(receiptNode&&receiptAfter,'receipt remains a graph node when read');
+ assert.notEqual(receiptNode.digest,receiptAfter.digest,'receipt evidence bytes remain bound');
+ assert.deepEqual(receiptNode.deps,[]);assert.deepEqual(receiptAfter.deps,[]);
+ assert(get(before,'tests/receipt.test.ts').deps.includes(receipt),'actual reader retains receipt dependency');
+ assert(get(before,'tests/theme.test.ts').deps.includes(theme),'actual JSON import retains dependency');
+ const css=cssUnits(data[style]).units;
+ const painted=style+'#'+css[0].id, configured=style+'#'+css[1].id;
+ assert(get(before,'src/Hero.tsx#Hero').deps.includes(painted),'real JSX selector retains CSS edge');
+ assert(get(before,theme).deps.includes(configured),'ordinary JSON selector inference remains conservative');
+ const imported={...data,'tests/receipt.test.ts':'const record=require("../.qa/test-sync.json");console.assert(record.scopeEvidence);'};
+ const importGraph=await adapter.snapshot(ctx(imported));
+ assert(get(importGraph,'tests/receipt.test.ts').deps.includes(receipt));
+ assert(get(importGraph,receipt).deps.includes(painted),'actual executed receipt import retains conservative inference');
+ assert.equal(preparePlan({base,head,changes:[{path:receipt,status:'M'}],before,after,inventory:adapter.inventory(ctx(data))}).mode,'full');
+});
+
+test('standalone HTML display and heading evidence preserves the FULL veto',async()=>{
+ const {classifyPresentationDiff}=await import('./qa-source-graph.mjs');
+ const proof=(text,path='public/index.html')=>classifyPresentationDiff({changes:[{path,status:'M'}],readBefore:()=>text,readAfter:()=>text.replace('Old','New')});
+ for(const [text,expected] of [['<p>Old</p><h1>Same</h1>',['content']],['<h2>Old</h2>',['content','seo-heading']],['<button><span>Old</span></button>',undefined],['<h1 id="Old">Same</h1>',undefined]]){
+  const r=proof(text);assert.equal(r.classification,'full');assert.deepEqual(r.observedFamilies,expected);
+ }
+ for(const p of ['src/handler.js','src/auth.ts','db/changes.sql'])assert.equal(proof('Old',p).classification,'full');
+});

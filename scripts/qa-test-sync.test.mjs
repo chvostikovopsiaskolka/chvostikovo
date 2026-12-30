@@ -79,6 +79,13 @@ test('feature pushes verify the real remote production tip instead of trusting a
 const preflight={source:'mcp',project:'chvostikovo',route:'CHV-HERO',snapshotSha:'c'.repeat(40),applied:[{reference:'Component Library / HERO-MOBILE-01',decision:'preserve existing form CTA and isolate review swipes'}]};
 const assertion={scenario:'manual review pages',before:'automatic carousel',after:'manual native scroll with dots'};
 const v2={...review,version:2,context:preflight,tests:[{...review.tests[0],assertions:[assertion],retained:['existing Hero CTA opens form']}]};
+
+test('shared Hive Mind maintenance has explicit workspace provenance without weakening review gates',()=>{
+ const shared={...v2,context:{...preflight,project:'workspace',route:'CONNECTOR-MAINTENANCE'}};
+ assert.equal(assessTestSync({...input,review:shared,minReviewVersion:2}).complete,true);
+ for(const context of [{...shared.context,project:'unknown'},{...shared.context,snapshotSha:'unknown'},{...shared.context,applied:[]}])assert.equal(assessTestSync({...input,review:{...shared,context},minReviewVersion:2}).complete,false);
+ assert.equal(assessTestSync({...input,review:{...shared,tests:[]},minReviewVersion:2}).complete,false);
+});
 test('v2 requires concrete route evidence and named before/after expectations while legacy candidates retain compatibility',()=>{
  assert.equal(assessTestSync({...input,review:v2,minReviewVersion:2}).complete,true);
  assert.equal(assessTestSync({...input,review,minReviewVersion:2}).complete,false);

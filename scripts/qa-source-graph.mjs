@@ -118,7 +118,12 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
    for(const m of metadata.values())if(!m.isTest&&!executed.has(m.p))m.opaque=false;
    for(const p of neededAssets)nodes.push({id:p,path:p,kind:'source',risk:'unknown',opaque:false,digest:digest(ctx.read(p)),deps:[]});
    const styleUnits=[...metadata.values()].filter(m=>m.css).flatMap(m=>m.css.units.map(u=>({...u,id:m.p+'#'+u.id})));
-   const styleDeps=text=>styleUnits.filter(u=>u.names.some(n=>text.includes(n))).map(u=>u.id);
+   // The candidate receipt is separately verified review evidence, not a
+   // render program. A literal file-reader still gets its dependency and
+   // digest; avoid matching selector names mentioned in its evidence prose.
+   // If code actually imports/requires the receipt, retain conservative CSS
+   // inference rather than assuming it cannot be runtime data.
+   const styleDeps=(p,text)=>p==='.qa/test-sync.json'&&!executed.has(p)?[]:styleUnits.filter(u=>u.names.some(n=>text.includes(n))).map(u=>u.id);
    for(const m of metadata.values()){
     const {p,text,isTest,opaque,ast,imports,functions,shell}=m;
     const split=!isTest&&functions.size>0;
@@ -131,7 +136,7 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
      ...(metadata.get(t)?.css&&i.sideEffect?[]:i.whole?[t]:i.names.map(n=>idFor(t,n.exported)))
     ])));
     const references=node=>{const out=new Set();const walk=n=>{if(ts.isIdentifier(n)){if(functions.has(n.text))out.add(p+'#'+n.text);for(const id of imported.get(n.text)||[])out.add(id);}ts.forEachChild(n,walk);};walk(node);return [...out];};
-    const deps=unique([...m.deps,...importDeps,...styleDeps(text),...(m.assertions?[p+'#expectations']:[]),...(isTest?[...globalInputs]:[])]);
+    const deps=unique([...m.deps,...importDeps,...styleDeps(p,text),...(m.assertions?[p+'#expectations']:[]),...(isTest?[...globalInputs]:[])]);
     if(m.assertions)nodes.push({id:p+'#expectations',path:p,kind:'source',risk:'local',opaque:false,digest:digest(JSON.stringify(m.assertions.sites.map(s=>[s.id,s.digest]))),deps:[]});
     if(m.css){
      nodes.push({id:p,path:p,kind:'source',risk:'local',opaque:false,digest:digest('stylesheet '+p),deps:[p+'#shell',...m.css.units.map(u=>p+'#'+u.id)]});
@@ -147,10 +152,10 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
     }
     const shells=imports.flatMap(i=>i.targets.map(shellId));
     nodes.push({id:p,path:p,kind:'source',risk:'local',opaque:false,digest:digest('module '+p),deps:[p+'#shell',...[...functions.keys()].map(n=>p+'#'+n)]});
-    nodes.push({id:p+'#shell',path:p,kind:'source',risk:risk(p,shell.join('\n')),opaque,digest:digest(shell.join('\n')),deps:unique([...m.deps,...shells,...shellRefs,...styleDeps(shell.join('\n'))])});
+    nodes.push({id:p+'#shell',path:p,kind:'source',risk:risk(p,shell.join('\n')),opaque,digest:digest(shell.join('\n')),deps:unique([...m.deps,...shells,...shellRefs,...styleDeps(p,shell.join('\n'))])});
     for(const [name,node] of functions){
      const body=node.getFullText(ast);
-     nodes.push({id:p+'#'+name,path:p,kind:'source',risk:risk(p,body),opaque:false,digest:digest(body),deps:unique([p+'#shell',...references(node),...styleDeps(body)]).filter(id=>id!==p+'#'+name)});
+     nodes.push({id:p+'#'+name,path:p,kind:'source',risk:risk(p,body),opaque:false,digest:digest(body),deps:unique([p+'#shell',...references(node),...styleDeps(p,body)]).filter(id=>id!==p+'#'+name)});
     }
    }
    // A file reader consumes every executable slice. The synthetic aggregate
@@ -163,4 +168,128 @@ export function createSourceAdapter({groups,sourceFilter=p=>code.test(p),risk=(p
   selectedCommand:(tests,group='unit')=>[...(Array.isArray(runner)?runner:runner[group]),...tests],
   fullCommand:async group=>{if(fallback?.[group])return fallback[group];if(group==='unit')return ['npm','test'];throw Error('full runner not mapped for group '+group);}
  };
+}
+
+// QA-SCOPE-01: semantic presentation evidence for shadow comparisons only.
+// It describes changed semantics, never grants permission to skip a test.
+// Actual routes, ownership, required guards and observed runner coverage still
+// come from the existing project adapter. Unknown syntax preserves full scope.
+const sensitivePresentation=/(?:^|[\/._-])(?:legal|terms|consent|privacy|contract|payment|pricing|price|booking|auth|access|security|permission|session|storage|migration|vaccin(?:e|ation)|health)(?:[\/._-]|$)/i;
+const plainElements=new Set(['article','section','main','aside','header','footer','div','p','span','ul','ol','li','strong','em','b','i','small','blockquote','h1','h2','h3','h4','h5','h6']);
+const heading=/^h[1-6]$/;
+// A literal inside a runtime branch is not proven presentation-only. Even a
+// plain <p> can describe consent, validation or a different render state.
+// This is deliberately syntax-based and conservative; no per-project names.
+function hasAbruptExit(node,ts){
+ if(ts.isFunctionLike(node))return false;
+ if(ts.isReturnStatement(node)||ts.isThrowStatement(node)||ts.isBreakStatement(node)||ts.isContinueStatement(node))return true;
+ return !!ts.forEachChild(node,child=>hasAbruptExit(child,ts)?true:undefined);
+}
+function conditionalPresentationAncestor(node,child,ts){
+ if(ts.isJsxExpression(node)||ts.isConditionalExpression(node)||ts.isBinaryExpression(node)||
+    ts.isIfStatement(node)||ts.isSwitchStatement(node)||ts.isCaseClause(node)||ts.isDefaultClause(node)||
+    ts.isForStatement(node)||ts.isForInStatement(node)||ts.isForOfStatement(node)||ts.isWhileStatement(node)||ts.isDoStatement(node)||
+    ts.isTryStatement(node)||ts.isCatchClause(node)||ts.isWithStatement(node)||
+    ts.isCallExpression(node)||ts.isNewExpression(node)||ts.isTaggedTemplateExpression(node))return true;
+ // A return after an early-return/throw guard has no conditional ancestor of
+ // its own. Inspect preceding statements in each enclosing block, excluding
+ // nested function bodies (whose control flow does not exit this block).
+ if(ts.isBlock(node)){
+  for(const statement of node.statements){
+   if(statement===child)break;
+   if(hasAbruptExit(statement,ts))return true;
+  }
+ }
+ return false;
+}
+function jsxPresentationSlots(file,text,ts){
+ const kind=file.endsWith('.tsx')?ts.ScriptKind.TSX:ts.ScriptKind.JSX;
+ const ast=ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true,kind);
+ if(ast.parseDiagnostics.length)throw Error('unparsed JSX');
+ const slots=[];
+ function visit(n){
+  if(ts.isJsxText(n)){
+   const raw=text.slice(n.pos,n.end),m=/^(\s*)([\s\S]*?)(\s*)$/.exec(raw);
+   const body=m?.[2];
+   if(body&& !/[<>{}&]/.test(body)){
+    const tags=[];let safe=true;
+    for(let p=n.parent,child=n;p;child=p,p=p.parent){
+     if(conditionalPresentationAncestor(p,child,ts)){safe=false;break;}
+     if(ts.isJsxElement(p)){
+      const open=p.openingElement,tag=open.tagName.getText(ast);
+      if(!plainElements.has(tag)){safe=false;break;}
+      // Allow only explicit presentation attributes. An unknown attribute may
+      // give an apparently plain element a behavioral or accessibility role.
+      if(open.attributes.properties.some(a=>!ts.isJsxAttribute(a)||!['className','class','id','style'].includes(a.name.getText(ast)))){safe=false;break;}
+      tags.push(tag);
+     }else if(ts.isJsxAttribute(p)){safe=false;break;}
+    }
+    if(safe&&tags.length)slots.push({start:n.pos+m[1].length,end:n.end-m[3].length,value:body,heading:tags.some(t=>heading.test(t))});
+   }
+  }
+  ts.forEachChild(n,visit);
+ }
+ visit(ast);
+ let shell='',cursor=0;
+ for(const s of slots){shell+=text.slice(cursor,s.start)+'\0QA_VISIBLE_TEXT\0';cursor=s.end;}
+ shell+=text.slice(cursor);
+ return {shell,slots};
+}
+export function classifyPresentationDiff({changes,readBefore,readAfter,parser=loadParser}={}){
+ const full=reason=>({classification:'full',families:[],files:[],reason});
+ try{
+  if(!Array.isArray(changes)||!changes.length||typeof readBefore!=='function'||typeof readAfter!=='function')return full('exact source pair unavailable');
+  const files=[],families=new Set();
+  for(const c of changes.filter(x=>x.path!=='.qa/test-sync.json')){
+   const p=c.path;
+   if(c.status!=='M'||typeof p!=='string'||testPath.test(p)||critical.test(p)||sensitivePresentation.test(p)||p.startsWith('.github/')||p.startsWith('scripts/qa-'))return full('structural, sensitive or test change');
+   // HTML and runtime diagnostics never turn a FULL veto into a scoped run.
+   if(/\.(?:mjs|cjs|js)$/.test(p))return full('runtime JS or interaction dependency; prove consumers before narrowing');
+   if(/\.sql$/.test(p))return full('database change; preserve data and security checks');
+   if(!/\.(?:jsx|tsx|css|html)$/.test(p))return full('unsupported presentation syntax');
+   const a=readBefore(p),b=readAfter(p);
+   if(typeof a!=='string'||typeof b!=='string'||a.length>2_000_000||b.length>2_000_000||a===b)return full('unverified or oversized source change');
+   if(p.endsWith('.html')){
+    // Label only exact text-node edits under a literal tag. This is diagnostic,
+    // not proof about template expansion, scripts, heading hierarchy or SEO.
+    const literal=source=>{
+     const tags=[];
+     const shell=source.replace(/<(p|span|h[1-6])>([^<>&{}]+)<\/\1>/gi,(match,tag,text)=>{
+      const index=tags.length;
+      tags.push({heading:/^h/i.test(tag),text});
+      return '<'+tag+'>\0'+index+'</'+tag+'>';
+     });
+     return {shell,slots:tags};
+    };
+    if(/[{}\0]|<(?:script|style|template|form|button|a|textarea|svg|title)\b|<!--/i.test(a+b))return full('HTML template, interactive or embedded content');
+    const before=literal(a),after=literal(b);
+    if(before.shell!==after.shell||before.slots.length!==after.slots.length)return full('HTML structure or attributes changed');
+    const edits=before.slots.filter((slot,i)=>slot.text!==after.slots[i].text);
+    if(!edits.length)return full('unclassified HTML change');
+    return {...full('HTML copy; requires exact consumer proof'),observedFamilies:edits.some(x=>x.heading)?['content','seo-heading']:['content']};
+   }
+   if(p.endsWith('.css')){
+    const x=cssUnits(a),y=cssUnits(b);
+    if(x.shell!==y.shell||x.units.length!==y.units.length)return full('CSS structure or selector changed');
+    const changed=[];
+    for(let i=0;i<x.units.length;i++){
+     const old=x.units[i],next=y.units[i];
+     if(old.id!==next.id||old.risk!==next.risk)return full('CSS ownership changed');
+     if(old.digest!==next.digest){if(next.risk!=='local')return full('global or ambiguous CSS literal');changed.push(next.id);}
+    }
+    if(!changed.length)return full('unexplained CSS change');
+    families.add('visual');files.push({path:p,kind:'local-css-literal',changedSlots:changed.length});
+   }else{
+    const ts=parser(),x=jsxPresentationSlots(p,a,ts),y=jsxPresentationSlots(p,b,ts);
+    if(x.shell!==y.shell||x.slots.length!==y.slots.length)return full('JSX structure, non-display data or interactive text changed');
+    const slots=x.slots.map((v,i)=>[v,y.slots[i]]).filter(([v,w])=>v.value!==w.value);
+    if(!slots.length||slots.some(([v,w])=>v.heading!==w.heading))return full('unexplained JSX change');
+    const seo=slots.some(([v])=>v.heading);
+    families.add('visual');families.add('content');if(seo)families.add('seo-heading');
+    files.push({path:p,kind:seo?'heading-copy':'display-copy',changedSlots:slots.length});
+   }
+  }
+  if(!files.length)return full('no product change');
+  return {classification:'presentation-candidate',families:[...families].sort(),files,reason:'exact presentation literals only; shadow evidence, not execution acceptance'};
+ }catch(e){return full('presentation proof unavailable: '+e.message);}
 }
