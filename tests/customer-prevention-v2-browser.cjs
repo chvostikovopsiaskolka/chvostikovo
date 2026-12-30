@@ -84,7 +84,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await page.evaluate(()=>document.documentElement.dataset.customerTheme),theme);
  if(theme==='dark'){
    const colors=await modal.evaluate(e=>{const style=n=>getComputedStyle(n),summary=e.querySelector('.prevention-v2-summary'),button=e.querySelector('.prevention-v2-primary');return {modal:style(e).backgroundColor,body:style(e.querySelector('.prevention-v2-body')).backgroundColor,summary:style(summary).backgroundColor,ink:style(e).color,button:style(button).backgroundColor,buttonText:style(button).color};});
-   assert.deepEqual(colors,{modal:'rgb(68, 65, 74)',body:'rgba(0, 0, 0, 0)',summary:'rgb(48, 46, 53)',ink:'rgb(246, 244, 247)',button:'rgb(230, 163, 205)',buttonText:'rgb(19, 18, 22)'});
+   assert.deepEqual(colors,{modal:'rgb(68, 65, 74)',body:'rgba(0, 0, 0, 0)',summary:'rgb(48, 46, 53)',ink:'rgb(246, 244, 247)',button:'rgb(249, 115, 22)',buttonText:'rgb(255, 255, 255)'});
  }
  assert.equal(await modal.locator('header .prevention-v2-header-edit').isVisible(),true);assert.equal(await modal.locator('.prevention-v2-body').getByRole('button',{name:'Upraviť',exact:true}).count(),0);
  const header=await modal.locator('header').evaluate(el=>{const [title,edit,close]=[...el.children].map(c=>c.getBoundingClientRect());return {fit:title.right<=edit.left+1&&edit.right<=close.left+1,edit:edit.width,close:close.width,closeCss:getComputedStyle(el.lastElementChild).borderWidth};});assert(header.fit&&header.edit>=44&&header.close>=44&&header.closeCss==='0px',JSON.stringify(header));

@@ -1,10 +1,12 @@
 // Parser-inserted boot entry. Single immutable same-origin script; existing SW/CSP remains compatible.
 (function(){
   'use strict';
+  // Prepared in v621; enable only in the separately approved v622 maintenance release.
+  const maintenanceEnabled=false;
   const start=Date.parse('2026-12-30T06:00:00Z'),end=Date.parse('2027-01-01T07:00:00Z');
   const ua=navigator.userAgent||'',now=Date.now();
   const ios=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&Number(navigator.maxTouchPoints||0)>1);
-  const pause=ios&&!window.Capacitor&&!window.ChvoNative?.active&&!/Android/i.test(ua)&&now>=start&&now<end;
+  const pause=maintenanceEnabled&&ios&&!window.Capacitor&&!window.ChvoNative?.active&&!/Android/i.test(ua)&&now>=start&&now<end;
   if(!pause){
     // Share an early, bounded, no-store version check with the app runtime.
     if(!window.Capacitor&&!window.ChvoNative?.active&&navigator.onLine!==false){

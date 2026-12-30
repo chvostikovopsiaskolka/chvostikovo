@@ -2,6 +2,9 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {webkit,chromium}=require((process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES||'')+'/playwright');
 const root=path.join(__dirname,'..');
 const csp=JSON.parse(fs.readFileSync(path.join(root,'vercel.json'),'utf8')).headers[0].headers.find(x=>x.key==='Content-Security-Policy').value;
+const maintenanceCode=fs.readFileSync(path.join(root,'customer-maintenance-v1.js'),'utf8');
+const flag=maintenanceCode.match(/const maintenanceEnabled=(true|false);/);assert(flag,'explicit deployment maintenance flag');
+const deployedActive=flag[1]==='true';
 const external=['app.js','customer-design.js','customer-locale-v409.js','telemetry-v345.js','customer-polls-pilot-v432.js','dual-dog-overview-v246.js','back-swipe.js'];
 const fixtures=[
  {name:'ios-safari',ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile/15E148 Safari/604.1',touch:5,pause:true},
@@ -13,7 +16,7 @@ const fixtures=[
  {name:'ios-native',ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',touch:5,native:true,pause:false}
 ];
 const types={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.ttf':'font/ttf','.svg':'image/svg+xml','.json':'application/json','.html':'text/html'};
-async function test(browser,f,width,height,remember,expired,required=false){
+async function test(browser,f,width,height,remember,expired,required=false,production=false){
  const context=await browser.newContext({viewport:{width,height},userAgent:f.ua,hasTouch:f.touch>0,isMobile:f.touch>0,serviceWorkers:'block',reducedMotion:'reduce'});
  try{
  let calls=[],network=[],errs=[],authCalls=0,portalCalls=0;let loads=0;let now=expired?'2027-01-01T07:01:00Z':'2026-12-30T07:30:00Z';
@@ -29,10 +32,12 @@ async function test(browser,f,width,height,remember,expired,required=false){
  if(rel==='version.json'&&required&&loads===1)return r.fulfill({contentType:'application/json',body:JSON.stringify({build:'v622',minimumSupportedBuild:'v622',channel:'beta'})});
  let p=path.join(root,rel);
  if(!fs.existsSync(p)||!fs.statSync(p).isFile())return r.fulfill({status:404,body:''});
+ // A synthetic enabled variant verifies the exact dormant implementation without pausing real users.
+ if(rel==='customer-maintenance-v1.js'&&!production&&!deployedActive)return r.fulfill({body:maintenanceCode.replace('const maintenanceEnabled=false;','const maintenanceEnabled=true;'),contentType:'text/javascript'});
  return r.fulfill({body:fs.readFileSync(p),contentType:types[path.extname(p)]||'application/octet-stream',headers:rel==='index.html'?{'content-security-policy':csp}:{}});
  });
  const p=await context.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('https://test.maintenance/',{waitUntil:'load'});
- const active=f.pause&&!expired;assert.equal(await p.locator('#customerMaintenanceV1').count(),active?1:0,f.name);
+ const active=(production?deployedActive:true)&&f.pause&&!expired;assert.equal(await p.locator('#customerMaintenanceV1').count(),active?1:0,f.name);
  if(active){
   await p.locator('#customerMaintenanceV1').waitFor();
   await p.locator('#customerMaintenanceV1 img').evaluateAll(async xs=>Promise.all(xs.map(x=>x.decode())));
@@ -58,4 +63,4 @@ async function test(browser,f,width,height,remember,expired,required=false){
  assert.deepEqual(errs,[]);
  }finally{await context.close()}
 }
-(async()=>{for(const t of process.env.V3_ENGINE?[process.env.V3_ENGINE==='webkit'?webkit:chromium]:[chromium,webkit]){const b=await t.launch();try{for(const f of fixtures)await test(b,f,390,844,false,false);await test(b,fixtures[0],320,520,true,false);await test(b,fixtures[0],430,844,false,false);await test(b,fixtures[0],844,390,false,false);await test(b,fixtures[1],390,844,true,false);await test(b,fixtures[0],390,844,true,true);await test(b,fixtures[0],320,520,true,true,true);await test(b,fixtures.find(f=>f.name==='android-native'),390,844,false,true,true);}finally{await b.close()}}})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{for(const t of process.env.V3_ENGINE?[process.env.V3_ENGINE==='webkit'?webkit:chromium]:[chromium,webkit]){const b=await t.launch();try{for(const f of fixtures)await test(b,f,390,844,false,false);await test(b,fixtures[0],390,844,false,false,false,true);await test(b,fixtures[0],320,520,true,false);await test(b,fixtures[0],430,844,false,false);await test(b,fixtures[0],844,390,false,false);await test(b,fixtures[1],390,844,true,false);await test(b,fixtures[0],390,844,true,true);await test(b,fixtures[0],320,520,true,true,true);await test(b,fixtures.find(f=>f.name==='android-native'),390,844,false,true,true);}finally{await b.close()}}})().catch(e=>{console.error(e);process.exitCode=1});
