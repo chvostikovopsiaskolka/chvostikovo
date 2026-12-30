@@ -7,7 +7,8 @@ import mobileCollies384 from "@/assets/lead-review-border-collies-card-384w.webp
 import mobileRetrievers384 from "@/assets/lead-review-retrievers-aussie-card-384w.webp";
 import { PhotoLightbox } from "./PhotoLightbox";
 import { MontyContact } from "./MontyContact";
-import { Reviews, SchoolmatesProof } from "./Reviews";
+import { Reviews, ReviewRating, SchoolmatesProof } from "./Reviews";
+import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { PawTrailBackground } from "./PawTrailBackground";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction } from "@/lib/cookieless-interactions";
@@ -61,12 +62,23 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
     }
   }
   const [activePhoto, setActivePhoto] = useState<number | null>(null);
+  // One EN form survives responsive changes; its source and target follow the
+  // visible surface, instead of mounting a second hidden form and tracking it.
+  const [desktopInquiry, setDesktopInquiry] = useState(false);
+  useEffect(() => {
+    if (isHome) return;
+    const media = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setDesktopInquiry(media.matches);
+    sync(); media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, [isHome]);
 
   return (
-    <section id="top" className="hero-safe-top hero-safe-top-main relative overflow-hidden pt-7 pb-0 sm:pt-9 lg:pt-24 lg:pb-1">
+    <section id="top" data-home-hero-layout data-home-en-form-open={!isHome && mobileInquiryOpen || undefined} className="hero-safe-top hero-safe-top-main relative overflow-hidden pt-7 pb-0 sm:pt-9 lg:pt-24 lg:pb-1">
+      <div data-home-hero-core className="relative overflow-hidden lg:contents">
       <PawTrailBackground />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 pb-0 text-center lg:pb-2 lg:text-left">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 pb-0 text-center lg:order-1 lg:pb-2 lg:text-left">
         {/* Mobile layout */}
         <div className="lg:hidden">
           <p className="mx-auto mt-1 min-[360px]:whitespace-nowrap font-display text-[8.5px] font-bold uppercase tracking-[0.12em] text-coral-dark min-[390px]:mt-2 min-[390px]:text-[9px] min-[430px]:text-[10px] sm:text-sm sm:tracking-[0.16em]">
@@ -122,18 +134,28 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
 
           </div>
 
-          {!isHome && mobileInquiryOpen && <div id="home-hero-inline-form" className="mx-auto mt-8 w-full min-w-0 max-w-[560px] scroll-mt-24">
-            <MontyContact placement="home-hero" language="en" focusHeading />
-            <div data-lead-form-shell data-home-form-panel data-compact-hero-form className="form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-8 py-6 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]">
-              <EnglishInquiryForm questionInHeading compact trackingSource="en_hero_desktop_inline" />
-            </div>
-          </div>}
         </div>
       </div>
-      <div className="relative z-10 mt-5 sm:mt-5 lg:mt-5"><SchoolmatesProof language={language} /><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly /></div>
-      {isHome && <div id="home-hero-interest" ref={homeMobileInquiryRef} hidden={!homeMobileInquiryOpen} data-home-hero-revealed-form className="relative z-10 mx-auto mt-5 w-full max-w-xl scroll-mt-24 px-4 lg:hidden">
+      <div data-home-hero-proof className="relative z-10 mt-5 sm:mt-5 lg:order-3 lg:mt-5">
+        <SchoolmatesProof language={language} />
+        <div data-home-mobile-rating data-hero-review-lane className="mx-auto mt-1 flex w-[calc(100%-16px)] max-w-full items-center justify-center font-display font-bold text-[#26322b] lg:hidden">
+          <ReviewRating language={language} hero />
+        </div>
+      </div>
+      </div>
+      {isHome && <div id="home-hero-interest" ref={homeMobileInquiryRef} hidden={!homeMobileInquiryOpen} data-home-hero-revealed-form className="relative z-10 mx-auto mt-5 w-full max-w-xl scroll-mt-24 bg-white px-4 lg:hidden">
         {homeMobileInquiryOpen && <HomeHeroVisitPanel trackingSource={mobileSource} />}
       </div>}
+      {!isHome && mobileInquiryOpen && <section id={desktopInquiry ? "home-hero-inline-form" : "home-hero-interest"} data-home-hero-revealed-form={!desktopInquiry || undefined} data-compact-hero-form className={desktopInquiry ? "relative z-10 mx-auto mt-8 w-full min-w-0 max-w-[560px] scroll-mt-24 lg:order-2" : "relative z-10 scroll-mt-20 overflow-hidden bg-card px-4 pb-11 pt-6"}>
+        {!desktopInquiry && <SectionAmbientPaws />}
+        <div className={desktopInquiry ? "contents" : "relative z-10 mx-auto max-w-xl"}>
+          <MontyContact placement="home-hero" language="en" focusHeading />
+          <div data-lead-form-shell data-home-form-panel={desktopInquiry || undefined} data-compact-hero-form className={desktopInquiry ? "form-liquid-surface rounded-4xl border border-white/50 bg-card/20 px-8 py-6 shadow-soft ring-1 ring-forest/8 backdrop-blur-[1px]" : "form-liquid-surface relative z-10 overflow-hidden rounded-[26px] px-4 py-6 min-[390px]:px-6"}>
+            <EnglishInquiryForm questionInHeading compact trackingSource={desktopInquiry ? "en_hero_desktop_inline" : "en_hero_mobile_form"} />
+          </div>
+        </div>
+      </section>}
+      <div data-home-hero-review-section className="relative z-10 lg:order-4"><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly homeMobileSeparated /></div>
       <PhotoLightbox photos={LEAD_REVIEW_GAP_PHOTOS} active={activePhoto}
         onChange={setActivePhoto} onClose={() => setActivePhoto(null)} language={language} />
     </section>

@@ -379,13 +379,13 @@ assert(hero.includes('data-home-hero-photos') &&
        hero.includes('{homeMobileInquiryOpen && <HomeHeroVisitPanel trackingSource={mobileSource}') &&
        dock.includes('data-home-sidebar') && dock.includes('data-sidebar-visit'),
        "SK Home keeps photos and mobile disclosure; desktop uses proof and retains the actual sidebar visit action");
-assert(hero.includes('<Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly />') &&
+assert(hero.includes('<Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly homeMobileSeparated />') &&
        read('src/routes/index.tsx').includes('<VisitDraftProvider><Hero /></VisitDraftProvider>') &&
-       english.includes('{heroInquiryOpen && <section') &&
+       hero.includes('{!isHome && mobileInquiryOpen && <section') && !english.includes('{heroInquiryOpen && <section') &&
        !read('src/routes/index.tsx').includes('<Reviews variant="hero" />') &&
        hero.includes('<MontyContact placement="home-hero" focusHeading />') && !hero.includes('visitNote') &&
        hero.includes('function HomeHeroVisitPanel') &&
-       english.includes('<MontyContact placement="home-hero" language="en" focusHeading />') && read('src/components/site/MontyContact.tsx').includes('data-lead-form-intro={focusHeading || undefined} tabIndex={focusHeading ? -1 : undefined}') &&
+       hero.includes('<MontyContact placement="home-hero" language="en" focusHeading />') && read('src/components/site/MontyContact.tsx').includes('data-lead-form-intro={focusHeading || undefined} tabIndex={focusHeading ? -1 : undefined}') &&
        read('src/components/site/AriaGuidedChat.tsx').includes('trackingSource={formPrefix + "_interest"} questionInHeading compact chatReceipt') &&
        paid.includes('<MontyContact placement="paid-hero" />') && !paid.includes('data-lead-form-intro className="sr-only"') &&
        paid.includes('data-paid-hero-inline') && paid.includes('data-paid-single-visit') && paid.includes('target.focus({ preventScroll: true })') &&
@@ -427,7 +427,7 @@ for (const path of ["src/components/site/Hero.tsx","src/components/site/InquiryS
 assert(hero.includes('data-home-hero-photo={index + 1}') &&
        hero.includes('<SchoolmatesProof language={language} />') &&
        hero.indexOf('data-home-hero-photos') < hero.indexOf('id="home-hero-interest"') &&
-       hero.indexOf('<Reviews variant="hero"') < hero.indexOf('id="home-hero-interest"') &&
+       hero.indexOf('id="home-hero-interest"') < hero.indexOf('<Reviews variant="hero"') && hero.includes('data-home-hero-core') && hero.includes('homeMobileSeparated') &&
        css.includes('.site-brand #top [data-home-hero-photos]') &&
        css.includes('border: 2px solid rgb(184 46 127 / 32%)'),
        'Home mobile photo pair, visible inline form and liquid border contract');
