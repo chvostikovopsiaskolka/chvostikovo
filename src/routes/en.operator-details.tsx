@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { EMAIL, PHONE, PHONE_PRETTY } from "@/content/site";
+import { EMAIL, PHONE, PHONE_PRETTY, REVIEW_VERIFICATION_COPY } from "@/content/site";
 
 const title = "Operator Details | Chvostíkovo";
 const description = "Identification and contact details for the operator of chvostikovo.sk and Chvostíkovo dog daycare.";
@@ -72,6 +72,10 @@ function EnglishOperatorDetails() {
               <a href={`tel:${PHONE}`} className="font-semibold text-coral hover:underline">{PHONE_PRETTY}</a>
             </li>
           </ul>
+        </div>
+        <div data-review-verification-policy>
+          <H2>{REVIEW_VERIFICATION_COPY.en.heading}</H2>
+          <p className="mt-1">{REVIEW_VERIFICATION_COPY.en.body}</p>
         </div>
       </div>
     </main>

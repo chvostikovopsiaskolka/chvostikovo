@@ -170,7 +170,7 @@ export function Gallery({ language = "sk", homeMosaic = false }: { language?: "s
               type="button"
               aria-label={isEnglish ? "Previous photos" : "Predchádzajúce fotky"}
               onClick={() => slide(-1)}
-              className="flex size-11 items-center justify-center rounded-full bg-card text-forest shadow-card transition hover:bg-secondary"
+              className="flex size-11 items-center justify-center rounded-full border-0 bg-transparent text-forest shadow-none transition-colors hover:text-coral-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
             >
               <ChevronLeft className="size-5" />
             </button>
@@ -178,7 +178,7 @@ export function Gallery({ language = "sk", homeMosaic = false }: { language?: "s
               type="button"
               aria-label={isEnglish ? "Next photos" : "Ďalšie fotky"}
               onClick={() => slide(1)}
-              className="flex size-11 items-center justify-center rounded-full bg-card text-forest shadow-card transition hover:bg-secondary"
+              className="flex size-11 items-center justify-center rounded-full border-0 bg-transparent text-forest shadow-none transition-colors hover:text-coral-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest"
             >
               <ChevronRight className="size-5" />
             </button>

@@ -2638,6 +2638,14 @@ async function assertBilingualLegalFooter(browser, engine) {
         await page.keyboard.press('Escape');
         await dialog.waitFor({state:'hidden'});
       }
+      const operator=nav.getByRole('button',{name:english?'Operator details':'Údaje prevádzkovateľa',exact:true});
+      await activateFixtureControl(operator);
+      const verification=page.locator('[role="dialog"] [data-review-verification-policy]');
+      await verification.waitFor({state:'visible'});
+      const expectedReview=english?'We display a selection of reviews from Google and Facebook. Before publishing, we check that the reviewer has used our daycare services.':'Na webe zobrazujeme výber recenzií z Google a Facebooku. Pred zverejnením overujeme, či autor patrí medzi ľudí, ktorí využili služby škôlky.';
+      if(await verification.locator('p').textContent()!==expectedReview)throw Error('Missing accessible review verification disclosure '+language);
+      await page.keyboard.press('Escape');
+      await verification.waitFor({state:'hidden'});
       // Separate the footer's modal/PDF context from each direct legal visit.
       // The public route still has to load successfully and satisfy its DOM check.
       for(const target of [privacyPath,english?'/en/cookies':'/cookies'])
@@ -4779,6 +4787,12 @@ async function assertSidebarHeadingType(page) {
     throw new Error('Sidebar headings must use the same local display face on every route '+page.url()+' '+JSON.stringify(styles));
 }
 
+async function assertPlainCarouselArrows(page,selector) {
+  const actual=await page.locator(selector).evaluateAll(nodes=>nodes.filter(el=>getComputedStyle(el).display!=='none').map(el=>{
+    const s=getComputedStyle(el),r=el.getBoundingClientRect();return {width:r.width,height:r.height,background:s.backgroundColor,backgroundImage:s.backgroundImage,border:[s.borderTopWidth,s.borderRightWidth,s.borderBottomWidth,s.borderLeftWidth],shadow:s.boxShadow,icon:!!el.querySelector('svg'),name:el.getAttribute('aria-label')};
+  }));
+  if(actual.some(x=>x.width<44||x.height<44||x.background!=='rgba(0, 0, 0, 0)'||x.backgroundImage!=='none'||x.border.some(b=>b!=='0px')||(x.shadow!=='none'&&!/^(?:(?:inset )?rgba\(0,\s*0,\s*0,\s*0\) 0px 0px 0px 0px(?:, )?)+$/.test(x.shadow))||!x.icon||!x.name))throw Error('Plain carousel arrow target and decoration '+selector+': '+JSON.stringify(actual));
+}
 async function assertReviewSummary(page,url) {
   const route=url.pathname.replace(/\/$/,'')||'/';
   const en=route==='/en/dog-daycare-kosice';
@@ -4787,6 +4801,8 @@ async function assertReviewSummary(page,url) {
   const split=home||paid;
   const sitting=route==='/strazenie-psov-kosice';
   const expected=split?2:sitting?1:0;
+  const provenance=await page.locator('[data-review-verification]').evaluateAll(nodes=>nodes.map(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {text:el.textContent,heading:el.previousElementSibling?.tagName==='H2',fit:r.width>0&&r.left>=0&&r.right<=innerWidth+1&&el.scrollWidth<=el.clientWidth+1,size:parseFloat(s.fontSize),width:innerWidth,link:!!el.querySelector('a')};}));
+  if(provenance.length!==expected||provenance.some(x=>x.text!==(en?'Verified reviews from Google and Facebook':'Overené recenzie z Google a Facebooku')||!x.heading||!x.fit||x.link||x.size!==(x.width>=768?12:10)))throw Error('Public review provenance scope and compact heading '+route+': '+JSON.stringify(provenance));
   // Read only: no clicks and no mutation of the stateful review carousel.
   const actual=await page.evaluate(({en,home,paid,sitting})=>{
     const summaries=[...document.querySelectorAll('[data-review-summary]')];
@@ -4930,9 +4946,12 @@ async function assertPublicReviews(page,url) {
         const lastIndex=await dots.count()-1;
         await activateFixtureControl(dots.last());
         await centeredOn(lastIndex);
-        await activateFixtureControl(page.locator(reviewSelector+' [data-review-step="1"]'));
+        const forward=page.locator(reviewSelector+' [data-review-step="1"]'),back=page.locator(reviewSelector+' [data-review-step="-1"]');
+        if(await forward.isVisible()!==(reviewWidth>=768)||await back.isVisible()!==(reviewWidth>=768))throw Error('Review arrow desktop-only visibility');
+        await assertPlainCarouselArrows(page,reviewSelector+' [data-review-step]');
+        if(reviewWidth>=768)await activateFixtureControl(forward);else{await track.focus();await track.press('ArrowRight');}
         await centeredOn(0);
-        await activateFixtureControl(page.locator(reviewSelector+' [data-review-step="-1"]'));
+        if(reviewWidth>=768)await activateFixtureControl(back);else{await track.focus();await track.press('ArrowLeft');}
         await centeredOn(lastIndex);
         await activateFixtureControl(dots.first());
         await centeredOn(0);
@@ -4948,7 +4967,7 @@ async function assertPublicReviews(page,url) {
           await track.focus();
           await track.press('ArrowRight');
           await page.waitForFunction(selector=>document.querySelector(selector+' [data-review-page="1"]').getAttribute('aria-current')==='true',reviewSelector);
-          await activateFixtureControl(page.locator(reviewSelector+' [data-review-step="-1"]'));
+          await track.focus();await track.press('ArrowLeft');
           await centeredOn(0);
         }
         await page.emulateMedia({reducedMotion:'reduce'});
@@ -4990,8 +5009,11 @@ async function assertPublicReviews(page,url) {
             const dots=page.locator(lowerSelector+' [data-review-page]');
             const last=await dots.count()-1;
             await activateFixtureControl(dots.last()); await centeredOn(last,lowerSelector);
-            await activateFixtureControl(page.locator(lowerSelector+' [data-review-step="1"]')); await centeredOn(0,lowerSelector);
-            await activateFixtureControl(page.locator(lowerSelector+' [data-review-step="-1"]')); await centeredOn(last,lowerSelector);
+            const forward=page.locator(lowerSelector+' [data-review-step="1"]'),back=page.locator(lowerSelector+' [data-review-step="-1"]');
+            if(await forward.isVisible()!==(reviewWidth>=768)||await back.isVisible()!==(reviewWidth>=768))throw Error('Lower review arrow desktop-only visibility');
+            await assertPlainCarouselArrows(page,lowerSelector+' [data-review-step]');
+            if(reviewWidth>=768)await activateFixtureControl(forward);else{await lower.focus();await lower.press('ArrowRight');} await centeredOn(0,lowerSelector);
+            if(reviewWidth>=768)await activateFixtureControl(back);else{await lower.focus();await lower.press('ArrowLeft');} await centeredOn(last,lowerSelector);
             await activateFixtureControl(dots.first()); await centeredOn(0,lowerSelector);
             if(reviewWidth===390){
               await page.emulateMedia({reducedMotion:'no-preference'});

@@ -313,3 +313,9 @@ export const FAQ = [
 
 
 export const PAID_ARIA_GREETING = "Ahoj, opýtaj sa ma, čo ťa zaujíma o škôlke.";
+
+/** Public review selection and provider verification disclosure. */
+export const REVIEW_VERIFICATION_COPY = {
+  sk: { heading: "Overovanie recenzií", body: "Na webe zobrazujeme výber recenzií z Google a Facebooku. Pred zverejnením overujeme, či autor patrí medzi ľudí, ktorí využili služby škôlky." },
+  en: { heading: "Review verification", body: "We display a selection of reviews from Google and Facebook. Before publishing, we check that the reviewer has used our daycare services." },
+} as const;

@@ -1,4 +1,5 @@
 import { EMAIL, PHONE, PHONE_PRETTY } from "@/content/site";
+import { REVIEW_VERIFICATION_COPY } from "@/content/site";
 import { ContentDialog } from "./ContentDialog";
 import { GOODS_COMPLAINTS_POLICY, SOI_DISPUTE_URL } from "@/content/complaints-policy";
 
@@ -210,6 +211,7 @@ function OperatorContent({ language }: { language: Language }) {
             <li>Phone: <a href={`tel:${PHONE}`} className="font-semibold text-[#a95400] hover:underline">{PHONE_PRETTY}</a></li>
           </ul>
         </div>
+        <div data-review-verification-policy><H2>{REVIEW_VERIFICATION_COPY.en.heading}</H2><p className="mt-1">{REVIEW_VERIFICATION_COPY.en.body}</p></div>
       </div>
     );
   }
@@ -235,6 +237,7 @@ function OperatorContent({ language }: { language: Language }) {
           <li>Telefón: <a href={`tel:${PHONE}`} className="font-semibold text-[#a95400] hover:underline">{PHONE_PRETTY}</a></li>
         </ul>
       </div>
+      <div data-review-verification-policy><H2>{REVIEW_VERIFICATION_COPY.sk.heading}</H2><p className="mt-1">{REVIEW_VERIFICATION_COPY.sk.body}</p></div>
     </div>
   );
 }
