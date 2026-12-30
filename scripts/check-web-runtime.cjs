@@ -4809,6 +4809,16 @@ async function assertReviewSummary(page,url) {
   if(home){
     const layout=await page.evaluate(({en})=>{const core=document.querySelector('[data-home-hero-core]'),outer=document.querySelector('[data-home-hero-layout]'),paw=core?.querySelector('.paw-trail-background'),reviews=document.querySelector(en?'#top #reviews':'#top #recenzie'),rating=document.querySelector('[data-home-mobile-rating]'),heading=reviews?.querySelector('[data-home-mobile-review-heading]'),lower=document.getElementById(en?'more-reviews':'recenzie-dalsie'),panel=document.getElementById('home-hero-interest'),proof=core?.querySelector('[data-schoolmates-proof]'),rect=e=>e?.getBoundingClientRect();const mobile=innerWidth<1024,c=rect(core),p=rect(paw),r=rect(reviews),h=rect(heading),m=rect(rating),f=rect(panel),pr=rect(proof);return {mobile,core:!!c,review:!!r,firstFold:!mobile||!!p&&p.bottom<=c.bottom+1&&r.top>=c.bottom-1&&m.height>0&&m.top>=pr.bottom-1&&m.bottom<=c.bottom+1,white:!mobile||getComputedStyle(reviews).backgroundColor==='rgb(255, 255, 255)',heading:!mobile||h.height>0&&heading.textContent.trim()===(en?'What our daycare dog owners wrote about us':'Čo o nás napísali majitelia škôlkarov')&&Number(getComputedStyle(heading).fontWeight)===700,desktop:mobile||!h.height&&!m.height,lower:lower?.querySelector('h2')?.innerText.trim()===(mobile?(en?'What other dog owners wrote':'Čo napísali ďalší majitelia psíkov'):(en?'What other dog owners say':'Čo hovoria ďalší majitelia psíkov'))&&!!lower.querySelector('[data-review-verification]')&&[...lower.querySelectorAll('[data-review-summary]')].filter(el=>el.getClientRects().length).length===(mobile?0:1),form:!f||!f.height||!mobile||f.top>=c.bottom-1&&f.bottom<=r.top+1,one:outer?.querySelectorAll('[data-home-hero-revealed-form] [data-lead-step-form]').length<=1};},{en});
     if(!layout.core||!layout.review||!layout.firstFold||!layout.white||!layout.heading||!layout.desktop||!layout.lower||!layout.form||!layout.one)throw Error('HOME separated hero, reviews and form contract '+route+' '+JSON.stringify(layout));
+    // The chosen mobile spacing is responsive to the viewport height. At the
+    // reference mobile width the SK title uses three natural lines at the
+    // established font size, without stretching the whole review section.
+    const titleLayout=await page.evaluate(()=>{
+      const core=document.querySelector('[data-home-hero-core]'),title=core?.querySelector('[data-marketing-hero-title]');
+      if(!core||!title||innerWidth>=1024)return null;
+      const s=getComputedStyle(title),r=title.getBoundingClientRect(),c=getComputedStyle(core);
+      return {width:innerWidth,lines:Math.round(r.height/parseFloat(s.lineHeight)),font:parseFloat(s.fontSize),fits:r.left>=0&&r.right<=innerWidth+1&&title.scrollWidth<=title.clientWidth+1,padding:parseFloat(c.paddingBlockStart),safe:parseFloat(c.getPropertyValue('--hero-content-top')),reference:innerWidth===390};
+    });
+    if(titleLayout&&(!titleLayout.fits||titleLayout.reference&&(Math.abs(titleLayout.font-28.08)>.5||!en&&titleLayout.lines!==3)))throw Error('HOME approved natural mobile title layout '+route+': '+JSON.stringify(titleLayout));
   }
   // Read only: no clicks and no mutation of the stateful review carousel.
   const actual=await page.evaluate(({en,home,paid,sitting})=>{
@@ -4820,7 +4830,7 @@ async function assertReviewSummary(page,url) {
       const hero=summary.hasAttribute('data-hero-review-summary'),starStyle=star&&getComputedStyle(star);
       const spacing=!hero||innerWidth<640||Math.min(parseFloat(starStyle.marginLeft),parseFloat(starStyle.marginRight))>=5;
       const lane=hero?summary.closest('[data-hero-review-lane]')?.getBoundingClientRect():null; const availableViewport=Math.min(document.documentElement.clientWidth,document.body.clientWidth); const reserve=!hero||availableViewport>339||!!lane&&lane.width>=availableViewport-17&&lane.left>=7&&lane.right<=availableViewport-7;
-      return {hero,expected:hero?expectedHeroText:expectedText,spacing,reserve,text:summary.textContent.trim(),single:r.height<=parseFloat(s.lineHeight)+2,within:r.left>=0&&r.right<=innerWidth+1&&summary.scrollWidth<=summary.clientWidth+1,visible:r.height>0,star:star?.textContent==='★'&&star?.getAttribute('aria-hidden')==='true'&&getComputedStyle(star).color==='rgb(245, 179, 1)'&&summary.querySelectorAll('[data-review-summary-star]').length===1};
+      return {hero,expected:hero?expectedHeroText:expectedText,spacing,reserve,text:summary.textContent.trim(),geometry:{left:r.left,right:r.right,client:summary.clientWidth,scroll:summary.scrollWidth,font:s.fontSize,lane:lane?.width},single:r.height<=parseFloat(s.lineHeight)+2,within:r.left>=0&&r.right<=innerWidth+1&&summary.scrollWidth<=summary.clientWidth+1,visible:r.height>0,star:star?.textContent==='★'&&star?.getAttribute('aria-hidden')==='true'&&getComputedStyle(star).color==='rgb(245, 179, 1)'&&summary.querySelectorAll('[data-review-summary-star]').length===1};
     });
     let homeGaps=null;
     if(home&&innerWidth<1024){

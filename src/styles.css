@@ -3173,9 +3173,10 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
 @media (max-width: 1023px) {
   [data-home-hero-layout] [data-home-hero-core] {
     margin-block-start: calc(0px - var(--hero-content-top) - var(--hero-safe-inset));
-    padding-block-start: calc(var(--hero-content-top) + var(--hero-safe-inset));
+    padding-block-start: calc(var(--hero-content-top) + var(--hero-safe-inset) + clamp(20px, 90svh - 656px, 96px));
     padding-block-end: 20px;
   }
+  [data-home-hero-core] [data-marketing-hero-title] { max-inline-size:min(100%,10.5em); margin-inline:auto; }
   [data-home-hero-layout] [data-home-separated-reviews] { background:#fff; padding-block-start:24px; }
   [data-home-hero-layout] [data-home-mobile-review-heading] {
     font-family: var(--marketing-heading-face, var(--font-display));
@@ -3184,6 +3185,10 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
     text-align:center; text-wrap:balance; white-space:normal;
   }
   [data-home-hero-layout] [data-home-mobile-rating] [data-review-summary] { white-space:nowrap; }
+}
+@media (max-width:639px) {
+  /* Keep the established hero rating typography after moving it outside H2. */
+  [data-home-hero-layout] [data-home-mobile-rating] [data-review-summary] { font-size:clamp(10px, 1px + 2.8vw, 14px); }
 }
 @media (min-width:1024px) {
   [data-home-hero-layout][data-home-en-form-open] { display:flex; flex-direction:column; }

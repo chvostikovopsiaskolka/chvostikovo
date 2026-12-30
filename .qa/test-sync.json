@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "7b285efbb8b8c52b1390f209928920ef55366555",
-  "fingerprint": "42f23a84b13ef7c4f7b381169f2d7c3794abab9cc1694f4d06bb4c6ea8cf76c3",
+  "fingerprint": "44d27c14527234961e9e0a183a08929ca60cbcf842ad47029156ec46955eb2a1",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Owner-approved mobile-only SK/EN HOME layout: existing kicker/H1, two photos, CTA, 100+ and one visible 52 rating; animated paws end at hero core; form disclosed once immediately before separate white first reviews; campaign layout unchanged except compact mobile cookie above Aria. Source-built Pages 25 prerendered pages, actual WebKit 6 mobile responsive form journeys SK/EN × 320/390/430 (one form, correct order, actual next/back and retained data, EN resize retains form), 3 paid mobile cookie stack cases, 2 desktop comparisons at 1280 against exact LIVE #945 artifact: root/H1/proof/review/label all 0px deltas. 28/28 unit, TypeScript, mobile dock, public content and SEO contracts PASS. Temporary build-only loopback config and asset restoration excluded. Local WebKit version differs CI; full mandatory form/runtime CI remains required. No real network submissions.",
+  "scopeEvidence": "Owner-approved mobile-only SK/EN HOME layout: existing kicker/H1, two photos, CTA, 100+ and one visible 52 rating; animated paws end at hero core; form disclosed once immediately before separate white first reviews; campaign layout unchanged except compact mobile cookie above Aria. Source-built Pages 25 prerendered pages, actual WebKit 6 mobile responsive form journeys SK/EN × 320/390/430 (one form, correct order, actual next/back and retained data, EN resize retains form), 3 paid mobile cookie stack cases, 2 desktop comparisons at 1280 against exact LIVE #945 artifact: root/H1/proof/review/label all 0px deltas. 28/28 unit, TypeScript, mobile dock, public content and SEO contracts PASS. Temporary build-only loopback config and asset restoration excluded. Local WebKit version differs CI; full mandatory form/runtime CI remains required. No real network submissions. Follow-up: owner selected previously previewed three-line SK H1 at 390px, unchanged 28.08px font and adaptive lower hero spacing. Initial required CI 52748459515 identified actual rating width overflow (both engines); locally reproduced WebKit 322px scroll width versus 304px available at 320px. Final source-built Pages 25 pages, exact existing assertReviewSummary 8/8 SK/EN × 320/390/430/1280, also after disclosure at all six mobile cases (one form before reviews), first-visit cookie panel clear above rating, SK reference 390 hero end 589.22px, review heading top 613.22px and rating bottom 569.22px. New CSS mobile-only, desktop summary passes; prior baseline geometry evidence retained. Fixed 10/11.92/13.04px rating fonts, no relaxed assertions. Full exact new CI mandatory.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -24,11 +24,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "291e0bdfb32bc00f63e77eae55b0e1b97cd11948581531ffcbd0bc6ce9f50297",
+      "digest": "d41e8a001a8f1871b464e90a41082ca76138128f30a4954064c19a6f67e67a4a",
       "status": "updated",
       "approvedContract": "Owner approved HOME SK/EN mobile hero separation, existing lead CTA reveals one inline form immediately before review section, 52/5 visible once, exact new headings and unchanged sources; desktop unchanged; paid mobile cookie above Aria only.",
       "securityPreserved": true,
-      "evidence": "Exact source-built local WebKit 6 real mobile lead journeys plus 3 paid cookie stack widths and 2 baseline desktop geometry cases. Existing full CI required; tests use synthetic requests only. Fresh/blocked-storage/consent/analytics/payload/keyboard and actual carousel behavior unchanged.",
+      "evidence": "Exact source-built local WebKit 6 real mobile lead journeys plus 3 paid cookie stack widths and 2 baseline desktop geometry cases. Existing full CI required; tests use synthetic requests only. Fresh/blocked-storage/consent/analytics/payload/keyboard and actual carousel behavior unchanged. Final 8/8 exact preexisting summary geometry plus six actual mobile CTA disclosure checks; narrow overflow reproduced and fixed. New assertion keeps same H1 font/fit and natural exact three-line SK at 390px.",
       "assertions": [
         {
           "scenario": "Mobile HOME hero and review page order",
@@ -44,6 +44,11 @@
           "scenario": "First-visit cookie readability and placement",
           "before": "HOME fixture required first review byline visible before banner; campaign no explicit geometric separation from Aria.",
           "after": "HOME approved hero proof must stay above banner, first review can be below fold; CTA and synthetic Continue still reachable. Paid mobile initial notice bottom at least 8px above existing guide under stable viewport; unchanged 44px buttons, privacy controls, close and consent assertions."
+        },
+        {
+          "scenario": "Selected lower HOME hero and three-line title",
+          "before": "Original candidate did not lower the entire hero content; narrow 320px rating overflowed 322px into a 304px lane; earlier CI failed exact fit.",
+          "after": "Responsive lower hero retains first-fold content, existing desktop and 390px SK H1 uses natural three lines at 28.08px; long localized rating explicitly fits on one line at 320/390/430. The exact existing fit/star/reserve/cookie/form assertions remain and diagnostic geometry reports the actual widths."
         }
       ],
       "retained": [
