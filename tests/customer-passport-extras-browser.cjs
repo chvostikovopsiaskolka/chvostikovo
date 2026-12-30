@@ -413,6 +413,40 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const oldCount=await count();await page.evaluate(()=>{state.data={...state.data};window.__extrasHold=new Promise(resolve=>window.__releaseExtrasHold=resolve);window.customerPreloadPassportExtrasV585(state.data);});await page.waitForFunction(n=>window.__extrasCalls.length===n+1,oldCount);
  await page.evaluate(()=>{state.selectedDogId=2;renderDog();window.__releaseExtrasHold();window.__extrasHold=null;});await page.waitForTimeout(100);assert.equal(await page.evaluate(()=>window.customerBellinBookingPreview()),false);assert.equal(await page.locator('[data-chip-summary]').count(),0);
  await page.evaluate(id=>{state.session.user.id=id;state.selectedDogId=1;state.data={...state.data};renderAll();},ordinary);await page.waitForFunction(()=>!window.customerBellinBookingPreview());await page.evaluate(()=>window.customerPreloadPassportExtrasV585(state.data));assert.equal(await count(),oldCount+1);assert.equal(await page.locator('[data-chip-summary]').count(),0);
+ // Exercise both recipients without changing the historical pilot hash.
+ if(width===390){
+   const enabled=async id=>page.evaluate(id=>{
+     window.__scopeFixture={data:state.data,owner:state.session.user.id};
+     state.session.user.id=id;
+     const grants=[1,2].map(n=>({passport_vaccine_pilot_dog_id:n,passport_classmates_and_name:true,
+       gradebook_pilot:n===2,gradebook_badge:n,passport_pending:n===1?{rabies:'2099-12-01'}:{}}));
+     state.data={...state.data,dogs:state.data.dogs.map(d=>({...d,active:true})),
+       vaccination_proofs:[1,2,2,3].map((n,i)=>({id:900+i,dog_id:n,image_url:'https://inbox.fixture/storage/fixture-dog.png?test='+i})),
+       passport_scope_v623:{account_id:id,dogs:grants,visits:[{visit_id:44,dog_id:2}]}};
+     state.selectedDogId=2;renderAll();
+   },id);
+   await enabled('scoped-owner-v623');
+   await page.waitForFunction(()=>window.customerBellinBookingPreview());
+   assert.deepEqual(await page.evaluate(()=>[gradebookNoticeDogV623(state.data,44),gradebookNoticeDogV623(state.data,55),
+     passportScopeV623(state.data).gradebook_badge,!!passportScopeV623(state.data).passport_pending.rabies]),[2,null,2,false]);
+   await open();
+   const archive=page.locator('.passport-archive-v623');
+   await archive.locator('summary').click();
+   assert.equal(await archive.locator('img').count(),2);
+   await archive.locator('img').first().evaluate(i=>i.decode());
+   await archive.locator('button').first().click();
+   await archive.locator('dialog[open]').waitFor();
+   await page.keyboard.press('+');
+   assert.match(await archive.locator('dialog img').evaluate(i=>i.style.transform),/scale\(1\.5\)/);
+   await page.keyboard.press('Escape');
+   await close();
+   await page.evaluate(()=>{state.selectedDogId=1;renderAll()});
+   await open();await archive.locator('summary').click();assert.equal(await archive.locator('img').count(),1);
+   await page.evaluate(()=>{state.session.user.id='unrelated-v623';renderAll()});
+   await archive.waitFor({state:'detached'});
+   assert.equal(await page.evaluate(()=>window.customerBellinBookingPreview()),false);
+   await page.evaluate(()=>{const f=window.__scopeFixture;state.session.user.id=f.owner;state.data=f.data;delete window.__scopeFixture;renderAll()});
+ }
  await page.evaluate(id=>{state.session.user.id=id;state.selectedDogId=1;renderAll();},preview);await page.waitForFunction(()=>window.customerBellinBookingPreview());
  await verifyPhotoEditor(page,width);
  await verifyProfileSummaryAppearance(page,width);

@@ -19,6 +19,7 @@ export async function openPassportCamera(options){
     const b = el("button",text,{type:"button"});
     b.addEventListener("click",fn); return b;
   };
+  const fullPage=vaccine&&!prevention;
   let disposed=false;
     const panel=el("dialog",null,{"data-passport-chip-review":"","aria-modal":"true","aria-labelledby":"passportChipReviewTitle","data-swipe-ignore":""});
     const header=el("header"),title=el("h2",prevention?l("Odfotiť záznam","Photograph record"):vaccine?l("Odfotiť očkovanie","Photograph vaccination"):l("Naskenujte číslo čipu","Scan the microchip number"),{id:"passportChipReviewTitle",tabindex:"-1"});
@@ -50,9 +51,9 @@ export async function openPassportCamera(options){
     torch.hidden=true;torch.setAttribute("aria-pressed","false");
     torch.setAttribute("aria-label",torch.textContent);
     torch.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M14 2 4 14h7l-1 8 10-12h-7z"/></svg>';
-    const capture=button(vaccine?l("Odfotiť riadok","Capture row"):l("Naskenovať údaje","Scan details"),readFrame);
+    const capture=button(fullPage?l("Odfotiť stranu","Capture page"):vaccine?l("Odfotiť riadok","Capture row"):l("Naskenovať údaje","Scan details"),readFrame);
     const retry=button(l("Skenovať znova","Scan again"),()=>{leave(false);void openPassportCamera(options);});
-    const accept=button(vaccine?l("Použiť výrez","Use crop"):l("Použiť číslo","Use number"),()=>{
+    const accept=button(fullPage?l("Použiť fotku","Use photo"):vaccine?l("Použiť výrez","Use crop"):l("Použiť číslo","Use number"),()=>{
       if(!active()||!(vaccine?candidate instanceof File:/^\d{15}$/.test(candidate||"")))return;
       const value=candidate;leave(false);onAccept(value);
     });
@@ -71,14 +72,19 @@ export async function openPassportCamera(options){
     async function readFrame(){
       if(!active()||!track||capture.disabled||!video.videoWidth)return;
       capture.disabled=true;capture.hidden=true;
-      status.textContent=vaccine?l("Pripravujem výrez…","Preparing crop…"):l("Rozpoznávam číslo…","Reading number…");
+      status.textContent=fullPage?l("Pripravujem fotku…","Preparing photo…"):vaccine?l("Pripravujem výrez…","Preparing crop…"):l("Rozpoznávam číslo…","Reading number…");
       const canvas=document.createElement("canvas");
       try{
-        // Map the visible guide back through object-fit:cover. One bounded
-        // still per explicit capture. No video or frame leaves this device.
-        const v=video.getBoundingClientRect(),r=target.getBoundingClientRect();
-        const scale=Math.max(v.width/video.videoWidth,v.height/video.videoHeight);
-        const w=r.width/scale,h=r.height/scale,ratio=Math.min(1,1800/Math.max(w,h));
+        // The vaccine preview contains the entire camera frame. Only chip and
+        // treatment guides map a centered crop through object-fit:cover.
+        let w=video.videoWidth,h=video.videoHeight;
+        if(!w||!h)throw Error();
+        if(!fullPage){
+          const v=video.getBoundingClientRect(),r=target.getBoundingClientRect();
+          const scale=Math.max(v.width/w,v.height/h);
+          w=r.width/scale;h=r.height/scale;
+        }
+        const ratio=Math.min(1,1800/Math.max(w,h));
         canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
         canvas.getContext("2d").drawImage(video,(video.videoWidth-w)/2,(video.videoHeight-h)/2,w,h,0,0,canvas.width,canvas.height);
         stop();
@@ -87,7 +93,7 @@ export async function openPassportCamera(options){
         if(!blob)throw Error();
         if(vaccine){
         candidate=new File([blob],"vaccination.jpg",{type:"image/jpeg"});
-        const image=el("img",null,{alt:prevention?l("Výrez záznamu","Treatment record crop"):l("Výrez riadka očkovania","Vaccination row crop")});
+        const image=el("img",null,{alt:prevention?l("Výrez záznamu","Treatment record crop"):l("Strana očkovacieho preukazu","Vaccination record page")});
         image.src=await new Promise((resolve,reject)=>{
           const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);
         });
@@ -104,7 +110,7 @@ export async function openPassportCamera(options){
         number.textContent=candidate.replace(/(\d{3})(?=\d)/g,"$1 ");
         result.hidden=retry.hidden=accept.hidden=false;
         status.textContent=l("Skontrolujte číslo podľa nálepky.","Check the number against the sticker.");
-      }catch{fail(vaccine?l("Výrez sa nepodaril. Skúste znova.","Could not crop. Try again."):l("Číslo je nečitateľné. Skúste lepšie svetlo alebo ho zadajte ručne.","Cannot read the number. Try better lighting or enter it manually."));}
+      }catch{fail(fullPage?l("Fotku sa nepodarilo spracovať. Skúste znova.","Photo processing failed. Try again."):vaccine?l("Výrez sa nepodaril. Skúste znova.","Could not crop. Try again."):l("Číslo je nečitateľné. Skúste lepšie svetlo alebo ho zadajte ručne.","Cannot read the number. Try better lighting or enter it manually."));}
       finally{canvas.width=canvas.height=0;}
     }
     const check=()=>{if(!active())leave(false);};
@@ -114,7 +120,7 @@ export async function openPassportCamera(options){
     };
     panel.addEventListener("cancel",event=>{event.preventDefault();event.stopPropagation();leave(false);});
     panel.addEventListener("close",hide,{once:true});
-    panel.toggleAttribute("data-vaccine-camera",vaccine);register(panel);root.append(panel);panel.showModal();title.focus({preventScroll:true});
+    panel.toggleAttribute("data-vaccine-camera",vaccine);panel.toggleAttribute("data-full-page",fullPage);register(panel);root.append(panel);panel.showModal();title.focus({preventScroll:true});
     document.addEventListener("visibilitychange",check);window.addEventListener("pagehide",hide);
     watch=setInterval(check,200);
     try{
@@ -129,7 +135,7 @@ export async function openPassportCamera(options){
       if(!video.videoWidth)throw Error();
       torch.hidden=track.getCapabilities?.().torch!==true;
       status.textContent=prevention?l("Nech je viditeľná nálepka alebo dátum zápisu v preukaze.","Show the sticker or the date of the record."):
-        vaccine?l("Do rámika zaostrite len riadok s dátumom očkovania, nálepkou a platnosťou očkovania.","Focus on the row with the vaccination date, sticker and expiry only."):
+        vaccine?l("Odfoťte celú stranu s očkovaním. Skontrolujte, či sú dátumy, nálepka a podpis čitateľné.","Photograph the entire vaccination page. Make sure dates, sticker and signature are readable."):
         l("Zarovnajte číslo alebo čiarový kód do rámika.","Align the number or barcode inside the frame.");
       capture.hidden=false;
     }catch{

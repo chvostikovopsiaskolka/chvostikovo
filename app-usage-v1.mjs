@@ -1,4 +1,12 @@
-// Isolated candidate: injection points are designed against v584, not yet wired into LIVE app.
+// v623 shape only. No listener, persistence or transport until separately approved.
+// This is independent of the existing daily section counts and technical telemetry.
+export function prepareUsageLifecycleV623({eligible,consent,visible,maintenance,phase,platform,build}={}){
+ if(eligible!==true||consent!==true||visible!==true||maintenance!==false)return null;
+ if(!['cold_start','warm_start','resume'].includes(phase)||
+    !['web','ios_pwa','android_pwa','android_native'].includes(platform)||
+    typeof build!=='string'||!/^v[1-9]\d{0,6}$/.test(build))return null;
+ return Object.freeze({phase,platform,build});
+}
 const SECTIONS=Object.freeze(['app_open','overview','reservations','passport','messages','gradebook']);
 const dateInBratislava=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Bratislava',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
 export function createAppUsage({session,rpc,visible=()=>true,day=dateInBratislava,render=()=>{}}){

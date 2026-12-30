@@ -1,5 +1,67 @@
 # Pilot aktualizácie jedného očkovania
 
+## v623 · rozšírenie za údržbou [KANDIDÁT NA KONTROLU]
+
+Základ je v622/2.0.295 po #950, Edge v98. Ide o PR bez aktivácie. Ponechať
+`owner1`, manuálnu uzáveru Arie a overenie pôvodného účtu aj psa na serveri.
+Ani priradenie druhého majiteľa k rovnakému psovi neotvorí údržbu.
+Nespúšťať sprievodcu, nový zber analytiky, cron ani rozosielanie.
+Natívny Android zachováva pôvodné rozhranie API a pravidlá rezervácií.
+
+### Postup a rozhodnutia pred aktiváciou
+
+1. Overiť presný PR strom, povinné CI, verziu servera a súčasné pravidlá prístupu.
+   Získať samostatné schválenie zálohy a obnovy. V chránenom prostredí uložiť
+   konzistentný bod obnovy DB vrátane funkcií, práv, RLS, väzieb a stavov.
+   Oddelene overiť obnoviteľnú zálohu súkromných objektov, ich počty a kontrolné
+   súčty. Samotná záloha DB neobsahuje binárne súbory. Skúšobne obnoviť oboje
+   do izolovaného cieľa bez odosielania správ. Do logov patria iba agregáty.
+2. Na obnovenej kópii v režime read-only spustiť
+   [kontrolu väzieb](../supabase/changes/passport-scope-v623-preflight-CANDIDATE.sql).
+   Pri `matches_reviewed_snapshot=false`, chýbajúcom objekte alebo rozdiele oproti
+   schválenému stavu zastaviť postup a znovu posúdiť rozdiel. Samostatne porovnať
+   aktívnych majiteľov, psov a povolené páry so schváleným súhrnom 26/26/29.
+   Tri účty majú viac psov a tri psy viac účtov. Algoritmus nevyberá príjemcu za nich.
+3. Na izolovanej kópii overiť [inštaláciu](../supabase/changes/passport-scope-v623-CANDIDATE.sql)
+   dvakrát, návrat dvakrát a opätovnú inštaláciu. Overiť zhodu originálov,
+   súkromného bucketu, počtov, väzieb, prístupov a práv funkcií pred aj po.
+   PGlite overuje syntetické dáta a zmluvy. Nenahrádza skúšku obnovy.
+4. Až po týchto dôkazoch a samostatnom súhlase s konkrétnym DB a Edge diffom
+   možno pripraviť nasadenie s vypnutým `PASSPORT_ROLLOUT_V623_ENABLED`.
+   Nová tabuľka nikoho nezapíše. Neprideľovať práva hromadným spojením tabuliek.
+   Pre každý schválený pár kontrolovať aktívnu a overenú identitu, prepojenie,
+   povolené psy a blokovanie účtu. Nový klient označuje verziu cez
+   `x-client-info`. Hlavička sama neprideľuje oprávnenia.
+5. Pre osobnú prevenciu a termíny určiť najviac jedného správcu starostlivosti
+   na psa. Nemeniť existujúceho príjemcu. Žiacka knižka naďalej vyžaduje svoje
+   platné priradenie, dátum a publikovaný zápis. Deep link vyžaduje presnú
+   väzbu na príjemcu a návštevu. Overiť starého klienta, odobratie prístupu,
+   účty bez psa, prepnutie psa a odhlásenie. Pred rozšírením zvlášť posúdiť
+   plánovanie pripomienok a push, bez dodatočného odoslania historických udalostí.
+6. V pilotnom režime vyžiadať fyzickú kontrolu iPhone vrátane kamery a návratu.
+   Otvorenie Arie aj rozšírenie na ďalšie účty sú samostatné rozhodnutia Mareka.
+
+### Doklady a návrat
+
+Všetkých 66 aktuálnych starších fotografií pre 25 psov zostáva na mieste.
+Z nich má 8 väzbu na jeden typ, 22 na viac typov a 36 nemá určený typ.
+Archív ukazuje iba aktuálne podklady vybraného psa, bez nového tvrdenia
+o platnosti. Neobnovuje vyradené súbory. Pôvodný detail ponecháva typové
+doklady pod správnym očkovaním. Zo 72 stavov má 14 väzbu na dôkaz dátumu
+(12 starších a 2 typové), 58 len akceptovaný podklad. Ani zdieľaný
+`accepted_proof_id`, ani poradie či OCR neurčuje kategóriu. Bez presunov,
+prepisu dátumov, mazania a premenovania súborov. Nová kamera fotí celú
+stranu, používateľ kontroluje výsledok a pôvodný postup schvaľovania ostáva.
+
+Pri probléme ponechať Ariu zapnutú, vypnúť rozšírenie a zastaviť nové zápisy
+rozšíreného klienta. Nechať dobehnúť potvrdené požiadavky. Obnoviť overený
+klient #950 a kompatibilný Edge v98. Po samostatnej kontrole a schválení
+spustiť [návrat](../supabase/changes/passport-scope-v623-rollback-CANDIDATE.sql).
+Záznamy oprávnení ostanú uzamknuté a deaktivované. Pôvodné funkcie sa vrátia,
+doklady ani história sa neodstraňujú. Znova overiť prístupy, agregáty a
+súkromné objekty. Novšie záznamy zachovať, bod obnovy nikdy neprepisovať
+cez živé dáta bez samostatného rozhodnutia a vyhodnotenia rozdielov.
+
 ## Samostatná leptospiróza (L4) — kandidát nad v607
 
 Nejde o novú tabuľku, vakcínu v kalendári ani prepísanie historického DHPPi+L.

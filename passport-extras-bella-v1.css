@@ -172,7 +172,9 @@ html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[da
   dialog[data-passport-chip-review][data-vaccine-camera]{background:#050505!important}
   [data-passport-chip-review] [data-chip-review-image] button[aria-pressed]{min-width:44px;min-height:44px;color:#fff!important;background:#222!important}
   [data-passport-chip-review] [data-chip-review-image] button[aria-pressed=true]{color:#241525!important;background:#ffdd79!important}
-  [data-vaccine-camera] [data-chip-target]{aspect-ratio:2.25;max-height:90%}
+  [data-vaccine-camera]:not([data-full-page]) [data-chip-target]{aspect-ratio:2.25;max-height:90%}
+  [data-vaccine-camera][data-full-page] video{object-fit:contain}
+  [data-vaccine-camera][data-full-page] [data-chip-target]{inset:0;transform:none;width:100%;height:100%;aspect-ratio:auto;box-shadow:none;border:0}
   [data-vaccine-camera] [data-chip-review-image] img{width:100%;height:100%;min-height:0;object-fit:contain}
   [data-passport-chip-review][data-error] [data-chip-review-actions] button{grid-column:1/-1}
 }

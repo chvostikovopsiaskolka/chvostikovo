@@ -6974,15 +6974,19 @@ html[data-bella-redesign] #bellaOverviewScrollV454 #designNearest:not([data-bell
  box-shadow:0 -1px var(--bellin-overview-divider,rgb(120 58 92 / .18))!important
 }
 #passportVaccineDialogV503 .care-read>img:not([hidden]){width:100%;height:min(34dvh,340px)!important;margin:0 auto;object-fit:contain}
-#passportVaccineDialogV503 .bellin-proof-viewer[open]{
+.passport-archive-v623{grid-column:1/-1;width:100%;margin:12px 0}
+.passport-archive-v623 summary{padding:12px 0;min-height:44px;font-weight:700;cursor:pointer}
+.passport-archive-v623>button{display:block;width:100%;min-height:44px;margin:8px 0;border-radius:12px}
+.passport-archive-v623>button img{display:block;width:100%;height:min(240px,34dvh);object-fit:contain}
+:is(#passportVaccineDialogV503,.passport-archive-v623) .bellin-proof-viewer[open]{
  position:fixed;inset:0;box-sizing:border-box;margin:auto;padding:0;width:100vw;max-width:none;height:100dvh;max-height:none;overflow:hidden;
  border:0;border-radius:0;background:#211a23;display:grid;grid-template-rows:minmax(0,1fr);
  padding-block:env(safe-area-inset-top) env(safe-area-inset-bottom)
 }
-#passportVaccineDialogV503 .bellin-proof-viewer>div:first-child{touch-action:none;overflow:hidden;cursor:grab}
-#passportVaccineDialogV503 .bellin-proof-viewer img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;pointer-events:none}
-#passportVaccineDialogV503 .bellin-proof-viewer>div:last-child{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
-#passportVaccineDialogV503 .bellin-proof-viewer button{width:48px;height:48px;padding:0;background:#fff;color:#532641;border:0;border-radius:50%;font:700 23px system-ui}
+:is(#passportVaccineDialogV503,.passport-archive-v623) .bellin-proof-viewer>div:first-child{touch-action:none;overflow:hidden;cursor:grab}
+:is(#passportVaccineDialogV503,.passport-archive-v623) .bellin-proof-viewer img{display:block;width:100%;height:100%;max-height:none;object-fit:contain;pointer-events:none}
+:is(#passportVaccineDialogV503,.passport-archive-v623) .bellin-proof-viewer>div:last-child{position:absolute;top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
+:is(#passportVaccineDialogV503,.passport-archive-v623) .bellin-proof-viewer button{width:48px;height:48px;padding:0;background:#fff;color:#532641;border:0;border-radius:50%;font:700 23px system-ui}
 html[data-bella-redesign] :is(#passportVaccineDialogV503 img,#passportVaccineDialogV503 button,.bellin-vaccine-carousel,.passport-vaccine-cta):focus:not(:focus-visible),
 html[data-bella-redesign][data-bellin-pointer] :is(#customerPassportPageV500 #customerPassportV500,#bellaOverviewVaccines,#passportVaccineDialogV503,#bellaVetDialog,#bookingDockMenuV485) :is(button,img,[role=button]):focus{outline:none!important}
 html[data-bella-redesign]:not([data-bellin-pointer]) #passportVaccineDialogV503 :is(img,button):focus-visible{outline:3px solid #ee9b51!important;outline-offset:-3px}
