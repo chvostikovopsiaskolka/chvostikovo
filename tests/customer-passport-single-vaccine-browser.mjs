@@ -1330,8 +1330,11 @@ try{
     let heldReads=0;
     await page.route(heldURL,async route=>{heldReads++;await heldPhoto;await route.fallback()});
     await page.evaluate(async()=>{window.__infectiousReads=0;customerPendingScopes.add('dog');await flushCustomerSync();});
+    // flushCustomerSync can join an existing sync and queue the requested scope.
+    // Establish the actual approved revision before sampling the newly opened rail.
+    await page.waitForFunction(expected=>state.data?.vaccinations?.some(v=>Number(v.dog_id)===1&&v.vaccination_type==='infectious'&&v.valid_until===expected)&&!state.data?.passport_pending?.infectious,renewal);
     await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
-    await page.waitForFunction(()=>window.__infectiousReads===1);
+    try{await page.waitForFunction(()=>window.__infectiousReads===1);}catch(error){console.error('Synthetic approved-proof warm diagnostics',await page.evaluate(()=>({reads:window.__infectiousReads,view:document.querySelector('#customerPassportPageV500')?.className,card:document.querySelector('#passportVaccine-infectious')?.dataset.status,approved:state.data?.vaccinations?.find(v=>Number(v.dog_id)===1&&v.vaccination_type==='infectious')?.valid_until,pending:!!state.data?.passport_pending?.infectious})),{heldReads});throw error;}
     await card('infectious').click();
     await dialog.locator('form[data-proof-photo-loading][aria-busy=true]').waitFor();
     assert.equal(await dialog.locator('.proof-placeholder').count(),0);

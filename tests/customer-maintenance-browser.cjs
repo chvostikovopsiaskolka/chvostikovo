@@ -1,78 +1,66 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {chromium,webkit}=require((process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES||'')+'/playwright');
-const origin='https://maintenance.fixture';
-const scriptTag='<script src="/customer-maintenance-v1.js?v='+JSON.parse(fs.readFileSync('version.json','utf8')).build+'" async></script>';
-const originalTail=fs.readFileSync('customer-design.js','utf8').match(/class="bella-aria-tail"[^>]*><path[^>]*d="([^"]+)"/)[1];
-const moduleText=fs.readFileSync('customer-maintenance-v1.js','utf8');
-const hardOff='const MAINTENANCE_PRESENTATION_ENABLED=false;';
-assert.equal(moduleText.split(hardOff).length,2,'a single immutable release gate remains hard-off');
-assert(!/localStorage|sessionStorage|setTimeout|fetch\(|Date\.|location\./.test(moduleText),'presentation cannot create persistence, scheduling or network/API hooks');
+const {webkit,chromium}=require((process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES||'')+'/playwright');
+const root=path.join(__dirname,'..');
+const csp=JSON.parse(fs.readFileSync(path.join(root,'vercel.json'),'utf8')).headers[0].headers.find(x=>x.key==='Content-Security-Policy').value;
+const maintenanceCode=fs.readFileSync(path.join(root,'customer-maintenance-v1.js'),'utf8');
+const flag=maintenanceCode.match(/const maintenanceEnabled=(true|false);/);assert(flag,'explicit deployment maintenance flag');
+const deployedActive=flag[1]==='true';
+const external=['app.js','customer-design.js','customer-locale-v409.js','telemetry-v345.js','customer-polls-pilot-v432.js','dual-dog-overview-v246.js','back-swipe.js'];
 const fixtures=[
- {name:'iphone-safari',ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile/15E148 Safari/604.1',touch:5,ios:true},
- {name:'iphone-installed',ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',touch:5,standalone:true,ios:true},
- {name:'ipad-desktop-ua',ua:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15',touch:5,ios:true},
- {name:'android-pwa',ua:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/138.0.0.0 Mobile Safari/537.36',touch:5,standalone:true,ios:false},
- {name:'android-native',ua:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Version/4.0 Chrome/138.0.0.0 Mobile Safari/537.36',touch:5,native:'android',ios:false},
- {name:'ios-native-excluded',ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',touch:5,native:'ios',ios:false},
- {name:'desktop-mac',ua:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15',touch:0,ios:false},
+ {name:'ios-safari',ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile/15E148 Safari/604.1',touch:5,pause:true},
+ {name:'ios-installed',ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',touch:5,pause:true},
+ {name:'ipad',ua:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15',touch:5,pause:true},
+ {name:'android',ua:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/138.0.0.0 Mobile Safari/537.36',touch:5,pause:false},
+ {name:'desktop',ua:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/26.0 Safari/605.1.15',touch:0,pause:false},
+ {name:'android-native',ua:'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/138.0.0.0 Mobile Safari/537.36',touch:5,native:true,platform:'android',pause:false},
+ {name:'ios-native',ua:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148',touch:5,native:true,pause:false}
 ];
-const types={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.svg':'image/svg+xml','.json':'application/json','.html':'text/html'};
-const json=(data,status=200)=>({status,contentType:'application/json',headers:{'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'},body:JSON.stringify(data)});
-const data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2099-01-01',push_prompt_answered_at:'2099-01-01'},dogs:[],notifications:[],passes:[],requests:[],reservations:[],messages:[],vaccinations:[],vaccination_proofs:[],availability:{days:[]}};
-async function scenario(browser,platform,mode,width=390,remember=false,height=844){
- const context=await browser.newContext({viewport:{width,height},isMobile:platform.touch>0,hasTouch:platform.touch>0,serviceWorkers:'block',userAgent:platform.ua,reducedMotion:'reduce'});
- let authCalls=0,portalCalls=0,loadCount=0,helmetCalls=0;const errors=[];let releaseScript;const heldScript=new Promise(resolve=>releaseScript=resolve);
+const types={'.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2','.ttf':'font/ttf','.svg':'image/svg+xml','.json':'application/json','.html':'text/html'};
+async function test(browser,f,width,height,remember,expired,required=false,production=false){
+ const context=await browser.newContext({viewport:{width,height},userAgent:f.ua,hasTouch:f.touch>0,isMobile:f.touch>0,serviceWorkers:'block',reducedMotion:'reduce'});
  try{
-  await context.addInitScript(({platform,remember})=>{
-   Object.defineProperty(navigator,'serviceWorker',{value:undefined,configurable:true});
-   Object.defineProperty(navigator,'maxTouchPoints',{value:platform.touch,configurable:true});
-   Object.defineProperty(navigator,'standalone',{value:!!platform.standalone,configurable:true});
-   if(platform.native)window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>platform.native};
-   sessionStorage.setItem('chvostikovo_install_guide_seen_v1','1');
-   if(remember)localStorage.setItem('chvostikovo_customer_session',JSON.stringify({access_token:'synthetic-maintenance',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'synthetic-owner'}}));
-  },{platform,remember});
-  await context.route('**/*',async r=>{
-   const req=r.request(),u=new URL(req.url());
-   if(u.hostname==='maintenance.fixture'){
-    const f=path.join(process.cwd(),u.pathname==='/'?'index.html':u.pathname);
-    if(!fs.existsSync(f)||!fs.statSync(f).isFile())return r.fulfill(json({}));
-    let body=fs.readFileSync(f);if(u.pathname==='/'&&mode==='baseline'){const text=body.toString('utf8');assert(text.includes(scriptTag));body=text.replace(scriptTag,'');}
-    if(u.pathname==='/customer-maintenance-helmet-v1.webp')helmetCalls++;
-    if(u.pathname==='/customer-maintenance-v1.js'){loadCount++;if(mode==='held')await heldScript;if(mode==='enabled')body=moduleText.replace(hardOff,hardOff.replace('false','true'));}
-    return r.fulfill({body,contentType:types[path.extname(f)]||'application/octet-stream'});
-   }
-   if(req.method()==='OPTIONS')return r.fulfill(json({}));
-   if(u.pathname==='/auth/v1/token'&&u.searchParams.get('grant_type')==='password'){authCalls++;return r.fulfill(json({code:'invalid_credentials',msg:'Invalid login credentials'},400));}
-   if(u.pathname.endsWith('/customer-portal-api')){portalCalls++;return r.fulfill(json(data));}
-   return r.fulfill(json([]));
-  });
-  const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(origin+'/',{waitUntil:mode==='held'?'domcontentloaded':'load'});
-  await page.waitForFunction(()=>document.querySelector('#loading').classList.contains('hidden'));
-  if(mode==='held'){assert.equal(loadCount,1,'held asynchronous source requested');assert.equal(await page.evaluate(()=>document.readyState),'interactive','normal app startup finished while maintenance source still held');assert.equal(await page.locator('#customerMaintenanceV1').count(),0);releaseScript();await page.waitForLoadState('load');}
-  const modal=page.locator('#customerMaintenanceV1');
-  if(mode==='enabled'&&platform.ios){
-   await modal.waitFor();await modal.locator('img').evaluateAll(async xs=>Promise.all(xs.map(x=>x.decode())));
-   await page.evaluate(()=>document.fonts.ready);
-   const result=await modal.evaluate(e=>{const box=x=>{const b=x.getBoundingClientRect();return [Math.round(b.x),Math.round(b.y),Math.round(b.width),Math.round(b.height)]};const t=e.querySelector('h1'),msg=e.querySelector('p'),bubble=e.querySelector('.maintenance-bubble'),aria=e.querySelector('.maintenance-aria'),a=aria.getBoundingClientRect(),b=bubble.getBoundingClientRect(),tail=bubble.querySelector('.bella-aria-tail'),pointer=tail.getBoundingClientRect(),helmet=e.querySelector('.maintenance-helmet'),thanks=msg.querySelector('strong');return {box:box(e),viewport:[innerWidth,innerHeight],modal:e.matches(':modal'),overflow:e.scrollWidth>e.clientWidth,copy:[t.textContent,msg.childNodes[0].textContent,msg.querySelector('strong').textContent],titleBox:box(t),messageBox:box(msg),bubbleBox:box(bubble),ariaBox:box(aria),pointer:[pointer.left+pointer.width/230,pointer.top+pointer.height*38/42],tailPath:tail.querySelector('path').getAttribute('d'),tailViewBox:tail.getAttribute('viewBox'),weights:[t,msg,thanks].map(x=>[getComputedStyle(x).fontWeight,getComputedStyle(x).fontFamily]),helmetWidth:helmet.naturalWidth,ariaSource:aria.querySelector('img').getAttribute('src'),mouthY:a.top+a.height*.76,verticalOverflow:e.scrollHeight>e.clientHeight+1,image:e.querySelector('.maintenance-aria img').naturalWidth,helmet:box(e.querySelector('.maintenance-helmet')),gradient:getComputedStyle(e).backgroundImage};});
-   assert.deepEqual(result.box,[0,0,...result.viewport]);assert(result.modal&&!result.overflow&&result.gradient.includes('119, 55, 98')&&result.image===1024);assert.deepEqual(result.copy,['Usilovne pracujeme na novej verzii aplikácie.','Momentálne sa do aplikácie nedá prihlásiť.','Ďakujeme za trpezlivosť.']);assert(result.titleBox[0]>=0&&result.messageBox[0]>=0&&result.messageBox[0]+result.messageBox[2]<=width&&result.helmet[1]<result.ariaBox[1]);
-   assert(result.ariaBox[0]+result.ariaBox[2]<=result.bubbleBox[0]+1&&result.bubbleBox[0]+result.bubbleBox[2]<=width&&result.bubbleBox[1]>=0&&result.bubbleBox[1]+result.bubbleBox[3]<=height+1&&!result.verticalOverflow,'side by side message must fit viewport: '+JSON.stringify(result));assert(result.pointer[0]<=result.bubbleBox[0]&&result.pointer[0]>=result.ariaBox[0]+result.ariaBox[2]-30&&Math.abs(result.pointer[1]-result.mouthY)<=19,'small left pointer points towards Aria mouth: '+JSON.stringify(result));
-   assert.equal(result.tailPath,originalTail,'maintenance must reuse the actual app notice path');assert.equal(result.tailViewBox,'0 0 230 42');assert(result.weights[0][0]>=800&&result.weights[2][0]>=800&&result.weights[0][1].includes('Bella Jakarta')&&result.weights[2][1].includes('Bella Jakarta'));assert.equal(result.helmetWidth,420);assert.equal(result.ariaSource,'/customer-aria-welcome-v478.webp');assert.equal(helmetCalls,1);
-   assert.equal(await page.locator('#loading').evaluate(e=>e.classList.contains('hidden')),true,'presentation is independent of loader');
-   assert.equal(await page.evaluate(()=>!!localStorage.getItem('chvostikovo_customer_session')),remember,'session untouched');assert.equal(authCalls,0);assert.equal(portalCalls,remember?1:0);
-   if(process.env.MAINTENANCE_SCREENSHOTS&&platform.name==='iphone-safari')await page.screenshot({path:path.join(process.env.MAINTENANCE_SCREENSHOTS,`${browser.browserType().name()}-${width}.png`),animations:'disabled'});
-   assert.equal(loadCount,1);assert.deepEqual(errors,[]);return {active:true};
-  }
-  assert.equal(await modal.count(),0,'no presentation DOM outside explicitly enabled synthetic iOS web');assert.equal(helmetCalls,0,'hard-off and excluded clients do not request the helmet');assert.equal(loadCount,mode==='baseline'?0:1);
-  if(remember){assert.equal(await page.locator('#appView').evaluate(e=>!e.classList.contains('hidden')),true);assert.equal(authCalls,0);assert.equal(portalCalls,1);}
-  else{
-   if(!await page.locator('#loginForm').isVisible())await page.locator('#authHaveAccountV403').click();
-   await page.locator('#loginForm button[type=submit]').waitFor();
-   await page.locator('#showSignup').click();assert.equal(await page.locator('#signupForm').isVisible(),true);await page.locator('#showLogin').click();
-   await page.locator('#loginEmail').fill('synthetic@example.invalid');await page.locator('#loginPassword').fill('SyntheticPassword123');await page.locator('#loginForm button[type=submit]').click();await page.waitForFunction(()=>document.querySelector('#authMessage')?.textContent.includes('Nesprávny e-mail'));
-   assert.equal(authCalls,1);assert.equal(portalCalls,0);assert.equal(await page.evaluate(()=>!!localStorage.getItem('chvostikovo_customer_session')),false);
-  }
-  const result=await page.evaluate(()=>{const isShown=id=>{const e=document.getElementById(id);return e&&!e.classList.contains('hidden')&&getComputedStyle(e).display!=='none'};const r=document.getElementById('loginForm').getBoundingClientRect();return {loading:isShown('loading'),auth:isShown('authView'),app:isShown('appView'),login:isShown('loginForm'),form:[Math.round(r.width),Math.round(r.height)],theme:document.querySelector('meta[name=theme-color]').content,session:!!localStorage.getItem('chvostikovo_customer_session')};});assert.deepEqual(errors,[]);return {result,authCalls,portalCalls};
- }finally{releaseScript();await context.close();}
+ let calls=[],network=[],errs=[],authCalls=0,portalCalls=0;let loads=0;let now=expired?'2027-01-01T07:01:00Z':'2026-12-30T07:30:00Z';
+ await context.addInitScript(({f,remember,now})=>{Object.defineProperty(navigator,'maxTouchPoints',{value:f.touch,configurable:true});Object.defineProperty(navigator,'serviceWorker',{value:undefined,configurable:true});window.__testTime=Number(sessionStorage.getItem('maintenance-test-clock')||Date.parse(now));Date.now=()=>window.__testTime;if(f.native)window.Capacitor={isNativePlatform:()=>true,getPlatform:()=> f.platform||'ios'};if(remember)localStorage.setItem('chvostikovo_customer_session',JSON.stringify({access_token:'synthetic',expires_at:Math.floor(Date.now()/1000)+3600,user:{id:'synthetic'}}))},{f,remember,now});
+ await context.route('**/*',async r=>{const u=new URL(r.request().url());if(u.hostname!=='test.maintenance'){
+ network.push(u.pathname);const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,POST,OPTIONS'};
+ if(r.request().method()==='OPTIONS')return r.fulfill({status:200,headers,body:''});
+ if(u.pathname==='/auth/v1/token'&&u.searchParams.get('grant_type')==='password'){authCalls++;return r.fulfill({status:400,headers,contentType:'application/json',body:JSON.stringify({code:'invalid_credentials',msg:'Invalid login credentials'})});}
+ if(u.pathname.endsWith('/customer-portal-api')){portalCalls++;return r.fulfill({status:200,headers,contentType:'application/json',body:JSON.stringify({profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2099-01-01',push_prompt_answered_at:'2099-01-01'},dogs:[],notifications:[],passes:[],requests:[],reservations:[],messages:[],vaccinations:[],vaccination_proofs:[],availability:{days:[]}})});}
+ return r.fulfill({status:200,contentType:'application/json',body:'[]',headers});
+ }
+ const rel=u.pathname==='/'?'index.html':u.pathname.slice(1);calls.push(rel);if(rel==='index.html')loads++;
+ if(rel==='version.json'&&required&&loads===1)return r.fulfill({contentType:'application/json',body:JSON.stringify({build:'v622',minimumSupportedBuild:'v622',channel:'beta'})});
+ let p=path.join(root,rel);
+ if(!fs.existsSync(p)||!fs.statSync(p).isFile())return r.fulfill({status:404,body:''});
+ // A synthetic enabled variant verifies the exact dormant implementation without pausing real users.
+ if(rel==='customer-maintenance-v1.js'&&!production&&!deployedActive)return r.fulfill({body:maintenanceCode.replace('const maintenanceEnabled=false;','const maintenanceEnabled=true;'),contentType:'text/javascript'});
+ return r.fulfill({body:fs.readFileSync(p),contentType:types[path.extname(p)]||'application/octet-stream',headers:rel==='index.html'?{'content-security-policy':csp}:{}});
+ });
+ const p=await context.newPage();p.on('pageerror',e=>errs.push(e.message));await p.goto('https://test.maintenance/',{waitUntil:'load'});
+ const active=(production?deployedActive:true)&&f.pause&&!expired;assert.equal(await p.locator('#customerMaintenanceV1').count(),active?1:0,f.name);
+ if(active){
+  await p.locator('#customerMaintenanceV1').waitFor();
+  await p.locator('#customerMaintenanceV1 img').evaluateAll(async xs=>Promise.all(xs.map(x=>x.decode())));
+  const g=await p.locator('#customerMaintenanceV1').evaluate(e=>{const a=e.querySelector('.maintenance-aria').getBoundingClientRect(),b=e.querySelector('.maintenance-bubble').getBoundingClientRect(),z=e.getBoundingClientRect();return {w:z.width,h:z.height,center:Math.abs(a.x+a.width/2-b.x-b.width/2),top:a.bottom<=b.top+1,scroll:e.scrollWidth<=e.clientWidth,modal:e.matches(':modal'),bubble:b.width,aria:a.width}});
+  assert.equal(g.center<1,true,JSON.stringify(g));assert(g.top&&g.scroll&&g.modal,JSON.stringify(g));
+  const visual=await p.locator('#customerMaintenanceV1').evaluate(e=>{const b=e.querySelector('.maintenance-bubble').getBoundingClientRect(),a=e.querySelector('.maintenance-aria').getBoundingClientRect(),tail=e.querySelector('.bella-aria-tail').getBoundingClientRect(),helmet=e.querySelector('.maintenance-helmet');return {box:[e.clientWidth,e.clientHeight],viewport:[innerWidth,innerHeight],b:[b.left,b.top,b.right,b.bottom],pointer:Math.abs(tail.left+tail.width/2-a.left-a.width/2),tailAbove:tail.bottom<=b.top+3&&tail.top<a.bottom+1,source:e.querySelector('.maintenance-aria img').getAttribute('src'),width:helmet.naturalWidth,copy:[e.querySelector('h1').textContent,e.querySelector('p').childNodes[0].textContent,e.querySelector('strong').textContent],gradient:getComputedStyle(e).backgroundImage};});assert.deepEqual(visual.box,visual.viewport);assert(visual.b[0]>=0&&visual.b[2]<=width&&visual.b[1]>=0&&visual.b[3]<=height+1&&visual.pointer<1&&visual.tailAbove&&visual.width===420&&visual.source==='/customer-aria-welcome-v478.webp'&&visual.gradient.includes('119, 55, 98'),JSON.stringify(visual));assert.deepEqual(visual.copy,['Usilovne pracujeme na novej verzii aplikácie.','Momentálne sa do aplikácie nedá prihlásiť.','Ďakujeme za trpezlivosť.']);
+  assert.equal(calls.filter(n=>external.includes(n)).length,0,'customer runtime not fetched');assert.equal(network.length,0,'no private or auth network');
+  assert.equal(await p.evaluate(()=>!!localStorage.getItem('chvostikovo_customer_session')),remember);
+  if(process.env.MAINTENANCE_SCREENSHOTS)await p.screenshot({path:path.join(process.env.MAINTENANCE_SCREENSHOTS,f.name+'-'+width+'-'+height+'-'+remember+'.png')});
+  if(f.name==='ios-installed'&&remember){await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.evaluate(()=>{window.__testTime=Date.parse('2027-01-01T07:01:00Z');sessionStorage.setItem('maintenance-test-clock',String(window.__testTime));window.dispatchEvent(new Event('focus'))})]);assert.equal(loads,2,'maintenance recovery reloads exactly once');assert.equal(await p.locator('#customerMaintenanceV1').count(),0);assert(calls.includes('app.js'));assert(await p.evaluate(()=>!!localStorage.getItem('chvostikovo_customer_session')));console.log('PASS expiry recovery with remembered session');}
+ }else if(required&&!f.native){
+  const dialog=p.locator('#customerRequiredUpdateV621');await dialog.waitFor();assert.equal(network.length,0,'required update before authentication or private data');assert.equal(await dialog.locator('button').count(),1);assert.equal(await dialog.locator('button').innerText(),'Aktualizovať');assert.equal(await dialog.evaluate(el=>el.matches(':modal')&&el.scrollWidth<=el.clientWidth),true);await p.keyboard.press('Escape');assert(await dialog.isVisible());assert.equal(loads,1,'no automatic reload');await Promise.all([p.waitForNavigation({waitUntil:'load'}),dialog.locator('button').click()]);assert.equal(loads,2);assert.equal(await p.locator('#customerRequiredUpdateV621').count(),0);assert(await p.evaluate(()=>!!localStorage.getItem('chvostikovo_customer_session')));console.log('PASS required update before customer data, no skip, manual single reload');
+ }else {assert(calls.includes('app.js'),f.name+' original app boot not fetched');assert(calls.includes('customer-maintenance-v1.js'),'shared boot entry is present');assert(!calls.includes('customer-maintenance-helmet-v1.webp'),'normal clients never load maintenance helmet');
+ await p.waitForFunction(()=>document.querySelector('#loading').classList.contains('hidden'));
+ if(!remember){
+  if(!await p.locator('#loginForm').isVisible())await p.locator('#authHaveAccountV403').click();
+  await p.locator('#showSignup').click();assert(await p.locator('#signupForm').isVisible());await p.locator('#showLogin').click();
+  await p.locator('#loginEmail').fill('synthetic@example.invalid');await p.locator('#loginPassword').fill('SyntheticPassword123');await p.locator('#loginForm button[type=submit]').click();await p.waitForFunction(()=>document.querySelector('#authMessage')?.textContent.includes('Nesprávny e-mail'));
+  assert.equal(authCalls,1);assert.equal(portalCalls,0);assert.equal(await p.evaluate(()=>!!localStorage.getItem('chvostikovo_customer_session')),false);
+ }else {assert.equal(authCalls,0);assert.equal(portalCalls,1);assert.equal(await p.locator('#appView').evaluate(e=>!e.classList.contains('hidden')),true);}
+ }
+ console.log(f.name,width,height,remember,expired,active?'pause':'normal', 'runtime scripts=',calls.filter(n=>external.includes(n)).length, 'errors=',errs.length);
+ assert.deepEqual(errs,[]);
+ }finally{await context.close()}
 }
-(async()=>{for(const t of process.env.V3_ENGINE?[process.env.V3_ENGINE==='webkit'?webkit:chromium]:[chromium,webkit]){const browser=await t.launch();try{if(process.env.MAINTENANCE_LAYOUT_ONLY){const off=await scenario(browser,fixtures[0],'off');assert(off.authCalls===1&&off.portalCalls===0);const android=await scenario(browser,fixtures[4],'enabled');assert(android.authCalls===1&&android.portalCalls===0);console.log('PASS',t.name(),'hard-off iOS and forced-preview native Android request no helmet');for(const [width,height] of [[320,844],[390,844],[430,844],[844,390]]){assert.deepEqual(await scenario(browser,fixtures[0],'enabled',width,false,height),{active:true});console.log('PASS',t.name(),width,height,'side-by-side layout and pointer');}continue;}for(const platform of fixtures){const baseline=await scenario(browser,platform,'baseline');assert.deepEqual(await scenario(browser,platform,'off'),baseline,platform.name+' disabled path');const enabled=await scenario(browser,platform,'enabled');assert.deepEqual(enabled,platform.ios?{active:true}:baseline,platform.name+' explicit fixture substitution');console.log('PASS',t.name(),platform.name,'signed out baseline/off/preview');if(platform.name==='iphone-safari'){assert.deepEqual(await scenario(browser,platform,'held'),baseline,'held dormant source must not delay normal app startup');console.log('PASS',t.name(),'held asynchronous source');}}for(const platform of fixtures.filter(f=>['iphone-installed','android-native'].includes(f.name))){const baseline=await scenario(browser,platform,'baseline',390,true);assert.deepEqual(await scenario(browser,platform,'off',390,true),baseline);assert.deepEqual(await scenario(browser,platform,'enabled',390,true),platform.ios?{active:true}:baseline);console.log('PASS',t.name(),platform.name,'remembered baseline/off/preview');}for(const [width,height] of [[320,844],[430,844],[844,390]]){assert.deepEqual(await scenario(browser,fixtures[0],'enabled',width,false,height),{active:true});console.log('PASS',t.name(),width,height,'preview responsive');}}finally{await browser.close()}}})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{for(const t of process.env.V3_ENGINE?[process.env.V3_ENGINE==='webkit'?webkit:chromium]:[chromium,webkit]){const b=await t.launch();try{for(const f of fixtures)await test(b,f,390,844,false,false);await test(b,fixtures[0],390,844,false,false,false,true);await test(b,fixtures[0],320,520,true,false);await test(b,fixtures[0],430,844,false,false);await test(b,fixtures[0],844,390,false,false);await test(b,fixtures[1],390,844,true,false);await test(b,fixtures[0],390,844,true,true);await test(b,fixtures[0],320,520,true,true,true);await test(b,fixtures.find(f=>f.name==='android-native'),390,844,false,true,true);}finally{await b.close()}}})().catch(e=>{console.error(e);process.exitCode=1});

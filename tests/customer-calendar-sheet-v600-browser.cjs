@@ -22,7 +22,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  if(url.hostname==='inbox.fixture'&&fs.existsSync(f))return route.fulfill({body:url.pathname==='/customer-design.js'?syntheticDesign:fs.readFileSync(f),contentType:f.endsWith('.js')?'text/javascript':f.endsWith('.css')?'text/css':f.endsWith('.png')?'image/png':f.endsWith('.webp')?'image/webp':'text/html'});
  return route.fulfill({body:'[]',contentType:'application/json'});
  });
-  await page.addInitScript(()=>{const NativeDate=Date;window.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[window.__calendarTestNowV442||NativeDate.now()]));}static now(){return window.__calendarTestNowV442?new NativeDate(window.__calendarTestNowV442).getTime():NativeDate.now();}};sessionStorage.setItem('chvostikovo_install_guide_seen_v1','1');Object.defineProperty(navigator,'serviceWorker',{value:undefined});window.__noticeFixture=[];window.__noticeReads=[];window.__calls=[];window.fetch=async(url,opts={})=>{window.__calls.push(String(url));let data=[];if(String(url).includes('portal_announcements?'))data=window.__noticeFixture;if(String(url).includes('portal_announcement_dismissals?')){if(opts.method==='POST')window.__noticeReads.push(JSON.parse(opts.body).announcement_id);else data=window.__noticeReads.map(announcement_id=>({announcement_id}));}return {ok:true,status:200,json:async()=>data,text:async()=>JSON.stringify(data),headers:{get:()=>''}};};});
+  await page.addInitScript(()=>{const NativeDate=Date;window.__calendarTestNowV442='2026-12-29T10:00:00Z';window.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[window.__calendarTestNowV442||NativeDate.now()]));}static now(){return window.__calendarTestNowV442?new NativeDate(window.__calendarTestNowV442).getTime():NativeDate.now();}};sessionStorage.setItem('chvostikovo_install_guide_seen_v1','1');Object.defineProperty(navigator,'serviceWorker',{value:undefined});window.__noticeFixture=[];window.__noticeReads=[];window.__calls=[];window.fetch=async(url,opts={})=>{window.__calls.push(String(url));let data=[];if(String(url).includes('portal_announcements?'))data=window.__noticeFixture;if(String(url).includes('portal_announcement_dismissals?')){if(opts.method==='POST')window.__noticeReads.push(JSON.parse(opts.body).announcement_id);else data=window.__noticeReads.map(announcement_id=>({announcement_id}));}return {ok:true,status:200,json:async()=>data,text:async()=>JSON.stringify(data),headers:{get:()=>''}};};});
   await page.goto('https://inbox.fixture/');await page.waitForTimeout(400);
   await page.evaluate(dogs=>{queueCustomerSync=()=>{};window.runCustomerOnboardingV75=()=>{};state.session={user:{id:'synthetic-browser'},access_token:'fixture',expires_at:Date.parse('2100-01-01T00:00:00Z')/1000};state.selectedDogId=1;state.data={profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2026-01-01',push_prompt_answered_at:'2026-01-01'},dogs:Array.from({length:dogs},(_,i)=>({id:i+1,name:i?'Iris':'Bella',sex:i?'male':'female',default_entry_type:'single',photo_path:'fixture/dog',photo_url:i?null:'https://inbox.fixture/storage/fixture-dog.png',share_name_photo_at:'2026-01-01'})),messages:[],conversation_id:7,vaccinations:Array.from({length:dogs},(_,i)=>['rabies','infectious','kennel_cough'].map(vaccination_type=>({dog_id:i+1,vaccination_type,valid_until:'2099-12-31'}))).flat(),vaccination_proofs:Array.from({length:dogs},(_,i)=>({id:i+1,dog_id:i+1,storage_path:'fixture'})),dog_onboarding:Array.from({length:dogs},(_,i)=>({dog_id:i+1,details_prompt_answered_at:'2026-01-01'})),passes:[],requests:[],reservations:[],visits:[],pass_requests:[],monthly_totals:[],notifications:[],availability:{days:[]}};showApp();renderAll();loading(false);window.__customerOnboardingCompleteV75=true;return loadAnnouncements(true);},dogs);
 
@@ -68,6 +68,20 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      console.log('PASS winter/summer boundary, pending/approved and booking → editable chat, no send',engine.name(),width);
    };
    await checkContact();
+ if(width===390){
+   const set=async (two,statuses)=>{await page.evaluate(([two,statuses])=>{if(!window.__v621SavedBooking){window.__v621SavedBooking={dogs:state.data.dogs,requests:state.data.requests,reservations:state.data.reservations};}const first=window.__v621SavedBooking.dogs[0];state.data.dogs=two?[first,{...first,id:2,name:'Iris',photo_url:null}]:[first];state.data.requests=statuses.map((status,i)=>({id:900+i,dog_id:i+1,status,reservation_date:'2026-12-29',entry_type:'single',can_manage:true}));state.data.reservations=[];renderAll();},[two,statuses]);await page.waitForFunction(()=>document.querySelector('#bookingPickerV37[data-bellin-inline]'));await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));};
+   const collapsed=()=>page.locator('#bookingPickerV37').evaluate(e=>e.hasAttribute('data-calendar-collapsed-v621'));
+   await set(false,['pending']);assert.equal(await collapsed(),false);assert.equal(await page.locator('#bellinOverviewBook').count(),0);
+   await set(false,['approved']);await page.waitForFunction(()=>document.querySelector('#bookingPickerV37').hasAttribute('data-calendar-collapsed-v621'));assert.equal(await collapsed(),true);
+   await page.locator('#bookingOverviewActionV485').click();await page.locator('#bookingPickerV37[data-bellin-inline]').waitFor();assert.equal(await collapsed(),false);
+   await set(true,[]);await page.locator('#bellinOverviewBook button').waitFor();assert.match(await page.locator('#bellinOverviewBook button').innerText(),/Bellku a Iris/);
+   await set(true,['approved']);assert.equal(await collapsed(),false);assert.equal(await page.locator('#bellinOverviewBook').count(),0);
+   await set(true,['approved','pending']);assert.equal(await collapsed(),false);
+   await set(true,['approved','approved']);await page.waitForFunction(()=>document.querySelector('#bookingPickerV37').hasAttribute('data-calendar-collapsed-v621'));assert.equal(await collapsed(),true);
+   await set(true,[]);await page.locator('#bellinOverviewBook button').waitFor();assert.equal(await collapsed(),false);
+   await page.evaluate(()=>{Object.assign(state.data,window.__v621SavedBooking);delete window.__v621SavedBooking;renderAll()});await page.waitForFunction(()=>document.querySelector('#bookingPickerV37').hasAttribute('data-calendar-collapsed-v621'));
+   console.log('PASS conditional calendar: pending, all approved, explicit reveal, plural prompt, cancellation and reset');
+ }
    assert.deepEqual(errors,[]);await context.close();continue;
  }
  // The floating identity card must never resize the shared calendar scrollport.
@@ -77,22 +91,24 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const frame=()=>new Promise(resolve=>requestAnimationFrame(resolve));
    const snapshot=()=>({y:sc.scrollTop,height:sc.scrollHeight,pad:getComputedStyle(sc).paddingTop,
      width:photo.getBoundingClientRect().width,calendar:document.getElementById('bookingPickerDaysV37').getBoundingClientRect().top+sc.scrollTop});
+   // WebKit can deliver a scroll event after two animation frames, even on the checked v620.
+   // Wait for the real transition and exact geometry rather than assuming frame scheduling.
+   const waitFor=async(predicate,name)=>{const end=performance.now()+1400;while(!predicate()){if(performance.now()>end)throw new Error(name+' '+JSON.stringify(snapshot()));await frame();}};
    sc.scrollTop=0;await frame();await frame();
-   const before=snapshot();sc.scrollTop=64;
-   await frame();await frame();
-   await Promise.all(p.getAnimations().map(a=>a.finished));
+   const before=snapshot();sc.scrollTop=64;sc.dispatchEvent(new Event('scroll'));
+   const compactWidth=Math.min(72,Math.floor(before.width*.92));
+   await waitFor(()=>p.hasAttribute('data-bellin-compact')&&photo.getBoundingClientRect().width===compactWidth,'compact scroll geometry');
    const during=snapshot();
    // Pointer focus precedes click. Its target must stay put until activation.
    photo.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));
    const focused=snapshot();
 
-   await new Promise(resolve=>setTimeout(resolve,650));
+   await waitFor(()=>!p.hasAttribute('data-bellin-compact')&&photo.getBoundingClientRect().width===before.width,'idle expansion');
    const after=snapshot();
    // Returning upward after an idle stop must compact too, including at the top.
-   sc.scrollTop=32;await frame();await frame();
-   await Promise.all(p.getAnimations().map(a=>a.finished));const upward=snapshot();
-   sc.scrollTop=0;await frame();await frame();const topDuring=snapshot();
-   await new Promise(resolve=>setTimeout(resolve,650));const topIdle=snapshot();
+   sc.scrollTop=32;sc.dispatchEvent(new Event('scroll'));await waitFor(()=>p.hasAttribute('data-bellin-compact')&&photo.getBoundingClientRect().width===compactWidth,'upward compact geometry');const upward=snapshot();
+   sc.scrollTop=0;sc.dispatchEvent(new Event('scroll'));await waitFor(()=>p.hasAttribute('data-bellin-compact')&&photo.getBoundingClientRect().width===compactWidth,'return to top compact geometry');const topDuring=snapshot();
+   await waitFor(()=>!p.hasAttribute('data-bellin-compact')&&photo.getBoundingClientRect().width===before.width,'top idle expansion');const topIdle=snapshot();
    return {before,during,after,upward,topDuring,topIdle,focused,same:photo===p.querySelector('#bookingDogAvatar')&&image===photo.querySelector('img')};
  });
  const {before,during,after,same}=profileScroll;
@@ -118,9 +134,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      if(paws.children.length!==total||paws.lastElementChild.classList.contains('used')||last.width<1||last.right>d.right-right+1||b.right>d.right-right+1)
        throw Error(JSON.stringify({total,clip,edge:d.right-right,card:b.right,last:last.right,count:paws.children.length}));
      return {photo:a.width,passWidth:b.width,pawHeight:c.height,within:b.right<=d.right+1&&a.right<=b.left+1&&c.right<=d.right+1,height:s.scrollHeight,pad:getComputedStyle(s).paddingTop}};
-   s.scrollTop=0;await frame();await frame();await new Promise(r=>setTimeout(r,650));const full=snap();
-   s.scrollTop=64;await frame();await frame();await Promise.all(p.getAnimations().map(a=>a.finished));const compact=snap();
-   await new Promise(r=>setTimeout(r,650));const idle=snap();return {full,compact,idle};
+   const waitFor=async(predicate,name)=>{const end=performance.now()+1400;while(!predicate()){if(performance.now()>end)throw Error(name);await frame();}};
+   s.scrollTop=0;await frame();await frame();await waitFor(()=>!p.hasAttribute('data-bellin-compact'),'active-pass initial expansion');const full=snap();
+   s.scrollTop=64;s.dispatchEvent(new Event('scroll'));const expected=Math.min(72,Math.floor(full.photo*.92));await waitFor(()=>p.hasAttribute('data-bellin-compact')&&rect(im).width===expected,'active-pass actual compact geometry');const compact=snap();
+   await waitFor(()=>!p.hasAttribute('data-bellin-compact')&&rect(im).width===full.photo,'active-pass idle expansion');const idle=snap();return {full,compact,idle};
  },total);
  assert(compactWithPass.compact.within&&compactWithPass.compact.photo>=60&&compactWithPass.compact.photo<compactWithPass.full.photo&&compactWithPass.compact.pawHeight>=compactWithPass.full.pawHeight*.90&&compactWithPass.compact.height===compactWithPass.full.height&&compactWithPass.compact.pad===compactWithPass.full.pad&&compactWithPass.idle.photo===compactWithPass.full.photo,JSON.stringify(compactWithPass));
  console.log('PASS compact active-pass measured geometry',engine.name(),width,total,JSON.stringify(compactWithPass));
