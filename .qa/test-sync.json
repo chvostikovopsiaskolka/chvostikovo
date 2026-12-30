@@ -1,81 +1,82 @@
 {
   "version": 2,
-  "base": "a11ef9bea0541287117168c10b384ebd9ea864cf",
-  "fingerprint": "452b46840b95f394b30d792ab4939a7b5ca7249a0e8aa11f48656fbe088b753d",
+  "base": "7b285efbb8b8c52b1390f209928920ef55366555",
+  "fingerprint": "42f23a84b13ef7c4f7b381169f2d7c3794abab9cc1694f4d06bb4c6ea8cf76c3",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Public review display and transparent verification only. Exact source-built Pages 25 prerendered pages, 21 WebKit route-width assertions and two direct legal checks PASS; typecheck, 28 existing tests and static public contracts PASS. Temporary loopback preview config restored; existing asset restoration not included. No production writes. Full runtime and form CI required. Owner-approved follow-up: only below-track review and existing gallery fallback arrows become transparent, with zero borders/shadow and 44px targets. Actual public gallery uses mosaic, so fallback unmounted; no artificial route or lightbox modification. New exact source-built Pages 25 pages, typecheck, current static public/mobile contracts and 9/9 WebKit arrow route-width cases PASS. Mobile arrows still hidden, desktop computed 44px pure arrows. Tailwind serializes shadow-none as five fully transparent zero-size shadows; regression permits only these non-visible forms or none.",
+  "scopeEvidence": "Owner-approved mobile-only SK/EN HOME layout: existing kicker/H1, two photos, CTA, 100+ and one visible 52 rating; animated paws end at hero core; form disclosed once immediately before separate white first reviews; campaign layout unchanged except compact mobile cookie above Aria. Source-built Pages 25 prerendered pages, actual WebKit 6 mobile responsive form journeys SK/EN × 320/390/430 (one form, correct order, actual next/back and retained data, EN resize retains form), 3 paid mobile cookie stack cases, 2 desktop comparisons at 1280 against exact LIVE #945 artifact: root/H1/proof/review/label all 0px deltas. 28/28 unit, TypeScript, mobile dock, public content and SEO contracts PASS. Temporary build-only loopback config and asset restoration excluded. Local WebKit version differs CI; full mandatory form/runtime CI remains required. No real network submissions.",
   "context": {
-    "source": "github-fallback",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "85f2d9ce1360a9455b86c703a39e56d720bbb944",
-    "route": "no_route",
-    "fallbackReason": "Hive connector cloud reauthentication unavailable; canonical GitHub Wiki used.",
+    "snapshotSha": "72f6c1f81c54c468960cd906b4aed4cbe8ce0aa4",
+    "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "01-Chvostikovo/04-Web-stranky-a-UX.md lines 257+ public review scope",
-        "decision": "Use existing editorial review path gate, preserve review count/content/localization and TEST exclusion."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX and HERO-MOBILE-01",
+        "decision": "Use existing hero, review, Monty/form, photo and native CSS paw components; explicit mobile mode and responsive geometry; preserve actual desktop and campaign paths."
       },
       {
-        "reference": "QA-SCOPE-01",
-        "decision": "Preserve full runtime and form CI, current layout and behavioral regressions."
-      },
-      {
-        "reference": "Owner approved 30 Dec public arrow treatment",
-        "decision": "Use only below-track carousel arrow controls, preserve mobile review visibility, focus and existing native interactions, no photo lightbox or product/blog changes."
+        "reference": "QA-SCOPE-01 / #1021 canonical shadow only",
+        "decision": "Preserve all existing required controls; structural form-placement and shared CSS changes require full. Compare common classifier with actual project selector; no active scope or CI changes."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "306acd814aa98f4e083ff470570634c62f28588e981221972a42c9d500444cb5",
+      "digest": "291e0bdfb32bc00f63e77eae55b0e1b97cd11948581531ffcbd0bc6ce9f50297",
       "status": "updated",
-      "approvedContract": "Owner approved exact localized subtle review heading line and mobile-only arrows hidden; preserve swipe/dots and desktop arrows; footer disclosure of existing verification practice, no heading link. Owner follow-up: no visible background, border or shadow on below-track carousel arrows; retain 44px accessible target and existing placement.",
+      "approvedContract": "Owner approved HOME SK/EN mobile hero separation, existing lead CTA reveals one inline form immediately before review section, 52/5 visible once, exact new headings and unchanged sources; desktop unchanged; paid mobile cookie above Aria only.",
       "securityPreserved": true,
-      "evidence": "Source-built isolated WebKit at 320/390/1280 verified 21 route-width combinations, both localized legal routes. Full existing browser CI required. New exact source-built WebKit 9/9 route-width cases passed: HOME/SK paid/EN at 320/390/1280, computed arrow 44px desktop, fully transparent no border or visible shadow; mobile hidden. Dormant Gallery fallback class audited; no artificial live surface introduced.",
+      "evidence": "Exact source-built local WebKit 6 real mobile lead journeys plus 3 paid cookie stack widths and 2 baseline desktop geometry cases. Existing full CI required; tests use synthetic requests only. Fresh/blocked-storage/consent/analytics/payload/keyboard and actual carousel behavior unchanged.",
       "assertions": [
         {
-          "scenario": "Review attribution note",
-          "before": "Review headings had no attribution note.",
-          "after": "Exact localized text immediately after public review heading; 10/12px font, no link, fit and TEST/puppy exclusion."
+          "scenario": "Mobile HOME hero and review page order",
+          "before": "Review carousel inside animated hero, mobile metric in first heading and duplicate lower rating.",
+          "after": "Animated paw bounds end at hero core; visible first rating in core, white next review region with approved headline and source; lower headline changed only mobile and only one visible rating. Existing first-paint swipe and count/portrait checks remain."
         },
         {
-          "scenario": "Responsive carousel controls",
-          "before": "Arrow controls visible at all widths.",
-          "after": "Mobile hidden arrows, existing native gesture, keyboard, dots and loop controls retained; desktop arrows clickable."
+          "scenario": "Existing first-visit CTA, form and desktop",
+          "before": "SK form disclosed after carousel; EN mounted separate desktop/mobile forms.",
+          "after": "Mobile one existing Monty and form immediately between core and reviews, same input/submit behavior and tracking source; EN responsive form stays mounted once. Desktop closed layout baseline geometry identical, existing desktop sidebar behavior retained."
         },
         {
-          "scenario": "Footer verification transparency",
-          "before": "Existing Operator details omitted review verification practice.",
-          "after": "Localized footer modal disclosure matches actual manual verification; direct legal pages include same statement."
-        },
-        {
-          "scenario": "Plain desktop review arrows",
-          "before": "Visible desktop review arrows 36px with card fill and outline border; existing gallery fallback 44px filled with shadow.",
-          "after": "44px transparent arrows without any decoration, same existing centered row and accessible names/icon; hidden mobile review controls unchanged. Browser assertion requires zero border and no visible shadows (including Tailwind zero transparent serialization)."
+          "scenario": "First-visit cookie readability and placement",
+          "before": "HOME fixture required first review byline visible before banner; campaign no explicit geometric separation from Aria.",
+          "after": "HOME approved hero proof must stay above banner, first review can be below fold; CTA and synthetic Continue still reachable. Paid mobile initial notice bottom at least 8px above existing guide under stable viewport; unchanged 44px buttons, privacy controls, close and consent assertions."
         }
       ],
       "retained": [
-        "Original review content hashes, photo and count assertions, native first paint swipe, desktop arrow clicks, existing loop/dots/accessibility/layout geometry and consent/legal flows.",
-        "Existing full-screen over-image PhotoLightbox controls, desktop and mobile carousel interaction, exact verification copy and 52 count unchanged."
+        "Existing conversion payload/consent/attribution, review texts/photos/52/5, desktop/paid/test/puppy content and full current runtime, keyboard, swipe, SEO, map and contracts."
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "New summary assertions observe existing document; loop fixture uses existing track focus on mobile rather than hidden arrow clicks. Footer modal opened and closed in same fresh fixture; prior legal flows preserved. Arrow fixture reads computed style only before existing loop interactions; no new state changes."
+        "evidence": "New summary geometry is read-only. Existing isolated HOME CTA and cookie fixtures already use synthetic and blocked external traffic. New form order checked after real click, no forced interactions. Mobile cookie check scoped to paid first-visit existing fixture; desktop and other routes unchanged."
       }
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "6a303405f6a7ff35d26653588d9d2e9f88815a6a45a62bdd7e1d028eff1ba29c",
-      "status": "current",
-      "evidence": "Exact untouched source; local existing contract and unit suite PASS. No navigation or routing scope change."
+      "digest": "eba9b5370bdfbe76f940eecd2a9d6ccd348cc665988530ec2399a0d37425036b",
+      "status": "updated",
+      "approvedContract": "Owner approved HOME SK/EN mobile hero separation, existing lead CTA reveals one inline form immediately before review section, 52/5 visible once, exact new headings and unchanged sources; desktop unchanged; paid mobile cookie above Aria only.",
+      "securityPreserved": true,
+      "evidence": "Actual current static mobile dock guard PASS; source now places existing one EN/SK form before original Reviews component and preserves sidebar and paid/test form code.",
+      "assertions": [
+        {
+          "scenario": "Hero structural order",
+          "before": "Static guard required Reviews before SK form and separate EN route form.",
+          "after": "Existing Hero now owns one respective mobile form before reviews; EN route does not duplicate it. Preserve all campaign form/static assertions and unchanged shared CTA/navigation guards."
+        }
+      ],
+      "retained": [
+        "All previous paid/test form, CTA, navigation, responsive photo, dock and source contract checks."
+      ]
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
       "status": "current",
-      "evidence": "Exact untouched source; local existing contract and unit suite PASS. No navigation or routing scope change."
+      "evidence": "Exact untouched source; 28/28 local existing Node suite PASS including selector fail-closed and partition guards. Keep full current CI."
     }
   ]
 }

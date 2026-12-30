@@ -818,7 +818,7 @@ function ReviewVerification({ language }: { language: "sk" | "en" }) {
   return <p data-review-verification className="review-verification-note">{language === "en" ? "Verified reviews from Google and Facebook" : "Overené recenzie z Google a Facebooku"}</p>;
 }
 
-export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup, depthLower = false, ratingOnly = false }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower"; depthLower?: boolean; ratingOnly?: boolean } = {}) {
+export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup, depthLower = false, ratingOnly = false, homeMobileSeparated = false }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower"; depthLower?: boolean; ratingOnly?: boolean; homeMobileSeparated?: boolean } = {}) {
   const pathname = useRouterState({ select: state => state.location.pathname.replace(/\/$/, "") || "/" });
   const editorialUpdates = EDITORIAL_REVIEW_PATHS.has(pathname);
   const t = (sk: string, en: string) => language === "en" ? en : sk;
@@ -843,21 +843,22 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
     ? [...(language === "en" ? HERO_LEADING_REVIEWS_EN : HERO_LEADING_REVIEWS_SK), ...selectedReviews]
     : selectedReviews;
   const afterPricing = variant === "after-pricing";
+  const homeLower = afterPricing && reviewGroup === "lower" && (pathname === "/" || pathname === "/en/dog-daycare-kosice");
   const lowerHomeDepth = language === "sk" && afterPricing && reviewGroup === "lower" && (pathname === "/" || depthLower);
   if (visibleReviews.length === 0) return null;
   return (
-    <section id={reviewGroup === "lower" ? t("recenzie-dalsie", "more-reviews") : t("recenzie", "reviews")} data-review-group={reviewGroup} className={"relative scroll-mt-24 " + (afterPricing ? "overflow-hidden bg-white pt-6 pb-8 sm:pt-10 sm:pb-10" : variant === "lead" ? "overflow-hidden bg-white pt-8 pb-6 sm:pt-12 sm:pb-9" : variant === "hero" ? "overflow-visible bg-transparent pt-1 pb-12 sm:pt-2 sm:pb-14" : "overflow-hidden bg-secondary/50 pt-3 pb-9 sm:pt-8 sm:pb-14")}>
-      <SectionAmbientPaws />
+    <section id={reviewGroup === "lower" ? t("recenzie-dalsie", "more-reviews") : t("recenzie", "reviews")} data-review-group={reviewGroup} data-home-separated-reviews={homeMobileSeparated || undefined} className={"relative scroll-mt-24 " + (afterPricing ? "overflow-hidden bg-white pt-6 pb-8 sm:pt-10 sm:pb-10" : variant === "lead" ? "overflow-hidden bg-white pt-8 pb-6 sm:pt-12 sm:pb-9" : variant === "hero" ? "overflow-visible bg-transparent pt-1 pb-12 sm:pt-2 sm:pb-14" : "overflow-hidden bg-secondary/50 pt-3 pb-9 sm:pt-8 sm:pb-14")}>
+      {homeMobileSeparated ? <div className="hidden lg:contents"><SectionAmbientPaws /></div> : <SectionAmbientPaws />}
       <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
         {ratingOnly && pathname === "/psia-skolka-kosice" && variant === "lead" ? (
           <div data-lead-review-heading><h2 data-aria-review-proof className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">Čo o nás napísali majitelia škôlkarov</h2>{editorialUpdates && <ReviewVerification language={language} />}</div>
         ) : ratingOnly ? (
-          <div data-lead-review-heading={variant === "lead" || undefined} data-hero-review-lane={variant === "hero" && publicHero || undefined} className={variant === "hero" && publicHero ? "-mx-2 sm:mx-0" : undefined}><h2 data-aria-review-proof className="mx-auto flex w-fit max-w-full items-center justify-center gap-2 font-display text-sm font-bold text-[#26322b] sm:text-base">{editorialUpdates ? <ReviewRating language={language} hero={variant === "hero" && publicHero} /> : <><span>{t("5 z 5 na Google", "5/5 on Google")}</span><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span></>}</h2>{editorialUpdates && <ReviewVerification language={language} />}</div>
+          <div data-lead-review-heading={variant === "lead" || undefined} data-hero-review-lane={variant === "hero" && publicHero || undefined} className={variant === "hero" && publicHero ? "-mx-2 sm:mx-0" : undefined}><h2 data-aria-review-proof className={"mx-auto w-fit max-w-full items-center justify-center gap-2 font-display text-sm font-bold text-[#26322b] sm:text-base " + (homeMobileSeparated ? "hidden lg:flex" : "flex")}>{editorialUpdates ? <ReviewRating language={language} hero={variant === "hero" && publicHero} /> : <><span>{t("5 z 5 na Google", "5/5 on Google")}</span><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span></>}</h2>{homeMobileSeparated && <h2 data-home-mobile-review-heading className="font-display font-bold text-forest lg:hidden">{t("Čo o nás napísali majitelia škôlkarov", "What our daycare dog owners wrote about us")}</h2>}{editorialUpdates && <ReviewVerification language={language} />}</div>
         ) : afterPricing ? (
           <div className="space-y-2">
-            <h2 className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">{t("Čo hovoria ďalší majitelia psíkov", "What other dog owners say")}</h2>
+            <h2 className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">{homeLower ? <><span className="lg:hidden">{t("Čo napísali ďalší majitelia psíkov", "What other dog owners wrote")}</span><span className="hidden lg:inline">{t("Čo hovoria ďalší majitelia psíkov", "What other dog owners say")}</span></> : t("Čo hovoria ďalší majitelia psíkov", "What other dog owners say")}</h2>
             {editorialUpdates && <ReviewVerification language={language} />}
-            <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#26322b] sm:text-base">{editorialUpdates ? <ReviewRating language={language} /> : <><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span>{t("5 z 5 na Google", "5/5 on Google")}</>}</p>
+            <p className={"items-center justify-center gap-2 text-sm font-semibold text-[#26322b] sm:text-base " + (homeLower ? "hidden lg:flex" : "flex")}>{editorialUpdates ? <ReviewRating language={language} /> : <><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span>{t("5 z 5 na Google", "5/5 on Google")}</>}</p>
           </div>
         ) : variant === "lead" ? (
           <div data-lead-review-heading className="space-y-2">

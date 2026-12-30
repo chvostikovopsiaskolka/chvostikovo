@@ -4,7 +4,7 @@ import { DaycareIntro } from "@/components/site/DaycareIntro";
 import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay } from "@/components/site/HomeDaycareSections";
 import "@/components/site/home-desktop-sidebar.css";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { Hero } from "@/components/site/Hero";
 import { MobileDock } from "@/components/site/MobileDock";
 import { ReviewReasons, Reviews } from "@/components/site/Reviews";
@@ -14,9 +14,6 @@ import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { Gallery } from "@/components/site/Gallery";
 import { HomePuppyChecker } from "@/components/site/HomePuppyChecker";
 import { InquirySection } from "@/components/site/InquirySection";
-import { EnglishInquiryForm } from "@/components/site/EnglishInquiryForm";
-import { MontyContact } from "@/components/site/MontyContact";
-import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import { PhotoStrip } from "@/components/site/PhotoStrip";
 import { Footer } from "@/components/site/Contact";
 import { LongForm } from "@/components/site/Forms";
@@ -111,9 +108,8 @@ function EnglishHeader({onInterestOpen, desktopInterestOpen}: {onInterestOpen: (
 
 function EnglishDogDaycarePage() {
   const [heroInquiryOpen, setHeroInquiryOpen] = useState(false);
-  const heroInquiryRef = useRef<HTMLElement>(null);
   const inquiryPanel = () => window.matchMedia("(min-width: 1024px)").matches
-    ? document.getElementById("home-hero-inline-form") : heroInquiryRef.current;
+    ? document.getElementById("home-hero-inline-form") : document.getElementById("home-hero-interest");
   const scrollToInquiry = () => { inquiryPanel()?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); };
   useEffect(() => {
     if (!heroInquiryOpen) return;
@@ -128,15 +124,6 @@ function EnglishDogDaycarePage() {
     <main data-marketing-section-rhythm="refined">
       <EnglishHeader onInterestOpen={showHeroInquiry} desktopInterestOpen={heroInquiryOpen} />
       <Hero language="en" mobileInquiryOpen={heroInquiryOpen} onMobileInquiryOpen={showHeroInquiry} />
-      {heroInquiryOpen && <section id="home-hero-interest" ref={heroInquiryRef} data-home-hero-revealed-form data-compact-hero-form className="relative scroll-mt-20 overflow-hidden bg-card px-4 pb-11 pt-6 lg:hidden">
-        <SectionAmbientPaws />
-        <div className="relative z-10 mx-auto max-w-xl">
-          <MontyContact placement="home-hero" language="en" focusHeading />
-          <div data-lead-form-shell data-compact-hero-form className="form-liquid-surface relative z-10 overflow-hidden rounded-[26px] px-4 py-6 min-[390px]:px-6">
-            <EnglishInquiryForm trackingSource="en_hero_mobile_form" questionInHeading compact />
-          </div>
-        </div>
-      </section>}
       <DaycareIntro language="en" />
       <HomeEnrollment language="en" />
       <Pricing interestMode homeLayout language="en" />

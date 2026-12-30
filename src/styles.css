@@ -3166,3 +3166,30 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
 [data-home-hero-interest-cta], .hero-cta-desktop-only { inline-size:fit-content; max-inline-size:100%; }
 .hero-cta-pair > .hero-cta-secondary { background:transparent; border-color:transparent; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; }
 .hero-cta-pair > .hero-cta-secondary:hover { text-decoration:underline; background:transparent; }
+
+/* HOME-only mobile separation: the existing animated trail belongs to the
+   first fold, never the disclosed form or the 3D review section. Desktop keeps
+   the original containing block and its existing order. */
+@media (max-width: 1023px) {
+  [data-home-hero-layout] [data-home-hero-core] {
+    margin-block-start: calc(0px - var(--hero-content-top) - var(--hero-safe-inset));
+    padding-block-start: calc(var(--hero-content-top) + var(--hero-safe-inset));
+    padding-block-end: 20px;
+  }
+  [data-home-hero-layout] [data-home-separated-reviews] { background:#fff; padding-block-start:24px; }
+  [data-home-hero-layout] [data-home-mobile-review-heading] {
+    font-family: var(--marketing-heading-face, var(--font-display));
+    font-size: clamp(1.625rem, 3.5vw, 2.25rem);
+    font-weight:700; letter-spacing:-.03em; line-height:1.15;
+    text-align:center; text-wrap:balance; white-space:normal;
+  }
+  [data-home-hero-layout] [data-home-mobile-rating] [data-review-summary] { white-space:nowrap; }
+}
+@media (min-width:1024px) {
+  [data-home-hero-layout][data-home-en-form-open] { display:flex; flex-direction:column; }
+}
+@media (max-width:639px) {
+  /* Safe first-paint reserve until the existing ResizeObserver measures the
+     campaign launcher; only the initial compact notice moves. */
+  [data-cookie-paid-lead].cookie-compact-notice { --cookie-clearance: 180px; }
+}

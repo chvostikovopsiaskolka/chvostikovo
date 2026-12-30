@@ -257,7 +257,8 @@ export function CookieBanner() {
           !!node.closest(".mobile-dock[data-desktop-floating='true']");
         if (fixed && rect.width > 0 && rect.height > 0 && rect.bottom > 0 &&
           rect.top < window.innerHeight && getComputedStyle(node).visibility !== "hidden") {
-          clearance = Math.max(clearance, window.innerHeight - Math.max(0, rect.top) + 10);
+          const paidMobile = isPaidLead && window.innerWidth < 640;
+          clearance = Math.max(clearance, window.innerHeight - Math.max(0, rect.top) + (paidMobile ? 16 : 10));
         }
       }
       panel.style.setProperty("--cookie-clearance", Math.min(clearance, Math.max(12, window.innerHeight - 155)) + "px");
@@ -270,6 +271,16 @@ export function CookieBanner() {
     document.querySelectorAll("[data-aria-guide], .mobile-dock").forEach(node => mutation.observe(node, {subtree:true, childList:true, attributes:true, attributeFilter:["data-desktop-floating","data-intro","data-aria-stage"]}));
     const leadRoot = document.querySelector(".lead-brand-live");
     if (leadRoot) mutation.observe(leadRoot, {attributes:true, attributeFilter:["data-lead-form-occluded"]});
+    // On the paid mobile landing the launcher can settle after its CSS
+    // transition, or mount after the first cookie measurement. Re-measure
+    // only its own geometry; never move the launcher or change consent.
+    const paidLauncherMotion = (event: Event) => {
+      if (isPaidLead && window.innerWidth < 640 && event.target instanceof Element && event.target.closest("[data-aria-guide]")) schedule();
+    };
+    if (isPaidLead) {
+      leadRoot?.addEventListener("transitionend", paidLauncherMotion, true);
+      leadRoot?.addEventListener("animationend", paidLauncherMotion, true);
+    }
     window.addEventListener("resize", schedule);
     window.addEventListener("scroll", schedule, {passive:true});
     window.visualViewport?.addEventListener("resize", schedule);
@@ -278,11 +289,13 @@ export function CookieBanner() {
       cancelAnimationFrame(frame);
       observer?.disconnect();
       mutation.disconnect();
+      leadRoot?.removeEventListener("transitionend", paidLauncherMotion, true);
+      leadRoot?.removeEventListener("animationend", paidLauncherMotion, true);
       window.removeEventListener("resize", schedule);
       window.removeEventListener("scroll", schedule);
       window.visualViewport?.removeEventListener("resize", schedule);
     };
-  }, [open, showDetails, routePath, nonmodalNotice, chatHost, isHome, isPuppy]);
+  }, [open, showDetails, routePath, nonmodalNotice, chatHost, isHome, isPuppy, isPaidLead]);
 
   useEffect(() => {
     if (!mounted || !open || !nonmodalNotice) return;
