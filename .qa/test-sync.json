@@ -1,12 +1,12 @@
 {
   "version": 2,
   "base": "90bcca5fdcfbc183b638bd518ad30d31d81fc014",
-  "fingerprint": "95a9ea6ee6e606a9b889315a4cca6c37720b5eb4d01fef9c521b1505b815f12c",
+  "fingerprint": "aa064590ca5d59b4db393e1190327f8965a3737a1883d3511b577e840ef81713",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "759b7415202c09d42169a1623998e6fb5b9ef94b",
-    "route": "CHV-VACCINES",
+    "snapshotSha": "e767f7d94e53fb365690b860728d951ab196c51a",
+    "route": "CHV-PWA",
     "applied": [
       {
         "reference": "Bellaris-workspace #1020 / PWA v623",
@@ -15,6 +15,10 @@
       {
         "reference": "APP-01 / QA-SCOPE-01 / #1021",
         "decision": "Full shared auth, SQL and both browser gates remain mandatory. Shadow result cannot narrow CI."
+      },
+      {
+        "reference": "31 Dec reviewed aggregate production preflight / user-confirmed internal noncustomer record",
+        "decision": "Preserve global anomaly; exact one internal-only dangling accepted record, no eligible invalid links; require 29 eligible pairs,26 accounts,26 dogs; reject any further anomaly or changed shape. No mutation, full restore gate unchanged."
       }
     ]
   },
@@ -447,20 +451,27 @@
     },
     {
       "path": "tests/customer-passport-scope-v623-db.mjs",
-      "digest": "4ce4e96aecefcb6a1861ce4f2e321e7711262b37eac859d756f1ff4bd12ca3bf",
+      "digest": "f11cf05702ebf02fc4ae3d57b2d4d4fe62837f18405bdce47e944863cb711e95",
       "status": "updated",
-      "approvedContract": "Marek v623 staged candidate under #950 maintenance, no live activation",
+      "approvedContract": "Marek v623 staged candidate under #950 maintenance, no live activation; user requested reviewed exception for known legacy internal state, no data change",
       "securityPreserved": true,
-      "evidence": "Isolated installation and rollback twice, same-dog proof validation, rejected mixed-dog snapshot and no silent re-grant",
+      "evidence": "Isolated installation and rollback twice, same-dog proof validation, rejected mixed-dog snapshot and no silent re-grant; new isolated PGlite 0.5.10 test PASS: exact eligible counts, rejected wrong proof, linked orphan, changed shape, second orphan; rollback/reinstall retained",
       "assertions": [
         {
           "scenario": "Storage integrity and rollback",
           "before": "No multi-recipient grant contract",
           "after": "Isolated installation and rollback twice, same-dog proof validation, rejected mixed-dog snapshot and no silent re-grant"
+        },
+        {
+          "scenario": "Reviewed internal legacy orphan with eligible integrity gate",
+          "before": "72 global states; zero global anomalies only",
+          "after": "73 global states, exactly one reviewed internal orphan, zero eligible anomalies, exact 29/26/26 and unchanged proof counts; any extra/wrong/linkable anomaly fails"
         }
       ],
       "retained": [
-        "No role access, disabled profile, dog, recipient and CAS protections"
+        "No role access, disabled profile, dog, recipient and CAS protections",
+        "Global invalid count remains explicit and all exact proof/gallery totals retained",
+        "Mixed-dog snapshot rejection strengthened; actual auth, permissions and rollback fixture checks unchanged"
       ],
       "isolation": {
         "strategy": "fresh-context",
@@ -888,5 +899,5 @@
   ],
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared customer UI and Edge authorization, health photos and isolated SQL. Keep complete required unit and both browser lanes including the existing maintenance gate. New database and bootstrap fixtures run via the existing prevention runners."
+  "scopeEvidence": "Shared customer UI and Edge authorization, health photos and isolated SQL. Keep complete required unit and both browser lanes including the existing maintenance gate. New database and bootstrap fixtures run via the existing prevention runners. The reviewed read-only exception is strictly scoped; real full restore remains unproven and all release gates remain."
 }

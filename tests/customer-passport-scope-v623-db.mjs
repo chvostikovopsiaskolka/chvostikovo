@@ -24,6 +24,14 @@ try{
  insert into public.customer_profiles values(${a},'active'),(${b},'active');
  insert into public.dogs select i,10,true from generate_series(1,26) i;
  insert into public.customer_owner_links values(${a},10,'{1,2}'),(${b},10,'{1}');
+ -- Synthetic registered population: 26 accounts / dogs, 29 eligible pairs.
+ insert into auth.users select ('00000000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,now(),null from generate_series(3,26) i;
+ insert into public.customer_profiles select ('00000000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,'active' from generate_series(3,26) i;
+ insert into public.customer_owner_links select ('00000000-0000-4000-8000-'||lpad(i::text,12,'0'))::uuid,10,
+   case when i in (3,4) then array[i::bigint,(i+1)::bigint] else array[i::bigint] end from generate_series(3,26) i;
+ -- Reviewed internal-only orphan retains its dangling legacy evidence pointer.
+ insert into public.dogs values(27,20,true);
+ insert into private.vaccination_state_v234 values(27,null,99999,'kennel_cough');
  insert into public.vaccination_proofs select i,1+(i-1)%25,'synthetic/'||i,true,null from generate_series(1,66) i;
  insert into public.vaccination_proofs values(101,1,'synthetic/101',false,'rabies'),(102,2,'synthetic/102',false,'kennel_cough');
  -- Artificial associations reproduce counts, never infer an individual mapping.
@@ -44,9 +52,21 @@ try{
  const snapshot=()=>one("jsonb_build_array((select jsonb_agg(p order by p.id) from public.vaccination_proofs p),(select jsonb_agg(v) from private.vaccination_state_v234 v))");
  const preflight=async()=>(await db.query(read('supabase/changes/passport-scope-v623-preflight-CANDIDATE.sql'))).rows[0];
  const original=await snapshot();
- assert.equal((await preflight()).matches_reviewed_snapshot,true);
+ const reviewed=await preflight();assert.equal(reviewed.matches_reviewed_snapshot,true);
+ assert.equal(Number(reviewed.invalid_links),1);assert.equal(Number(reviewed.invalid_eligible),0);
+ assert.equal(Number(reviewed.reviewed_legacy_orphans),1);assert.equal(Number(reviewed.eligible_pairs),29);
+ assert.equal(Number(reviewed.eligible_accounts),26);assert.equal(Number(reviewed.eligible_dogs),26);
  await db.exec('begin; update private.vaccination_state_v234 set date_proof_id=2 where date_proof_id=1;');
- const wrong=await preflight();assert.equal(wrong.matches_reviewed_snapshot,false);assert.equal(Number(wrong.invalid_links),1);
+ const wrong=await preflight();assert.equal(wrong.matches_reviewed_snapshot,false);assert.equal(Number(wrong.invalid_links),2);assert.equal(Number(wrong.invalid_eligible),1);
+ await db.exec('rollback');assert.deepEqual(await snapshot(),original);
+ await db.exec(`begin;insert into public.customer_owner_links values(${a},20,'{27}');`);
+ const linked=await preflight();assert.equal(linked.matches_reviewed_snapshot,false);assert.equal(Number(linked.invalid_eligible),1);assert.equal(Number(linked.reviewed_legacy_orphans),0);
+ await db.exec('rollback');
+ await db.exec('begin;update private.vaccination_state_v234 set accepted_proof_id=null where dog_id=27;');
+ const wrongShape=await preflight();assert.equal(wrongShape.matches_reviewed_snapshot,false);assert.equal(Number(wrongShape.invalid_links),1);assert.equal(Number(wrongShape.reviewed_legacy_orphans),0);
+ await db.exec('rollback');
+ await db.exec("begin;insert into public.dogs values(28,21,true);insert into private.vaccination_state_v234 values(28,null,99998,'kennel_cough');");
+ const extra=await preflight();assert.equal(extra.matches_reviewed_snapshot,false);assert.equal(Number(extra.invalid_links),2);assert.equal(Number(extra.reviewed_legacy_orphans),2);
  await db.exec('rollback');assert.deepEqual(await snapshot(),original);
  const grants=u=>one('public.portal_passport_grants_v623('+u+')');
  await db.exec(apply);assert.deepEqual(await grants(a),[]);await db.exec(apply);

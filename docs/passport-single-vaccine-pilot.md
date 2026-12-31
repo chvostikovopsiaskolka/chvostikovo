@@ -22,6 +22,11 @@ Natívny Android zachováva pôvodné rozhranie API a pravidlá rezervácií.
    schválenému stavu zastaviť postup a znovu posúdiť rozdiel. Samostatne porovnať
    aktívnych majiteľov, psov a povolené páry so schváleným súhrnom 26/26/29.
    Tri účty majú viac psov a tri psy viac účtov. Algoritmus nevyberá príjemcu za nich.
+   Revidovaný súhrn 31.12.: 73 stavov celkovo, jeden starší interný záznam
+   s chýbajúcim akceptovaným podkladom, bez väzby na zákaznícky účet a bez
+   fotografického podkladu; nula neplatných väzieb v oprávnenom rozsahu.
+   Tento záznam nie je súčasťou rozšírenia. Kontrola musí naďalej odmietnuť
+   akúkoľvek ďalšiu nezhodu alebo zmenu jeho klasifikácie. Žiadny prepis dát.
 3. Na izolovanej kópii overiť [inštaláciu](../supabase/changes/passport-scope-v623-CANDIDATE.sql)
    dvakrát, návrat dvakrát a opätovnú inštaláciu. Overiť zhodu originálov,
    súkromného bucketu, počtov, väzieb, prístupov a práv funkcií pred aj po.
