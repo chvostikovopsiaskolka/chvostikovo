@@ -148,3 +148,5 @@
   [data-signup-call] span { display:inline; }
   [data-signup-call] svg { width:16px; height:16px; flex:none; }
 }
+/* Keep the localized phone and application controls aligned when English copy wraps. */
+[data-home-signup-actions] { align-items:stretch; }

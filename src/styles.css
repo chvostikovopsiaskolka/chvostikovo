@@ -3240,4 +3240,5 @@ footer [data-social-links="footer"] a[href*="instagram.com"] { border-color:#e8b
 footer [data-social-links="footer"] a[href*="facebook.com"] { border-color:#bacdec; background:#edf3fd; color:#244b80; }
 footer [data-social-links="footer"] a[href*="instagram.com"]:hover { background:#f5e1e6; }
 footer [data-social-links="footer"] a[href*="facebook.com"]:hover { background:#e1ebfa; }
-footer [data-social-links="footer"] svg { color:currentColor; }
+/* The paid brand wrapper also styles .text-coral-dark; social icons inherit their own brand button color on every route. */
+footer [data-social-links="footer"] a:is([href*="instagram.com"],[href*="facebook.com"]) svg { color:inherit; }
