@@ -99,7 +99,7 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
   trackingPrefix: string; formPrefix: string; dockless?: boolean;
   compactGreeting?: boolean; refinedBubbles?: boolean; briskTyping?: boolean; portraitSrc?: string; hidePuppyQuestion?: boolean;
   publicPanel?: "home" | "campaign" | undefined;
-  home?: { language: "sk" | "en"; questions: readonly AriaChatQuestion[] };
+  home?: { language: "sk" | "en"; questions: readonly AriaChatQuestion[]; applicationHref?:string };
 }) {
   const language = home?.language ?? "sk";
   const [desktop, setDesktop] = useState(() => !!publicPanel && typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches);
@@ -544,10 +544,13 @@ export function AriaGuidedChat({ open, onClose, initialQuestionId, trackingPrefi
               className="min-h-11 min-w-0 flex-1 rounded-xl border border-[#ffa414]/55 bg-[#fff0d5] px-2 py-2 text-[11px] font-extrabold leading-tight text-[#26322b] shadow-sm transition-colors hover:border-[#ffa414] hover:bg-[#ffe3b2] focus-visible:outline-2 focus-visible:outline-[#9e336f]">
               {t("Máš inú otázku?", "Have another question?")}
             </button>
-            <button type="button" data-aria-chat-interest-cta onClick={showInterest}
+            {home?.applicationHref?<a data-aria-chat-interest-cta href={home.applicationHref} onClick={event=>{
+              track("interest_open");
+              if(home.applicationHref?.startsWith("#")&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&!event.altKey){event.preventDefault();onClose();const href=home.applicationHref;requestAnimationFrame(()=>requestAnimationFrame(()=>{window.history.pushState(null,"",href);const target=document.getElementById(href.slice(1));target?.scrollIntoView({block:"start"});target?.focus({preventScroll:true});}));}
+            }} className="flex min-h-11 min-w-0 flex-[1.6] items-center justify-center rounded-xl bg-[#9e336f] px-2 py-2 text-center text-xs font-extrabold leading-tight text-white shadow-sm focus-visible:outline-2 focus-visible:outline-[#9e336f]">{t("Chcem prihlásiť psíka","Apply for daycare")}</a>:<button type="button" data-aria-chat-interest-cta onClick={showInterest}
               className="min-h-11 min-w-0 flex-[1.6] rounded-xl bg-[#9e336f] px-2 py-2 text-xs font-extrabold leading-tight text-white shadow-sm focus-visible:outline-2 focus-visible:outline-[#9e336f]">
               {t("Bezplatná úvodná návšteva", "Free introductory visit")}
-            </button>
+            </button>}
           </nav>
         )}
       </DialogContent>

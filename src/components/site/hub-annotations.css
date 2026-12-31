@@ -1,0 +1,105 @@
+/* Detailed SK approach page only: retain shared HOME and campaign layouts. */
+[data-chvostikovo-approach-hub] #nas-pristup {
+  padding-block-start: clamp(2.75rem, 5vw, 5rem);
+}
+[data-chvostikovo-approach-hub] #o-nas div > .order-1:has(> img) { order: 0; }
+[data-chvostikovo-approach-hub] #o-nas [data-about-intro] { order: 1; }
+
+[data-chvostikovo-approach-hub] [data-home-care-points] .home-care-points {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 2.4vw, 2rem);
+  max-inline-size: 55rem;
+  margin-inline: auto;
+}
+[data-chvostikovo-approach-hub] [data-home-care-points] .home-care-points > li {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: .75rem;
+  border-block-start: 0;
+  padding: 0;
+}
+[data-chvostikovo-approach-hub] [data-home-care-points] .home-care-points h3 {
+  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+  line-height: 1.26;
+}
+[data-chvostikovo-approach-hub] [data-home-care-points] .home-care-points p {
+  margin-block-start: .55rem;
+  line-height: 1.65;
+}
+[data-chvostikovo-approach-hub] [data-home-care-points] .home-care-points img {
+  block-size: clamp(130px, 30vw, 205px);
+  object-position: center;
+}
+
+[data-chvostikovo-approach-hub] [data-hub-benefits-layout] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1.25rem, 3.8vw, 2.5rem);
+  align-items: center;
+  margin-block-start: 1.75rem;
+}
+[data-chvostikovo-approach-hub] [data-hub-benefits-copy] { display:grid; grid-template-columns:minmax(0,1fr); gap:1.75rem; }
+[data-chvostikovo-approach-hub] [data-hub-benefits-copy] h3 {
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.3;
+  color: #482039;
+}
+[data-chvostikovo-approach-hub] [data-hub-benefits-copy] p { margin-block-start: .4rem; color: rgb(38 50 43 / 88%); line-height: 1.65; text-wrap: pretty; }
+[data-chvostikovo-approach-hub] [data-hub-benefits-copy] strong { color: var(--color-forest); font-weight: 750; }
+[data-chvostikovo-approach-hub] [data-hub-benefits-quote] {
+  max-inline-size: 48rem;
+  margin: clamp(2rem, 4vw, 3rem) auto 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #d5a4bd;
+  border-radius: 1.25rem;
+  background: #f5d7e5;
+  text-align: center;
+}
+[data-chvostikovo-approach-hub] [data-hub-benefits-quote] blockquote {
+  color: var(--color-forest);
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 1.9vw, 1.22rem);
+  font-weight: 650;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+[data-chvostikovo-approach-hub] [data-hub-benefits-quote] figcaption { margin-block-start: 1rem; color: #934369; font-size: .9rem; font-weight: 750; }
+
+@media (min-width: 768px) {
+  [data-chvostikovo-approach-hub] [data-home-care-points] .home-care-points > li {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.4fr);
+    grid-template-rows: auto;
+    text-align: start;
+    gap: clamp(1.5rem, 3vw, 2.5rem);
+  }
+  [data-chvostikovo-approach-hub] [data-home-care-points] .home-care-points img {
+    block-size: clamp(170px, 16vw, 220px);
+  }
+  [data-chvostikovo-approach-hub] [data-hub-benefits-copy] {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap:2.25rem 3rem;
+  }
+}
+@media (forced-colors: active) {
+  [data-chvostikovo-approach-hub] [data-hub-benefits-quote] { border-color: CanvasText; background: Canvas; }
+}
+
+[data-chvostikovo-approach-hub] [data-approach-safety] [data-safety-certificates] { margin-block-start:0; }
+[data-chvostikovo-approach-hub] [data-hub-rest-row] [data-home-care-rest-photo] { max-width:none; width:100%; margin:0; }
+[data-chvostikovo-approach-hub] [data-hub-rest-row] [data-home-care-rest-photo] img { width:100%; object-fit:contain; object-position:center; }
+[data-chvostikovo-approach-hub] [data-hub-rest-row] [data-home-care-rest] { text-align:inherit; }
+[data-chvostikovo-approach-hub] [data-home-care-points] .home-care-points h3 { justify-content:flex-start; }
+@media (max-width:767px) {
+  [data-chvostikovo-approach-hub] [data-home-care-points] .home-care-points h3 { justify-content:center; }
+}
+[data-chvostikovo-approach-hub] [data-home-care-points][data-home-sk] .home-care-points > li p { margin-inline-start:0; }
+
+[data-chvostikovo-approach-hub] [data-hub-benefits-copy] h3 { display:flex; align-items:center; gap:.55rem; }
+[data-chvostikovo-approach-hub] [data-hub-benefit-icon] { width:1.55rem; height:1.55rem; flex:none; color:#482039; }
+@media (min-width:1280px) {
+  [data-chvostikovo-approach-hub] [data-hub-benefits-copy] { grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.5rem; }
+  [data-chvostikovo-approach-hub] [data-hub-benefits-copy] h3 { flex-direction:column; align-items:flex-start; min-block-size:5.7rem; font-size:clamp(1.09rem,1.4vw,1.3rem); gap:.45rem; }
+}

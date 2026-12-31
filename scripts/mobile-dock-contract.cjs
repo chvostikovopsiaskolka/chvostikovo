@@ -19,7 +19,7 @@ const mainDock = dock.slice(dock.indexOf('    : [{ id: "top", label: "Domov"'), 
 assert(mainDock.includes('{ id: "top", label: "Domov"') && mainDock.includes('id: "o-nas"'), "Main dock retains Home and About");
 assert(mainDock.indexOf('id: "top"') < mainDock.indexOf('id: "cennik"') && mainDock.indexOf('id: "cennik"') < mainDock.indexOf('id: "podmienky"') && mainDock.indexOf('id: "podmienky"') < mainDock.indexOf('id: "priestory"') && mainDock.indexOf('id: "priestory"') < mainDock.indexOf('id: "produkty"'), "Main dock order");
 assert(dock.includes('{!homeDock && <button') && dock.includes('const eligible = !homeDock'), "Return arrow stays on other landing pages only");
-assert(dock.includes('className="one-row-menu-application" onClick={application}') && header.includes('<MobileDock desktopHome standaloneHome={standaloneHome || homeSectionLinks} onApplicationOpen=') && read("src/routes/index.tsx").includes("<Header desktopHome standaloneHome />") && dock.includes('standaloneHome ? <a href="/prihlaska-do-skolky/"'), "SK HOME uses dedicated application URL while other surfaces retain their existing opener");
+assert(dock.includes('className="one-row-menu-application" onClick={application}') && header.includes('<MobileDock desktopHome standaloneHome={standaloneHome || homeSectionLinks} onApplicationOpen=') && read("src/routes/index.tsx").includes("<Header desktopHome standaloneHome />") && dock.includes('standaloneHome ? <a href={applicationHref}') && dock.includes('applicationHref=DAYCARE_APPLICATION_PATHS[language]') && read('src/content/site.ts').includes('/prihlaska-do-skolky/') && read('src/content/site.ts').includes('/en/daycare-application/'), "Both HOME locales use their dedicated application route while non-standalone surfaces retain the existing opener");
 assert(dock.includes('id === "produkty" && !marketing ? "/produkty"'), "Products dock item must navigate to the actual catalogue, not a stale anchor");
 
 for (const anchor of ["lead-first-visit", "puppy-first-visit", "dog-sitting-first-visit"]) assert(dock.includes('id: "' + anchor + '"'), "Missing landing first-visit shortcut: " + anchor);
@@ -45,7 +45,7 @@ assert(dock.includes("menuEntries.map"), "Menu must preserve other links");
 assert(dock.includes("PHONE") && dock.includes("<LanguageSwitch mobile language={language}"), "Contacts and language required");
 assert(header.includes("<MobileDock onApplicationOpen="), "Common SK header must expose dock");
 assert(header.includes("<LongForm onSent=") && header.includes("<FormDialog open={open}"), "Use existing application form");
-assert(english.includes('language="en" variant="en" desktopHome onApplicationOpen=') && english.includes('<LongForm language="en"'), "EN uses the shared application");
+assert(english.includes('language="en" variant="en" desktopHome standaloneHome') && english.includes('<Hero language="en" standaloneApplication separateReviews />') && hero.includes('<LongForm collapsible heroHandoff language={language} />'), "EN uses the shared application");
 assert(css.includes("max-width: 1023px") && css.includes("min-width: 1024px"), "Mobile/desktop separation");
 assert(css.includes("env(safe-area-inset-bottom") && css.includes("grid-template-columns: repeat(4"), "Safe area and six columns");
 assert(css.includes("body:has([data-form-dialog]) .mobile-dock"), "Hide dock for every existing FormDialog");
@@ -121,16 +121,16 @@ const englishVisitRoute = read("src/routes/en.dog-daycare-kosice.tsx");
 const homeSections = read("src/components/site/HomeDaycareSections.tsx");
 assert(homeSections.includes('data-home-enrollment') && homeSections.includes('data-home-visit-details') &&
        homeSections.includes('data-home-visit-paw-trail') && homeSections.includes('data-home-visit-interest-cta') && homeSections.includes('<FormDialog open={visitOpen}') && homeSections.includes('<LeadStepForm questionInHeading compact sharedVisit trackingSource={source}') && !homeSections.includes('<LongForm') &&
-       englishVisitRoute.includes('<HomeSignupSteps language="en" />') && englishVisitRoute.includes('<HomeEnrollment language="en" visitDetailsOnly />') &&
+       englishVisitRoute.includes('<HomeSignupSteps language="en" />') && englishVisitRoute.includes('<HomeEnrollment language="en" visitDetailsOnly standaloneApplication />') &&
        englishVisitRoute.includes('<About language="en" homeLayout />\n      <HomeDaycareCare language="en" />') && englishVisitRoute.includes('<HomeDaycareDay language="en" />'),
-       "Localised explanation, one two-part enrollment block with one contextual short enquiry, and separate care/day");
+       "Localized enrollment explanation and separate care/day; legacy contextual lead remains while standalone main pages use the full application");
 
 assert(!info.includes('data-first-visit-inline-cta') &&
        !first.slice(0, first.indexOf('export function FirstVisitInlineForm')).includes('<FirstVisitInlineForm') &&
        !first.includes("<LongForm") && !first.includes("hideInterest") && !first.includes("interestValue"), "First visit contains the three steps, not an inline or full application");
-assert(reviewHomepage.includes('<HomeShortReviews />') && !reviewHomepage.includes('<FirstVisitInlineForm') && reviewHomepage.includes('trackingSource="home_first_visit_interest"') && reviewHomepage.includes('<MontyContact placement="home-contact" contactOnly />') &&
-       englishVisitRoute.includes('<FirstVisitInlineForm language="en" narrowDesktop />') && first.includes('id = "prva-navsteva-form"') && first.includes('"home_first_visit_interest"') && first.includes('"en_first_visit"') && first.includes('<InquirySection allScreens matchHero compact'),
-       "SK avoids duplicate enquiry forms while preserving legacy direct link and Monty contact; English retains localized form and tracking");
+assert(reviewHomepage.includes('<HomeShortReviews />') && !reviewHomepage.includes('<FirstVisitInlineForm') && reviewHomepage.includes('trackingSource="home_first_visit_interest"') && !reviewHomepage.includes('<MontyContact placement="home-contact"') && reviewHomepage.includes('href={\`tel:\${PHONE}\`}') &&
+       !englishVisitRoute.includes('<FirstVisitInlineForm') && englishVisitRoute.includes('trackingSource="en_contact"') && englishVisitRoute.includes('applicationHref={DAYCARE_APPLICATION_PATHS.en}') && first.includes('id = "prva-navsteva-form"') && first.includes('"home_first_visit_interest"') && first.includes('"en_first_visit"') && first.includes('<InquirySection allScreens matchHero compact'),
+       "SK retains legacy direct lead and telephone without duplicate Monty; EN retains independent contact form and localized application");
 assert(reviewHomepage.includes('<Pricing interestMode homeLayout standaloneApplication />') && pricing.includes('data-home-pricing-columns') && pricing.includes('grid-cols-2'), "Homepage pricing must preserve two columns including narrow phones");
 assert(info.includes('flex-nowrap items-center') && info.includes('sm:gap-2') && info.includes('Odvoz / vyzdvihnutie: 5 € / jazda'), "Taxi note must stay one-line and preserve 5 euro fare");
 assert(info.includes('!text-[clamp(10px,2.75vw,14px)] !leading-tight whitespace-nowrap'), "Homepage inquiry CTA must stay one line on narrow phones");
@@ -373,10 +373,11 @@ assert(hero.includes('data-home-hero-photos') &&
        hero.includes('LEAD_REVIEW_GAP_PHOTOS') &&
        hero.includes('data-home-form-panel') &&
        !hero.includes('data-home-hero-desktop-interest-cta') && hero.includes('<SchoolmatesProof language={language} />') &&
-       hero.includes('hidden={!homeMobileInquiryOpen}') &&
-       hero.includes('{homeMobileInquiryOpen && <HomeHeroVisitPanel trackingSource={mobileSource}') &&
+       hero.includes('{standaloneApplication ? <a href={applicationHref} data-home-hero-interest-cta') &&
+       hero.includes('{isHome && !standaloneApplication && <div id="home-hero-interest"') && hero.includes('hidden={!homeMobileInquiryOpen}') &&
+       hero.includes('{homeMobileInquiryOpen && <HomeHeroVisitPanel trackingSource={mobileSource}') && hero.includes('<LongForm collapsible heroHandoff language={language} />') &&
        dock.includes('data-home-sidebar') && dock.includes('data-sidebar-visit'),
-       "SK Home keeps photos and mobile disclosure; desktop uses proof and retains the actual sidebar visit action");
+       "SK/EN standalone home mobile photo CTA goes directly to application; desktop uses proof and the real form handoff; old modal branch remains isolated");
 assert(hero.includes('<Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly homeMobileSeparated />') &&
        read('src/routes/index.tsx').includes('<VisitDraftProvider><Hero standaloneApplication /></VisitDraftProvider>') &&
        hero.includes('{!isHome && mobileInquiryOpen && <section') && !english.includes('{heroInquiryOpen && <section') &&
@@ -393,7 +394,7 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        campaignOrder.includes('<Fragment key="paid-enrollment">{paidEnrollment}</Fragment>,\n          ...(!paidHeroExpanded ? [paidVisitForm] : []),\n          <Fragment key="paid-caretakers">{caretakersSection}</Fragment>,\n          <Fragment key="paid-benefits">{benefitsSection}</Fragment>,') &&
        campaignOrder.indexOf('<Reviews key="paid-lower-reviews" variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{leadPhotoGallery}</AriaMosaicGallery>') &&
        paidLeadCurrent.includes('<Reviews variant="lead" reviewGroup="upper" ratingOnly />') &&
-       english.includes('<HomeSignupSteps language="en" />') && english.includes('<Pricing interestMode homeLayout language="en" />') && english.includes('<HomeShortReviews language="en" />') && english.includes('<EnglishReviewArchive />') &&
+       english.includes('<HomeSignupSteps language="en" />') && english.includes('<Pricing interestMode homeLayout language="en" standaloneApplication />') && english.includes('<HomeShortReviews language="en" />') && english.includes('<EnglishReviewArchive />') &&
        paid.includes('data-paid-visit-inline-trigger') &&
        campaignOrder.includes('{campaignFaqSection}'),
        "One paid enquiry follows the introductory visit. Hero links to it, both review decks remain, and the TEST enquiry remains separate.");
@@ -424,17 +425,17 @@ for (const path of ["src/components/site/Hero.tsx","src/components/site/InquiryS
 // APP-01 mobile Hero media/CTA/review order + existing liquid panels.
 assert(hero.includes('data-home-hero-photo={index + 1}') &&
        hero.includes('<SchoolmatesProof language={language} />') &&
-       hero.indexOf('data-home-hero-photos') < hero.indexOf('id="home-hero-interest"') &&
-       hero.indexOf('id="home-hero-interest"') < hero.indexOf('<Reviews variant="hero"') && hero.includes('data-home-hero-core') && hero.includes('homeMobileSeparated') &&
+       hero.indexOf('data-home-hero-photos') < hero.indexOf('{standaloneApplication ? <a href={applicationHref} data-home-hero-interest-cta') &&
+       hero.indexOf('{standaloneApplication ? <a href={applicationHref} data-home-hero-interest-cta') < hero.indexOf('<Reviews variant="hero"') && hero.includes('{isHome && !standaloneApplication && <div id="home-hero-interest"') && hero.includes('data-home-hero-core') && hero.includes('homeMobileSeparated') &&
        css.includes('.site-brand #top [data-home-hero-photos]') &&
        css.includes('border: 2px solid rgb(184 46 127 / 32%)'),
-       'Home mobile photo pair, visible inline form and liquid border contract');
+       'HOME mobile photo pair then real application link, with legacy inline form explicitly excluded from standalone pages and liquid border retained');
 
 
 // APP-01 23 Nov: small mobile-only Hero spacing, one thinner CTA, and
 // the existing gallery immediately after Why Chvostikovo + About.
 const homePage = read("src/routes/index.tsx");
-assert(homePage.indexOf('<About homeLayout />') < homePage.indexOf('<DaycarePhotoCarousel fadeTrackEdges />') &&
+assert(homePage.indexOf('<About teaser />') < homePage.indexOf('<DaycarePhotoCarousel fadeTrackEdges />') &&
        homePage.indexOf('<DaycarePhotoCarousel fadeTrackEdges />') < homePage.indexOf('<HomePuppyPerspective />') &&
        homePage.split('<DaycarePhotoCarousel fadeTrackEdges />').length === 2,
        "Existing carousel belongs just below the Home Why/About sequence, once only");
@@ -473,7 +474,7 @@ assert(oneRowMenu.includes('one-row-menu-featured') && oneRowMenu.includes('one-
        oneRowBar.includes('skHomeSurface && !useMainNavigation && <button type="button" data-dock-visit-trigger') && !oneRowBar.includes('<CalendarDays') &&
        oneRowBar.includes('data-true-home-dock') && oneRowMenu.includes('data-home-menu-visit') && oneRowBar.includes('item(rules,') && oneRowBar.includes('item(about,'), "Shared primary dock links to About and Rules; More owns the visit action" );
 assert(!oneRowMenu.includes("<LanguageSwitch") && dock.includes('data-mobile-language') &&
-       dock.includes('<LanguageSwitch upward language={language} paths={subpage?.languagePaths}') &&
+       dock.includes('<LanguageSwitch upward language={language} paths={languagePaths}') && dock.includes('languagePaths=applicationPage?DAYCARE_APPLICATION_PATHS:subpage?.languagePaths') &&
        dock.includes('(oneRow || homeDock ? "mobile_dock_" : "mobile_menu_") + variant + "_language"'),
        "Language sits above the page on mobile, in the same footer on desktop and retains the prior event sources and translation pair");
 assert(dock.includes('id === "top" ? ""') && dock.includes('"en-first-visit"') && dock.includes('/#steniatka'), "Keep the localized landing destinations");
@@ -482,6 +483,25 @@ assert(oneRowMenu.includes('data-home-menu-columns') &&
   oneRowMenu.includes('secondaryLinks(displayedSecondary.slice(moreSplit))') &&
   oneRowDock.includes('href === sectionHref(spaces)') &&
   oneRowCss.includes('border-inline-start: 1px solid rgb(56 30 49 / 20%)'), "Split shared primary More links before the spaces destination");
+const standaloneSk = oneRowDock.slice(oneRowDock.indexOf("const skHomeSections = standaloneHome ? ["), oneRowDock.indexOf("] : [",oneRowDock.indexOf("const skHomeSections = standaloneHome ? [")));
+const standaloneEn = oneRowDock.slice(oneRowDock.indexOf("const sidebarItems = english ? ["), oneRowDock.indexOf("] : skHomeSections"));
+const sectionIds=source=>[...source.matchAll(/\bid:\s*"([^"]+)"/g)].map(m=>m[1]);
+assert.deepStrictEqual(sectionIds(standaloneSk),["co-je-psia-skolka","ako-prihlasit-psika","preco-chvostikovo","recenzie","o-nas","starostlivost","prva-navsteva","vyhody-skolky","den-v-psej-skolke","cennik","podmienky","priestory","faq"]);
+assert.deepStrictEqual(sectionIds(standaloneEn),["en-what-is-daycare","en-first-visit","en-benefits","en-review-archive","about","care","en-introductory-visit","en-regular-benefits","en-day-at-daycare","pricing","requirements","spaces","faq"]);
+assert(oneRowDock.includes('const topIds=new Set([prices,english?"requirements":"podmienky",spaces,"faq"])') &&
+       oneRowDock.includes('const aboutRows=sidebarItems.filter(({id})=>!howIds.has(id)&&!topIds.has(id))') &&
+       oneRowDock.includes('data-sidebar-top-level') && oneRowDock.includes('data-sidebar-topics') && oneRowDock.includes('data-sidebar-about') &&
+       oneRowMenu.includes('data-home-menu-group="daycare"') && oneRowMenu.includes('data-home-menu-group="about"') && oneRowMenu.includes('data-home-menu-top-level') &&
+       oneRowMenu.includes('data-home-menu-contact aria-haspopup="dialog"') && oneRowMenu.includes('data-home-menu-small') && oneRowMenu.includes('data-home-menu-products'),
+       "Both menus retain identical topical order, standalone contact sheet, small-breed and product navigation");
+for(const href of ['hub+"#recenzie"','hub+"#o-nas"','hub+"#starostlivost"','hub+"#priebeh-uvodnej-navstevy"','hub+"#vyhody-skolky"','hub+"#den-v-psej-skolke"','"/priestory-skolky/"'])
+  assert(oneRowDock.includes(href),"Direct actual standalone navigation missing: "+href);
+const standaloneApplication=read("src/components/site/StandaloneDaycareApplication.tsx");
+assert(standaloneApplication.includes('<LongForm collapsible resumeHandoff language={language}/>') &&
+       standaloneApplication.includes('desktopHome standaloneHome applicationPage') &&
+       forms.includes('sessionStorage.removeItem(handoffKey)') && forms.includes('Date.now()-data.at>60000') &&
+       forms.includes('window.location.assign(applicationHref)') && forms.includes('if(heroHandoff){handoff(e.currentTarget);return;}'),
+       "Shared canonical application consumes an expiring local draft and preview never submits it; browser tests prove behavior");
 assert(oneRowCss.includes('min-width: 44px') && oneRowCss.includes('min-height: 44px') && oneRowCss.includes('grid-template-columns: repeat(5, minmax(44px, 1fr))'), "Keep single-row controls usable at narrow widths");
 assert(oneRowCss.includes('body:has([data-cookie-before-navigation]) .mobile-dock[data-one-row-dock]') && read("src/components/site/CookieBanner.tsx").includes('oneRowDockPage && !hasSavedConsent'), "First-visit cookie panel does not compete with compact mobile bar");
 assert(!hero.includes('data-home-hero-phone') && dockContact.includes('trackCookielessInteraction("phone_click", phoneSource, language)') && !hero.includes('trackMarketingInteraction("phone_click"'), "Mobile call uses its existing source; delegated Pixel is single");

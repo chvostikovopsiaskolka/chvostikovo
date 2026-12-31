@@ -33,6 +33,7 @@ import { Route as BlogStojanNaMiskyPrePsaVyhodyAVyberRouteImport } from './route
 import { Route as BlogTargetNaCviceniePsovPrveCvikyRouteImport } from './routes/blog_.target-na-cvicenie-psov-prve-cviky'
 import { Route as BlogTargetPriRehabilitaciiPsaRouteImport } from './routes/blog_.target-pri-rehabilitacii-psa'
 import { Route as EnCookiesRouteImport } from './routes/en.cookies'
+import { Route as EnDaycareApplicationRouteImport } from './routes/en.daycare-application'
 import { Route as EnDogDaycareKosiceRouteImport } from './routes/en.dog-daycare-kosice'
 import { Route as EnOperatorDetailsRouteImport } from './routes/en.operator-details'
 import { Route as EnPrivacyRouteImport } from './routes/en.privacy'
@@ -163,6 +164,11 @@ const EnCookiesRoute = EnCookiesRouteImport.update({
   path: '/en/cookies',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnDaycareApplicationRoute = EnDaycareApplicationRouteImport.update({
+  id: '/en/daycare-application',
+  path: '/en/daycare-application',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnDogDaycareKosiceRoute = EnDogDaycareKosiceRouteImport.update({
   id: '/en/dog-daycare-kosice',
   path: '/en/dog-daycare-kosice',
@@ -209,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/blog/target-na-cvicenie-psov-prve-cviky': typeof BlogTargetNaCviceniePsovPrveCvikyRoute
   '/blog/target-pri-rehabilitacii-psa': typeof BlogTargetPriRehabilitaciiPsaRoute
   '/en/cookies': typeof EnCookiesRoute
+  '/en/daycare-application': typeof EnDaycareApplicationRoute
   '/en/dog-daycare-kosice': typeof EnDogDaycareKosiceRoute
   '/en/operator-details': typeof EnOperatorDetailsRoute
   '/en/privacy': typeof EnPrivacyRoute
@@ -239,6 +246,7 @@ export interface FileRoutesByTo {
   '/blog/target-na-cvicenie-psov-prve-cviky': typeof BlogTargetNaCviceniePsovPrveCvikyRoute
   '/blog/target-pri-rehabilitacii-psa': typeof BlogTargetPriRehabilitaciiPsaRoute
   '/en/cookies': typeof EnCookiesRoute
+  '/en/daycare-application': typeof EnDaycareApplicationRoute
   '/en/dog-daycare-kosice': typeof EnDogDaycareKosiceRoute
   '/en/operator-details': typeof EnOperatorDetailsRoute
   '/en/privacy': typeof EnPrivacyRoute
@@ -270,6 +278,7 @@ export interface FileRoutesById {
   '/blog_/target-na-cvicenie-psov-prve-cviky': typeof BlogTargetNaCviceniePsovPrveCvikyRoute
   '/blog_/target-pri-rehabilitacii-psa': typeof BlogTargetPriRehabilitaciiPsaRoute
   '/en/cookies': typeof EnCookiesRoute
+  '/en/daycare-application': typeof EnDaycareApplicationRoute
   '/en/dog-daycare-kosice': typeof EnDogDaycareKosiceRoute
   '/en/operator-details': typeof EnOperatorDetailsRoute
   '/en/privacy': typeof EnPrivacyRoute
@@ -302,6 +311,7 @@ export interface FileRouteTypes {
     | '/blog/target-na-cvicenie-psov-prve-cviky'
     | '/blog/target-pri-rehabilitacii-psa'
     | '/en/cookies'
+    | '/en/daycare-application'
     | '/en/dog-daycare-kosice'
     | '/en/operator-details'
     | '/en/privacy'
@@ -332,6 +342,7 @@ export interface FileRouteTypes {
     | '/blog/target-na-cvicenie-psov-prve-cviky'
     | '/blog/target-pri-rehabilitacii-psa'
     | '/en/cookies'
+    | '/en/daycare-application'
     | '/en/dog-daycare-kosice'
     | '/en/operator-details'
     | '/en/privacy'
@@ -362,6 +373,7 @@ export interface FileRouteTypes {
     | '/blog_/target-na-cvicenie-psov-prve-cviky'
     | '/blog_/target-pri-rehabilitacii-psa'
     | '/en/cookies'
+    | '/en/daycare-application'
     | '/en/dog-daycare-kosice'
     | '/en/operator-details'
     | '/en/privacy'
@@ -393,6 +405,7 @@ export interface RootRouteChildren {
   BlogTargetNaCviceniePsovPrveCvikyRoute: typeof BlogTargetNaCviceniePsovPrveCvikyRoute
   BlogTargetPriRehabilitaciiPsaRoute: typeof BlogTargetPriRehabilitaciiPsaRoute
   EnCookiesRoute: typeof EnCookiesRoute
+  EnDaycareApplicationRoute: typeof EnDaycareApplicationRoute
   EnDogDaycareKosiceRoute: typeof EnDogDaycareKosiceRoute
   EnOperatorDetailsRoute: typeof EnOperatorDetailsRoute
   EnPrivacyRoute: typeof EnPrivacyRoute
@@ -569,6 +582,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnCookiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/daycare-application': {
+      id: '/en/daycare-application'
+      path: '/en/daycare-application'
+      fullPath: '/en/daycare-application'
+      preLoaderRoute: typeof EnDaycareApplicationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/dog-daycare-kosice': {
       id: '/en/dog-daycare-kosice'
       path: '/en/dog-daycare-kosice'
@@ -628,6 +648,7 @@ const rootRouteChildren: RootRouteChildren = {
     BlogTargetNaCviceniePsovPrveCvikyRoute,
   BlogTargetPriRehabilitaciiPsaRoute: BlogTargetPriRehabilitaciiPsaRoute,
   EnCookiesRoute: EnCookiesRoute,
+  EnDaycareApplicationRoute: EnDaycareApplicationRoute,
   EnDogDaycareKosiceRoute: EnDogDaycareKosiceRoute,
   EnOperatorDetailsRoute: EnOperatorDetailsRoute,
   EnPrivacyRoute: EnPrivacyRoute,

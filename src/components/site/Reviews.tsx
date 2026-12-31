@@ -4,9 +4,11 @@ import { HERO_LEADING_REVIEWS_SK, HERO_LEADING_REVIEWS_EN, HERO_LEADING_REVIEW_P
 import { useEffect, useLayoutEffect, useRef, useState, type TouchEvent } from "react";
 import { REVIEWS } from "@/content/site";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { ChvostikovoPaw } from "./ChvostikovoPaw";
 import { ArrowDown, ChevronLeft, ChevronRight, HeartHandshake, PawPrint, Play, Sparkles, type LucideIcon } from "lucide-react";
 import happyDog from "@/assets/lead-hero-user-1.jpg";
 import skolkariVideo from "@/assets/skolkari.mp4";
+import skolkariAutoplayCompat from "@/assets/skolkari-autoplay-compat.webm";
 import skolkariPoster from "@/assets/skolkari-poster.webp";
 import schoolmatesLineup from "@/assets/skolkari-lineup.webp";
 import schoolmatesCutout from "@/assets/skolkari-lineup-transparent.png";
@@ -633,25 +635,46 @@ const HOME_REVIEW_REASONS = [
 ];
 
 /** Existing daycare video, reusable in the combined Why section without changing the lead video. */
-export function InlineDaycareVideo({ language = "sk", natural = false }: { language?: "sk" | "en"; natural?: boolean }) {
+export function InlineDaycareVideo({ language = "sk", natural = false, autoplayOnVisible = false }: { language?: "sk" | "en"; natural?: boolean; autoplayOnVisible?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
+  const [sourcesReady,setSourcesReady]=useState(false);
   useEffect(() => {
     const video = ref.current;
-    if (!video || natural || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry) return;
-      if (entry.isIntersecting) void video.play().catch(() => undefined);
-      else video.pause();
-    }, { rootMargin: "200px 0px" });
+    if (!video || (natural && !autoplayOnVisible) || typeof IntersectionObserver === "undefined") return;
+    if (!autoplayOnVisible) {
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry) return;
+        if (entry.isIntersecting) void video.play().catch(() => undefined);
+        else video.pause();
+      }, { rootMargin: "200px 0px" });
+      observer.observe(video);
+      return () => observer.disconnect();
+    }
+    const motion=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const connection=(navigator as Navigator & {connection?:{saveData?:boolean}}).connection;
+    let inView=false, manuallyPaused=false;
+    const allowed=()=>!motion.matches&&!connection?.saveData&&!document.hidden;
+    const update=()=>{
+      // Some engines probe <source> even with preload=none. Reveal the real
+      // typed sources only when the viewer reaches this video (or focuses it).
+      if(inView&&!sourcesReady){setSourcesReady(true);return;}
+      if(inView&&allowed()&&!manuallyPaused){void video.play().catch(()=>undefined);}
+      else if(!inView||!allowed()){video.pause();}
+    };
+    const onPause=()=>{if(inView&&allowed())manuallyPaused=true;};
+    const onPlay=()=>{manuallyPaused=false;};
+    const observer=new IntersectionObserver(([entry])=>{if(!entry)return;inView=entry.isIntersecting&&entry.intersectionRatio>=0.25;update();},{threshold:[0,0.25]});
     observer.observe(video);
-    return () => observer.disconnect();
-  }, [natural]);
+    motion.addEventListener("change",update);document.addEventListener("visibilitychange",update);
+    video.addEventListener("pause",onPause);video.addEventListener("play",onPlay);
+    return ()=>{observer.disconnect();motion.removeEventListener("change",update);document.removeEventListener("visibilitychange",update);video.removeEventListener("pause",onPause);video.removeEventListener("play",onPlay);};
+  }, [natural,autoplayOnVisible,sourcesReady]);
 
   return (
-    <div className={natural ? "relative mx-auto aspect-[9/16] w-full max-w-[248px] overflow-hidden rounded-3xl bg-forest/40" : "relative h-full min-h-[260px] w-full overflow-hidden rounded-3xl bg-forest/40 shadow-card ring-1 ring-cream/20"}>
+    <div data-daycare-video-frame className={natural ? "relative mx-auto aspect-[9/16] w-full max-w-[248px] overflow-hidden rounded-3xl bg-forest/40" : "relative h-full min-h-[260px] w-full overflow-hidden rounded-3xl bg-forest/40 shadow-card ring-1 ring-cream/20"}>
       <video
         ref={ref}
-        src={skolkariVideo}
+        src={autoplayOnVisible?undefined:skolkariVideo}
         className={"absolute inset-0 size-full "+(natural?"object-contain":"object-cover")}
         poster={natural?skolkariPoster:undefined}
         muted
@@ -659,8 +682,15 @@ export function InlineDaycareVideo({ language = "sk", natural = false }: { langu
         playsInline
         controls
         preload="none"
+        data-autoplay-visible={autoplayOnVisible || undefined}
+        onFocus={autoplayOnVisible?()=>setSourcesReady(true):undefined}
         aria-label={language === "en" ? "Video from Chvostíkovo dog daycare – dogs excited to arrive" : "Video zo psiej škôlky Chvostíkovo – škôlkári sa tešia do škôlky"}
-      />
+      >
+        {autoplayOnVisible&&sourcesReady&&<>
+          <source src={skolkariVideo} type={'video/mp4; codecs="avc1.640020, mp4a.40.2"'} />
+          <source src={skolkariAutoplayCompat} type={'video/webm; codecs="vp9, opus"'} />
+        </>}
+      </video>
     </div>
   );
 }
@@ -777,9 +807,9 @@ export function ReviewReasons({
         <div data-schoolmates-frame className={"relative isolate mx-auto h-[138px] w-full max-w-[820px] overflow-hidden sm:h-[225px] " + (showCta ? "-mt-1 sm:mt-2" : "mt-8 sm:mt-10")} aria-hidden="true">
           {/* Keep decorative paws in a clipped, text-free region instead of behind headings. */}
           <div data-review-reasons-paws className="pointer-events-none absolute inset-0 -z-10 opacity-10">
-            <PawPrint className="absolute top-[34%] right-[8%] size-7 rotate-[20deg] text-cream sm:size-10" />
-            <PawPrint className="absolute bottom-[18%] left-[14%] size-8 rotate-12 text-cream sm:size-11" />
-            <PawPrint className="absolute right-[18%] bottom-8 size-6 -rotate-[18deg] text-cream sm:size-9" />
+            <ChvostikovoPaw outline square className="absolute top-[34%] right-[8%] size-7 rotate-[20deg] text-cream sm:size-10" />
+            <ChvostikovoPaw outline square className="absolute bottom-[18%] left-[14%] size-8 rotate-12 text-cream sm:size-11" />
+            <ChvostikovoPaw outline square className="absolute right-[18%] bottom-8 size-6 -rotate-[18deg] text-cream sm:size-9" />
           </div>
           <img
             src={variant === "home" ? schoolmatesCutout : schoolmatesLineup}

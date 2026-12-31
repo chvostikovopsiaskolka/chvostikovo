@@ -214,7 +214,7 @@ export function FriendshipApplication({ language = "sk" }: { language?: "sk" | "
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-6xl px-4">
         <FriendshipFeature embedded applicationMode language={language} {...(language === "sk" ? { applicationHref: "#prihlaska-do-skolky" } : {})} />
-        <div id={language === "sk" ? "prihlaska-do-skolky" : undefined} tabIndex={language === "sk" ? -1 : undefined} data-home-friendship-form className="scroll-mt-24 form-liquid-surface mx-auto mt-6 w-full max-w-4xl rounded-3xl bg-card p-4 shadow-card sm:p-6 lg:max-w-3xl lg:p-8">
+        <div id={language === "sk" ? "prihlaska-do-skolky" : "en-daycare-application"} tabIndex={-1} data-home-friendship-form className="scroll-mt-24 form-liquid-surface mx-auto mt-6 w-full max-w-4xl rounded-3xl bg-card p-4 shadow-card sm:p-6 lg:max-w-3xl lg:p-8">
           <h3 className="mb-5 text-center font-display text-xl font-bold text-forest sm:text-2xl">{language === "en" ? "Daycare application" : APPLICATION_TITLE}</h3>
           <LongForm collapsible language={language} onExpand={() => void trackCookielessInteraction("nav_click", "home_friendship_application", language)} />
         </div>
@@ -420,17 +420,17 @@ export function About({ language = "sk", homeLayout = false, approachHub = false
 
 
 /** The same certified canine first-aid evidence on homepage and paid LEAD. */
-export function SafetyCertificates({ language = "sk", homeLayout = false }: { language?: "sk" | "en"; homeLayout?: boolean }) {
+export function SafetyCertificates({ language = "sk", homeLayout = false, approachHub=false }: { language?: "sk" | "en"; homeLayout?: boolean; approachHub?:boolean }) {
   const isEnglish = language === "en";
   const heading = isEnglish ? "Your dog's health and safety come first!" : "Zdravie a bezpečie vášho psíka je pre nás na prvom mieste!";
   return (
       <div data-safety-certificates data-home-safety-layout={homeLayout || undefined} className={"relative z-10 mx-auto mt-8 w-full max-w-[760px] " + (homeLayout ? "px-4" : "px-0")}>
-        <div className={"grid items-center gap-6 rounded-4xl bg-secondary px-4 py-7 sm:gap-8 sm:p-9 " + (homeLayout ? "grid-cols-1 text-center" : "md:text-center lg:grid-cols-[1fr_auto] lg:text-left")}>
+        <div className={"grid items-center gap-6 px-4 py-7 sm:gap-8 sm:p-9 " + (approachHub?"text-center":"rounded-4xl bg-secondary ") + (homeLayout ? " grid-cols-1 text-center" : " md:text-center lg:grid-cols-[1fr_auto] lg:text-left")}>
           <div className={homeLayout ? "flex w-full flex-col items-center" : "md:flex md:flex-col md:items-center lg:items-start"}>
-            <p data-safety-heading className={"flex w-full items-center gap-2.5 rounded-full bg-card px-3 py-3 font-display font-semibold leading-[1.3] text-forest shadow-card sm:gap-3 sm:px-5 sm:text-base " + (homeLayout ? "text-[13px] min-[390px]:text-[14px]" : "text-[12px] min-[390px]:text-[13px]")}>
+            {approachHub?<h3 data-safety-heading className="section-title text-center text-2xl sm:text-3xl"><span data-safety-heading-copy>{isEnglish?"Your dog’s health comes first":"Zdravie vášho psíka je pre nás prvoradé"}</span></h3>:<p data-safety-heading className={"flex w-full items-center gap-2.5 rounded-full bg-card px-3 py-3 font-display font-semibold leading-[1.3] text-forest shadow-card sm:gap-3 sm:px-5 sm:text-base " + (homeLayout ? "text-[13px] min-[390px]:text-[14px]" : "text-[12px] min-[390px]:text-[13px]")}>
               <Check className="size-7 shrink-0 text-[#2d764b] sm:size-8" aria-hidden="true" />
               {homeLayout ? <span data-safety-heading-copy className="min-w-0 flex-1">{heading}</span> : heading}
-            </p>
+            </p>}
             <p data-safety-copy className={"mt-4 max-w-lg text-forest/80 " + (homeLayout ? "mx-auto" : "md:mx-auto lg:mx-0")}>
               {isEnglish
                 ? "We have both completed a canine first-aid workshop, so if needed we know how to respond quickly and appropriately."

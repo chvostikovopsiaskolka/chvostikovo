@@ -1,3 +1,4 @@
+import { DAYCARE_APPLICATION_PATHS } from "@/content/site";
 import { currentSourceRef } from "@/lib/tracking-sanitization";
 import { HOME_FAQ_CONTACT_SOURCE, type PuppyCheckInput } from "@/lib/inquiry";
 import { useFormProgress, usePublicFormView } from "@/lib/form-progress";
@@ -450,16 +451,17 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
   const viewRef = usePublicFormView(trackingSource, language, !heroHandoff);
   const formRef=useRef<HTMLFormElement>(null);
   const attachForm=useCallback((node:HTMLFormElement|null)=>{formRef.current=node;viewRef(node);},[viewRef]);
-  const handoffKey="chvostikovo_application_handoff";
+  const handoffKey=language==="en"?"chvostikovo_application_handoff_en":"chvostikovo_application_handoff";
+  const applicationHref=DAYCARE_APPLICATION_PATHS[language];
   useEffect(()=>{
     if(!resumeHandoff)return;
     try {const raw=sessionStorage.getItem(handoffKey);sessionStorage.removeItem(handoffKey);if(!raw)return;const data=JSON.parse(raw);if((data.count!==1&&data.count!==2)||typeof data.name!=="string"||typeof data.breed!=="string"||typeof data.at!=="number"||Date.now()-data.at>60000||Date.now()<data.at||!data.name.trim()||!data.breed.trim()||data.name.length>200||data.breed.length>200)return;const form=formRef.current;const name=form?.elements.namedItem("pes"),breed=form?.elements.namedItem("plemeno");if(!(name instanceof HTMLInputElement)||!(breed instanceof HTMLInputElement))return;name.value=data.name;breed.value=data.breed;setDogCount(data.count);setExpanded(true);}catch{/* Unavailable browser storage must not block ordinary enrollment. */}
-  },[resumeHandoff]);
+  },[resumeHandoff,handoffKey]);
   function handoff(form:HTMLFormElement) {
     const name=form.elements.namedItem("pes"),breed=form.elements.namedItem("plemeno");
     if(!(name instanceof HTMLInputElement)||!(breed instanceof HTMLInputElement))return;
-    if(!name.value.trim()||!breed.value.trim()||name.value.length>200||breed.value.length>200){setError("Vyplňte meno a plemeno psíka.");(!name.value.trim()?name:breed).focus();return;}
-    try {sessionStorage.setItem(handoffKey,JSON.stringify({name:name.value.trim(),breed:breed.value.trim(),count:dogCount,at:Date.now()}));window.location.assign("/prihlaska-do-skolky/");}catch{setHandoffUnavailable(true);setError("Prehliadač neumožňuje preniesť údaje. V prihláške ich budete musieť doplniť znova.");}
+    if(!name.value.trim()||!breed.value.trim()||name.value.length>200||breed.value.length>200){setError(t("Vyplňte meno a plemeno psíka.","Enter your dog’s name and breed."));(!name.value.trim()?name:breed).focus();return;}
+    try {sessionStorage.setItem(handoffKey,JSON.stringify({name:name.value.trim(),breed:breed.value.trim(),count:dogCount,at:Date.now()}));window.location.assign(applicationHref);}catch{setHandoffUnavailable(true);setError(t("Prehliadač neumožňuje preniesť údaje. V prihláške ich budete musieť doplniť znova.","Your browser cannot transfer these details. You can enter them again in the application."));}
   }
 
 
@@ -757,7 +759,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
       </div>
         </fieldset>
       </div>
-      {heroHandoff ? <><a href="/prihlaska-do-skolky/" data-hero-application-handoff className="btn-coral flex min-h-11 w-full items-center justify-center" onClick={e=>{if(handoffUnavailable||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(formRef.current)handoff(formRef.current);}}>{handoffUnavailable?"Otvoriť prihlášku":"Pokračovať"}</a>{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}</> : collapsible && (
+      {heroHandoff ? <><a href={applicationHref} data-hero-application-handoff className="btn-coral flex min-h-11 w-full items-center justify-center" onClick={e=>{if(handoffUnavailable||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(formRef.current)handoff(formRef.current);}}>{handoffUnavailable?t("Otvoriť prihlášku","Open application"):t("Pokračovať","Continue")}</a>{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}</> : collapsible && (
         <button id="home-friendship-application" type="button" hidden={expanded}
           aria-expanded={expanded} aria-controls={`l-${formId}-details`} disabled={loading}
           className="btn-coral w-full" onClick={() => {

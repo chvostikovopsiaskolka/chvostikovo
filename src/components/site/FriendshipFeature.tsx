@@ -39,7 +39,7 @@ export function FriendshipFeature({ language = "sk", embedded = false, ctaLabel,
         </p>
         {applicationHref && (
           <div className="mt-5 flex justify-center"><a data-home-friendship-cta className="btn-coral inline-flex min-h-11 items-center justify-center px-5 text-sm" href={applicationHref}>
-            Prihláška do škôlky
+            {isEnglish?"Daycare application":"Prihláška do škôlky"}
           </a></div>
         )}
       </div>

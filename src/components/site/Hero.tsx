@@ -1,3 +1,4 @@
+import { DAYCARE_APPLICATION_PATHS } from "@/content/site";
 import { LongForm } from "./Forms";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { useEffect, useRef, useState } from "react";
@@ -43,8 +44,19 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk", 
   const mobileSource = t("home_hero_interest_mobile", "en_hero_mobile_form");
   const visitCta = t("Dohodnite si úvodnú návštevu", "Arrange a first visit");
   const isHome = language === "sk";
+  const applicationHref=DAYCARE_APPLICATION_PATHS[language], applicationLabel=t("Chcem prihlásiť psíka","Apply for daycare");
   const [homeMobileInquiryOpen, setHomeMobileInquiryOpen] = useState(false);
   const homeMobileInquiryRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (!standaloneApplication && !separateReviews) return;
+    const hero=heroRef.current, reviews=hero?.nextElementSibling;
+    if (!hero || !reviews?.hasAttribute("data-home-short-reviews")) return;
+    const measure=()=>hero.style.setProperty("--home-review-height",`${Math.ceil(reviews.getBoundingClientRect().height)}px`);
+    measure(); const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(measure):null;
+    observer?.observe(reviews);window.addEventListener("resize",measure);
+    return ()=>{observer?.disconnect();window.removeEventListener("resize",measure);hero.style.removeProperty("--home-review-height");};
+  },[standaloneApplication,separateReviews]);
   function focusHomeMobileInquiry() {
     const panel = homeMobileInquiryRef.current;
     panel?.querySelector<HTMLElement>("[data-lead-form-intro]")?.focus({ preventScroll: true });
@@ -77,7 +89,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk", 
   }, [isHome]);
 
   return (
-    <section id="top" data-home-hero-layout data-home-stage3-hero={standaloneApplication || undefined} data-home-en-form-open={!isHome && mobileInquiryOpen || undefined} className="hero-safe-top hero-safe-top-main relative overflow-hidden pt-7 pb-0 sm:pt-9 lg:pt-24 lg:pb-1">
+    <section ref={heroRef} id="top" data-home-hero-layout data-home-review-backdrop={standaloneApplication||separateReviews||undefined} data-home-stage3-hero={standaloneApplication || undefined} data-home-en-form-open={!isHome && mobileInquiryOpen || undefined} className="hero-safe-top hero-safe-top-main relative overflow-hidden pt-7 pb-0 sm:pt-9 lg:pt-24 lg:pb-1">
       <div data-home-hero-core className="relative overflow-hidden lg:contents">
       <PawTrailBackground />
 
@@ -112,7 +124,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk", 
             ))}
           </div>
           <div className="home-hero-cta mx-auto mt-5 flex w-full max-w-[320px] flex-col items-center">
-            {standaloneApplication ? <a href="/prihlaska-do-skolky/" data-home-hero-interest-cta onClick={() => { trackMarketingInteraction("inquiry_cta", mobileSource, "Chcem prihlásiť psíka"); void trackCookielessInteraction("inquiry_cta", mobileSource, language); }} className="hero-cta-primary inline-flex min-h-[46px] items-center justify-center rounded-full font-display text-base font-bold">Chcem prihlásiť psíka</a> : <button type="button" data-home-hero-interest-cta aria-controls="home-hero-interest"
+            {standaloneApplication ? <a href={applicationHref} data-home-hero-interest-cta onClick={() => { trackMarketingInteraction("inquiry_cta", mobileSource, applicationLabel); void trackCookielessInteraction("inquiry_cta", mobileSource, language); }} className="hero-cta-primary inline-flex min-h-[46px] items-center justify-center rounded-full font-display text-base font-bold">{applicationLabel}</a> : <button type="button" data-home-hero-interest-cta aria-controls="home-hero-interest"
               aria-expanded={isHome ? homeMobileInquiryOpen : (mobileInquiryOpen ?? false)}
               onClick={() => openInquiry(mobileSource)}
               className="hero-cta-primary min-h-[46px] w-full rounded-full font-display text-base font-bold">
@@ -123,8 +135,8 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk", 
         </div>
 
         {/* Desktop layout */}
-        <div data-home-desktop-hero className="hidden lg:block">{standaloneApplication?<div data-home-hero-application-layout className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]"><div className="min-w-0 text-left"><p className="mb-3 font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">Profesionálna denná starostlivosť o psíkov</p><h1 data-marketing-hero-title className="text-[clamp(2rem,3.2vw,2.95rem)] leading-[1.06] tracking-[-0.04em] text-forest">Psia škôlka v Košiciach,<br/>ktorú si váš psík <span className="text-coral-dark">zamiluje</span></h1><div className="mt-6"><SchoolmatesProof language={language}/><div className="mt-2 flex justify-center"><ReviewRating language={language} hero/></div></div></div><div className="form-liquid-surface rounded-4xl bg-card/80 p-6 shadow-soft ring-1 ring-forest/8"><LongForm collapsible heroHandoff /></div></div>:<>
-          <div className="home-hero-column self-start flex min-w-0 flex-col lg:pt-12">
+        <div data-home-desktop-hero className="hidden lg:block">{standaloneApplication?<div data-home-hero-application-layout className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]"><div data-home-hero-desktop-copy className="min-w-0 text-center"><p className="mb-3 font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">{t("Profesionálna denná starostlivosť o psíkov","Professional dog daycare")}</p><h1 data-marketing-hero-title className="text-[clamp(2rem,3.2vw,2.95rem)] leading-[1.06] tracking-[-0.04em] text-forest">{t("Psia škôlka v Košiciach,","Dog daycare in Košice")}<br/>{t("ktorú si váš psík ","your dog ")}<span className="text-coral-dark">{t("zamiluje","will love")}</span></h1><div className="mt-6"><SchoolmatesProof language={language}/><div className="mt-2 flex justify-center"><ReviewRating language={language} hero/></div></div></div><div className="form-liquid-surface rounded-4xl bg-card/80 p-6 shadow-soft ring-1 ring-forest/8"><LongForm collapsible heroHandoff language={language} /></div></div>:<>
+          <div data-home-hero-desktop-copy className="home-hero-column self-start flex min-w-0 flex-col text-center lg:pt-12">
             <p className="order-1 mx-0 mb-3 mt-0 font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">
               {t("Profesionálna denná starostlivosť o psíkov", "Professional dog daycare")}
             </p>

@@ -17,6 +17,17 @@
   <url><loc>https://chvostikovo.sk/priestory-skolky/</loc></url>
   <url>
     <loc>https://chvostikovo.sk/prihlaska-do-skolky/</loc>
+    <xhtml:link rel="alternate" hreflang="sk" href="https://chvostikovo.sk/prihlaska-do-skolky/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://chvostikovo.sk/en/daycare-application/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://chvostikovo.sk/prihlaska-do-skolky/" />
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://chvostikovo.sk/en/daycare-application/</loc>
+    <xhtml:link rel="alternate" hreflang="sk" href="https://chvostikovo.sk/prihlaska-do-skolky/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://chvostikovo.sk/en/daycare-application/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://chvostikovo.sk/prihlaska-do-skolky/" />
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>

@@ -4,23 +4,21 @@ import { DaycareIntro } from "@/components/site/DaycareIntro";
 import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay, HomeSignupSteps } from "@/components/site/HomeDaycareSections";
 import "@/components/site/home-desktop-sidebar.css";
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
 import { Hero } from "@/components/site/Hero";
 import { MobileDock } from "@/components/site/MobileDock";
 import { ReviewReasons, Reviews, HomeShortReviews, EnglishReviewArchive } from "@/components/site/Reviews";
-import { About, FriendshipApplication, Partners } from "@/components/site/Story";
-import { Pricing, Requirements, FirstVisitInlineForm, Faq } from "@/components/site/Info";
+import { About, Partners } from "@/components/site/Story";
+import { Pricing, Requirements, Faq } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
 import { Gallery } from "@/components/site/Gallery";
 import { HomePuppyChecker } from "@/components/site/HomePuppyChecker";
 import { InquirySection } from "@/components/site/InquirySection";
 import { PhotoStrip } from "@/components/site/PhotoStrip";
 import { Footer } from "@/components/site/Contact";
-import { LongForm } from "@/components/site/Forms";
-import { FormDialog } from "@/components/site/FormDialog";
+import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { HomeApproach, HomeRegularBenefits, HomeFirstVisitTeaser } from "@/components/site/HomeApproach";
 import { HOME_PRIMARY_FAQ_EN } from "@/content/home-faq-en";
-import { ADDRESS, EMAIL, PHONE } from "@/content/site";
+import { ADDRESS, EMAIL, PHONE, DAYCARE_APPLICATION_PATHS } from "@/content/site";
 
 const BASE_URL = "https://chvostikovo.sk";
 const PAGE_URL = `${BASE_URL}/en/dog-daycare-kosice`;
@@ -97,51 +95,27 @@ export const Route = createFileRoute("/en/dog-daycare-kosice")({
 });
 
 
-function EnglishHeader({onInterestOpen, desktopInterestOpen}: {onInterestOpen: () => void; desktopInterestOpen: boolean}) {
-  const [open, setOpen] = useState(false);
-  const [sent, setSent] = useState(false);
-  const application = () => { setSent(false); setOpen(true); };
-  return <>
-    <MobileDock language="en" variant="en" desktopHome onApplicationOpen={application} onInterestOpen={onInterestOpen} desktopInterestOpen={desktopInterestOpen} />
-    <FormDialog open={open} onOpenChange={setOpen} hideHeader={sent} title={sent ? "Application submitted" : "Daycare application"} subtitle="Tell us more about your dog. We will get in touch to arrange the next steps."><LongForm language="en" onSent={()=>setSent(true)} /></FormDialog>
-  </>;
-}
-
 function EnglishDogDaycarePage() {
-  const [heroInquiryOpen, setHeroInquiryOpen] = useState(false);
-  const inquiryPanel = () => window.matchMedia("(min-width: 1024px)").matches
-    ? document.getElementById("home-hero-inline-form") : document.getElementById("home-hero-interest");
-  const scrollToInquiry = () => { inquiryPanel()?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"}); };
-  useEffect(() => {
-    if (!heroInquiryOpen) return;
-    const frame = requestAnimationFrame(()=>{scrollToInquiry();inquiryPanel()?.querySelector<HTMLElement>("h2")?.focus({preventScroll:true});});
-    return ()=>cancelAnimationFrame(frame);
-  }, [heroInquiryOpen]);
-  const showHeroInquiry = () => {
-    if (!heroInquiryOpen) setHeroInquiryOpen(true);
-    else { scrollToInquiry(); inquiryPanel()?.querySelector<HTMLElement>("h2")?.focus({preventScroll:true}); }
-  };
   return <div data-home-sidebar-layout="en" className="min-h-screen bg-background">
     <main data-marketing-section-rhythm="refined">
-      <EnglishHeader onInterestOpen={showHeroInquiry} desktopInterestOpen={heroInquiryOpen} />
-      <Hero language="en" mobileInquiryOpen={heroInquiryOpen} onMobileInquiryOpen={showHeroInquiry} separateReviews />
+      <MobileDock language="en" variant="en" desktopHome standaloneHome />
+      <Hero language="en" standaloneApplication separateReviews />
       <HomeShortReviews language="en" />
       <DaycareIntro language="en" />
       <HomeApproach language="en" />
       <HomeSignupSteps language="en" />
       <HomeFirstVisitTeaser language="en" />
       <HomeRegularBenefits language="en" />
-      <Pricing interestMode homeLayout language="en" />
-      <Requirements id="requirements" language="en" contactSource="en_requirements_interest" title="What your dog needs before daycare" />
+      <Pricing interestMode homeLayout language="en" standaloneApplication />
+      <Requirements homeEditorial id="requirements" language="en" applicationHref={DAYCARE_APPLICATION_PATHS.en} contactSource="en_requirements_interest" title="What your dog needs before daycare" />
       <About language="en" homeLayout />
       <HomeDaycareCare language="en" />
-      <HomeEnrollment language="en" visitDetailsOnly />
+      <HomeEnrollment language="en" visitDetailsOnly standaloneApplication />
       <HomeDaycareDay language="en" />
       <DaycarePhotoCarousel language="en" fadeTrackEdges />
       <Gallery language="en" homeMosaic />
       <HomePuppyChecker language="en" />
-      <FriendshipApplication language="en" />
-      <FirstVisitInlineForm language="en" narrowDesktop />
+      <FriendshipFeature applicationMode language="en" applicationHref={DAYCARE_APPLICATION_PATHS.en}/>
       <EnglishReviewArchive />
       <Faq homeLayout language="en" />
       <Partners language="en" />
@@ -149,6 +123,6 @@ function EnglishDogDaycarePage() {
       <div id="contact" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop language="en" trackingSource="en_contact" title="Interested in daycare?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /></div>
     </main>
     <Footer language="en" staticArrivalMap />
-    <HomeAria language="en" />
+    <HomeAria language="en" applicationHref={DAYCARE_APPLICATION_PATHS.en} />
   </div>;
 }

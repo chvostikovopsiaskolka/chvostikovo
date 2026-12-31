@@ -3226,3 +3226,19 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
 @media(max-width:1023px){[data-home-stage3-hero] [data-home-hero-core]{padding-block-start:calc(var(--hero-content-top) + var(--hero-safe-inset) + 22px);}}
 
 @media (min-width:1024px) { [data-home-hero-application-layout] { padding-block: 0 24px; } [data-home-hero-application-layout] [data-marketing-hero-title] { font-size:clamp(2rem,3.2vw,2.95rem); } }
+
+@media (min-width:1024px) {
+  [data-home-hero-layout][data-home-review-backdrop] { overflow:visible; }
+  [data-home-hero-layout][data-home-review-backdrop] .paw-trail-background { bottom:auto; height:calc(100% + var(--home-review-height, 0px)); }
+  [data-home-hero-layout][data-home-review-backdrop] + [data-home-short-reviews] { position:relative; z-index:1; background:transparent; }
+  [data-home-hero-desktop-copy] { text-align:center; }
+  [data-home-hero-layout][data-home-review-backdrop] [data-hero-review-summary] { font-weight:750; }
+}
+
+/* Shared footer social buttons keep their existing icons and destinations. */
+footer [data-social-links="footer"] a[href*="instagram.com"] { border-color:#e8bec8; background:#faedf0; color:#842e45; }
+footer [data-social-links="footer"] a[href*="facebook.com"] { border-color:#bacdec; background:#edf3fd; color:#244b80; }
+footer [data-social-links="footer"] a[href*="instagram.com"]:hover { background:#f5e1e6; }
+footer [data-social-links="footer"] a[href*="facebook.com"]:hover { background:#e1ebfa; }
+/* The paid brand wrapper also styles .text-coral-dark; social icons inherit their own brand button color on every route. */
+footer [data-social-links="footer"] a:is([href*="instagram.com"],[href*="facebook.com"]) svg { color:inherit; }

@@ -1,10 +1,12 @@
+import { PHONE, PHONE_PRETTY, DAYCARE_APPLICATION_PATHS } from "@/content/site";
 import { VISIT_SAFETY } from "@/content/visit-safety";
 import { useState, useRef } from "react";
 import { FormDialog } from "./FormDialog";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
+import { MontyContact } from "./MontyContact";
 import { trackMarketingInteraction } from "@/lib/analytics";
-import { BookOpen, ArrowRight, TriangleAlert } from "lucide-react";
+import { BookOpen, ArrowRight, TriangleAlert, Phone } from "lucide-react";
 import { ChvostikovoPaw } from "./ChvostikovoPaw";
 import { DaycareCheck } from "./DaycareCheck";
 import { FirstVisitPhoto } from "./FirstVisitPhoto";
@@ -109,8 +111,25 @@ const carePhotos = [
   { src: careHealth, alt: { sk: "Tri psíky v škôlke", en: "Three dogs at daycare" }, width: 452, height: 550 },
 ] as const;
 
-export function HomeSignupSteps({language="sk"}:{language?:Language}={}) {const en=language==="en";return <section id={en?"en-first-visit":"ako-prihlasit-psika"} aria-labelledby="home-signup-title" className="relative scroll-mt-24 bg-background px-4 py-10 sm:px-8 sm:py-14"><div className="mx-auto max-w-5xl"><h2 id="home-signup-title" className="section-title text-center text-3xl sm:text-4xl">{en?"How do I enrol my dog?":"Ako prihlásiť psíka?"}</h2><ol className="mt-7 grid list-none divide-y divide-forest/15 p-0 md:grid-cols-3 md:divide-x md:divide-y-0">{enrollmentSteps(language).map(([heading,body],i)=><li key={heading} data-home-signup-step={i+1} className="min-w-0 px-1 py-5 first:pt-0 last:pb-0 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0"><FirstVisitPhoto language={language} number={i+1}/><h3 className="font-display text-xl font-bold text-forest">{heading}</h3>{body&&<p className="mt-3 text-base leading-relaxed text-forest/85">{body}</p>}</li>)}</ol></div></section>;}
-export function HomeEnrollment({ language = "sk", standaloneApplication=false, visitDetailsOnly=false }: { language?: Language; standaloneApplication?:boolean; visitDetailsOnly?:boolean }) {
+export function HomeSignupSteps({language="sk"}:{language?:Language}={}) {
+  const en=language==="en";
+  return <section id={en?"en-first-visit":"ako-prihlasit-psika"} data-home-signup-section aria-labelledby="home-signup-title" className="relative isolate scroll-mt-24 bg-background px-4 py-10 sm:px-8 sm:py-14">
+    <SectionAmbientPaws/>
+    <div className="relative z-10 mx-auto max-w-5xl">
+      <h2 id="home-signup-title" className="section-title text-center text-3xl sm:text-4xl">{en?"How do I enrol my dog?":"Ako prihlásiť psíka?"}</h2>
+      <ol className="mt-7 grid list-none gap-8 p-0 md:grid-cols-3 md:gap-6">{enrollmentSteps(language).map(([heading,body],i)=><li key={heading} data-home-signup-step={i+1} className="min-w-0 px-1 text-center">
+        <FirstVisitPhoto language={language} number={i+1}/><h3 className="font-display text-xl font-bold text-forest">{heading}</h3>
+        {body&&<p className="mt-3 text-base leading-relaxed text-forest/85">{body}</p>}
+        {i===0&&<div data-home-signup-actions className="mx-auto mt-5 grid max-w-sm items-center gap-2">
+          <a data-signup-call href={`tel:${PHONE}`} aria-label={`${en?"Call":"Zavolať"} ${PHONE_PRETTY}`} onClick={()=>void trackCookielessInteraction("phone_click","home_signup_phone",language)}><Phone size={20} aria-hidden="true"/><span>{en?"Call us":"Zavolať"}</span></a>
+          <a data-signup-apply href={DAYCARE_APPLICATION_PATHS[language]} className="btn-coral" onClick={()=>void trackCookielessInteraction("nav_click","home_signup_application",language)}>{en?"Apply for daycare":"Prihlásiť psíka"}</a>
+        </div>}
+        {i===2&&<a data-signup-location href="#footer-map" className="btn-coral mt-5 inline-flex min-h-11 items-center justify-center">{en?"Where to find us":"Kde nás nájdete"}</a>}
+      </li>)}</ol>
+    </div>
+  </section>;
+}
+export function HomeEnrollment({ language = "sk", standaloneApplication=false, visitDetailsOnly=false, hubLead=false }: { language?: Language; standaloneApplication?:boolean; visitDetailsOnly?:boolean; hubLead?:boolean }) {
   const t = copy[language];
   const english = language === "en";
   const [visitOpen, setVisitOpen] = useState(false);
@@ -152,19 +171,22 @@ export function HomeEnrollment({ language = "sk", standaloneApplication=false, v
           ))}
           <li data-home-visit-safety className="visit-safety-note"><TriangleAlert data-home-visit-warning-icon size={23} aria-hidden="true" /><p>{t.visitSafety}</p></li>
         </ol>
-        <div className="mt-5 text-center">{standaloneApplication?<a href="/prihlaska-do-skolky/" className="home-section-cta">{visitLabel}</a>:<button ref={visitTrigger} type="button" className="home-section-cta" data-home-visit-interest-cta onClick={openVisit}>{visitLabel}<ArrowRight size={19} aria-hidden="true" /></button>}</div>
+        {hubLead&&!english?<div data-hub-introductory-enquiry className="mx-auto mt-8 max-w-3xl scroll-mt-24 text-forest sm:mt-12">
+          <MontyContact placement="home-first-visit" />
+          <div className="form-liquid-surface rounded-4xl bg-card p-5 shadow-soft sm:p-8" data-lead-form-shell><LeadStepForm compact questionInHeading sharedVisit trackingSource={source} /></div>
+        </div>:<div className="mt-5 text-center">{standaloneApplication?<a href={DAYCARE_APPLICATION_PATHS[language]} className="home-section-cta">{visitLabel}</a>:<button ref={visitTrigger} type="button" className="home-section-cta" data-home-visit-interest-cta onClick={openVisit}>{visitLabel}<ArrowRight size={19} aria-hidden="true" /></button>}</div>}
       </div>
     </div>
-    <FormDialog open={visitOpen} onOpenChange={setVisitOpen} returnFocusRef={visitTrigger} title={english ? "What are you looking for for your dog?" : FIRST_VISIT_HEADING} subtitle={english ? "Fill in a short, no-obligation enquiry. We will be in touch." : FIRST_VISIT_SUBHEADING}>
+    {!hubLead&&!standaloneApplication&&<FormDialog open={visitOpen} onOpenChange={setVisitOpen} returnFocusRef={visitTrigger} title={english ? "What are you looking for for your dog?" : FIRST_VISIT_HEADING} subtitle={english ? "Fill in a short, no-obligation enquiry. We will be in touch." : FIRST_VISIT_SUBHEADING}>
       {english ? <EnglishInquiryForm questionInHeading compact trackingSource={source} /> : <LeadStepForm questionInHeading compact sharedVisit trackingSource={source} />}
-    </FormDialog>
+    </FormDialog>}
   </section>;
 }
 
-export function HomeDaycareCare({ language = "sk", heading, teaser=false }: { language?: Language; heading?: string; teaser?:boolean }) {
+export function HomeDaycareCare({ language = "sk", heading, teaser=false, hubLayout=false }: { language?: Language; heading?: string; teaser?:boolean; hubLayout?:boolean }) {
   const t = copy[language];
-  if(teaser)return <section id="starostlivost" data-home-care-teaser className="relative scroll-mt-24 py-10 sm:py-14"><SectionAmbientPaws/><div className="relative z-10 mx-auto max-w-5xl px-4"><h2 className="section-title text-center text-3xl sm:text-4xl">{t.care}</h2><div className="mt-7 grid grid-cols-2 gap-5 lg:grid-cols-4">{t.careSteps.map(([heading],i)=><article key={heading} className="text-center"><img src={carePhotos[i]!.src} alt={carePhotos[i]!.alt[language]} loading="lazy" decoding="async" className="mx-auto h-28 w-full object-contain sm:h-40"/><h3 className="mt-3 font-display text-base font-extrabold text-forest sm:text-xl">{heading}</h3></article>)}</div><div className="mt-7 text-center"><a href="/v-com-je-chvostikovo-ine/#o-nas" className="btn-coral inline-flex min-h-11 items-center justify-center">Spoznajte nás a našu starostlivosť</a></div></div></section>;
-  return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points data-home-sk={language === "sk" || undefined} aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden py-10 sm:py-14">
+  if(teaser)return <section id="starostlivost" data-home-care-teaser className="relative scroll-mt-24 bg-[#ffe8cf] py-10 sm:py-14"><SectionAmbientPaws/><div className="relative z-10 mx-auto max-w-5xl px-4"><h2 className="section-title text-center text-3xl sm:text-4xl">{t.care}</h2><div className="mt-7 grid grid-cols-2 gap-5 lg:grid-cols-4">{t.careSteps.map(([heading],i)=><article key={heading} className="text-center"><img src={carePhotos[i]!.src} alt={carePhotos[i]!.alt[language]} loading="lazy" decoding="async" className="mx-auto h-28 w-full object-contain sm:h-40"/><h3 className="mt-3 font-display text-base font-extrabold text-forest sm:text-xl">{heading}</h3></article>)}</div><div className="mt-7 text-center"><a href="/v-com-je-chvostikovo-ine/#o-nas" className="btn-coral inline-flex min-h-11 items-center justify-center">Spoznajte nás a našu starostlivosť</a></div></div></section>;
+  return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points data-home-sk={language === "sk" || undefined} aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden bg-[#ffe8cf] py-10 sm:py-14">
     <SectionAmbientPaws />
     <div className="relative z-10 mx-auto max-w-5xl px-4">
       <h2 id="home-care-heading" className="section-title text-center text-3xl sm:text-4xl">{heading ?? t.care}</h2>
@@ -174,20 +196,24 @@ export function HomeDaycareCare({ language = "sk", heading, teaser=false }: { la
           return <li key={heading} data-home-care-health={i === 3 || undefined}>
             <img data-home-care-photo src={photo.src} width={photo.width} height={photo.height} alt={photo.alt[language]} loading="lazy" decoding="async" />
             <div>
-              <h3 className="font-display font-bold text-forest"><DaycareCheck />{heading}</h3>
+              <h3 className="font-display font-bold text-forest">{!hubLayout&&<DaycareCheck />}{heading}</h3>
               <p className="mt-1 text-sm leading-relaxed text-forest/85 sm:text-base">{body}</p>
             </div>
           </li>;
         })}
+        {hubLayout&&<li data-hub-rest-row>
+          <figure data-home-care-rest-photo><img src={careRestBed} width={1000} height={500} alt={language==="en"?"Three dogs resting together on the daycare sofa":"Tri psíky spolu oddychujú na gauči v škôlke"} loading="lazy" decoding="async"/></figure>
+          <div><h3 data-rest-heading className="font-display font-bold text-forest">{language==="en"?"Learning to settle is just as important as learning to play.":"Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať."}</h3><p data-home-care-rest className="mt-1 text-sm leading-relaxed text-forest/85 sm:text-base">{language==="en"?"We give dogs space to rest in their own spot, even with other dogs nearby. It comes in handy outside daycare, too, when you’d like to finish your coffee or sit on a park bench while your dog lies down beside you.":"Psíkom dávame priestor oddýchnuť si na svojom mieste, aj keď sú okolo ďalšie psy. Zíde sa vám to aj mimo škôlky, keď si napríklad chcete v pokoji dopiť kávu alebo posedieť na lavičke v parku a psík si pri vás ľahne."}</p></div>
+        </li>}
       </ul>
-      <figure data-home-care-rest-photo>
+      {!hubLayout&&<><figure data-home-care-rest-photo>
         <img src={careRestBed} width={1000} height={500} alt={language === "en" ? "Three dogs resting together on the daycare sofa" : "Tri psíky spolu oddychujú na gauči v škôlke"} loading="lazy" decoding="async" />
       </figure>
       <p data-home-care-rest className="mx-auto mt-2 max-w-2xl text-center text-sm leading-relaxed text-forest sm:text-base">
         {language === "en"
           ? <><strong data-rest-heading className="inline-flex items-center justify-center gap-1.5"><DaycareCheck /><span>Learning to settle is just as important as learning to play.</span></strong>{" "}We give dogs space to rest in their own spot, even with other dogs nearby. It comes in handy outside daycare, too, when you’d like to finish your coffee or sit on a park bench while your dog lies down beside you.</>
           : <><strong data-rest-heading className="inline-flex items-center justify-center gap-1.5"><DaycareCheck /><span>Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.</span></strong>{" "}Psíkom dávame priestor oddýchnuť si na svojom mieste, aj keď sú okolo ďalšie psy. Zíde sa vám to aj mimo škôlky, keď si napríklad chcete v pokoji dopiť kávu alebo posedieť na lavičke v parku a psík si pri vás ľahne.</>}
-      </p>
+      </p></>}
       {language === "sk" && <div id="preco" className="mt-7 scroll-mt-24 text-center">
         <a href="/blog/je-psia-skolka-vhodna-pre-kazdeho-psa/" onClick={() => void trackCookielessInteraction("nav_click", "home_why_suitability_article")}
           className="inline-flex min-h-11 items-center justify-center gap-2 text-center font-display text-sm font-semibold leading-snug text-forest underline underline-offset-4 transition hover:text-coral-dark sm:text-base">
