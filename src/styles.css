@@ -1437,6 +1437,7 @@ body.site-brand:has(#top) #top .home-hero-cta .hero-cta-primary:is(:hover, :acti
    Keep borders subtle but legible against white backgrounds; no hard outline
    or inset/dark drop-shadow. The same principle applies to future UI cards. */
 body.site-brand:has(#top) #recenzie figure[data-review-card],
+body.site-brand:has(#top) [data-home-short-reviews] figure[data-review-card],
 .lead-brand-live #recenzie [data-gesture-track="reviews"] figure[data-review-card] {
   border: 1px solid rgb(38 50 43 / 11%);
   box-shadow:
@@ -1444,6 +1445,7 @@ body.site-brand:has(#top) #recenzie figure[data-review-card],
     0 19px 42px -21px rgb(38 50 43 / 11%);
 }
 body.site-brand:has(#top) #recenzie [data-gesture-track="reviews"],
+body.site-brand:has(#top) [data-home-short-reviews] [data-gesture-track="reviews"],
 .lead-brand-live #recenzie [data-gesture-track="reviews"] {
   padding-top: 0.65rem;
   padding-bottom: 3.75rem;
@@ -3200,3 +3202,16 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
      campaign launcher; only the initial compact notice moves. */
   [data-cookie-paid-lead].cookie-compact-notice { --cookie-clearance: 180px; }
 }
+
+/* Standalone application: compact SK HOME only, with no review carousel in hero. */
+.site-brand #top[data-home-stage3-hero] { padding-bottom: 0; }
+@media (max-width:1023px) {
+  [data-home-stage3-hero] [data-home-hero-core] { padding-block-start:calc(var(--hero-content-top) + var(--hero-safe-inset) + 10px); padding-block-end:24px; }
+  .site-brand #top[data-home-stage3-hero] [data-home-hero-photos] { margin-top:1rem; }
+  [data-home-stage3-hero] [data-home-hero-proof] { margin-top:1rem; }
+}
+@media(min-width:1024px) {
+  [data-home-stage3-hero] [data-home-hero-proof] { padding-bottom:24px; }
+}
+
+[data-home-stage3-hero] + [data-daycare-intro="home"] .daycare-intro__title img { margin-block-start:12px; }

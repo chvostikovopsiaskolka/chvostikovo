@@ -9,7 +9,7 @@ import { useEffect, useState } from "react";
 import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
 import { Gallery } from "@/components/site/Gallery";
-import { ReviewReasons, Reviews } from "@/components/site/Reviews";
+import { HomeShortReviews } from "@/components/site/Reviews";
 import { About, Partners, FriendshipApplication } from "@/components/site/Story";
 import { Requirements, FirstVisitInlineForm, Pricing, Faq, HOME_PRIMARY_FAQ } from "@/components/site/Info";
 import { UsefulInfo } from "@/components/site/UsefulInfo";
@@ -20,6 +20,7 @@ import { InquirySection } from "@/components/site/InquirySection";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm, VisitDraftProvider } from "@/components/site/LeadStepForm";
 import { FormDialog } from "@/components/site/FormDialog";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
+import { HomeApproach, HomeRegularBenefits } from "@/components/site/HomeApproach";
 import { HomePuppyPerspective } from "@/components/site/HomePuppyPerspective";
 
 const BASE_URL = "https://chvostikovo.sk";
@@ -84,16 +85,17 @@ function Index() {
   return (
     <VisitDraftProvider><div data-home-sidebar-layout className="min-h-screen bg-background">
       <main data-marketing-section-rhythm="refined">
-        <Header desktopHome />
-        <VisitDraftProvider><Hero /></VisitDraftProvider>
+        <Header desktopHome standaloneHome />
+        <VisitDraftProvider><Hero standaloneApplication /></VisitDraftProvider>
         <DaycareIntro />
+        <HomeApproach />
         <HomeEnrollment />
-        <Pricing interestMode homeLayout />
-        <Reviews variant="after-pricing" reviewGroup="lower" />
-        <ReviewReasons variant="home" withVideo showCta={false} />
+        <Pricing interestMode homeLayout standaloneApplication />
+        <HomeShortReviews />
         <FirstVisitInlineForm narrowDesktop monty sharedVisit />
         <About homeLayout />
         <HomeDaycareCare />
+        <HomeRegularBenefits />
         <HomeDaycareDay />
         <DaycarePhotoCarousel fadeTrackEdges />
         <HomePuppyPerspective />
