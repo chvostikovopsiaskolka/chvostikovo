@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "90bcca5fdcfbc183b638bd518ad30d31d81fc014",
-  "fingerprint": "aa064590ca5d59b4db393e1190327f8965a3737a1883d3511b577e840ef81713",
+  "fingerprint": "8ad0063b5a76323bffec2570d728ff4a022fb52bc8980c2d069fcaa4e1e4c30b",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -429,24 +429,30 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "c4266cfd1caff3640800fa73039664a03ca7dc37a43347f30994d321025b681f",
+      "digest": "5064f99462f9a5f28b4446ea7b81b7bcb2b8cd0ddf6010da3e81e8869d67cd8f",
       "status": "updated",
       "approvedContract": "Marek v623 staged candidate under #950 maintenance, no live activation",
       "securityPreserved": true,
-      "evidence": "Switch two enrolled dogs, zoom their own archives, verify visit and badge selection and clear on account change",
+      "evidence": "Switch two enrolled dogs, zoom their own archives, verify visit and badge selection and clear on account change; exact same scoped image counts after native details toggle attachment, bounded wait before assertion. Reproduced actual async race and verified assembled V623 WebKit at 320/360/390/430.",
       "assertions": [
         {
           "scenario": "Shared owner and scoped gallery",
           "before": "Legacy pilot plus ordinary account",
           "after": "Switch two enrolled dogs, zoom their own archives, verify visit and badge selection and clear on account change"
+        },
+        {
+          "scenario": "Native details toggle asynchronously attaches scoped proof images",
+          "before": "Immediate count after synthetic click could read zero before the native toggle event ran",
+          "after": "Wait for the first image to attach, then preserve exact counts of two/one and closed/denied scope zero"
         }
       ],
       "retained": [
-        "Legacy read, edit, save, denied account and late response"
+        "Legacy read, edit, save, denied account and late response",
+        "All exact per-dog archive counts, denied scope, close reset, owner switching, legacy and late-response checks unchanged"
       ],
       "isolation": {
         "strategy": "reset",
-        "evidence": "Close archive and clear scoped shell on switch, restore synthetic original session and data before existing editor flow"
+        "evidence": "Close archive and clear scoped shell on switch, restore synthetic original session and data before existing editor flow; bounded wait for native toggle before exact count, no changed fixture/server auth"
       }
     },
     {
@@ -899,5 +905,5 @@
   ],
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared customer UI and Edge authorization, health photos and isolated SQL. Keep complete required unit and both browser lanes including the existing maintenance gate. New database and bootstrap fixtures run via the existing prevention runners. The reviewed read-only exception is strictly scoped; real full restore remains unproven and all release gates remain."
+  "scopeEvidence": "Shared customer UI and Edge authorization, health photos and isolated SQL. Keep complete required unit and both browser lanes including the existing maintenance gate. New database and bootstrap fixtures run via the existing prevention runners. The reviewed read-only exception is strictly scoped; real full restore remains unproven and all release gates remain. Two bounded archive attachment waits correct a verified async test timing race, leaving exact authorization/count assertions and full CI gates unchanged."
 }

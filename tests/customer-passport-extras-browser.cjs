@@ -432,6 +432,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    await open();
    const archive=page.locator('.passport-archive-v623');
    await archive.locator('summary').click();
+   await archive.locator('img').first().waitFor({state:'attached'});
    assert.equal(await archive.locator('img').count(),2);
    await archive.locator('img').first().evaluate(i=>i.decode());
    await archive.locator('button').first().click();
@@ -441,7 +442,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    await page.keyboard.press('Escape');
    await close();
    await page.evaluate(()=>{state.selectedDogId=1;renderAll()});
-   await open();await archive.locator('summary').click();assert.equal(await archive.locator('img').count(),1);
+   await open();await archive.locator('summary').click();
+   await archive.locator('img').first().waitFor({state:'attached'});assert.equal(await archive.locator('img').count(),1);
    await page.evaluate(()=>{state.session.user.id='unrelated-v623';renderAll()});
    await archive.waitFor({state:'detached'});
    assert.equal(await page.evaluate(()=>window.customerBellinBookingPreview()),false);
