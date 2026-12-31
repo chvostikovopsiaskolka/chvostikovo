@@ -913,7 +913,8 @@
     });
     // Write permission must be freshly resolved on explicit open. Share only
     // a still-outstanding pointer intent; never replay a completed permission.
-    root.querySelectorAll('.passport-vaccine[data-view-only=false] button').forEach(button=>{
+    // A submitted card uses the read-only warm intent above, not the write pointer.
+    root.querySelectorAll('.passport-vaccine[data-view-only=false]:not([data-status=submitted]) button').forEach(button=>{
       const key=button.dataset.passportVaccine||button.dataset.overviewVaccine;
       button.onpointerdown=()=>{
         if(!button.isConnected||document.hidden||bellinPassportTrial(dog)||dog.id!==passportScopeV623(state.data)?.passport_vaccine_pilot_dog_id||(key==='lepto_l4'&&!passportL4AllowedV607(dog)))return;
@@ -1238,7 +1239,10 @@
     form.classList.toggle('care-read',readOnly);
     let authorized=false;
     const editing=!readOnly&&!entry.submitted;
-    syncStep(1,true);photoStep.hidden=true;photoStep.disabled=true;
+    // Missing records can show the form's shape immediately. The actual controls
+    // remain disabled until a fresh scoped response confirms write permission.
+    const missingEditor=editing&&!entry.meter;
+    syncStep(1,true);photoStep.hidden=!missingEditor;photoStep.disabled=true;
     form.noValidate=true;
     const loadingText=readOnly?tr("Načítavam fotografiu…","Loading photo…"):tr("Načítavam údaje…","Loading details…");
     function loadingStatus(text=loadingText){const copy=document.createElement('span');copy.className='proof-loading-copy-v610';copy.textContent=text;message.replaceChildren(copy);message.dataset.proofLoading='';}
@@ -1378,6 +1382,7 @@
         ++readGeneration;
         if(photo.hasAttribute('src'))return missingPhoto();
         discardProof(entry.key);finishPhoto();
+        if(!authorized)photoStep.hidden=true;
         message.textContent=tr('Detail sa nepodarilo načítať. Zavrite ho a skúste znova.','Could not load the details. Close and try again.');
       };
       readTimer=setTimeout(failed,15000);
@@ -1403,7 +1408,7 @@
           authorized=true;expiry.remove();syncStep(uploadId?2:1);
           photoStep.hidden=!!uploadId;dateStep.hidden=!uploadId;
           photoStep.disabled=dateStep.disabled=false;
-        }else message.textContent=tr('Príjem návrhov je pozastavený.','New submissions are paused.');
+        }else{photoStep.hidden=true;message.textContent=tr('Príjem návrhov je pozastavený.','New submissions are paused.');}
       }).catch(failed);
     }
     loadDetail();

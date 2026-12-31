@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v624';
-const APP_VERSION='2.0.297';
+const APP_BUILD='v625';
+const APP_VERSION='2.0.298';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -3005,6 +3005,21 @@ function customerLegalDateTime(value){
   if(window.__chvostikovoCustomerLegalStatusV21)return;
   window.__chvostikovoCustomerLegalStatusV21=true;
   const acceptanceCache=new Map(),acceptancePromises=new Map();
+  // The font is public and needed only to create a PDF, not to open the app.
+  // Share the single requested font load; failed loads can be retried.
+  let termsPdfFontPromiseV625=null;
+  function ensureTermsPdfFontV625(){
+    if(window.CHV_TERMS_FONT)return Promise.resolve();
+    if(termsPdfFontPromiseV625)return termsPdfFontPromiseV625;
+    termsPdfFontPromiseV625=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src='/terms-pdf-font.js?v='+encodeURIComponent(APP_BUILD);
+      const done=()=>{clearTimeout(timer);script.onload=script.onerror=null;script.remove();if(window.CHV_TERMS_FONT)resolve();else reject(new Error('Písmo PDF sa nenačítalo. Skúste znova.'));};
+      const timer=setTimeout(done,10000);
+      script.onload=script.onerror=done;document.head.append(script);
+    }).catch(error=>{termsPdfFontPromiseV625=null;throw error;});
+    return termsPdfFontPromiseV625;
+  }
   window.seedCustomerTermsAcceptancesV396=(account,version,rows)=>{if(account!==state.session?.user?.id||!Array.isArray(rows))return;for(const row of rows){if(row.accepted_at&&String(row.terms_version)===String(version))acceptanceCache.set(account+'|'+String(row.dog_id)+'|'+String(version),row)}};
   const headers=()=>({apikey:SUPABASE_KEY,Authorization:'Bearer '+state.session.access_token,'Content-Type':'application/json'});
   async function acceptance(dogId,version,force=false){
@@ -3033,6 +3048,8 @@ function customerLegalDateTime(value){
       if(!response.ok)throw new Error('Potvrdené verzie sa nepodarilo načítať.');
       const rows=await response.json();if(root.dataset.request!==request||state.session?.user?.id!==account)return;
       root.innerHTML=rows.length?'<details class="terms-history"><summary><span>Moje potvrdené verzie ('+rows.length+')</span><small>Otvoriť alebo stiahnuť PDF</small></summary>'+rows.map((row,i)=>'<div class="terms-history-row"><strong>Verzia '+esc(termsVersionLabel(row.terms_version))+'</strong><small>✓ Potvrdené dňa '+esc(customerLegalDateTime(row.accepted_at))+'</small><div class="terms-history-actions"><button type="button" class="btn secondary small" data-terms-pdf="'+i+'" data-open="true"><span class="terms-pdf-open-label">Otvoriť PDF</span><span class="terms-pdf-item-v595"><svg viewBox="0 0 32 36" width="30" height="34" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M6 2h13l7 7v24H6z M19 2v8h7"/><rect x="2" y="17" width="28" height="12" rx="3" fill="currentColor"/><text x="16" y="26" fill="white" text-anchor="middle" font-size="8" font-weight="800">PDF</text></svg><span><strong>'+esc(row.title||'Podmienky škôlky')+'</strong><small>Verzia '+esc(termsVersionLabel(row.terms_version))+'</small><small>✓ Potvrdené dňa '+esc(customerLegalDateTime(row.accepted_at))+'</small></span></span></button><button type="button" class="btn small" data-terms-pdf="'+i+'">Stiahnuť PDF</button></div></div>').join('')+'</details>':'<small>Zatiaľ nemáte potvrdenú verziu podmienok.</small>';
+      // Warm only when an authorized history contains a document, without waiting to show it.
+      if(rows.length)void ensureTermsPdfFontV625().catch(()=>{});
       root.querySelectorAll('[data-terms-pdf]').forEach(btn=>btn.onclick=async()=>{
         if(root.dataset.request!==request||state.session?.user?.id!==account||Number(selectedDog()?.id||0)!==Number(dogId)||!btn.isConnected)return;
         const row=rows[Number(btn.dataset.termsPdf)],open=btn.dataset.open==='true';
@@ -3043,6 +3060,8 @@ function customerLegalDateTime(value){
           const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(row.body)))).map(x=>x.toString(16).padStart(2,'0')).join('');
           if(root.dataset.request!==request||state.session?.user?.id!==account||Number(selectedDog()?.id||0)!==Number(dogId)){preview?.close();return;}
           if(hash!==row.document_hash)throw new Error('Kontrola historického dokumentu zlyhala.');
+          await ensureTermsPdfFontV625();
+          if(root.dataset.request!==request||state.session?.user?.id!==account||Number(selectedDog()?.id||0)!==Number(dogId)||!btn.isConnected){preview?.close();return;}
           const blob=window.createCustomerTermsPdf(row),filename='Chvostikovo-podmienky-'+termsVersionLabel(row.terms_version)+'.pdf';
           const file=new File([blob],filename,{type:'application/pdf'});
           if(!open&&navigator.canShare?.({files:[file]})){

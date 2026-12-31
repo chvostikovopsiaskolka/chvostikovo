@@ -32,7 +32,7 @@ async function checkProofResume(){
    section(ui,'window.customerRefreshPilotWarmV594=', "addCustomerHook('afterSwitchTab',tab=>{"),
    section(ui,'function syncBellaShell(dog)', 'const root=document.documentElement;')+'}'
  ].join('\n');
- async function scenario({change,render=false,rotate=false,save=false}={}){
+ async function scenario({change,render=false,rotate=false,save=false,held=false,denied=false}={}){
    const {ctx,run,store}=client(),{state}=ctx;
    const access={passport_classmates_and_name:true,passport_vaccine_pilot_dog_id:1,passport_pending:{}};
    state.data={dogs:[{id:1,active:true}],profile:{status:'active'},passport_scope_v623:{account_id:state.session.user.id,dogs:[access]},
@@ -45,13 +45,13 @@ async function checkProofResume(){
    w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
    w.HTMLElement.prototype.scrollIntoView=()=>{};
    w.HTMLImageElement.prototype.decode=async()=>{};
-   let timer=null,detailReads=0,uploads=0,submits=0,completed=false;
+   let timer=null,detailReads=0,uploads=0,submits=0,completed=false,releaseDetail;
    const noop=()=>{},date=()=>6000,next=structuredClone(state.data);
    next.vaccination_proofs[0].image_url='signed-2';
    const api=async body=>{
      if(body===null)return next;
      assert.equal(body.dog_id,1);assert.equal(body.vaccination_type,'rabies');
-     if(body.action==='get_passport_vaccine'){detailReads++;return {data:{writes_enabled:true}}}
+     if(body.action==='get_passport_vaccine'){detailReads++;if(held)await new Promise(resolve=>releaseDetail=resolve);return {data:{writes_enabled:!denied}}}
      if(body.action==='upload_passport_vaccine_proof'){uploads++;return {data:{upload_id:'draft'}}}
      assert.equal(body.action,'submit_passport_vaccine');assert.equal(body.upload_id,'draft');assert.equal(body.valid_until,'2031-02-01');
      if(++submits===1)throw Error('response lost');
@@ -76,6 +76,19 @@ async function checkProofResume(){
      const dialog=()=>byId('passportVaccineDialogV503');
      await ctx.showPassportVaccineV503({key:'rabies',label:'Fixture'},byId('open'));
      const parent=dialog(),form=parent.querySelector('form'),file=form.querySelector('input[type=file]');
+     if(held){
+       const fieldset=file.closest('fieldset');
+       assert(!fieldset.hidden&&file.matches(':disabled'),'missing-record editor is visible but disabled while authorization is pending');
+       assert.equal(form.getAttribute('aria-busy'),'true');
+       await form.onsubmit(new w.Event('submit'));
+       assert.equal(uploads+submits,0,'a visible placeholder cannot submit');
+       assert.equal(typeof releaseDetail,'function');releaseDetail();
+       await new Promise(resolve=>setImmediate(resolve));
+       assert.equal(detailReads,1);
+       if(denied){assert(fieldset.hidden&&file.matches(':disabled'));assert.equal(uploads+submits,0);}
+       else assert(!fieldset.hidden&&!file.matches(':disabled'),'fresh permission alone unlocks the editor');
+       parent.querySelector('header button').click();return;
+     }
      const draft=new w.File(['fixture'],'sample.jpg',{type:'image/jpeg'});
      Object.defineProperty(file,'files',{value:[draft]});await file.onchange();
      const preview=form.querySelector('[data-passport-selected-photo]');
@@ -106,7 +119,7 @@ async function checkProofResume(){
      dialog().querySelector('header button').click();assert.equal(dialog(),null);
    }finally{w.close()}
  }
- await scenario();await scenario({render:true});await scenario({rotate:true,save:true});
+ await scenario({held:true});await scenario({held:true,denied:true});await scenario();await scenario({render:true});await scenario({rotate:true,save:true});
  for(const change of [
    d=>d.vaccination_proofs[0].storage_path='sample/2',d=>d.vaccination_proofs[0].id++,
    d=>d.vaccination_proofs[0].image_url=null,d=>d.vaccinations[0].valid_until=null,
