@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "f8424aa022adc5b067da1bdf616db7a4499ec8b6",
-  "fingerprint": "745f39eb3ad649a9514d33e0f834b61820ea8350b495a2391d6e147df2bb2cfd",
+  "fingerprint": "18a0c27547d909fa27ebd4a5f48ede5ca85bd67bf6a468d6e68bdcbb1e70d7c9",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -798,11 +798,11 @@
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "808b35beb21fc00a950eba28ef62d7da717c4978985314d0c7bb746a7df69ba8",
+      "digest": "b23e6ca5949cb7c27cc900e9419aee186dbbc9e2fb97852c8290bfa1b1cf70f7",
       "status": "updated",
       "approvedContract": "Marek v624 / Full-width appointment reminder for each locale",
       "securityPreserved": true,
-      "evidence": "Source review against v623. Require the approved shorter message in each language and a full-width Slovak reminder using at most two painted lines at default size, with no overflow.",
+      "evidence": "Source review against v623. Require the approved shorter message in each language and a full-width Slovak reminder using at most two painted lines at default size, with no overflow. Both full CI engines failed the new geometry check; a synthetic offline WebKit probe of the exact source font/CSS reproduced 3 lines at 220–226px and corrected to 2 with left28/right10px spacing, preserving bell clearance and overflow. Actual integration remains to be verified. Test now includes geometry numbers in error output and retains exactly the same predicate.",
       "assertions": [
         {
           "scenario": "Full-width appointment reminder for each locale",
@@ -811,7 +811,8 @@
         }
       ],
       "retained": [
-        "Keep the bell glyph, notch clearance, background-only alpha, theme checks, reminder gating, save retry identity and cancellation."
+        "Keep the bell glyph, notch clearance, background-only alpha, theme checks, reminder gating, save retry identity and cancellation.",
+        "No geometry predicate relaxed; failure diagnostics expose numeric synthetic width, line count and overflow only."
       ],
       "isolation": {
         "strategy": "not-stateful",
@@ -935,5 +936,5 @@
   ],
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Static assertion review only. Verified all 123 prior digests against production v623, including 114 unchanged files. Reviewed the nine changed inventory fixtures and the additional changed customer-notice-pdf-v258.cjs. For all ten changed files compared old and new checks, preserved security and reviewed browser isolation. Shared session, health, shell and service-worker changes retain full mandatory CI. Browser execution and device verification are outstanding. Follow-up: both CI engines identified the outdated allergy border assertion; only its expected rendered width was corrected. No application behavior or other assertion changed; required browser rerun pending."
+  "scopeEvidence": "Static assertion review only. Verified all 123 prior digests against production v623, including 114 unchanged files. Reviewed the nine changed inventory fixtures and the additional changed customer-notice-pdf-v258.cjs. For all ten changed files compared old and new checks, preserved security and reviewed browser isolation. Shared session, health, shell and service-worker changes retain full mandatory CI. Browser execution and device verification are outstanding. Follow-up: both CI engines identified the outdated allergy border assertion; only its expected rendered width was corrected. No application behavior or other assertion changed; required browser rerun pending. Follow-up: veterinarian reminder narrow CSS padding adjusted after synthetic WebKit reproduction. Full geometry assertion retained, with diagnostic metrics; full mandatory CI pending."
 }

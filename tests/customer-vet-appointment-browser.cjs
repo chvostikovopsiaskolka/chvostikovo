@@ -76,9 +76,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const checkReminderWidth=()=>card.locator('.vet-appointment-intro-notify').evaluate(e=>{
   const label=e.querySelector('span'),range=document.createRange();range.selectNodeContents(label);
   const lines=new Set([...range.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top)));
-  return Math.abs(e.getBoundingClientRect().width-e.parentElement.clientWidth)<=1&&lines.size>0&&lines.size<=2&&e.scrollWidth<=e.clientWidth+1;
+  const width=e.getBoundingClientRect().width,parentWidth=e.parentElement.clientWidth,scrollWidth=e.scrollWidth,clientWidth=e.clientWidth;return {width,parentWidth,lines:lines.size,scrollWidth,clientWidth,ok:Math.abs(width-parentWidth)<=1&&lines.size>0&&lines.size<=2&&scrollWidth<=clientWidth+1};
  });
- assert(await checkReminderWidth(),'full width two-line appointment reminder at default text size');
+ const reminderGeometry=await checkReminderWidth();assert(reminderGeometry.ok,'full width two-line appointment reminder at default text size: '+JSON.stringify(reminderGeometry));
  const verifyFlatReminder=()=>card.locator('.vet-appointment-intro-notify').evaluate(e=>{
   const shape=e.querySelector('.bellin-cutout-shape'),path=shape.querySelector('path'),s=getComputedStyle(path),paint=getComputedStyle(e,'::before'),after=getComputedStyle(e,'::after'),host=getComputedStyle(e),probe=document.createElement('span');
   probe.style.backgroundColor='color-mix(in srgb,color-mix(in srgb,var(--vet-appointment-plum) 15%,var(--chv-card) 85%) 50%,transparent)';e.append(probe);const expected=getComputedStyle(probe).backgroundColor;probe.remove();
