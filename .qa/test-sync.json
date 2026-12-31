@@ -1,71 +1,70 @@
 {
   "version": 2,
-  "base": "72699828c2a3b9115ff92181dd2a6af130d2c929",
-  "fingerprint": "e78d438c50cfcea3a61fdf81fffc03571611058148c2564b3e1b0c4ac5cf77b0",
+  "base": "bf2eccfdd5c121eb82990fa5c36c9c02593d462f",
+  "fingerprint": "f223142f0e6175dff0f40b345f1a63b858c043ae5bc32c6d98cc51bfa8c20367",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Actual exact source build 25 prerendered pages. WebKit 9/9 SK/EN/paid routes at 320/390/1280 including active production font and CTA fit, 3/3 real CTA opens existing single form (external writes blocked). Chromium 141 9/9 SK/EN/paid routes at 320/390/1280 with actual production fonts, 3/3 real CTA open existing single form; total 18 geometry/content checks and 6 CTA checks passed. Responsive screenshots inspected. One Chromium test harness font promise was garbage-collected after completed SK cases; corrected serialization and ran only remaining EN/paid cases. Mandatory full CI remains. Existing structural mobile-dock contract PASS. Unit selector suite attempted in shallow checkout; historical commit missing; CI must run complete. Canonical #1028 shadow {\"classification\":\"full\",\"families\":[],\"files\":[],\"reason\":\"unsupported presentation syntax\"}. No active scope reduction or workflows edited. Build-only asset restoration and loopback config excluded. Follow-up exact CI 52794620153 both body lanes failed identical obsolete HOME fixture expecting 3 h3+p rows and waiting for removed step1 p. The owner explicitly approved one contact heading with no duplicate body. Found third related stale no-duplication query and synchronized all three, leaving unrelated non-HOME legacy fixture intact. No product file changes after previous candidate. Same exact source-built 25-page artifact: real tablet 820px existing complete predicate PASS 4/4 (Chromium/WebKit fresh/blocked storage); all three h3 have identical top within each engine and two present p tops exactly identical (0px delta), first p absent. Current original focused first-visit full journey PASS WebKit 6/6 and Chromium 2/6 SK/EN 320/390/1440; remaining cases running where count below six. Prior same product 18/18 geometry and 6/6 CTA preserved; all required CI retained.",
+  "scopeEvidence": "Marek explicitly approved standalone v3. Exact 13-path product patch on prior afe8d06 then reapplied to checked #952 merge bf2eccfd (tree 9d324369). Git comparison proves only 8 canonical QA infrastructure paths changed in base, existing product and test bytes otherwise unchanged; approved patch content identical (diff ordering only). Prior exact product build 27 Pages routes, original SEO checks and added standalone assertions passed, canonical font assets and Open Font License guard passed, types passed; targeted actual WebKit at 320/390/1280 verified new heading/anchors, original review count, existing gallery interactions, hygiene cards and safe route isolation in 5.980s. No external writes. Old main HOME SK/EN and paid HTML retained their headings/anchor ordering and existing mount counts. Common QA baseline hash verified on new base; actual new shadow unit and browser select FULL, policy change vite.config.pages.ts and unsupported presentation syntax veto. No active scope reduction. Existing selector fixture unchanged, mandatory full CI retained. Local Chromium not claimed; mandatory required Chromium/WebKit, form and Pages guards still required.",
   "context": {
-    "source": "github-fallback",
-    "fallbackReason": "Initial MCP phrase routed CHV-MESSAGES rather than public web; exact route UI-MINOR corrected using canonical GitHub main and real web source.",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "e0728499ef9fd314a6a86b01f40a20d3d801e5b3",
-    "route": "UI-MINOR",
+    "snapshotSha": "e767f7d94e53fb365690b860728d951ab196c51a",
+    "route": "CHV-WEB-SURFACE",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 #1028",
-        "decision": "Same-artifact both-engine focused preflight on actual shared HOME SK/EN and paid, real loaded fonts and native CTA; structural shared export and warning icon not pure copy, preserve required CI."
+        "reference": "QA-SCOPE-01 and checked common QA #952",
+        "decision": "Use existing runner and explicit candidate-bound receipt; new prerender route is a structural policy-sensitive change and retains full required CI."
       },
       {
         "reference": "01-Chvostikovo/04-Web-stranky-a-UX",
-        "decision": "Use existing shared enrollment/introductory steps and warning safety object; avoid duplicate text, no form or tracking change."
+        "decision": "Reuse existing branded shell, 3D reviews, hygiene blocks, care/team sections and gallery. Standalone route only, original HOME/navigation/forms and consent untouched; remove redundant eyebrow per approved anti-AI design."
+      },
+      {
+        "reference": "Public Pages font and SEO contracts",
+        "decision": "Marketing-only six font preloads remain restricted to existing HOME/paid routes; new hub uses existing CSS font declarations. Canonical and sitemap use one independent indexable SK URL."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "4081a58a895bd1330cee4aba5041134ae6e414e78802ef266373ee96a8b47440",
+      "digest": "96fbd0d7bb58fcbc7f5c9456f2e3511f8393e04a5f3b587b426fb3bff5d22c84",
       "status": "updated",
-      "approvedContract": "Marek 17:37 approved shared SK/EN HOME and paid introductory visit wording, including Povedzte and Prvé dni; first step sentence once, HOME warning icon and subtler dividers. Preserve consent, form, campaign layout and tracking.",
+      "approvedContract": "Marek approved exact v3 standalone new URL, five route-local anchors, one H1, consolidated original reviews, existing safety/team and graphical hygiene cards, indoor/outdoor photos, desktop rows and mobile dot carousel; no existing homepage/nav/form changes.",
       "securityPreserved": true,
-      "evidence": "Focused exact geometry and wording and CTA native behavior on same actual build. Existing full CI required. Both engine exact candidate 18/18 geometry/content and 6/6 real CTA open checks PASS. Production fonts ready; no external writes. Same-artifact existing tablet predicate PASS 4/4 both storage modes and both engines, exact row alignment 0px, original focused full first-visit journey WebKit 6/6 Chromium 2/6 at receipt creation.",
+      "evidence": "Actual source-built WebKit 320/390/1280 exact new helper passed; verified loaded production font, heading and scroll geometry, sidebar/dock, complete original 20 review cards, photo group dimensions and actual dot click, and hygiene icons. Original existing SEO/indexability suite extended on exact product and passed. Required Chromium and full CI not rerun locally because #952 is neutral QA-only; all existing full checks retained.",
       "assertions": [
         {
-          "scenario": "Shared enrollment and visit wording",
-          "before": "Older introductory headings, repeated first heading and paragraph, old phrase and warning.",
-          "after": "Approved exact SK/EN first single sentence, new safety and visit headings, faithful paid shared copy. Preserve free visit, gradual group introduction, duration, optional revisit, truthful behavior and booking guidance."
+          "scenario": "Standalone approach hub route and route-local anchor navigation",
+          "before": "Route absent; existing shared content navigation did not cover it.",
+          "after": "Require directly loaded route, exactly one approved H1, no redundant eyebrow, actual clicked anchor and scroll, desktop and mobile geometry, all six ordered sections."
         },
         {
-          "scenario": "Visible HOME warning and visual hierarchy",
-          "before": "Warning text alone, older dark box and stronger dividers.",
-          "after": "White decorative triangle left, centered warning copy, subtle border and larger heading gap. Preserve casing and existing geometry, CTA and form."
-        },
-        {
-          "scenario": "HOME approved no-duplicate first heading: tablet, contact and separate form",
-          "before": "Older fixture unnecessarily required three body paragraphs, and later waited on step1 p despite approved removal; exact CI proved rows false and textContent timeout.",
-          "after": "Require exactly three aligned H3, exactly two aligned actual body paragraphs (one per subsequent step), explicit no p in first step, exact first contact heading text including EN badge-independent direct heading text. Preserve existing independent no duplicated inline CTA, separate inline form, full visit, all original geometry, form, safety and non-HOME legacy contracts."
+          "scenario": "Existing original reviews, facility photos and hygiene presentation",
+          "before": "Only existing home and other routes had reviews/gallery controls, no proof for new hub.",
+          "after": "Require 20 retained review cards, separate indoor/outdoor 3-image groups, correct desktop widths/mobile dots with real interaction, original 3 graphic hygiene cards and visible styling."
         }
       ],
       "retained": [
-        "All existing paid form relocation/order, consent, attribution, synthetic writes, navigation, review, SEO and security controls."
+        "All existing browser assertions and real form journeys preserved; no modification to campaign review ordering, consent, attribution, forms, security or tracking.",
+        "Existing SEO/indexability and font asset tests preserved; added explicit canonical, sitemap, indexability and prior-page isolation checks."
       ],
       "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Wording/geometry checks are read-only; existing real form controls reused, local focused test blocks all external writes."
+        "strategy": "fresh-context",
+        "evidence": "Each width uses a fresh browser context with safe initial consent. Restricts network to same-origin GET/HEAD; no mutation, no customer data, no shared form draft."
       }
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "eba9b5370bdfbe76f940eecd2a9d6ccd348cc665988530ec2399a0d37425036b",
       "status": "current",
-      "evidence": "Exact unchanged existing mobile dock structural guard passed from candidate."
+      "evidence": "Exact existing unchanged mobile-dock structural test passed on approved standalone candidate; new page uses the existing dock with route-local anchors only."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
       "status": "current",
-      "evidence": "Existing unchanged selector fixture reviewed; local shallow clone lacks historical commit for some checks, mandatory CI retained without any scope reduction."
+      "evidence": "Unchanged existing selector fixture reviewed; exact new common shadow proved FULL for policy-changed Pages config and vetoed unsupported structure, no test narrowing. Existing mandatory CI runs the full selector fixture; no new local pass claimed."
     }
   ]
 }

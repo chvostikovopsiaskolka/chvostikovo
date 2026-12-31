@@ -24,6 +24,7 @@ import { Route as StrazeniePsovKosiceRouteImport } from './routes/strazenie-psov
 import { Route as TargetNaCviceniePrePsovRouteImport } from './routes/target-na-cvicenie-pre-psov'
 import { Route as TestAriaRouteImport } from './routes/test-aria'
 import { Route as UdajePrevadzkovatelaRouteImport } from './routes/udaje-prevadzkovatela'
+import { Route as VComJeChvostikovoIneRouteImport } from './routes/v-com-je-chvostikovo-ine'
 import { Route as BlogJePsiaSkolkaVhodnaPreKazdehoPsaRouteImport } from './routes/blog_.je-psia-skolka-vhodna-pre-kazdeho-psa'
 import { Route as BlogKamSoPsomPocasPracovnehoDnaRouteImport } from './routes/blog_.kam-so-psom-pocas-pracovneho-dna'
 import { Route as BlogStojanNaMiskyPrePsaVyhodyAVyberRouteImport } from './routes/blog_.stojan-na-misky-pre-psa-vyhody-a-vyber'
@@ -110,6 +111,11 @@ const UdajePrevadzkovatelaRoute = UdajePrevadzkovatelaRouteImport.update({
   path: '/udaje-prevadzkovatela',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VComJeChvostikovoIneRoute = VComJeChvostikovoIneRouteImport.update({
+  id: '/v-com-je-chvostikovo-ine',
+  path: '/v-com-je-chvostikovo-ine',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute =
   BlogJePsiaSkolkaVhodnaPreKazdehoPsaRouteImport.update({
     id: '/blog_/je-psia-skolka-vhodna-pre-kazdeho-psa',
@@ -182,6 +188,7 @@ export interface FileRoutesByFullPath {
   '/target-na-cvicenie-pre-psov': typeof TargetNaCviceniePrePsovRoute
   '/test-aria': typeof TestAriaRoute
   '/udaje-prevadzkovatela': typeof UdajePrevadzkovatelaRoute
+  '/v-com-je-chvostikovo-ine': typeof VComJeChvostikovoIneRoute
   '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa': typeof BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute
   '/blog/kam-so-psom-pocas-pracovneho-dna': typeof BlogKamSoPsomPocasPracovnehoDnaRoute
   '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber': typeof BlogStojanNaMiskyPrePsaVyhodyAVyberRoute
@@ -209,6 +216,7 @@ export interface FileRoutesByTo {
   '/target-na-cvicenie-pre-psov': typeof TargetNaCviceniePrePsovRoute
   '/test-aria': typeof TestAriaRoute
   '/udaje-prevadzkovatela': typeof UdajePrevadzkovatelaRoute
+  '/v-com-je-chvostikovo-ine': typeof VComJeChvostikovoIneRoute
   '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa': typeof BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute
   '/blog/kam-so-psom-pocas-pracovneho-dna': typeof BlogKamSoPsomPocasPracovnehoDnaRoute
   '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber': typeof BlogStojanNaMiskyPrePsaVyhodyAVyberRoute
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   '/target-na-cvicenie-pre-psov': typeof TargetNaCviceniePrePsovRoute
   '/test-aria': typeof TestAriaRoute
   '/udaje-prevadzkovatela': typeof UdajePrevadzkovatelaRoute
+  '/v-com-je-chvostikovo-ine': typeof VComJeChvostikovoIneRoute
   '/blog_/je-psia-skolka-vhodna-pre-kazdeho-psa': typeof BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute
   '/blog_/kam-so-psom-pocas-pracovneho-dna': typeof BlogKamSoPsomPocasPracovnehoDnaRoute
   '/blog_/stojan-na-misky-pre-psa-vyhody-a-vyber': typeof BlogStojanNaMiskyPrePsaVyhodyAVyberRoute
@@ -266,6 +275,7 @@ export interface FileRouteTypes {
     | '/target-na-cvicenie-pre-psov'
     | '/test-aria'
     | '/udaje-prevadzkovatela'
+    | '/v-com-je-chvostikovo-ine'
     | '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa'
     | '/blog/kam-so-psom-pocas-pracovneho-dna'
     | '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber'
@@ -293,6 +303,7 @@ export interface FileRouteTypes {
     | '/target-na-cvicenie-pre-psov'
     | '/test-aria'
     | '/udaje-prevadzkovatela'
+    | '/v-com-je-chvostikovo-ine'
     | '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa'
     | '/blog/kam-so-psom-pocas-pracovneho-dna'
     | '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber'
@@ -320,6 +331,7 @@ export interface FileRouteTypes {
     | '/target-na-cvicenie-pre-psov'
     | '/test-aria'
     | '/udaje-prevadzkovatela'
+    | '/v-com-je-chvostikovo-ine'
     | '/blog_/je-psia-skolka-vhodna-pre-kazdeho-psa'
     | '/blog_/kam-so-psom-pocas-pracovneho-dna'
     | '/blog_/stojan-na-misky-pre-psa-vyhody-a-vyber'
@@ -348,6 +360,7 @@ export interface RootRouteChildren {
   TargetNaCviceniePrePsovRoute: typeof TargetNaCviceniePrePsovRoute
   TestAriaRoute: typeof TestAriaRoute
   UdajePrevadzkovatelaRoute: typeof UdajePrevadzkovatelaRoute
+  VComJeChvostikovoIneRoute: typeof VComJeChvostikovoIneRoute
   BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute: typeof BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute
   BlogKamSoPsomPocasPracovnehoDnaRoute: typeof BlogKamSoPsomPocasPracovnehoDnaRoute
   BlogStojanNaMiskyPrePsaVyhodyAVyberRoute: typeof BlogStojanNaMiskyPrePsaVyhodyAVyberRoute
@@ -467,6 +480,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UdajePrevadzkovatelaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v-com-je-chvostikovo-ine': {
+      id: '/v-com-je-chvostikovo-ine'
+      path: '/v-com-je-chvostikovo-ine'
+      fullPath: '/v-com-je-chvostikovo-ine'
+      preLoaderRoute: typeof VComJeChvostikovoIneRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog_/je-psia-skolka-vhodna-pre-kazdeho-psa': {
       id: '/blog_/je-psia-skolka-vhodna-pre-kazdeho-psa'
       path: '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa'
@@ -556,6 +576,7 @@ const rootRouteChildren: RootRouteChildren = {
   TargetNaCviceniePrePsovRoute: TargetNaCviceniePrePsovRoute,
   TestAriaRoute: TestAriaRoute,
   UdajePrevadzkovatelaRoute: UdajePrevadzkovatelaRoute,
+  VComJeChvostikovoIneRoute: VComJeChvostikovoIneRoute,
   BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute:
     BlogJePsiaSkolkaVhodnaPreKazdehoPsaRoute,
   BlogKamSoPsomPocasPracovnehoDnaRoute: BlogKamSoPsomPocasPracovnehoDnaRoute,

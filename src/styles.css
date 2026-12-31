@@ -1524,7 +1524,7 @@ body.site-brand:has(#top) #recenzie [data-gesture-track="reviews"],
 }
 
 /* HOME SK and EN only. Keep the existing card sizes, glass border and forms. */
-[data-home-sidebar-layout] [data-home-trust-mark] {
+:is([data-home-sidebar-layout], [data-chvostikovo-approach-hub]) [data-home-trust-mark] {
   display: block;
   inline-size: 2.625rem;
   block-size: 2.625rem;

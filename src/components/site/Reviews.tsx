@@ -26,7 +26,7 @@ import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import "./review-carousel.css";
 
 // Public review releases opt in by route. Preview consumers retain the original catalog.
-const EDITORIAL_REVIEW_PATHS = new Set(["/", "/psia-skolka-kosice", "/en/dog-daycare-kosice", "/psia-skolka-pre-steniatka", "/strazenie-psov-kosice"]);
+const EDITORIAL_REVIEW_PATHS = new Set(["/", "/psia-skolka-kosice", "/en/dog-daycare-kosice", "/psia-skolka-pre-steniatka", "/strazenie-psov-kosice", "/v-com-je-chvostikovo-ine"]);
 const ORIGINAL_REVIEW_ORDER = [
   "Heka & Leraie",
   "Ľubka & Aron",
@@ -48,7 +48,7 @@ const ORIGINAL_REVIEW_ORDER = [
 const ORIGINAL_REVIEWS = ORIGINAL_REVIEW_ORDER.flatMap(name => REVIEWS.filter(review => review.name === name));
 // Keep one editorial order where these placements show existing reviews; do not
 // add missing reviews to translated catalogs or change TEST/other route orders.
-const SHARED_REVIEW_ORDER_PATHS = new Set(["/", "/psia-skolka-kosice", "/psia-skolka-pre-steniatka", "/en/dog-daycare-kosice"]);
+const SHARED_REVIEW_ORDER_PATHS = new Set(["/", "/psia-skolka-kosice", "/psia-skolka-pre-steniatka", "/en/dog-daycare-kosice", "/v-com-je-chvostikovo-ine"]);
 const REVIEW_ORDER_SWAPS = new Map([
   ["Ľubka & Aron", "Ján & Max"], ["Ján & Max", "Ľubka & Aron"],
   ["Dominika & Eros", "Erik & Gaston"], ["Erik & Gaston", "Dominika & Eros"],
@@ -820,6 +820,7 @@ function ReviewVerification({ language }: { language: "sk" | "en" }) {
 
 export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup, depthLower = false, ratingOnly = false, homeMobileSeparated = false }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower"; depthLower?: boolean; ratingOnly?: boolean; homeMobileSeparated?: boolean } = {}) {
   const pathname = useRouterState({ select: state => state.location.pathname.replace(/\/$/, "") || "/" });
+  const approachHub = pathname === "/v-com-je-chvostikovo-ine";
   const editorialUpdates = EDITORIAL_REVIEW_PATHS.has(pathname);
   const t = (sk: string, en: string) => language === "en" ? en : sk;
   const catalog = reviews ?? (language === "en" ? REVIEWS_EN : editorialUpdates ? REVIEWS : ORIGINAL_REVIEWS);
@@ -833,7 +834,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
   const splitAt = Math.min(8, Math.ceil(allReviews.length / 4) * 2);
   const selectedReviews = reviewGroup === "upper" ? allReviews.slice(0, splitAt) : reviewGroup === "lower" ? allReviews.slice(splitAt) : allReviews;
   // Include only the primary review carousel on each approved placement.
-  const publicHero =
+  const publicHero = approachHub ||
     (reviewGroup === "upper" && variant === "hero" &&
       ((pathname === "/" && language === "sk") || (pathname === "/en/dog-daycare-kosice" && language === "en"))) ||
     (language === "sk" && variant === "lead" &&
@@ -850,7 +851,9 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
     <section id={reviewGroup === "lower" ? t("recenzie-dalsie", "more-reviews") : t("recenzie", "reviews")} data-review-group={reviewGroup} data-home-separated-reviews={homeMobileSeparated || undefined} className={"relative scroll-mt-24 " + (afterPricing ? "overflow-hidden bg-white pt-6 pb-8 sm:pt-10 sm:pb-10" : variant === "lead" ? "overflow-hidden bg-white pt-8 pb-6 sm:pt-12 sm:pb-9" : variant === "hero" ? "overflow-visible bg-transparent pt-1 pb-12 sm:pt-2 sm:pb-14" : "overflow-hidden bg-secondary/50 pt-3 pb-9 sm:pt-8 sm:pb-14")}>
       {homeMobileSeparated ? <div className="hidden lg:contents"><SectionAmbientPaws /></div> : <SectionAmbientPaws />}
       <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
-        {ratingOnly && pathname === "/psia-skolka-kosice" && variant === "lead" ? (
+        {approachHub ? (
+          <div data-lead-review-heading className="space-y-2"><h2 data-aria-review-proof className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">Čo o nás napísali majitelia škôlkarov</h2><ReviewVerification language={language} /><p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#26322b] sm:text-base"><ReviewRating language={language} /></p></div>
+        ) : ratingOnly && pathname === "/psia-skolka-kosice" && variant === "lead" ? (
           <div data-lead-review-heading><h2 data-aria-review-proof className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">Čo o nás napísali majitelia škôlkarov</h2>{editorialUpdates && <ReviewVerification language={language} />}</div>
         ) : ratingOnly ? (
           <div data-lead-review-heading={variant === "lead" || undefined} data-hero-review-lane={variant === "hero" && publicHero || undefined} className={variant === "hero" && publicHero ? "-mx-2 sm:mx-0" : undefined}><h2 data-aria-review-proof className={"mx-auto w-fit max-w-full items-center justify-center gap-2 font-display text-sm font-bold text-[#26322b] sm:text-base " + (homeMobileSeparated ? "hidden lg:flex" : "flex")}>{editorialUpdates ? <ReviewRating language={language} hero={variant === "hero" && publicHero} /> : <><span>{t("5 z 5 na Google", "5/5 on Google")}</span><span className="text-lg text-[#F5B301]" aria-hidden="true">★</span></>}</h2>{homeMobileSeparated && <h2 data-home-mobile-review-heading className="font-display font-bold text-forest lg:hidden">{t("Čo o nás napísali majitelia škôlkarov", "What our daycare dog owners wrote about us")}</h2>}{editorialUpdates && <ReviewVerification language={language} />}</div>

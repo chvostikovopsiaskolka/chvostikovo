@@ -1,4 +1,5 @@
-import { Fragment, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
+import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import { Car, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import { FaqAnswer } from "./ContextFaq";
 import { PhotoLightbox } from "./PhotoLightbox";
@@ -215,4 +216,59 @@ export function Gallery({ language = "sk", homeMosaic = false }: { language?: "s
       />
     </section>
   );
+}
+
+
+/** A dedicated spaces group on the approach hub; the original HOME gallery remains unchanged. */
+function SpacesPhotoGroup({ heading, photoIndexes, description }: { heading: string; photoIndexes: readonly number[]; description?: string }) {
+  const photos = photoIndexes.map(index => GALLERY[index]!);
+  const [api, setApi] = useState<CarouselApi>();
+  const [page, setPage] = useState(0);
+  const [opened, setOpened] = useState<number | null>(null);
+  useEffect(() => {
+    if (!api) return;
+    const update = () => setPage(api.selectedScrollSnap());
+    update();
+    api.on("select", update).on("reInit", update);
+    return () => { api.off("select", update).off("reInit", update); };
+  }, [api]);
+  return <div data-approach-space-group className="min-w-0">
+    <h3 className="section-title mb-5 text-center text-2xl sm:text-3xl">{heading}</h3>
+    {description && <p className="mx-auto mb-5 max-w-3xl text-center text-base leading-relaxed text-forest/80">{description}</p>}
+    <Carousel setApi={setApi} opts={{ align: "start", containScroll: "trimSnaps", breakpoints: { "(min-width: 1024px)": { active: false } } }} aria-label={heading}>
+      <CarouselContent>{photos.map((photo, i) => <CarouselItem key={photo.src} className="basis-full lg:basis-1/3">
+        <button type="button" className="group relative block aspect-[5/4] w-full overflow-hidden rounded-3xl bg-secondary shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
+          aria-label={"Otvoriť fotografiu: " + photo.alt} onClick={() => setOpened(i)}>
+          <img src={highQualityMosaicSrc(photo.src)} srcSet={`${photo.src} 900w, ${highQualityMosaicSrc(photo.src)} 1600w`} sizes="(min-width: 1024px) 360px, calc(100vw - 32px)" width={1600} height={1600} alt={photo.alt} loading="lazy" decoding="async" className="size-full object-cover" />
+        </button>
+      </CarouselItem>)}</CarouselContent>
+      <div data-approach-space-dots role="group" aria-label={heading + " – výber fotografie"} className="mt-1 flex justify-center lg:hidden">
+        {photos.map((_, i) => <button key={i} type="button" className="inline-flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-coral" aria-label={`Fotografia ${i+1}`} aria-current={page === i ? "true" : undefined} onClick={() => api?.scrollTo(i, window.matchMedia("(prefers-reduced-motion: reduce)").matches)}>
+          <span aria-hidden="true" className={`h-2 rounded-full transition-[width,background-color] motion-reduce:transition-none ${page === i ? "w-4 bg-coral-dark" : "w-2 bg-forest/30"}`} />
+        </button>)}
+      </div>
+    </Carousel>
+    <PhotoLightbox photos={photos.map(photo => ({ src: highQualityMosaicSrc(photo.src), alt: photo.alt, caption: photo.caption }))} active={opened} onChange={setOpened} onClose={() => setOpened(null)} language="sk" />
+  </div>;
+}
+
+export function GroupedSpacesGallery() {
+  return <section id="priestory" data-approach-spaces className="relative scroll-mt-24 overflow-hidden px-4 py-10 sm:px-8 sm:py-14" aria-labelledby="approach-spaces-heading">
+    <SectionAmbientPaws />
+    <div className="relative z-10 mx-auto max-w-5xl space-y-9 sm:space-y-12">
+      <h2 id="approach-spaces-heading" className="sr-only">Priestory škôlky</h2>
+      <SpacesPhotoGroup heading="Vnútorné priestory" photoIndexes={[0,4,5]} description="V Chvostíkove má váš psík k dispozícii vykurované vnútorné miestnosti a bezpečný vonkajší výbeh s rozlohou približne 80 m² na hry, šantenie a oddych." />
+      <SpacesPhotoGroup heading="Výbeh" photoIndexes={[1,6,7]} />
+      <div data-approach-space-hygiene className="mx-auto max-w-4xl">
+        <h3 className="section-title mb-4 text-center text-2xl sm:text-3xl">Čistota a hygiena</h3>
+        <div className="grid items-stretch gap-4 lg:grid-cols-3">{HYGIENE_SK.map(h => <article key={h.title} className="rounded-3xl border border-forest/10 bg-card p-5 text-left shadow-card lg:rounded-[2rem] lg:border-0 lg:p-6">
+          <div className="flex items-center gap-3">
+            <span className="shrink-0 text-2xl leading-none" aria-hidden="true">{h.icon}</span>
+            <h4 className="min-w-0 font-display text-lg font-bold leading-snug text-forest">{h.title}</h4>
+          </div>
+          <p className="mt-3 text-[0.95rem] leading-relaxed text-forest/80">{h.text}</p>
+        </article>)}</div>
+      </div>
+    </div>
+  </section>;
 }

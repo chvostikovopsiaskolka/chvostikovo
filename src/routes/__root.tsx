@@ -164,7 +164,7 @@ function RootShell({ children }: { children: ReactNode }) {
     "/en/dog-daycare-kosice",
     "/en/puppy-daycare-kosice",
   ]);
-  const branded = ["/", "/en/dog-daycare-kosice", "/stojan-na-misky-pre-psa", "/target-na-cvicenie-pre-psov"].includes(pathname.replace(/\/$/, "") || "/") || /^\/(produkty|blog)(\/|$)/.test(pathname);
+  const branded = ["/", "/v-com-je-chvostikovo-ine", "/en/dog-daycare-kosice", "/stojan-na-misky-pre-psa", "/target-na-cvicenie-pre-psov"].includes(pathname.replace(/\/$/, "") || "/") || /^\/(produkty|blog)(\/|$)/.test(pathname);
   const mobileThemeColor = branded || whiteHeroPaths.has(pathname) ? "#ffffff" : "#faf8f0";
 
   return (
