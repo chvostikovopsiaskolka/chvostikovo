@@ -3016,7 +3016,7 @@ async function assertStandaloneNavGroups(root,en,mobile=false) {
     ['pricing','requirements','spaces','faq'].map(id=>home+'#'+id)
   ]:[
     ['/#co-je-psia-skolka','/#ako-prihlasit-psika'],
-    [hub,hub+'#recenzie',hub+'#o-nas',hub+'#starostlivost',hub+'#priebeh-uvodnej-navstevy',hub+'#vyhody-skolky',hub+'#den-v-psej-skolke'],
+    [hub+'#nas-pristup',hub+'#recenzie',hub+'#o-nas',hub+'#starostlivost',hub+'#priebeh-uvodnej-navstevy',hub+'#vyhody-skolky',hub+'#den-v-psej-skolke'],
     ['/#cennik','/#podmienky','/priestory-skolky/','/#faq']
   ];
   const actual=await root.evaluate((el,mobile)=>{
@@ -3026,13 +3026,15 @@ async function assertStandaloneNavGroups(root,en,mobile=false) {
     const followingLinks=h=>{const links=[];for(let n=h?.nextElementSibling;n?.matches('a[href]');n=n.nextElementSibling)links.push(n);return links;};
     const rows=mobile?[followingLinks(nodes[0]),followingLinks(nodes[1]),[...nodes[2]?.querySelectorAll('a[href]:not([data-home-menu-products])')||[]]]:nodes.map(n=>[...n?.querySelectorAll('a[href]')||[]]);
     const headings=mobile?nodes.slice(0,2):nodes.slice(0,2).map(n=>n?.previousElementSibling);
-    return {headings:headings.map(h=>h?.textContent.trim()),hrefs:rows.map(links=>links.map(normalize)),ordered:nodes.every(Boolean)&&nodes.slice(1).every((n,i)=>!!(nodes[i].compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING)),
+    const logo=el.querySelector('.chv-sidebar-logo'),cta=el.querySelector('[data-sidebar-visit]'),footer=el.querySelector('.chv-sidebar-footer');
+    const brand=mobile||!!logo&&!!cta&&!!footer&&el.firstElementChild===logo&&cta.previousElementSibling===footer&&cta.nextElementSibling?.hasAttribute('data-sidebar-paws')&&logo.getBoundingClientRect().height>=44&&cta.getBoundingClientRect().height>=44&&logo.getBoundingClientRect().bottom<=el.querySelector('.chv-sidebar-scroll').getBoundingClientRect().top+1&&footer.getBoundingClientRect().bottom<=cta.getBoundingClientRect().top+1&&cta.getBoundingClientRect().bottom<=innerHeight;
+    return {headings:headings.map(h=>h?.textContent.trim()),hrefs:rows.map(links=>links.map(normalize)),labels:rows[1].map(a=>a.textContent.trim()),brand,brandHrefs:mobile?null:[logo?.getAttribute('href'),cta?.getAttribute('href')],ordered:nodes.every(Boolean)&&nodes.slice(1).every((n,i)=>!!(nodes[i].compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING)),
       contact:!!contact&&el.querySelectorAll(contactSelector).length===1&&!nodes[0]?.querySelector(contactSelector)&&!nodes[1]?.querySelector(contactSelector),
       contactLast:mobile?contact?.previousElementSibling===rows[2].at(-1)&&contact?.nextElementSibling?.matches('[data-home-menu-small]')&&!!nodes[2]?.querySelector('[data-home-menu-products][href="/produkty"]'):contact===nodes[2]?.lastElementChild,
       retained:mobile?!!el.querySelector('.one-row-menu-puppy[href]')&&!!nodes[2]?.querySelector('[data-home-menu-small] summary'):!!el.querySelector('[data-sidebar-puppy][href]')&&!!el.querySelector('[data-sidebar-mini]')&&el.querySelectorAll('ul[aria-label="Produkty"] a').length===2,
       safe:rows.flat().every(a=>new URL(a.getAttribute('href'),location.href).origin===location.origin)};
   },mobile);
-  if(actual.headings.join('|')!==(en?'Dog daycare|Get to know us':'Psia škôlka|Spoznajte nás')||JSON.stringify(actual.hrefs)!==JSON.stringify(expected)||!actual.ordered||!actual.contact||!actual.contactLast||!actual.retained||!actual.safe)throw Error('Standalone exact localized nav groups '+(en?'EN':'SK')+' '+(mobile?'mobile':'desktop')+' '+JSON.stringify(actual));
+  if(actual.headings.join('|')!==(en?'Dog daycare|What makes us different':'Psia škôlka|V čom sme iní')||JSON.stringify(actual.hrefs)!==JSON.stringify(expected)||actual.labels.join('|')!==(en?'Our approach|Reviews|Who will look after the dogs|How we care for your dog|Introductory visit|Daycare benefits|A day at daycare':'V čom sme iní|Recenzie|Kto sa postará o psíkov|Ako sa postaráme|Úvodná návšteva|Výhody škôlky|Deň v škôlke')||!actual.brand||(!mobile&&actual.brandHrefs.join('|')!==(en?home+'|/en/daycare-application/':'/|/prihlaska-do-skolky/'))||!actual.ordered||!actual.contact||!actual.contactLast||!actual.retained||!actual.safe)throw Error('Standalone exact localized nav groups '+(en?'EN':'SK')+' '+(mobile?'mobile':'desktop')+' '+JSON.stringify(actual));
 }
 async function openCompactMenu(page,en=false) {
   // Cross-document fixture navigation may clear consent on Home; always
@@ -3079,7 +3081,7 @@ async function openCompactMenu(page,en=false) {
       textOnly:!links.querySelector(':scope > a > svg, :scope > button > svg, .one-row-menu-featured svg, [data-home-menu-columns] svg'),
       standalone,
       brand:!!logo && logo.alt==='Chvostíkovo' && rect(logo).width>0 && (standalone?!!(columns?.compareDocumentPosition(logo)&Node.DOCUMENT_POSITION_FOLLOWING):visit?.nextElementSibling===logo.parentElement) && (standalone?true:dock.getAttribute('data-variant')==='en' ? !product : product===right?.lastElementChild && columns?.nextElementSibling===visit),
-      standaloneLinks:!standalone||!!featured.querySelector('a.one-row-menu-application[href="'+(en?'/en/daycare-application/':'/prihlaska-do-skolky/')+'"]')&&(en?!!links.querySelector('a[href$="#en-introductory-visit"]'):links.querySelectorAll('a[href="/v-com-je-chvostikovo-ine/"]').length===1&&!!links.querySelector('a[href="/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy"]')),
+      standaloneLinks:!standalone||!!featured.querySelector('a.one-row-menu-application[href="'+(en?'/en/daycare-application/':'/prihlaska-do-skolky/')+'"]')&&(en?!!links.querySelector('a[href$="#en-introductory-visit"]'):links.querySelectorAll('a[href="/v-com-je-chvostikovo-ine/#nas-pristup"]').length===1&&!!links.querySelector('a[href="/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy"]')),
       layoutOk,
       duplicateLanguage,
       skContents:standalone?true:(['/#co-je-psia-skolka','/#prva-navsteva','/#priebeh-uvodnej-navstevy','/#starostlivost','/#den-v-psej-skolke','/#priestory']).every(href=>!!links.querySelector('a[href="'+href+'"]')),
@@ -3194,6 +3196,20 @@ async function assertCampaignNavigation(browser,engine) {
 
 // Stage 1 is a separate editorial URL. Use the existing navigation lane,
 // fresh read-only contexts and the same built artifact (no new browser workflow).
+async function assertHubOpening(page){
+  const desktop=await page.evaluate(()=>innerWidth>=1024),root=page.locator('[data-hub-opening]');
+  const image=root.locator(desktop?':scope > div > img':':scope img:visible').first();
+  await image.evaluate(img=>img.decode());
+  const shape=await root.evaluate((el,desktop)=>{
+    const grid=el.firstElementChild,photo=desktop?grid.querySelector(':scope > img'):grid.querySelector(':scope > div img'),r=photo.getBoundingClientRect(),g=grid.getBoundingClientRect(),style=getComputedStyle(photo);
+    const headings=[...el.querySelectorAll('article h2')],copy=grid.lastElementChild.getBoundingClientRect();
+    const lines=h=>{const range=document.createRange();range.selectNodeContents(h);return new Set([...range.getClientRects()].filter(a=>a.width>0).map(a=>Math.round(a.top))).size;};
+    const visibleSource=desktop?photo.naturalWidth*r.height/r.width:0,top=(photo.naturalHeight-visibleSource)*parseFloat(style.objectPosition.split(' ')[1])/100;
+    return {headings:headings.map(h=>h.textContent.trim()),lineCounts:headings.map(lines),legible:headings.every(h=>parseFloat(getComputedStyle(h).fontSize)>=17&&h.scrollWidth<=h.clientWidth+1),photo:photo.currentSrc.includes('approach-dogs-2665')&&photo.naturalWidth===1080&&photo.naturalHeight===1440&&style.objectFit==='cover',responsive:desktop?r.right<=copy.left&&r.width/g.width<.43&&Math.abs(r.width/r.height-1080/1180)<.025&&top>=180&&top<=250&&top+visibleSource>=1320&&style.filter.includes('brightness(1.035)')&&style.filter.includes('saturate(1.07)'):grid.querySelectorAll(':scope > div img').length===2&&r.bottom<=copy.top+1,sourceTop:desktop?top:null,sourceBottom:desktop?top+visibleSource:null,rect:[r.width,r.height],gap:copy.left-r.right};
+  },desktop);
+  if(shape.headings.join('|')!=='Miesto, kam sa psíkovia tešia|Každého škôlkara poznáme|Bezpečie a pohoda sú na prvom mieste'||!shape.legible||!shape.photo||!shape.responsive||desktop&&shape.lineCounts.some(n=>n!==1))throw Error('Hub opening crop must preserve both dogs, retain mobile photo pair and fit readable headings '+(await page.viewportSize()).width+' '+JSON.stringify(shape));
+  console.log('PASS hub opening crop/headings '+(await page.viewportSize()).width+' '+JSON.stringify(shape));
+}
 async function assertApproachHub(browser,engine) {
   const route='/v-com-je-chvostikovo-ine/';
   for(const width of [320,390,1280]) {
@@ -3212,6 +3228,24 @@ async function assertApproachHub(browser,engine) {
         const rect=s=>document.querySelector(s).getBoundingClientRect(),h=rect('h1'),section=rect('#nas-pristup'),sidebar=rect('[data-home-sidebar]'),language=rect('[data-mobile-language]'),deck=[...document.querySelectorAll('#recenzie [data-review-manual]')].find(e=>e.getBoundingClientRect().width>0),names=[...deck.querySelectorAll('[data-review-pair] figcaption')].map(e=>e.textContent.trim());
         return {heading:document.querySelector('h1')?.textContent,headingFont:getComputedStyle(document.querySelector('h1')).fontFamily,fontLoaded:document.fonts.check('700 16px "Plus Jakarta Sans"'),h1s:document.querySelectorAll('h1').length,eyebrow:!!document.querySelector('#nas-pristup>div>div>span'),top:h.top,topPadding:parseFloat(getComputedStyle(document.querySelector('#nas-pristup')).paddingTop),sectionLeft:section.left,languageBottom:language.bottom,sidebarWidth:sidebar.width,oldHeader:document.querySelectorAll('header.fixed').length,scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,reviewTracks:document.querySelectorAll('#recenzie [data-review-manual]').length,reviews:new Set(names).size,sections:[...document.querySelectorAll('main>section,main>[data-approach-safety]')].map(e=>e.id||(e.hasAttribute('data-hub-application-cta')?'application-cta':e.querySelector('h2')?.textContent)),stages:document.querySelectorAll('#priebeh-uvodnej-navstevy [data-home-visit-stage]').length,safety:!!document.querySelector('#priebeh-uvodnej-navstevy [data-home-visit-safety]'),facilities:document.querySelector('[data-sidebar-top-level] a[href="/priestory-skolky/"]')?.getAttribute('href'),bottomApp:document.querySelectorAll('[data-hub-application-cta] a[href="/prihlaska-do-skolky/"]').length,ctaHeading:document.querySelector('[data-hub-application-cta] h2')?.textContent,ctaDogs:document.querySelectorAll('[data-hub-cta-dogs] img').length,oldTeasers:!!document.querySelector('main > #priestory, #hub-visit-title'),oneMonty:document.querySelectorAll('[data-hub-introductory-enquiry] [data-monty-contact]').length===1&&document.querySelectorAll('main [data-lead-step-form]').length===1};
       });
+      await assertHubOpening(page);
+      if(!mobile){
+        // Each added desktop width proves the actual initial responsive crop
+        // without resizing a live hydrated journey (Chromium may destroy its
+        // execution context during resize). Preserve the original 1280 page.
+        for(const size of [1024,1440]){
+          const sized=await context.newPage();
+          try{
+            await sized.setViewportSize({width:size,height:844});
+            const response=await sized.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
+            if(!response?.ok())throw Error('Hub responsive opening HTTP '+size);
+            await sized.locator('[data-one-row-dock][data-hydrated="true"]').waitFor({state:'attached'});
+            await sized.evaluate(()=>document.fonts.ready);
+            if(new URL(sized.url()).pathname!==route)throw Error('Hub responsive opening escaped actual route '+size+' '+sized.url());
+            await assertHubOpening(sized);
+          }finally{await sized.close();}
+        }
+      }
       const sections=['nas-pristup','recenzie','o-nas','Bezpečie a zdravie','prva-navsteva','vyhody-skolky','den-v-psej-skolke','application-cta'];
       if(layout.h1s!==1||layout.heading!=='V čom je Chvostíkovo iné?'||!layout.headingFont.includes('Plus Jakarta Sans')||!layout.fontLoaded||layout.eyebrow||layout.oldHeader||layout.scroll>layout.client+1||layout.reviewTracks!==2||layout.reviews!==(mobile?14:20)||layout.sections.join('|')!==sections.join('|')||layout.stages!==3||!layout.safety||layout.facilities!=='/priestory-skolky/'||layout.bottomApp!==1||layout.ctaHeading!=='Pridá sa aj váš psík?'||layout.ctaDogs!==2||layout.oldTeasers||!layout.oneMonty||(mobile?(layout.topPadding<40||layout.top<layout.languageBottom||layout.top-layout.languageBottom>100):(layout.top<40||layout.top>120||layout.sidebarWidth<190||layout.sectionLeft<layout.sidebarWidth-1)))throw new Error('Approach hub layout '+width+' '+JSON.stringify(layout));
       const preserved=await page.evaluate(()=>{const about=document.querySelector('#o-nas'),intro=about.querySelector('[data-about-intro]'),long=about.querySelector('[data-about-expanded]'),trust=about.querySelector('[data-home-owner-trust]'),quote=trust.querySelector('[data-owner-quote]'),signature=trust.querySelector('[data-owner-signature]'),care=document.querySelector('[data-home-care-points]'),health=care.querySelector('[data-home-care-health]'),cert=document.querySelector('[data-safety-certificates]'),label=cert.querySelector('[data-safety-heading-copy]'),icon=cert.querySelector('[data-safety-heading] svg'),explanation=cert.querySelector('[data-safety-copy]'),diplomas=cert.querySelector('[data-safety-diplomas]');const bounds=e=>e.getBoundingClientRect();return {story:!!intro&&!!long&&['Adriana a Marek','írskych vlkodavov','weimarského stavača','ruského barzoja','už druhý rok'].every(x=>intro.textContent.includes(x))&&['útulku','dočasnej opatere','druhom domove','zodpovednosť a pozornosť'].every(x=>long.textContent.includes(x))&&getComputedStyle(intro).textAlign==='center'&&getComputedStyle(long).textAlign==='center',trust:trust.querySelectorAll('[data-home-trust-mark] g ellipse').length===4&&quote.textContent==='„Vieme, že zveriť svojho psíka niekomu inému nie je len tak. Aj pre neho sú prvé dni v novom prostredí veľkou zmenou. Preto mu dávame dostatok času, aby si na nás, škôlku a svojich psích kamošov zvykol vlastným tempom. Chceme, aby ste od nás ráno odchádzali s pokojom a vedeli, že váš psík je v dobrých rukách. A aby sa k nám aj on vždy rád vracal.“'&&signature.textContent==='Adriana, Marek a naši štvornohí parťáci 🐾'&&getComputedStyle(signature).color==='rgb(147, 67, 105)',care:care.querySelectorAll('[data-home-care-photo]').length===4&&care.querySelectorAll('.home-care-points > li').length===5&&[...care.querySelectorAll('li:not([data-hub-rest-row])')].every(x=>!!x.querySelector('p strong')&&x.querySelector('img')?.alt&&getComputedStyle(x.querySelector('img')).objectFit==='contain')&&care.querySelectorAll('li h3 .daycare-check').length===0&&care.querySelector('li[data-hub-rest-row] h3[data-rest-heading]')?.textContent==='Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.'&&!!care.querySelector('li[data-hub-rest-row] p[data-home-care-rest]')&&health.querySelector('h3')?.textContent.trim()==='Dbáme aj na zdravie'&&/alergiu.*chronické.*maškrty/.test(health.textContent),certs:cert.querySelectorAll('img').length===2&&[...cert.querySelectorAll('img')].every(img=>/Certifikát – workshop prvej pomoci pre psov/.test(img.alt))&&label.textContent==='Zdravie vášho psíka je pre nás prvoradé'&&label.parentElement.matches('h3[data-safety-heading]')&&!icon&&getComputedStyle(cert.firstElementChild).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(cert.closest('[data-approach-safety]')).backgroundColor==='rgb(255, 232, 207)'&&bounds(explanation).top>=bounds(label).bottom&&bounds(diplomas).top>=bounds(explanation).bottom&&/workshop prvej pomoci pre psov/.test(explanation.textContent),day:document.querySelectorAll('#den-v-psej-skolke li h3').length===3};});if(Object.values(preserved).some(v=>!v))throw Error('Full approved story, care, certificate and day content moved to hub '+JSON.stringify(preserved));
@@ -3221,9 +3255,9 @@ async function assertApproachHub(browser,engine) {
       await (await routeNav()).locator('a[href="/v-com-je-chvostikovo-ine/#recenzie"]').click();
       await page.waitForURL(/#recenzie$/);
       await page.waitForFunction(()=>Math.abs(document.querySelector('#recenzie').getBoundingClientRect().top-8)<5);
-      await (await routeNav()).locator('a[href="/v-com-je-chvostikovo-ine/"]').click();
-      await page.waitForURL(u=>u.pathname==='/v-com-je-chvostikovo-ine/'&&!u.hash);
-      await page.waitForFunction(()=>scrollY<5);
+      await (await routeNav()).locator('a[href="/v-com-je-chvostikovo-ine/#nas-pristup"]').click();
+      await page.waitForURL(u=>u.pathname==='/v-com-je-chvostikovo-ine/'&&u.hash==='#nas-pristup');
+      await page.waitForFunction(()=>{const section=document.querySelector('#nas-pristup'),top=section.getBoundingClientRect().top;return Math.abs(top-8)<5||scrollY<5&&top>=0&&top<innerHeight/4;});
       if(mobile){const menu=await openCompactMenu(page);await menu.locator('[data-home-menu-top-level] a[href="/priestory-skolky/"]').click();}else{await assertStandaloneNavGroups(nav,false);await nav.locator('[data-sidebar-top-level] a[href="/priestory-skolky/"]').click();}
       await page.waitForURL(/\/priestory-skolky\/$/);await page.locator('[data-one-row-dock][data-hydrated="true"]').waitFor({state:'attached'});
       if(await page.locator('h1').textContent()!=='Priestory škôlky')throw Error('Facilities must be a standalone article with original navigation');
@@ -3249,6 +3283,7 @@ async function assertApproachHub(browser,engine) {
           await page.waitForFunction(i=>document.querySelectorAll('[data-approach-space-group]')[i].querySelectorAll('[data-approach-space-dots] button[aria-label^="Fotografia "]')[0].getAttribute('aria-current')==='true',i);
         }
       }
+      if(!mobile){await page.locator('[data-home-sidebar] .chv-sidebar-logo').click();await page.waitForURL(u=>u.pathname==='/'&&!u.hash);await page.locator('[data-one-row-dock][data-hydrated="true"]').waitFor({state:'attached'});}
       if(width===390){await page.goto(new URL(route,base).href);const reviewUrl=new URL(route,base);await assertReviewExcerpts(page,reviewUrl);await assertPublicReviews(page,reviewUrl);}
       if(errors.length)throw new Error('Approach hub page errors '+width+' '+errors.join('; '));
       console.log('PASS '+engine+' standalone approach hub '+width+' (heading, sidebar/dock, anchors, 20 reviews, photo groups, hygiene)');
@@ -4210,18 +4245,18 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
         const lang=nav.querySelector('[data-language-switch]').getBoundingClientRect();
         const phone=nav.querySelector('a[href^="tel:"]');
         const map=nav.querySelector('.chv-sidebar-address');
-        const logo=nav.querySelector('img[alt="Chvostíkovo"]');
+        const logo=nav.querySelector('.chv-sidebar-logo'),l=logo.getBoundingClientRect();
         const mini=nav.querySelector('[data-sidebar-mini]').getBoundingClientRect();
         const puppy=nav.querySelector('[data-sidebar-puppy]');
         const list=nav.querySelector('[data-sidebar-topics]').getBoundingClientRect();
         const products=nav.querySelector('#chv-sidebar-products').getBoundingClientRect();
         const headers=[...nav.querySelectorAll('h2.chv-sidebar-group')];
-        const backgrounds=headers.length===3&&headers.map(h=>h.textContent).join('|')==='Psia škôlka|Spoznajte nás|Produkty'&&
+        const backgrounds=headers.length===3&&headers.map(h=>h.textContent).join('|')==='Psia škôlka|V čom sme iní|Produkty'&&
           [...headers,puppy,nav.querySelector('[data-sidebar-mini]')].every(el=>getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)'&&Number(getComputedStyle(el).fontWeight)>=800)&&
           headers[1].getBoundingClientRect().top-list.bottom>=9&&
           headers.every(h=>!h.matches('a,button,[tabindex],[aria-current]')&&!h.querySelector('a,button'));
         return getComputedStyle(nav).position==='fixed'&&r.left===0&&r.top===0&&r.bottom===innerHeight&&
-          nav.matches('[aria-label="Hlavná navigácia"]')&&nav.firstElementChild===button&&b.height>=44&&b.top>=27&&b.top<=30&&
+          nav.matches('[aria-label="Hlavná navigácia"]')&&nav.firstElementChild===logo&&logo.getAttribute('href')==='/'&&l.height>=44&&l.top>=27&&l.top<=30&&logo.contains(document.elementFromPoint(l.x+l.width/2,l.y+l.height/2))&&b.height>=44&&b.bottom>=innerHeight-18&&b.bottom<=innerHeight&&
           button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))&&
           nav.querySelectorAll('[data-sidebar-puppy]').length===1&&puppy?.getAttribute('href')==='/psia-skolka-pre-steniatka/'&&puppy.parentElement===nav.querySelector('.chv-sidebar-scroll')&&
           topics[0]?.textContent==='Čo je psia škôlka?'&&topics[1]?.textContent==='Ako prihlásiť psíka'&&
@@ -4230,7 +4265,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
           getComputedStyle(button).backgroundColor==='rgb(255, 164, 20)'&&getComputedStyle(button).color==='rgb(38, 50, 43)'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(topics[0]).color==='rgb(85, 32, 63)'&&parseFloat(getComputedStyle(topics[0]).fontSize)===15&&topics[0].getBoundingClientRect().height>=25&&backgrounds&&nav.querySelectorAll('[data-sidebar-top-level] a').length===4&&nav.querySelector('.chv-sidebar-scroll').scrollHeight<=nav.querySelector('.chv-sidebar-scroll').clientHeight+1&&
           getComputedStyle(nav).backgroundImage.startsWith('linear-gradient(')&&mini.top-nav.querySelector('[data-sidebar-top-level]').getBoundingClientRect().bottom>=0&&products.top-mini.bottom>=8&&
           map?.textContent.trim()==='Poľská 6, Košice'&&map.getAttribute('href')===mapHref&&
-          phone.getBoundingClientRect().bottom<=map.getBoundingClientRect().top+1&&map.getBoundingClientRect().bottom<=logo.getBoundingClientRect().top+1;
+          phone.getBoundingClientRect().bottom<=map.getBoundingClientRect().top+1&&map.getBoundingClientRect().bottom<=b.top+1&&button.previousElementSibling===nav.querySelector('.chv-sidebar-footer');
       },readPublicContent().MAP_LINK);
       await expectPinnedSidebar(sidebar,pinned,'One fixed SK desktop sidebar with reachable visit, bilingual switch, phone and products '+width);
       await assertSidebarPaws(sidebar);
@@ -4247,9 +4282,10 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     for(const id of ['co-je-psia-skolka','ako-prihlasit-psika','cennik','podmienky']){
       const link=sidebar.locator('a[href="/#'+id+'"]');await link.click();await page.waitForFunction(id=>location.hash==='#'+id&&document.getElementById(id).getBoundingClientRect().top<240,id);
     }
-    for(const [href,heading] of [['/v-com-je-chvostikovo-ine/#recenzie','#recenzie'],['/v-com-je-chvostikovo-ine/#o-nas','#o-nas'],['/v-com-je-chvostikovo-ine/#starostlivost','#starostlivost'],['/v-com-je-chvostikovo-ine/#vyhody-skolky','#vyhody-skolky'],['/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy','#priebeh-uvodnej-navstevy'],['/v-com-je-chvostikovo-ine/#den-v-psej-skolke','#den-v-psej-skolke'],['/priestory-skolky/','#priestory']]){
+    for(const [href,heading] of [['/v-com-je-chvostikovo-ine/#nas-pristup','#nas-pristup'],['/v-com-je-chvostikovo-ine/#recenzie','#recenzie'],['/v-com-je-chvostikovo-ine/#o-nas','#o-nas'],['/v-com-je-chvostikovo-ine/#starostlivost','#starostlivost'],['/v-com-je-chvostikovo-ine/#vyhody-skolky','#vyhody-skolky'],['/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy','#priebeh-uvodnej-navstevy'],['/v-com-je-chvostikovo-ine/#den-v-psej-skolke','#den-v-psej-skolke'],['/priestory-skolky/','#priestory']]){
       const previous=page.url(),link=sidebar.locator('a[href="'+href+'"]');await link.click();await page.waitForURL(url=>url.pathname===new URL(href,base).pathname&&url.hash===new URL(href,base).hash);await page.locator(heading).waitFor({state:'visible'});await page.goBack({waitUntil:'domcontentloaded'});await page.waitForURL(previous);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
     }
+    if(!captured.some(r=>r.body?.event_name==='nav_click'&&r.body?.event_source==='desktop_nav_main_v-com-je-chvostikovo-ine'))throw Error('Explicit hub opening fragment must retain the existing navigation event identity');
     const checkSidebarHighlight=async nav=>{
       // Back from a cross-document link may restore a section which has no sidebar item.
       // Exercise passive scroll on a known linked section, not any arbitrary restored location.
@@ -4298,12 +4334,12 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       await enSidebar.waitFor({state:'visible'});
       const pinned=()=>enSidebar.evaluate(nav=>{
         const r=nav.getBoundingClientRect(), visit=nav.querySelector('[data-sidebar-visit]');
-        const logo=nav.querySelector('.chv-sidebar-logo').getBoundingClientRect();
+        const brand=nav.querySelector('.chv-sidebar-logo'),logo=brand.getBoundingClientRect(),v=visit.getBoundingClientRect();
         const hrefs=[...nav.querySelectorAll(':is([data-sidebar-topics],[data-sidebar-about]) a')].map(e=>e.hash);
         const puppy=nav.querySelector('[data-sidebar-puppy]');
         return nav.getAttribute('aria-label')==='Main navigation'&&getComputedStyle(nav).position==='fixed'&&
-          r.left===0&&r.top===0&&r.bottom===innerHeight&&nav.firstElementChild===visit&&visit.getBoundingClientRect().height>=44&&
-          getComputedStyle(nav).backgroundRepeat==='no-repeat'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(nav).color==='rgb(85, 32, 63)'&&getComputedStyle(visit).backgroundColor==='rgb(255, 164, 20)'&&getComputedStyle(visit).color==='rgb(38, 50, 43)'&&[...nav.querySelectorAll('h2.chv-sidebar-group')].map(h=>h.textContent).join('|')==='Dog daycare|Get to know us|Products'&&nav.querySelectorAll('[data-sidebar-top-level] a').length===4&&logo.right<=r.right&&logo.left+logo.width/2>r.left+r.width/2+2&&
+          r.left===0&&r.top===0&&r.bottom===innerHeight&&nav.firstElementChild===brand&&brand.getAttribute('href')==='/en/dog-daycare-kosice/'&&logo.height>=44&&v.height>=44&&v.bottom>=innerHeight-18&&v.bottom<=innerHeight&&visit.previousElementSibling===nav.querySelector('.chv-sidebar-footer')&&
+          getComputedStyle(nav).backgroundRepeat==='no-repeat'&&getComputedStyle(nav).backgroundColor==='rgb(255, 243, 229)'&&getComputedStyle(nav).color==='rgb(85, 32, 63)'&&getComputedStyle(visit).backgroundColor==='rgb(255, 164, 20)'&&getComputedStyle(visit).color==='rgb(38, 50, 43)'&&[...nav.querySelectorAll('h2.chv-sidebar-group')].map(h=>h.textContent).join('|')==='Dog daycare|What makes us different|Products'&&nav.querySelectorAll('[data-sidebar-top-level] a').length===4&&logo.right<=r.right&&Math.abs(logo.left+logo.width/2-r.left-r.width/2)<=2&&
           hrefs.join('|')==='#en-what-is-daycare|#en-first-visit|#en-benefits|#en-review-archive|#about|#care|#en-introductory-visit|#en-regular-benefits|#en-day-at-daycare'&&
           hrefs.every(h=>document.getElementById(h.slice(1)))&&nav.querySelectorAll('[data-sidebar-puppy]').length===1&&
           puppy?.getAttribute('href')==='/en/puppy-daycare-kosice/'&&puppy.parentElement===nav.querySelector('.chv-sidebar-scroll')&&
@@ -4944,6 +4980,12 @@ async function assertSidebarHeadingType(page) {
   if(styles.length<2||new Set(styles.map(row=>JSON.stringify(row))).size!==1||
     !styles[0][0].includes('Poppins')||styles[0][1]!=='800'||styles[0][2]!=='17px')
     throw new Error('Sidebar headings must use the same local display face on every route '+page.url()+' '+JSON.stringify(styles));
+  if(await sidebar.locator('[data-subpage-main-topics]').count()){
+    const en=new URL(page.url()).pathname.startsWith('/en/'),home=en?'/en/dog-daycare-kosice/':'/',hub='/v-com-je-chvostikovo-ine/';
+    const expected=en?[[home+'#en-what-is-daycare',home+'#en-first-visit'],['en-benefits','en-review-archive','about','care','en-introductory-visit','en-regular-benefits','en-day-at-daycare'].map(id=>home+'#'+id),['pricing','requirements','spaces','faq'].map(id=>home+'#'+id)]:[['/#co-je-psia-skolka','/#ako-prihlasit-psika'],['nas-pristup','recenzie','o-nas','starostlivost','priebeh-uvodnej-navstevy','vyhody-skolky','den-v-psej-skolke'].map(id=>hub+'#'+id),['/#cennik','/#podmienky','/priestory-skolky/','/#faq']];
+    const actual=await sidebar.evaluate(nav=>{const logo=nav.querySelector('.chv-sidebar-logo'),cta=nav.querySelector('[data-sidebar-visit]');return {groups:['[data-subpage-main-topics]','[data-subpage-main-about]','[data-sidebar-top-level]'].map(sel=>[...nav.querySelectorAll(sel+' a[href]')].map(a=>a.getAttribute('href'))),logo:logo.getAttribute('href'),brand:nav.firstElementChild===logo&&cta.previousElementSibling===nav.querySelector('.chv-sidebar-footer'),contact:nav.querySelectorAll('[data-sidebar-top-level] [data-sidebar-contact][aria-haspopup="dialog"]').length===1};});
+    if(JSON.stringify(actual.groups)!==JSON.stringify(expected)||actual.logo!==home||!actual.brand||!actual.contact)throw Error('Subpage shared direct topics, top-level links and logo ordering '+JSON.stringify(actual));
+  }
 }
 
 async function assertPlainCarouselArrows(page,selector) {
@@ -8119,12 +8161,12 @@ async function assertReviewCandidate(browser,engine){
                         !dock.querySelector('[data-dock-visit-trigger]')&&
                         visible(dock.querySelector('[data-dock-contact-trigger]'))===(innerWidth>=360)&&
                         hrefs([...dock.querySelectorAll('.mobile-dock-bar > a')].filter(visible))==='/|/#cennik|/v-com-je-chvostikovo-ine/#o-nas|/#podmienky';
-                      const visit=sidebar?.querySelector('[data-sidebar-visit][href="/prihlaska-do-skolky/"]');
-                      return visible(sidebar)&&!visible(dock)&&visible(visit)&&sidebar.firstElementChild===visit&&
+                      const visit=sidebar?.querySelector('[data-sidebar-visit][href="/prihlaska-do-skolky/"]'),logo=sidebar?.querySelector('.chv-sidebar-logo[href="/"]'),footer=sidebar?.querySelector('.chv-sidebar-footer');
+                      return visible(sidebar)&&!visible(dock)&&visible(visit)&&visible(logo)&&sidebar.firstElementChild===logo&&visit.previousElementSibling===footer&&logo.getBoundingClientRect().height>=44&&visit.getBoundingClientRect().height>=44&&footer.getBoundingClientRect().bottom<=visit.getBoundingClientRect().top+1&&
                         visible(sidebar.querySelector('[data-sidebar-contact][aria-haspopup="dialog"]'))&&
                         sidebar.querySelector('h2[data-sidebar-home]:not([tabindex],[aria-current])')?.textContent==='Psia škôlka'&&
                         hrefs(sidebar.querySelectorAll('[data-sidebar-topics] a'))==='/#co-je-psia-skolka|/#ako-prihlasit-psika'&&
-                        hrefs(sidebar.querySelectorAll('[data-sidebar-about] a'))==='/v-com-je-chvostikovo-ine/|/v-com-je-chvostikovo-ine/#recenzie|/v-com-je-chvostikovo-ine/#o-nas|/v-com-je-chvostikovo-ine/#starostlivost|/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy|/v-com-je-chvostikovo-ine/#vyhody-skolky|/v-com-je-chvostikovo-ine/#den-v-psej-skolke'&&
+                        hrefs(sidebar.querySelectorAll('[data-sidebar-about] a'))==='/v-com-je-chvostikovo-ine/#nas-pristup|/v-com-je-chvostikovo-ine/#recenzie|/v-com-je-chvostikovo-ine/#o-nas|/v-com-je-chvostikovo-ine/#starostlivost|/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy|/v-com-je-chvostikovo-ine/#vyhody-skolky|/v-com-je-chvostikovo-ine/#den-v-psej-skolke'&&
                         hrefs(sidebar.querySelectorAll('[data-sidebar-top-level] a'))==='/#cennik|/#podmienky|/priestory-skolky/|/#faq'&&
                         hrefs(sidebar.querySelectorAll('ul[aria-label="Produkty"] a'))===
                           '/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov';
@@ -8380,50 +8422,71 @@ async function assertReviewCandidate(browser,engine){
             const tracks = page.locator('[data-gesture-track]');
             const count = await tracks.count();
             if (url.pathname === '/' && count < 2) throw new Error('Missing homepage carousel tracks');
+            const identity=el=>{
+              let mode=null,wrapper=null;
+              for(let node=el.parentElement;node;node=node.parentElement){
+                if(node.classList.contains('lg:hidden')){mode='mobile';wrapper=node.hasAttribute('data-home-reviews-mobile')?'home-mobile':'responsive-mobile';break;}
+                if(node.classList.contains('lg:block')&&node.classList.contains('hidden')){mode='desktop';wrapper=node.hasAttribute('data-home-reviews-desktop')?'home-desktop':'responsive-desktop';break;}
+              }
+              return {mode,wrapper,type:el.getAttribute('data-gesture-track'),size:el.getAttribute('data-review-page-size'),depth:el.getAttribute('data-review-depth'),section:el.closest('section')?.id||null};
+            };
+            const inventory=[];for(let i=0;i<count;i++)inventory.push(await tracks.nth(i).evaluate(identity));
             for (let i = 0; i < count; i++) {
-              const carousel = tracks.nth(i);
-              const originalViewport=page.viewportSize();
-              // Both approved responsive decks stay in the document. Exercise each
-              // at the breakpoint where its actual user-facing track is visible.
-              if(!await carousel.isVisible()) {
-                const mode=await carousel.evaluate(el=>{for(let node=el.parentElement;node;node=node.parentElement){if(node.classList.contains('lg:hidden'))return 'mobile';if(node.classList.contains('lg:block')&&node.classList.contains('hidden'))return 'desktop';}return null;});
-                if(!mode||!originalViewport)throw Error('Invisible non-responsive carousel track '+i);
-                await page.setViewportSize({width:mode==='desktop'?1440:390,height:844});
-                await carousel.waitFor({state:'visible',timeout:5000});
-              }
-              const touchAction = await carousel.evaluate(el => getComputedStyle(el).touchAction);
-              if (touchAction !== 'auto') throw new Error('Carousel blocks vertical touch panning: ' + touchAction);
-              // Settle setup before measuring a real wheel; a pending smooth
-              // anchor scroll can otherwise cancel the wheel and report 0 -> 0.
-              await carousel.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
-              await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-              const box = await carousel.boundingBox();
-              if (!box) throw new Error('Invisible carousel track');
-              if (engine === 'chromium') {
-                const before = await page.evaluate(() => window.scrollY);
-                // Chromium can simulate wheel input; verify actual scroll chaining.
-                await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-                await page.mouse.wheel(0, 330);
-                await page.waitForTimeout(320);
-                const after = await page.evaluate(() => window.scrollY);
-                if (after <= before + 15)
-                  throw new Error('Vertical page scroll blocked on carousel ' + i + ': ' + before + ' -> ' + after);
-              } else {
-                // Mobile WebKit cannot dispatch an actual mouse wheel. Programmatic
-                // scrollBy in this carousel is altered by scroll anchoring and can
-                // return near-identical positions even when touch panning is allowed.
-                // Guard scrollability and touch-action without treating synthetic
-                // window scrolling as a real iOS swipe.
-                const gate = await page.evaluate(() => {
-                  const root = document.scrollingElement;
-                  const overflow = getComputedStyle(document.documentElement).overflowY;
-                  return { scrollable: !!root && root.scrollHeight > root.clientHeight + 20,
-                    overflow };
-                });
-                if (!gate.scrollable || gate.overflow === 'hidden' || gate.overflow === 'clip')
-                  throw new Error('WebKit page is not vertically scrollable over carousel ' + i);
-              }
-              if(originalViewport&&page.viewportSize()?.width!==originalViewport.width)await page.setViewportSize(originalViewport);
+              let targetPage=page,carousel=tracks.nth(i),responsiveContext=null;
+              try{
+                // The original journey retains its consent, form and scroll state.
+                // Responsive hidden decks must be exercised at their actual initial
+                // viewport rather than resizing an already stateful document.
+                if(!await carousel.isVisible()) {
+                  const mode=inventory[i].mode;
+                  if(!mode)throw Error('Invisible non-responsive carousel track '+i+' '+JSON.stringify(inventory[i]));
+                  responsiveContext=await browser.newContext({viewport:{width:mode==='desktop'?1440:390,height:844},isMobile:mode==='mobile',hasTouch:mode==='mobile'});
+                  await responsiveContext.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
+                  await responsiveContext.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+                  targetPage=await responsiveContext.newPage();
+                  const response=await targetPage.goto(url.href,{waitUntil:'domcontentloaded'});
+                  if(!response?.ok()||new URL(targetPage.url()).pathname!==url.pathname)throw Error('Responsive carousel fixture reached wrong route '+targetPage.url());
+                  if(url.pathname==='/'||url.pathname==='/en/dog-daycare-kosice/')await targetPage.locator('[data-one-row-dock][data-hydrated="true"]').waitFor({state:'attached'});
+                  await targetPage.evaluate(()=>document.fonts.ready);
+                  const targetTracks=targetPage.locator('[data-gesture-track]');
+                  if(await targetTracks.count()!==count)throw Error('Responsive carousel inventory changed '+count+' -> '+await targetTracks.count());
+                  carousel=targetTracks.nth(i);
+                  if(JSON.stringify(await carousel.evaluate(identity))!==JSON.stringify(inventory[i]))throw Error('Responsive carousel identity changed '+i+' '+JSON.stringify(inventory[i]));
+                  await carousel.waitFor({state:'visible',timeout:5000}).catch(async cause=>{const state=await targetPage.evaluate(i=>{const x=document.querySelectorAll('[data-gesture-track]')[i];return {width:innerWidth,path:location.pathname,rect:x?.getBoundingClientRect().toJSON(),state:x?.parentElement?.parentElement?.className};},i).catch(()=>null);throw Error('Responsive carousel did not become visible '+JSON.stringify({expected:inventory[i],state}),{cause});});
+                }
+                const touchAction = await carousel.evaluate(el => getComputedStyle(el).touchAction);
+                if (touchAction !== 'auto') throw new Error('Carousel blocks vertical touch panning: ' + touchAction);
+                // Settle setup before measuring a real wheel; a pending smooth
+                // anchor scroll can otherwise cancel the wheel and report 0 -> 0.
+                await carousel.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+                await targetPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+                const box = await carousel.boundingBox();
+                if (!box) throw new Error('Invisible carousel track');
+                if (engine === 'chromium') {
+                  const before = await targetPage.evaluate(() => window.scrollY);
+                  // Chromium can simulate wheel input; verify actual scroll chaining.
+                  await targetPage.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+                  await targetPage.mouse.wheel(0, 330);
+                  await targetPage.waitForTimeout(320);
+                  const after = await targetPage.evaluate(() => window.scrollY);
+                  if (after <= before + 15)
+                    throw new Error('Vertical page scroll blocked on carousel ' + i + ': ' + before + ' -> ' + after);
+                } else {
+                  // Mobile WebKit cannot dispatch an actual mouse wheel. Programmatic
+                  // scrollBy in this carousel is altered by scroll anchoring and can
+                  // return near-identical positions even when touch panning is allowed.
+                  // Guard scrollability and touch-action without treating synthetic
+                  // window scrolling as a real iOS swipe.
+                  const gate = await targetPage.evaluate(() => {
+                    const root = document.scrollingElement;
+                    const overflow = getComputedStyle(document.documentElement).overflowY;
+                    return { scrollable: !!root && root.scrollHeight > root.clientHeight + 20,
+                      overflow };
+                  });
+                  if (!gate.scrollable || gate.overflow === 'hidden' || gate.overflow === 'clip')
+                    throw new Error('WebKit page is not vertically scrollable over carousel ' + i);
+                }
+              }finally{if(responsiveContext)await responsiveContext.close();}
             }
           }
           // Check dialogs only after scrolling/carousels: Radix locks background
