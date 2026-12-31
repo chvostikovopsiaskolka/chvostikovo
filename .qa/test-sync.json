@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "f8424aa022adc5b067da1bdf616db7a4499ec8b6",
-  "fingerprint": "b31b6fa1b9be944b27b8349dd9483fcc03d53414d85a4b8b03ab5556a85ec583",
+  "fingerprint": "745f39eb3ad649a9514d33e0f834b61820ea8350b495a2391d6e147df2bb2cfd",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -492,9 +492,25 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "5064f99462f9a5f28b4446ea7b81b7bcb2b8cd0ddf6010da3e81e8869d67cd8f",
-      "status": "current",
-      "evidence": "Unchanged from the verified v623 receipt. Preserve Legacy read, edit, save, denied account and late response / All exact per-dog archive counts, denied scope, close reset, owner switching, legacy and late-response checks unchanged"
+      "digest": "ac9e18b589688877503d1b6077d32abfb79c0abb072738d8385d9c6baffcfe58",
+      "status": "updated",
+      "evidence": "Both required engines fail at line 630 old one-pixel separator expectation. Candidate CSS removes the border as approved. Only that literal changes to require zero pixels.",
+      "approvedContract": "Marek explicitly requested removal of separator under allergies on 31 Dec 02:14, reiterated 02:15.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Profile summary allergy separator in light and dark",
+          "before": "Allergy row border-bottom must be 1px.",
+          "after": "Allergy row border-bottom must be 0px, as approved."
+        }
+      ],
+      "retained": [
+        "All profile geometry, chip and temperament borders, portrait, photo upload, per-dog archive counts, denied scope, close reset, owner switching, legacy and late-response checks unchanged."
+      ],
+      "isolation": {
+        "strategy": "not-stateful",
+        "evidence": "The modified check reads the same computed CSS property without altering DOM or fixture state."
+      }
     },
     {
       "path": "tests/customer-passport-scope-v623-db.mjs",
@@ -919,5 +935,5 @@
   ],
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Static assertion review only. Verified all 123 prior digests against production v623, including 114 unchanged files. Reviewed the nine changed inventory fixtures and the additional changed customer-notice-pdf-v258.cjs. For all ten changed files compared old and new checks, preserved security and reviewed browser isolation. Shared session, health, shell and service-worker changes retain full mandatory CI. Browser execution and device verification are outstanding."
+  "scopeEvidence": "Static assertion review only. Verified all 123 prior digests against production v623, including 114 unchanged files. Reviewed the nine changed inventory fixtures and the additional changed customer-notice-pdf-v258.cjs. For all ten changed files compared old and new checks, preserved security and reviewed browser isolation. Shared session, health, shell and service-worker changes retain full mandatory CI. Browser execution and device verification are outstanding. Follow-up: both CI engines identified the outdated allergy border assertion; only its expected rendered width was corrected. No application behavior or other assertion changed; required browser rerun pending."
 }
