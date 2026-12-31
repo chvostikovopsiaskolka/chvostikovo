@@ -92,18 +92,26 @@ export const WanderingDog = memo(function WanderingDog() {
         part.element?.setAttribute("transform", `rotate(${angle.toFixed(2)} ${part.x} ${part.y})`);
       }
     }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let inView = typeof IntersectionObserver === "undefined";
+    let pageActive = true;
+    const canDraw = () => inView && pageActive && !document.hidden;
     function stop() {
       if (timer !== undefined) clearInterval(timer);
       timer = undefined;
+      layer!.removeAttribute("data-wandering-dog-running");
     }
-    function resume() {
-      stop();
+    function sync() {
+      if (!canDraw() || reduced.matches) {
+        stop();
+        return;
+      }
+      if (timer !== undefined) return;
       measure();
       draw(0);
+      // Resume at the existing path/leg phase, never catch up to hidden time.
       last = performance.now();
-      if (document.hidden) return;
-      // Same timer approach as the working footprints, including mobile
-      // WebViews. Capped deltas avoid a jump after backgrounding the app.
+      layer!.setAttribute("data-wandering-dog-running", "");
       timer = setInterval(() => {
         const now = performance.now();
         draw(Math.min(100, Math.max(0, now - last)));
@@ -112,30 +120,45 @@ export const WanderingDog = memo(function WanderingDog() {
     }
     let resizeFrame = 0;
     const scheduleResize = () => {
-      if (resizeFrame) return;
+      if (resizeFrame || !canDraw()) return;
       resizeFrame = requestAnimationFrame(() => {
         resizeFrame = 0;
+        if (!canDraw()) return;
         measure();
         draw(0);
       });
     };
+    const observer = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+      if (!entry) return;
+      inView = entry.isIntersecting;
+      sync();
+    });
+    observer?.observe(layer);
+    // Initial placement also works for reduced motion, without a moving timer.
+    measure();
+    draw(0);
     // SVG transform writes during ResizeObserver delivery can invalidate
     // pending layout work in WebKit. Keep the same animation in the next frame.
     const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(scheduleResize);
     resize?.observe(layer);
+    const onPageShow = () => { pageActive = true; sync(); };
+    const onPageHide = () => { pageActive = false; stop(); };
     window.addEventListener("resize", scheduleResize);
-    window.addEventListener("pageshow", resume);
-    window.addEventListener("pagehide", stop);
-    document.addEventListener("visibilitychange", resume);
-    resume();
+    window.addEventListener("pageshow", onPageShow);
+    window.addEventListener("pagehide", onPageHide);
+    document.addEventListener("visibilitychange", sync);
+    reduced.addEventListener("change", sync);
+    sync();
     return () => {
       stop();
+      observer?.disconnect();
       resize?.disconnect();
       cancelAnimationFrame(resizeFrame);
       window.removeEventListener("resize", scheduleResize);
-      window.removeEventListener("pageshow", resume);
-      window.removeEventListener("pagehide", stop);
-      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", onPageShow);
+      window.removeEventListener("pagehide", onPageHide);
+      document.removeEventListener("visibilitychange", sync);
+      reduced.removeEventListener("change", sync);
     };
   }, []);
 

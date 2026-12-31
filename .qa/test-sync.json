@@ -1,70 +1,74 @@
 {
   "version": 2,
-  "base": "bf2eccfdd5c121eb82990fa5c36c9c02593d462f",
-  "fingerprint": "f223142f0e6175dff0f40b345f1a63b858c043ae5bc32c6d98cc51bfa8c20367",
+  "base": "0ff28b1938a635886aea74ac92319b0d13e19288",
+  "fingerprint": "4bab5babba30718b82d7e5a36bd407b993ba49458d79d61d1a45e79b39e6fc9b",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Marek explicitly approved standalone v3. Exact 13-path product patch on prior afe8d06 then reapplied to checked #952 merge bf2eccfd (tree 9d324369). Git comparison proves only 8 canonical QA infrastructure paths changed in base, existing product and test bytes otherwise unchanged; approved patch content identical (diff ordering only). Prior exact product build 27 Pages routes, original SEO checks and added standalone assertions passed, canonical font assets and Open Font License guard passed, types passed; targeted actual WebKit at 320/390/1280 verified new heading/anchors, original review count, existing gallery interactions, hygiene cards and safe route isolation in 5.980s. No external writes. Old main HOME SK/EN and paid HTML retained their headings/anchor ordering and existing mount counts. Common QA baseline hash verified on new base; actual new shadow unit and browser select FULL, policy change vite.config.pages.ts and unsupported presentation syntax veto. No active scope reduction. Existing selector fixture unchanged, mandatory full CI retained. Local Chromium not claimed; mandatory required Chromium/WebKit, form and Pages guards still required.",
+  "scopeEvidence": "Actual live 0ff28b WebKit HOME390, EN1280 and paid390 script-gated audit showed native pre-JavaScript scroll available, paw CSS motion intact but decorative dog still changes transforms offscreen after paw pause (all three). No claim of physical iPhone timing or actual bandwidth throttle; 8s injected script delay only. Exact two-file patch preserves existing first-paint art, visibility and phase, adds observer/visibility/page lifecycle/reduced-motion gate to 40ms dog timer and existing runtime assertions. Actual source-built 27-route Pages artifact with unchanged product layout; build 4.314s, types, fonts 27 routes + OFL and node syntax passed. Exact existing extended WebKit helper 6/6 in 13.439s: HOME390 scroll while scripts held, hydrate/renew/native paw opacity/no inline frame writes, actual dog immutable offscreen 700ms and resume; EN1280, paid390, sitting390, TEST390, reduced HOME320 hydrated dog static. Source content strictly byte-identical to tested patch; build-only local restored media and temporary loopback configuration excluded. Current pinned parser 5.8.3 common shadow retains full due critical or unclassified impact scripts/critical-form-checks.ts#shell and unsupported runtime interaction dependency; no active narrowing. Existing mandatory hosted CI unchanged (Chromium/WebKit/form/runtime/production release). Physical device and actual hidden tab are unverified.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "e767f7d94e53fb365690b860728d951ab196c51a",
-    "route": "CHV-WEB-SURFACE",
+    "route": "CHV-HERO",
     "applied": [
       {
-        "reference": "QA-SCOPE-01 and checked common QA #952",
-        "decision": "Use existing runner and explicit candidate-bound receipt; new prerender route is a structural policy-sensitive change and retains full required CI."
+        "reference": "QA-SCOPE-01 current checked common QA #952",
+        "decision": "Use exact candidate-bound review and pinned parser shadow. Shared runtime interaction impacts all real consumers; full fallback retained and no policy edit."
       },
       {
-        "reference": "01-Chvostikovo/04-Web-stranky-a-UX",
-        "decision": "Reuse existing branded shell, 3D reviews, hygiene blocks, care/team sections and gallery. Standalone route only, original HOME/navigation/forms and consent untouched; remove redundant eyebrow per approved anti-AI design."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX and HERO-MOBILE-01",
+        "decision": "Reuse existing first-paint paw and visibility handling, preserve layout, accessible pointer-transparent art, CTA, campaigns and forms."
       },
       {
-        "reference": "Public Pages font and SEO contracts",
-        "decision": "Marketing-only six font preloads remain restricted to existing HOME/paid routes; new hub uses existing CSS font declarations. Canonical and sitemap use one independent indexable SK URL."
+        "reference": "Existing DaycarePhotoCarousel observer lifecycle",
+        "decision": "Reuse active-viewport and document visibility approach for the dog timer, preserve phase rather than accumulating offscreen elapsed time."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "96fbd0d7bb58fcbc7f5c9456f2e3511f8393e04a5f3b587b426fb3bff5d22c84",
+      "digest": "038456c3ba94d41ef66cbb4ac18b1fc73814e16796f7549b2f64290a85f3dd74",
       "status": "updated",
-      "approvedContract": "Marek approved exact v3 standalone new URL, five route-local anchors, one H1, consolidated original reviews, existing safety/team and graphical hygiene cards, indoor/outdoor photos, desktop rows and mobile dot carousel; no existing homepage/nav/form changes.",
+      "approvedContract": "Marek requested fixing slow loading and stuttering paw animation on HOME. Verified shared dog timer remains active offscreen; authorized isolated narrow correction preserving native paw first paint, all existing visual design/forms/analytics, and previous test. No redesign or route splitting.",
       "securityPreserved": true,
-      "evidence": "Actual source-built WebKit 320/390/1280 exact new helper passed; verified loaded production font, heading and scroll geometry, sidebar/dock, complete original 20 review cards, photo group dimensions and actual dot click, and hygiene icons. Original existing SEO/indexability suite extended on exact product and passed. Required Chromium and full CI not rerun locally because #952 is neutral QA-only; all existing full checks retained.",
+      "evidence": "Exact candidate-built WebKit focused existing helper 6/6 at 320/390/1280; pre-hydrate native scroll, no lock; actual dog translate/facing/joint transform immutable 700ms when outside viewport, moves again when visible; reduced-motion hydrated dog static. Original native static paw CSS visible and animated with held JS, 48 decorative SVGs pointer-transparent, original no per-frame paw inline writes, renewal and scroll regressions retained. Mandatory Chromium/full CI still required.",
       "assertions": [
         {
-          "scenario": "Standalone approach hub route and route-local anchor navigation",
-          "before": "Route absent; existing shared content navigation did not cover it.",
-          "after": "Require directly loaded route, exactly one approved H1, no redundant eyebrow, actual clicked anchor and scroll, desktop and mobile geometry, all six ordered sections."
+          "scenario": "Native HOME prerender scroll under held JavaScript",
+          "before": "Existing helper held all scripts and verified native paw opacity, but only tested native vertical scrolling after hydration and cycle renewal.",
+          "after": "Perform actual pre-hydration vertical scroll while all script requests are still held, prove scrollY > 100 with neither hydrated dock nor document lock, then restore original top before existing journey."
         },
         {
-          "scenario": "Existing original reviews, facility photos and hygiene presentation",
-          "before": "Only existing home and other routes had reviews/gallery controls, no proof for new hub.",
-          "after": "Require 20 retained review cards, separate indoor/outdoor 3-image groups, correct desktop widths/mobile dots with real interaction, original 3 graphic hygiene cards and visible styling."
+          "scenario": "Offscreen shared decorative dog lifecycle",
+          "before": "Existing helper asserted static CSS paw opacity only; actual independent live audit showed dog wrapper translation moving for 700ms even after paw pause.",
+          "after": "Wait for actual dog timer stopped, compare wrapper/facing/joint SVG transforms over 700ms unchanged, and require visible dog to resume actual motion on return."
+        },
+        {
+          "scenario": "Hydrated reduced-motion dog",
+          "before": "Existing reduced-motion test covered only CSS paw animation with scripts held; dog timer untested.",
+          "after": "Keep existing SSR static-paw test, release scripts and wait for actual hydrated static placement before proving no dog timer and identical transforms over 700ms."
         }
       ],
       "retained": [
-        "All existing browser assertions and real form journeys preserved; no modification to campaign review ordering, consent, attribution, forms, security or tracking.",
-        "Existing SEO/indexability and font asset tests preserved; added explicit canonical, sitemap, indexability and prior-page isolation checks."
+        "All existing browser route fixtures, CSS paw first-paint/decorative/48 prints, no inline per-frame paw writes, trail cycle renewal, posthydration native scroll, pause/resume, error checks, all existing form/consent/security/analytics/SEO checks."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each width uses a fresh browser context with safe initial consent. Restricts network to same-origin GET/HEAD; no mutation, no customer data, no shared form draft."
+        "evidence": "Existing helper creates a new context per route, intercepts cross-origin and all non-GET/HEAD requests, holds every same-origin script until intended point, releases in finally and closes context. No customer data or production writes."
       }
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "eba9b5370bdfbe76f940eecd2a9d6ccd348cc665988530ec2399a0d37425036b",
       "status": "current",
-      "evidence": "Exact existing unchanged mobile-dock structural test passed on approved standalone candidate; new page uses the existing dock with route-local anchors only."
+      "evidence": "Existing exact unchanged dock fixture and markup reviewed; this change adds no navigation or hydration alteration. Mandatory check retained."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
       "status": "current",
-      "evidence": "Unchanged existing selector fixture reviewed; exact new common shadow proved FULL for policy-changed Pages config and vetoed unsupported structure, no test narrowing. Existing mandatory CI runs the full selector fixture; no new local pass claimed."
+      "evidence": "Existing exact unchanged selector fixture reviewed; actual current pinned parser common shadow retains FULL on shared runtime/critical shell, no selector or required control edit. Mandatory full CI retained."
     }
   ]
 }
