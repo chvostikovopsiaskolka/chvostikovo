@@ -4,12 +4,13 @@ const pilotHash=require('node:crypto').createHash('sha256').update('synthetic-co
 const design=fs.readFileSync('customer-design.js','utf8').replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{64}'/,"BELLA_PILOT_ACCOUNT_SHA256_V450='"+pilotHash+"'");
 async function runUsage(browser,engine){
  const {prepareUsageLifecycleV623:prepare}=await import('../app-usage-v1.mjs');
- const context={eligible:true,consent:true,visible:true,maintenance:false,phase:'cold_start',platform:'ios_pwa',build:'v623'};
+ const {build}=JSON.parse(fs.readFileSync('version.json','utf8'));
+ const context={eligible:true,consent:true,visible:true,maintenance:false,phase:'cold_start',platform:'ios_pwa',build};
  for(const value of [{eligible:false},{consent:false},{visible:false},{maintenance:true},{maintenance:undefined},{phase:'unknown'},{build:'untrusted'},{platform:'other'}]){
   assert.equal(prepare({...context,...value}),null);
  }
  for(const phase of ['cold_start','warm_start','resume']){
-  assert.deepEqual(prepare({...context,phase,dog:1,account:'fixture',route:'private'}),{phase,platform:'ios_pwa',build:'v623'});
+  assert.deepEqual(prepare({...context,phase,dog:1,account:'fixture',route:'private'}),{phase,platform:'ios_pwa',build});
  }
  const ctx=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await ctx.newPage();
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
