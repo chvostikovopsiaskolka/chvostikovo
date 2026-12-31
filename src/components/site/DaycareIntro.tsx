@@ -1,6 +1,6 @@
 import "./daycare-intro.css";
 import { DaycareCheck } from "./DaycareCheck";
-import homeDog from "@/assets/daycare-intro-home.webp";
+import homeDog from "@/assets/care-happy-dog-square.webp";
 import campaignDogs from "@/assets/daycare-intro-campaign.webp";
 
 export const DAYCARE_INTRO_ID = "co-je-psia-skolka";
@@ -29,7 +29,7 @@ export function DaycareIntro({ campaign = false, inHero = false, language = "sk"
       className="daycare-intro scroll-mt-24 border-t border-[#f3e8e1] bg-[#fffaf6] px-[18px] sm:px-8">
       <div className="daycare-intro__layout">
         {!compactPaid && <div className="daycare-intro__title">
-          {!(campaign && inHero) && <img src={campaign ? campaignDogs : homeDog} alt="" width={campaign ? 452 : 439} height={550} loading="lazy" decoding="async" />}
+          {!(campaign && inHero) && <img src={campaign ? campaignDogs : homeDog} alt="" width={campaign ? 452 : 720} height={campaign ? 550 : 720} className={campaign?undefined:"rounded-3xl"} loading="lazy" decoding="async" />}
           <h2 id="daycare-intro-heading" className="daycare-intro__heading font-['Plus_Jakarta_Sans',sans-serif] font-extrabold">
             {campaign ? (
               <><span className="daycare-intro__accent">Miesto, ktoré si</span>{" "}<span>váš psík zamiluje</span></>

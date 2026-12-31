@@ -1,3 +1,4 @@
+import { HomeApproach, HomeRegularBenefits } from "@/components/site/HomeApproach";
 import { VISIT_SAFETY } from "@/content/visit-safety";
 import { DaycareIntro, DAYCARE_TAGLINE_FIRST } from "@/components/site/DaycareIntro";
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
@@ -332,6 +333,8 @@ export function AriaPreviewPage() {
                   </article>;
                 })}
               </div>
+              <HomeApproach campaign />
+              <HomeRegularBenefits campaign />
             </> : <>            {/* Mobile: one real photo paired with each benefit, with no overlapping rows. */}
             <div className="mt-7 space-y-5 sm:hidden">
               {BENEFITS.map(({ title: benefitTitle, content }, i) => {

@@ -1,3 +1,4 @@
+import { LongForm } from "./Forms";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { useEffect, useRef, useState } from "react";
 import { preload } from "react-dom";
@@ -30,11 +31,12 @@ function preloadHeroPhotos() {
 }
 const hiddenDesktopPhoto = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk", standaloneApplication = false }: {
+export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk", standaloneApplication = false, separateReviews=false }: {
   onMobileInquiryOpen?: () => void;
   mobileInquiryOpen?: boolean;
   language?: "sk" | "en";
   standaloneApplication?: boolean;
+  separateReviews?:boolean;
 }) {
   preloadHeroPhotos();
   const t = (sk: string, en: string) => language === "en" ? en : sk;
@@ -121,7 +123,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk", 
         </div>
 
         {/* Desktop layout */}
-        <div data-home-desktop-hero className="hidden lg:block">
+        <div data-home-desktop-hero className="hidden lg:block">{standaloneApplication?<div data-home-hero-application-layout className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]"><div className="min-w-0 text-left"><p className="mb-3 font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">Profesionálna denná starostlivosť o psíkov</p><h1 data-marketing-hero-title className="text-[clamp(2rem,3.2vw,2.95rem)] leading-[1.06] tracking-[-0.04em] text-forest">Psia škôlka v Košiciach,<br/>ktorú si váš psík <span className="text-coral-dark">zamiluje</span></h1><div className="mt-6"><SchoolmatesProof language={language}/><div className="mt-2 flex justify-center"><ReviewRating language={language} hero/></div></div></div><div className="form-liquid-surface rounded-4xl bg-card/80 p-6 shadow-soft ring-1 ring-forest/8"><LongForm collapsible heroHandoff /></div></div>:<>
           <div className="home-hero-column self-start flex min-w-0 flex-col lg:pt-12">
             <p className="order-1 mx-0 mb-3 mt-0 font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">
               {t("Profesionálna denná starostlivosť o psíkov", "Professional dog daycare")}
@@ -140,11 +142,12 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk", 
             </>}
           </div>
 
+        </>}
         </div>
       </div>
-      <div data-home-hero-proof className="relative z-10 mt-5 sm:mt-5 lg:order-3 lg:mt-5">
+      <div data-home-hero-proof className={"relative z-10 mt-5 sm:mt-5 lg:order-3 lg:mt-5 "+(standaloneApplication?"lg:hidden":"")}>
         <SchoolmatesProof language={language} />
-        <div data-home-mobile-rating data-hero-review-lane className={"mx-auto mt-1 flex w-[calc(100%-16px)] max-w-full items-center justify-center font-display font-bold text-[#26322b] " + (standaloneApplication ? "" : "lg:hidden")}>
+        <div data-home-mobile-rating data-hero-review-lane className={"mx-auto mt-1 flex w-[calc(100%-16px)] max-w-full items-center justify-center font-display font-bold text-[#26322b] " + (standaloneApplication || separateReviews ? "" : "lg:hidden")}>
           <ReviewRating language={language} hero />
         </div>
       </div>
@@ -161,7 +164,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk", 
           </div>
         </div>
       </section>}
-      {!standaloneApplication && <div data-home-hero-review-section className="relative z-10 lg:order-4"><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly homeMobileSeparated /></div>}
+      {!standaloneApplication && !separateReviews && <div data-home-hero-review-section className="relative z-10 lg:order-4"><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly homeMobileSeparated /></div>}
       <PhotoLightbox photos={LEAD_REVIEW_GAP_PHOTOS} active={activePhoto}
         onChange={setActivePhoto} onClose={() => setActivePhoto(null)} language={language} />
     </section>

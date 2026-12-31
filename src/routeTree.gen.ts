@@ -16,6 +16,7 @@ import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as KosikRouteImport } from './routes/kosik'
 import { Route as ObjednavkaRouteImport } from './routes/objednavka'
 import { Route as OchranaOsobnychUdajovRouteImport } from './routes/ochrana-osobnych-udajov'
+import { Route as PriestorySkolkyRouteImport } from './routes/priestory-skolky'
 import { Route as PrihlaskaDoSkolkyRouteImport } from './routes/prihlaska-do-skolky'
 import { Route as ProduktyRouteImport } from './routes/produkty'
 import { Route as PsiaSkolkaKosiceRouteImport } from './routes/psia-skolka-kosice'
@@ -70,6 +71,11 @@ const ObjednavkaRoute = ObjednavkaRouteImport.update({
 const OchranaOsobnychUdajovRoute = OchranaOsobnychUdajovRouteImport.update({
   id: '/ochrana-osobnych-udajov',
   path: '/ochrana-osobnych-udajov',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PriestorySkolkyRoute = PriestorySkolkyRouteImport.update({
+  id: '/priestory-skolky',
+  path: '/priestory-skolky',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrihlaskaDoSkolkyRoute = PrihlaskaDoSkolkyRouteImport.update({
@@ -186,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/kosik': typeof KosikRoute
   '/objednavka': typeof ObjednavkaRoute
   '/ochrana-osobnych-udajov': typeof OchranaOsobnychUdajovRoute
+  '/priestory-skolky': typeof PriestorySkolkyRoute
   '/prihlaska-do-skolky': typeof PrihlaskaDoSkolkyRoute
   '/produkty': typeof ProduktyRoute
   '/psia-skolka-kosice': typeof PsiaSkolkaKosiceRoute
@@ -215,6 +222,7 @@ export interface FileRoutesByTo {
   '/kosik': typeof KosikRoute
   '/objednavka': typeof ObjednavkaRoute
   '/ochrana-osobnych-udajov': typeof OchranaOsobnychUdajovRoute
+  '/priestory-skolky': typeof PriestorySkolkyRoute
   '/prihlaska-do-skolky': typeof PrihlaskaDoSkolkyRoute
   '/produkty': typeof ProduktyRoute
   '/psia-skolka-kosice': typeof PsiaSkolkaKosiceRoute
@@ -245,6 +253,7 @@ export interface FileRoutesById {
   '/kosik': typeof KosikRoute
   '/objednavka': typeof ObjednavkaRoute
   '/ochrana-osobnych-udajov': typeof OchranaOsobnychUdajovRoute
+  '/priestory-skolky': typeof PriestorySkolkyRoute
   '/prihlaska-do-skolky': typeof PrihlaskaDoSkolkyRoute
   '/produkty': typeof ProduktyRoute
   '/psia-skolka-kosice': typeof PsiaSkolkaKosiceRoute
@@ -276,6 +285,7 @@ export interface FileRouteTypes {
     | '/kosik'
     | '/objednavka'
     | '/ochrana-osobnych-udajov'
+    | '/priestory-skolky'
     | '/prihlaska-do-skolky'
     | '/produkty'
     | '/psia-skolka-kosice'
@@ -305,6 +315,7 @@ export interface FileRouteTypes {
     | '/kosik'
     | '/objednavka'
     | '/ochrana-osobnych-udajov'
+    | '/priestory-skolky'
     | '/prihlaska-do-skolky'
     | '/produkty'
     | '/psia-skolka-kosice'
@@ -334,6 +345,7 @@ export interface FileRouteTypes {
     | '/kosik'
     | '/objednavka'
     | '/ochrana-osobnych-udajov'
+    | '/priestory-skolky'
     | '/prihlaska-do-skolky'
     | '/produkty'
     | '/psia-skolka-kosice'
@@ -364,6 +376,7 @@ export interface RootRouteChildren {
   KosikRoute: typeof KosikRoute
   ObjednavkaRoute: typeof ObjednavkaRoute
   OchranaOsobnychUdajovRoute: typeof OchranaOsobnychUdajovRoute
+  PriestorySkolkyRoute: typeof PriestorySkolkyRoute
   PrihlaskaDoSkolkyRoute: typeof PrihlaskaDoSkolkyRoute
   ProduktyRoute: typeof ProduktyRoute
   PsiaSkolkaKosiceRoute: typeof PsiaSkolkaKosiceRoute
@@ -435,6 +448,13 @@ declare module '@tanstack/react-router' {
       path: '/ochrana-osobnych-udajov'
       fullPath: '/ochrana-osobnych-udajov'
       preLoaderRoute: typeof OchranaOsobnychUdajovRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/priestory-skolky': {
+      id: '/priestory-skolky'
+      path: '/priestory-skolky'
+      fullPath: '/priestory-skolky'
+      preLoaderRoute: typeof PriestorySkolkyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/prihlaska-do-skolky': {
@@ -588,6 +608,7 @@ const rootRouteChildren: RootRouteChildren = {
   KosikRoute: KosikRoute,
   ObjednavkaRoute: ObjednavkaRoute,
   OchranaOsobnychUdajovRoute: OchranaOsobnychUdajovRoute,
+  PriestorySkolkyRoute: PriestorySkolkyRoute,
   PrihlaskaDoSkolkyRoute: PrihlaskaDoSkolkyRoute,
   ProduktyRoute: ProduktyRoute,
   PsiaSkolkaKosiceRoute: PsiaSkolkaKosiceRoute,

@@ -1,6 +1,6 @@
 import { criticalMarketingFontLinks } from "@/lib/critical-marketing-fonts";
 import { HomeAria } from "@/components/site/HomeAria";
-import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay } from "@/components/site/HomeDaycareSections";
+import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay, HomeSignupSteps } from "@/components/site/HomeDaycareSections";
 import "@/components/site/home-tablet.css";
 import "@/components/site/home-desktop-sidebar.css";
 import { DaycareIntro } from "@/components/site/DaycareIntro";
@@ -8,6 +8,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
+import { MontyContact } from "@/components/site/MontyContact";
+import { FriendshipFeature } from "@/components/site/FriendshipFeature";
+import { GALLERY } from "@/content/site";
 import { Gallery } from "@/components/site/Gallery";
 import { HomeShortReviews } from "@/components/site/Reviews";
 import { About, Partners, FriendshipApplication } from "@/components/site/Story";
@@ -20,7 +23,7 @@ import { InquirySection } from "@/components/site/InquirySection";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm, VisitDraftProvider } from "@/components/site/LeadStepForm";
 import { FormDialog } from "@/components/site/FormDialog";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
-import { HomeApproach, HomeRegularBenefits } from "@/components/site/HomeApproach";
+import { HomeApproach, HomeRegularBenefits, HomeFirstVisitTeaser } from "@/components/site/HomeApproach";
 import { HomePuppyPerspective } from "@/components/site/HomePuppyPerspective";
 
 const BASE_URL = "https://chvostikovo.sk";
@@ -87,27 +90,26 @@ function Index() {
       <main data-marketing-section-rhythm="refined">
         <Header desktopHome standaloneHome />
         <VisitDraftProvider><Hero standaloneApplication /></VisitDraftProvider>
+        <HomeShortReviews />
         <DaycareIntro />
         <HomeApproach />
-        <HomeEnrollment />
+        <HomeSignupSteps />
+        <HomeFirstVisitTeaser />
+        <HomeRegularBenefits teaser />
         <Pricing interestMode homeLayout standaloneApplication />
-        <HomeShortReviews />
-        <FirstVisitInlineForm narrowDesktop monty sharedVisit />
-        <About homeLayout />
-        <HomeDaycareCare />
-        <HomeRegularBenefits />
-        <HomeDaycareDay />
+        <Requirements homeCards contactSource="home_requirements_interest" applicationHref="/prihlaska-do-skolky/" />
+        <About teaser />
+        <HomeDaycareCare teaser />
         <DaycarePhotoCarousel fadeTrackEdges />
+        <section id="priestory" className="scroll-mt-24 bg-[#fff9f3] px-4 py-10 sm:py-14"><div className="mx-auto max-w-5xl text-center"><h2 className="section-title text-3xl sm:text-4xl">Priestory škôlky</h2><p className="mt-3 text-forest/85">Vnútorné priestory a vlastný bezpečný výbeh pre hry aj oddych.</p><div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">{[GALLERY[0]!,GALLERY[1]!,GALLERY[5]!,GALLERY[6]!].map((photo,i)=><img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className={"aspect-[4/3] w-full rounded-3xl object-cover"+(i===3?" sm:hidden":"")}/>)}</div><a href="/priestory-skolky/" className="btn-coral mt-6 inline-flex min-h-11 items-center justify-center">Spoznajte naše priestory</a></div></section>
         <HomePuppyPerspective />
-        <Requirements homeCards contactSource="home_requirements_interest" />
-        <FriendshipApplication />
-        <Gallery homeMosaic />
+        <FriendshipFeature applicationMode applicationHref="/prihlaska-do-skolky/" />
+        <div id="kontakt" className="scroll-mt-24 mx-auto max-w-3xl px-4 py-10"><MontyContact placement="home-contact" contactOnly /></div>
         <Faq homeLayout />
         <ProductSection />
         <Partners />
         <UsefulInfo />
         <PhotoStrip />
-        <div id="kontakt" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop monty="home-contact" /></div>
       </main>
       <Footer staticArrivalMap />
       <HomeAria />

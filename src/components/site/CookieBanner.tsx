@@ -409,7 +409,7 @@ export function CookieBanner() {
       data-cookie-puppy={compact && isPuppy || undefined}
       data-cookie-paid-lead={compact && isPaidLead || undefined}
       data-cookie-chat-overlay={chatHost ? true : undefined}
-      className={chatHost ? "cookie-chat-overlay" : compact ? "cookie-compact-notice fixed z-[100]" : "fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"}
+      className={chatHost ? "cookie-chat-overlay" : compact ? "cookie-compact-notice fixed "+(isPaidLead?"z-[130]":"z-[100]") : "fixed inset-0 z-[100] flex items-end justify-center bg-[#26322b]/35 px-2 pb-2 pt-16 sm:items-center sm:p-6 sm:backdrop-blur-[2px]"}
       role="dialog"
       aria-modal={!compact && !chatHost}
       aria-labelledby="cookie-consent-title"

@@ -1,7 +1,7 @@
 import { currentSourceRef } from "@/lib/tracking-sanitization";
 import { HOME_FAQ_CONTACT_SOURCE, type PuppyCheckInput } from "@/lib/inquiry";
 import { useFormProgress, usePublicFormView } from "@/lib/form-progress";
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState, useCallback, type FormEvent } from "react";
 import { Check } from "lucide-react";
 import { submitInquiry } from "@/lib/submit-inquiry";
 import { getTrafficAttribution } from "@/lib/traffic-source";
@@ -432,7 +432,7 @@ function DogBinaryChoice({
   );
 }
 
-export function LongForm({ onSent, collapsible = false, onExpand, language = "sk" }: { onSent?: () => void; collapsible?: boolean; onExpand?: () => void; language?: "sk" | "en" }) {
+export function LongForm({ onSent, collapsible = false, onExpand, language = "sk", heroHandoff=false, resumeHandoff=false }: { onSent?: () => void; collapsible?: boolean; onExpand?: () => void; language?: "sk" | "en"; heroHandoff?:boolean; resumeHandoff?:boolean }) {
   const t = (sk: string, en: string) => language === "en" ? en : sk;
   const formId = useId();
   const [sent, setSent] = useState(false);
@@ -443,10 +443,25 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
   const [step, setStep] = useState<1 | 2>(1);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [handoffUnavailable, setHandoffUnavailable] = useState(false);
   const formStarted = useRef(false);
   const trackingSource = "application_form";
   const progress = useFormProgress(trackingSource, language);
-  const viewRef = usePublicFormView(trackingSource, language);
+  const viewRef = usePublicFormView(trackingSource, language, !heroHandoff);
+  const formRef=useRef<HTMLFormElement>(null);
+  const attachForm=useCallback((node:HTMLFormElement|null)=>{formRef.current=node;viewRef(node);},[viewRef]);
+  const handoffKey="chvostikovo_application_handoff";
+  useEffect(()=>{
+    if(!resumeHandoff)return;
+    try {const raw=sessionStorage.getItem(handoffKey);sessionStorage.removeItem(handoffKey);if(!raw)return;const data=JSON.parse(raw);if((data.count!==1&&data.count!==2)||typeof data.name!=="string"||typeof data.breed!=="string"||typeof data.at!=="number"||Date.now()-data.at>60000||Date.now()<data.at||!data.name.trim()||!data.breed.trim()||data.name.length>200||data.breed.length>200)return;const form=formRef.current;const name=form?.elements.namedItem("pes"),breed=form?.elements.namedItem("plemeno");if(!(name instanceof HTMLInputElement)||!(breed instanceof HTMLInputElement))return;name.value=data.name;breed.value=data.breed;setDogCount(data.count);setExpanded(true);}catch{/* Unavailable browser storage must not block ordinary enrollment. */}
+  },[resumeHandoff]);
+  function handoff(form:HTMLFormElement) {
+    const name=form.elements.namedItem("pes"),breed=form.elements.namedItem("plemeno");
+    if(!(name instanceof HTMLInputElement)||!(breed instanceof HTMLInputElement))return;
+    if(!name.value.trim()||!breed.value.trim()||name.value.length>200||breed.value.length>200){setError("Vyplňte meno a plemeno psíka.");(!name.value.trim()?name:breed).focus();return;}
+    try {sessionStorage.setItem(handoffKey,JSON.stringify({name:name.value.trim(),breed:breed.value.trim(),count:dogCount,at:Date.now()}));window.location.assign("/prihlaska-do-skolky/");}catch{setHandoffUnavailable(true);setError("Prehliadač neumožňuje preniesť údaje. V prihláške ich budete musieť doplniť znova.");}
+  }
+
 
   function onFormChange() {
     if (formStarted.current) return;
@@ -470,6 +485,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if(heroHandoff){handoff(e.currentTarget);return;}
     // A collapsed preview must never submit incomplete registration data.
     if (!expanded) return;
     if (loading) return;
@@ -691,7 +707,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
   );
 
   return (
-    <form ref={viewRef} noValidate data-application-form data-application-step={step} onSubmit={onSubmit} onInputCapture={progress.onInputCapture} onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture} onChangeCapture={(e) => { onFormChange(); progress.onChangeCapture(e); }} className="@container min-w-0 space-y-3 text-left sm:space-y-3.5">
+    <form ref={attachForm} noValidate data-application-form data-application-step={step} onSubmit={onSubmit} onInputCapture={heroHandoff?undefined:progress.onInputCapture} onBlurCapture={heroHandoff?undefined:progress.onBlurCapture} onInvalidCapture={heroHandoff?undefined:progress.onInvalidCapture} onChangeCapture={heroHandoff?undefined:(e) => { onFormChange(); progress.onChangeCapture(e); }} className="@container min-w-0 space-y-3 text-left sm:space-y-3.5">
       <div id={`l-${formId}-details`} className="min-w-0 space-y-3.5">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-forest/75">
@@ -741,7 +757,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
       </div>
         </fieldset>
       </div>
-      {collapsible && (
+      {heroHandoff ? <><a href="/prihlaska-do-skolky/" data-hero-application-handoff className="btn-coral flex min-h-11 w-full items-center justify-center" onClick={e=>{if(handoffUnavailable||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(formRef.current)handoff(formRef.current);}}>{handoffUnavailable?"Otvoriť prihlášku":"Pokračovať"}</a>{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}</> : collapsible && (
         <button id="home-friendship-application" type="button" hidden={expanded}
           aria-expanded={expanded} aria-controls={`l-${formId}-details`} disabled={loading}
           className="btn-coral w-full" onClick={() => {

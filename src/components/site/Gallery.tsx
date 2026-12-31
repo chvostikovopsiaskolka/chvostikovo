@@ -6,6 +6,8 @@ import { PhotoLightbox } from "./PhotoLightbox";
 import { GALLERY, MAP_LINK, DAYCARE_LOCATION_WEB_COPY, DAYCARE_LOCATION_QUESTION } from "@/content/site";
 import { highQualityMosaicSrc } from "./AriaMosaicGallery";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
+import indoorDogs1288 from "@/assets/facilities-interior-1288.webp";
+import indoorDogs0964 from "@/assets/facilities-interior-0964.webp";
 
 const HYGIENE_SK = [
   {
@@ -220,14 +222,16 @@ export function Gallery({ language = "sk", homeMosaic = false }: { language?: "s
 
 
 /** A dedicated spaces group on the approach hub; the original HOME gallery remains unchanged. */
-function SpacesPhotoGroup({ heading, photoIndexes, description }: { heading: string; photoIndexes: readonly number[]; description?: string }) {
-  const photos = photoIndexes.map(index => GALLERY[index]!);
+function SpacesPhotoGroup({ heading, photoIndexes, description, additionalPhotos = [] }: { heading: string; photoIndexes: readonly number[]; description?: string; additionalPhotos?: ReadonlyArray<{src:string;alt:string;caption:string}> }) {
+  const photos = [...photoIndexes.map(index => GALLERY[index]!), ...additionalPhotos];
+  const desktopCarousel = photos.length > 3;
   const [api, setApi] = useState<CarouselApi>();
   const [page, setPage] = useState(0);
+  const [pageCount, setPageCount] = useState(photos.length);
   const [opened, setOpened] = useState<number | null>(null);
   useEffect(() => {
     if (!api) return;
-    const update = () => setPage(api.selectedScrollSnap());
+    const update = () => {setPage(api.selectedScrollSnap());setPageCount(api.scrollSnapList().length);};
     update();
     api.on("select", update).on("reInit", update);
     return () => { api.off("select", update).off("reInit", update); };
@@ -235,17 +239,19 @@ function SpacesPhotoGroup({ heading, photoIndexes, description }: { heading: str
   return <div data-approach-space-group className="min-w-0">
     <h3 className="section-title mb-5 text-center text-2xl sm:text-3xl">{heading}</h3>
     {description && <p className="mx-auto mb-5 max-w-3xl text-center text-base leading-relaxed text-forest/80">{description}</p>}
-    <Carousel setApi={setApi} opts={{ align: "start", containScroll: "trimSnaps", breakpoints: { "(min-width: 1024px)": { active: false } } }} aria-label={heading}>
+    <Carousel setApi={setApi} opts={{ align: "start", containScroll: "trimSnaps", breakpoints: { "(min-width: 1024px)": { active: desktopCarousel } } }} aria-label={heading}>
       <CarouselContent>{photos.map((photo, i) => <CarouselItem key={photo.src} className="basis-full lg:basis-1/3">
         <button type="button" className="group relative block aspect-[5/4] w-full overflow-hidden rounded-3xl bg-secondary shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
           aria-label={"Otvoriť fotografiu: " + photo.alt} onClick={() => setOpened(i)}>
-          <img src={highQualityMosaicSrc(photo.src)} srcSet={`${photo.src} 900w, ${highQualityMosaicSrc(photo.src)} 1600w`} sizes="(min-width: 1024px) 360px, calc(100vw - 32px)" width={1600} height={1600} alt={photo.alt} loading="lazy" decoding="async" className="size-full object-cover" />
+          <img src={highQualityMosaicSrc(photo.src)} srcSet={photo.src.startsWith("https:")?`${photo.src} 900w, ${highQualityMosaicSrc(photo.src)} 1600w`:undefined} sizes="(min-width: 1024px) 360px, calc(100vw - 32px)" width={1600} height={1600} alt={photo.alt} loading="lazy" decoding="async" className={"size-full object-cover "+(photo.src.startsWith("https:")?"object-center":"object-[center_66%]")} />
         </button>
       </CarouselItem>)}</CarouselContent>
-      <div data-approach-space-dots role="group" aria-label={heading + " – výber fotografie"} className="mt-1 flex justify-center lg:hidden">
-        {photos.map((_, i) => <button key={i} type="button" className="inline-flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-coral" aria-label={`Fotografia ${i+1}`} aria-current={page === i ? "true" : undefined} onClick={() => api?.scrollTo(i, window.matchMedia("(prefers-reduced-motion: reduce)").matches)}>
+      <div data-approach-space-dots role="group" aria-label={heading + " – výber fotografie"} className={"mt-1 flex items-center justify-center "+(desktopCarousel?"":"lg:hidden")}>
+        {desktopCarousel&&<button type="button" className="hidden size-11 items-center justify-center rounded-full text-forest focus-visible:outline-2 focus-visible:outline-coral disabled:opacity-30 lg:inline-flex" aria-label="Predchádzajúce fotografie" disabled={page===0} onClick={()=>api?.scrollPrev()}><ChevronLeft aria-hidden="true"/></button>}
+        {Array.from({length:pageCount},(_,i) => <button key={i} type="button" className="inline-flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-coral" aria-label={`Fotografia ${i+1}`} aria-current={page === i ? "true" : undefined} onClick={() => api?.scrollTo(i, window.matchMedia("(prefers-reduced-motion: reduce)").matches)}>
           <span aria-hidden="true" className={`h-2 rounded-full transition-[width,background-color] motion-reduce:transition-none ${page === i ? "w-4 bg-coral-dark" : "w-2 bg-forest/30"}`} />
         </button>)}
+        {desktopCarousel&&<button type="button" className="hidden size-11 items-center justify-center rounded-full text-forest focus-visible:outline-2 focus-visible:outline-coral disabled:opacity-30 lg:inline-flex" aria-label="Ďalšie fotografie" disabled={page>=pageCount-1} onClick={()=>api?.scrollNext()}><ChevronRight aria-hidden="true"/></button>}
       </div>
     </Carousel>
     <PhotoLightbox photos={photos.map(photo => ({ src: highQualityMosaicSrc(photo.src), alt: photo.alt, caption: photo.caption }))} active={opened} onChange={setOpened} onClose={() => setOpened(null)} language="sk" />
@@ -257,7 +263,7 @@ export function GroupedSpacesGallery() {
     <SectionAmbientPaws />
     <div className="relative z-10 mx-auto max-w-5xl space-y-9 sm:space-y-12">
       <h2 id="approach-spaces-heading" className="sr-only">Priestory škôlky</h2>
-      <SpacesPhotoGroup heading="Vnútorné priestory" photoIndexes={[0,4,5]} description="V Chvostíkove má váš psík k dispozícii vykurované vnútorné miestnosti a bezpečný vonkajší výbeh s rozlohou približne 80 m² na hry, šantenie a oddych." />
+      <SpacesPhotoGroup heading="Vnútorné priestory" photoIndexes={[0,4,5]} additionalPhotos={[{src:indoorDogs1288,alt:"Skupina psích škôlkarov vo vnútorných priestoroch Chvostíkova",caption:"Vnútorné priestory so škôlkarmi"},{src:indoorDogs0964,alt:"Psí kamaráti vo vnútorných priestoroch Chvostíkova",caption:"Spoločný oddych"}]} description="V Chvostíkove má váš psík k dispozícii vykurované vnútorné miestnosti a bezpečný vonkajší výbeh s rozlohou približne 80 m² na hry, šantenie a oddych." />
       <SpacesPhotoGroup heading="Výbeh" photoIndexes={[1,6,7]} />
       <div data-approach-space-hygiene className="mx-auto max-w-4xl">
         <h3 className="section-title mb-4 text-center text-2xl sm:text-3xl">Čistota a hygiena</h3>

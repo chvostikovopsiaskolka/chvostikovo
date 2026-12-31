@@ -331,7 +331,7 @@ for(const existing of [enHome,html]) {
 }
 console.log("[seo] PASS: standalone approach hub, canonical, sitemap, indexability and existing route isolation");
 for (const [markup, priceHeading, visitHeading] of [
-  [homeHtml, "Koľko stojí deň v psej škôlke?", "Ako prebieha úvodná návšteva v psej škôlke?"],
+  [homeHtml, "Koľko stojí deň v psej škôlke?", "Úvodná návšteva"],
   [enHome, "How much does a day at dog daycare cost?", "What happens at the introductory dog daycare visit?"],
 ]) {
   const h2 = [...markup.matchAll(/<h2\b([^>]*)>([^<]*)<\/h2>/gu)];
@@ -340,6 +340,11 @@ for (const [markup, priceHeading, visitHeading] of [
   assert([...markup.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gu)].some(([, html]) => html.replace(/<[^>]+>/gu, '') === visitHeading), "Introductory visit must be its own prerendered H2: " + visitHeading);
 }
 
+assert([...approachHtml.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gu)].some(([,html])=>html.replace(/<[^>]+>/gu,'')==='Ako prebieha úvodná návšteva v psej škôlke?'),"Detailed introductory visit heading remains in prerendered hub");
+assert(homeHtml.includes('href="/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy"'),"HOME intro teaser must link to the detailed existing hub anchor");
+const facilitiesPath="/priestory-skolky/", facilitiesUrl="https://chvostikovo.sk"+facilitiesPath;
+const facilitiesHtml=fs.readFileSync("dist/client"+facilitiesPath+"index.html","utf8");
+assert(sitemap.includes("<loc>"+facilitiesUrl+"</loc>") && pagesConfig.includes('{ path: "/priestory-skolky" }') && facilitiesHtml.includes('href="'+facilitiesUrl+'"') && !facilitiesHtml.includes('content="noindex') && homeHtml.includes('href="'+facilitiesPath+'"'),"Standalone facilities must be indexed, self-canonical, prerendered and linked on HOME");
 const skCampaign = fs.readFileSync("dist/client/psia-skolka-kosice/index.html","utf8");
 const enPuppyAlignment = fs.readFileSync("dist/client/en/puppy-daycare-kosice/index.html","utf8");
 for (const markup of [homeHtml, enHome, skCampaign]) {

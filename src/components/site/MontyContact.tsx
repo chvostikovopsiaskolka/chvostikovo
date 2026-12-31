@@ -7,7 +7,7 @@ import "./monty-contact.css";
 
 export type MontyPlacement = "home-first-visit" | "paid-hero" | "puppy-first-visit" | "paid-first-visit" | "home-contact" | "dog-sitting-visit" | "home-hero";
 
-export function MontyContact({ placement, language = "sk", focusHeading = false }: { placement: MontyPlacement; language?: "sk" | "en"; focusHeading?: boolean }) {
+export function MontyContact({ placement, language = "sk", focusHeading = false, contactOnly=false }: { placement: MontyPlacement; language?: "sk" | "en"; focusHeading?: boolean; contactOnly?:boolean }) {
   const en = language === "en";
   const twoTone = placement === "puppy-first-visit" || placement === "dog-sitting-visit";
   const phoneTrackingSource = `monty_${placement.replace(/-/g, "_")}_phone`;
@@ -19,7 +19,7 @@ export function MontyContact({ placement, language = "sk", focusHeading = false 
         <p className="monty-contact__question font-display">{en ? "Would you and your dog like to meet us?" : FIRST_VISIT_SUBHEADING}</p>
         {placement === "paid-first-visit" ? <p>Vyplňte krátky nezáväzný formulár nižšie.</p> : <>
         <p className="monty-contact__call"><span>{en ? "You can call us on" : "Môžete nám zavolať na"}</span> <a className="monty-contact__phone font-display" href={"tel:" + PHONE} onClick={() => void trackCookielessInteraction("phone_click", phoneTrackingSource, language)}><span className="monty-contact__phone-badge">{PHONE_PRETTY}</span></a></p>
-        <p>{en ? "or fill in the short enquiry below." : "alebo vyplniť nezáväzný formulár nižšie."}</p>
+        {!contactOnly&&<p>{en ? "or fill in the short enquiry below." : "alebo vyplniť nezáväzný formulár nižšie."}</p>}
         </>}
       </DogSpeechBubble>
     </div>
