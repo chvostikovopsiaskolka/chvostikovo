@@ -313,6 +313,22 @@ console.log("[seo] PASS: product sitemap + canonical + original photos + recipro
 }
 
 const enHome = fs.readFileSync("dist/client/en/dog-daycare-kosice/index.html","utf8");
+// Standalone editorial hub: the new URL is public and indexable, but this
+// approved stage intentionally does not alter HOME, EN or the paid campaign.
+const approachPath = "/v-com-je-chvostikovo-ine/";
+const approachUrl = "https://chvostikovo.sk" + approachPath;
+const approachHtml = fs.readFileSync("dist/client" + approachPath + "index.html", "utf8");
+const approachCanonicals = [...approachHtml.matchAll(/<link\b[^>]*>/g)].map(m=>m[0]).filter(tag=>tag.includes('rel="canonical"'));
+assert.equal(approachCanonicals.length,1,"Approach hub must have exactly one canonical");
+assert(approachCanonicals[0].includes('href="'+approachUrl+'"'),"Approach hub canonical must be its final directory URL");
+assert.equal(sitemap.split("<loc>"+approachUrl+"</loc>").length-1,1,"Approach hub needs one sitemap entry");
+assert(pagesConfig.includes('{ path: "'+approachPath.slice(0,-1)+'" }'),"Approach hub needs its own prerender");
+assert(/<html[^>]+lang="sk"/.test(approachHtml)&&!approachHtml.includes('content="noindex'),"Approach hub must be indexable in Slovak");
+assert(approachHtml.includes('data-chvostikovo-approach-hub')&&approachHtml.includes('V čom je Chvostíkovo iné?'),"Approach hub content must be prerendered");
+for(const existing of [homeHtml,enHome,html]) {
+  assert(!existing.includes('data-chvostikovo-approach-hub')&&!existing.includes('href="'+approachPath+'"'),"Stage 1 must not mount or link the hub on existing HOME/EN/campaign");
+}
+console.log("[seo] PASS: standalone approach hub, canonical, sitemap, indexability and existing route isolation");
 for (const [markup, priceHeading, visitHeading] of [
   [homeHtml, "Koľko stojí deň v psej škôlke?", "Ako prebieha úvodná návšteva v psej škôlke?"],
   [enHome, "How much does a day at dog daycare cost?", "What happens at the introductory dog daycare visit?"],

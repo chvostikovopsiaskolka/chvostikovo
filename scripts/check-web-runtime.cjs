@@ -3094,7 +3094,67 @@ async function assertCampaignNavigation(browser,engine) {
   }
 }
 
+// Stage 1 is a separate editorial URL. Use the existing navigation lane,
+// fresh read-only contexts and the same built artifact (no new browser workflow).
+async function assertApproachHub(browser,engine) {
+  const route='/v-com-je-chvostikovo-ine/';
+  for(const width of [320,390,1280]) {
+    const mobile=width<500;
+    const context=await browser.newContext({viewport:{width,height:844},isMobile:mobile,hasTouch:mobile,reducedMotion:'reduce'});
+    try {
+      await context.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
+      await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+      const page=await context.newPage();
+      const errors=[];page.on('pageerror',error=>errors.push(error.message));
+      const response=await page.goto(new URL(route,base).href);
+      if(!response?.ok())throw new Error('Approach hub failed direct navigation '+width);
+      await page.locator('[data-one-row-dock][data-hydrated="true"]').waitFor({state:'attached'});
+      await page.evaluate(()=>document.fonts.ready);
+      const layout=await page.evaluate(()=>{
+        const rect=s=>document.querySelector(s).getBoundingClientRect();
+        const h=rect('h1'),section=rect('#nas-pristup'),sidebar=rect('[data-home-sidebar]'),language=rect('[data-mobile-language]');
+        return {heading:document.querySelector('h1')?.textContent,headingFont:getComputedStyle(document.querySelector('h1')).fontFamily,fontLoaded:document.fonts.check('700 16px "Plus Jakarta Sans"'),h1s:document.querySelectorAll('h1').length,eyebrow:!!document.querySelector('#nas-pristup>div>div>span'),
+          top:h.top,sectionTop:section.top,sectionLeft:section.left,languageBottom:language.bottom,sidebarWidth:sidebar.width,oldHeader:document.querySelectorAll('header.fixed').length,
+          scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,reviewTracks:document.querySelectorAll('[data-review-depth]').length,reviews:document.querySelectorAll('[data-review-pair] [data-review-card]').length,
+          sections:[...document.querySelectorAll('main>section,main>[data-approach-safety]')].map(e=>e.id||e.querySelector('h2')?.textContent),
+          cards:[...document.querySelectorAll('[data-approach-space-hygiene] article')].map(e=>{const style=getComputedStyle(e);return {icon:e.querySelector('[aria-hidden="true"]')?.textContent,title:e.querySelector('h4')?.textContent,radius:parseFloat(style.borderRadius),shadow:style.boxShadow};})};
+      });
+      const sections=['nas-pristup','recenzie','Bezpečie a zdravie','o-nas','priestory','Ako prebieha úvodná návšteva v psej škôlke?'];
+      if(layout.h1s!==1||layout.heading!=='V čom je Chvostíkovo iné?'||!layout.headingFont.includes('Plus Jakarta Sans')||!layout.fontLoaded||layout.eyebrow||layout.oldHeader||layout.scroll>layout.client+1||layout.reviewTracks!==1||layout.reviews!==20||layout.sections.join('|')!==sections.join('|')||
+        layout.cards.length!==3||layout.cards.map(c=>c.title).join('|')!=='Pravidelná dezinfekcia|Germicídna lampa s ozónom|Každodenná čistota'||layout.cards.some(c=>!c.icon||!c.radius||c.shadow==='none')||
+        (mobile?(layout.top-layout.languageBottom<0||layout.top-layout.languageBottom>24):(layout.top>40||layout.sidebarWidth<190||layout.sectionLeft<layout.sidebarWidth-1)))throw new Error('Approach hub layout '+width+' '+JSON.stringify(layout));
+      const nav=page.locator(mobile?'[data-one-row-dock][data-subpage-dock]':'[data-home-sidebar]');
+      await nav.locator('a[href$="#recenzie"]').click();
+      await page.waitForURL(/#recenzie$/);
+      await page.waitForFunction(()=>Math.abs(document.querySelector('#recenzie').getBoundingClientRect().top-8)<5);
+      await nav.locator('a[href$="#nas-pristup"]').click();
+      await page.waitForURL(/#nas-pristup$/);
+      await page.waitForFunction(()=>{const top=document.querySelector('#nas-pristup').getBoundingClientRect().top;return Math.abs(top-8)<5||(scrollY===0&&Math.abs(top)<1);});
+      const groups=page.locator('[data-approach-space-group]');
+      if(await groups.count()!==2)throw new Error('Approach hub needs two photo groups');
+      for(let i=0;i<2;i++){
+        const group=groups.nth(i),heading=['Vnútorné priestory','Výbeh'][i];
+        await group.scrollIntoViewIfNeeded();
+        const geometry=await group.evaluate(e=>{const outer=e.getBoundingClientRect();return {heading:e.querySelector('h3')?.textContent,outer:{left:outer.left,right:outer.right,width:outer.width},pictures:[...e.querySelectorAll('img')].map(x=>{const r=x.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,width:r.width,source:x.getAttribute('srcset')};}),dots:getComputedStyle(e.querySelector('[data-approach-space-dots]')).display};});
+        if(geometry.heading!==heading||geometry.pictures.length!==3||geometry.pictures.some(p=>!p.source||p.width<=0)||
+          (mobile?(geometry.dots==='none'||Math.abs(geometry.pictures[0].width-geometry.outer.width)>2):(geometry.dots!=='none'||geometry.pictures.some(p=>p.left<geometry.outer.left-2||p.right>geometry.outer.right+2||Math.abs(p.top-geometry.pictures[0].top)>1))))throw new Error('Approach photo layout '+width+' '+JSON.stringify(geometry));
+        if(mobile){
+          const dots=group.locator('[data-approach-space-dots] button');
+          if(await dots.count()!==3)throw new Error('Approach photo group needs three mobile dots');
+          await dots.nth(1).click();
+          await page.waitForFunction(i=>{const g=document.querySelectorAll('[data-approach-space-group]')[i];return g.querySelectorAll('[data-approach-space-dots] button')[1].getAttribute('aria-current')==='true'&&Math.abs(g.querySelectorAll('img')[1].getBoundingClientRect().left-g.getBoundingClientRect().left)<3;},i);
+          await dots.nth(0).click();
+          await page.waitForFunction(i=>document.querySelectorAll('[data-approach-space-group]')[i].querySelectorAll('[data-approach-space-dots] button')[0].getAttribute('aria-current')==='true',i);
+        }
+      }
+      if(errors.length)throw new Error('Approach hub page errors '+width+' '+errors.join('; '));
+      console.log('PASS '+engine+' standalone approach hub '+width+' (heading, sidebar/dock, anchors, 20 reviews, photo groups, hygiene)');
+    }finally{await context.close();}
+  }
+}
+
 async function assertSharedContentNavigation(browser,engine) {
+  await assertApproachHub(browser,engine);
   const routes=['/produkty/','/stojan-na-misky-pre-psa/','/target-na-cvicenie-pre-psov/','/blog/',
     '/blog/je-psia-skolka-vhodna-pre-kazdeho-psa/','/blog/kam-so-psom-pocas-pracovneho-dna/',
     '/blog/stojan-na-misky-pre-psa-vyhody-a-vyber/','/blog/target-na-cvicenie-psov-prve-cviky/',

@@ -158,12 +158,12 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
   </section>;
 }
 
-export function HomeDaycareCare({ language = "sk" }: { language?: Language }) {
+export function HomeDaycareCare({ language = "sk", heading }: { language?: Language; heading?: string }) {
   const t = copy[language];
   return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points data-home-sk={language === "sk" || undefined} aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden py-10 sm:py-14">
     <SectionAmbientPaws />
     <div className="relative z-10 mx-auto max-w-5xl px-4">
-      <h2 id="home-care-heading" className="section-title text-center text-3xl sm:text-4xl">{t.care}</h2>
+      <h2 id="home-care-heading" className="section-title text-center text-3xl sm:text-4xl">{heading ?? t.care}</h2>
       <ul className="home-care-points mt-7 list-none p-0" role="list">
         {t.careSteps.map(([heading, body], i) => {
           const photo = carePhotos[i]!;
