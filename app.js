@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v623';
-const APP_VERSION='2.0.296';
+const APP_BUILD='v624';
+const APP_VERSION='2.0.297';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -248,6 +248,8 @@ function syncStoredCustomerSessionV441(){
   }catch(_){return false}
   if(stored?.refresh_token===state.session?.refresh_token&&stored?.access_token===state.session?.access_token)return false;
   if(!stored?.access_token){clearSession();return true}
+  // A different stored session is not the in-flight, server-confirmed token rotation.
+  globalThis.window?.customerInvalidateProofSession?.();
   if(stored.user?.id!==state.session?.user?.id){const remember=state.storage===localStorage;if(window.__customerMaintenanceOwnerV1){window.__customerMaintenanceOwnerV1.lock();state.session=null;state.data=null;stopCustomerLive();window.__customerMaintenanceOwnerV1.reload();return true}clearSession();saveSession(stored,remember)}
   else state.session=stored;
   return true;
@@ -2850,6 +2852,9 @@ placeDeadlineV59();
     const meta=$('privacyInfoAccepted'),date=fromSettings?customerLegalDateTime(state.data?.profile?.privacy_notice_acknowledged_at):'';
     $('privacyInfoAcceptedDate').textContent=date;
     meta.classList.toggle('hidden',!date);
+    const readOnly=fromSettings&&!privacyMandatory&&window.customerBellinBookingPreview?.()===true;
+    modal.querySelector('.legal-kicker').classList.toggle('hidden',readOnly);
+    $('privacyInfoOk').classList.toggle('hidden',readOnly);
     $('privacyInfoClose')?.classList.toggle('hidden',privacyMandatory);
     $('privacyInfoOk').textContent=privacyMandatory?'Potvrdiť a pokračovať':fromSettings?'Zavrieť':'Rozumiem';
     privacyReturnFocus=fromSettings?($('bookingDockSettingsV485')||$('menuPrivacy')):mandatory?null:$('privacyInfoBtn');
@@ -3051,6 +3056,7 @@ function customerLegalDateTime(value){
           }
         }catch(error){preview?.close();if(error.name!=='AbortError')toast(error.message||'PDF sa nepodarilo vytvoriť.')}finally{btn.disabled=false;if(btn.isConnected&&root.dataset.request===request&&state.session?.user?.id===account&&Number(selectedDog()?.id||0)===Number(dogId)&&btn.closest('#schoolRulesModalV55[data-confirmed-sheet]:not(.hidden)'))btn.focus({preventScroll:true})}
       });
+      return rows;
     }catch(error){if(root.dataset.request===request)root.textContent=error.message}
   }
   window.renderCustomerTermsHistory=renderTermsHistory;
@@ -5262,6 +5268,7 @@ async function togglePushDirect(btn){
     if(!account||modal.dataset.loading==='true')return;
     modal.dataset.loading='true';
     const trigger=$('menuRules');trigger?.setAttribute('aria-busy','true');
+    modal.querySelector('.terms-current-pdf')?.remove();
     modal.removeAttribute('data-confirmed-sheet');body.replaceChildren();history.replaceChildren();version.textContent='';accepted.textContent='';accepted.classList.add('hidden');
     const request=String(Number(modal.dataset.request||0)+1);modal.dataset.request=request;
     const current=()=>modal.dataset.request===request&&state.session?.user?.id===account&&Number(selectedDog()?.id||0)===dogId;
@@ -5276,7 +5283,7 @@ async function togglePushDirect(btn){
         note.textContent=window.ChvostikovoLegalENV411.notice;body.prepend(note);
       }
       if(doc?.version)version.textContent='Verzia '+termsVersionLabel(doc.version);
-      const [row]=await Promise.all([
+      const [row,versions]=await Promise.all([
         dogId&&doc?.version?window.readCustomerTermsAcceptance(dogId,doc.version).catch(()=>null):null,
         dogId?window.renderCustomerTermsHistory?.(history,dogId):null
       ]);
@@ -5287,11 +5294,23 @@ async function togglePushDirect(btn){
         const list=history.querySelector('details');if(list){list.open=true;
           if(window.customerBellinBookingPreview?.()===true){
             const compact=document.createElement('div');compact.className='terms-history terms-history-compact';
-            for(const item of list.querySelectorAll(':scope>.terms-history-row')){
-              const [heading,confirmation]=item.children;const meta=document.createElement('div');meta.className='terms-history-meta';
+            // Never assume history order. Move the original controls, including
+            // their request, dog, account and PDF integrity checks, exactly once.
+            const matches=versions?.filter(v=>v.terms_version===doc.version&&Date.parse(v.accepted_at)===Date.parse(row.accepted_at)&&
+              (!doc.document_hash||v.document_hash===doc.document_hash));
+            const currentIndex=matches?.length===1?versions.indexOf(matches[0]):-1;
+            for(const [index,item] of list.querySelectorAll(':scope>.terms-history-row').entries()){
+              const [heading,confirmation]=item.children;
+              if(index===currentIndex){
+                heading.remove();confirmation.remove();
+                const currentPdf=document.createElement('div');currentPdf.className='terms-history-compact terms-current-pdf';
+                currentPdf.append(item);body.before(currentPdf);
+                continue;
+              }
+              const meta=document.createElement('div');meta.className='terms-history-meta';
               meta.append(heading,confirmation);item.prepend(meta);compact.append(item);
             }
-            list.replaceWith(compact);
+            if(compact.childElementCount)list.replaceWith(compact);else list.remove();
           }
         }
       }

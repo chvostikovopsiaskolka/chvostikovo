@@ -920,6 +920,11 @@ try{
     assert.equal(await page.evaluate(()=>window.__infectiousReads),beforeHeldReads+2,'explicit reopen never replays completed write permission');
     await close();
 
+    const previousProofs=await page.evaluate(()=>{
+      const previous=state.data.vaccination_proofs;
+      state.data.vaccination_proofs=[...(previous||[]),{id:6123,dog_id:1,storage_path:'synthetic/page',image_url:'fixture-1'}];
+      return previous;
+    });
     await card('kennel_cough').click();
     await picker.waitFor();assert(await upload.isHidden(),'upload slider hidden until valid image');assert.doesNotMatch(await dialog.innerText(),/zatiaľ nie je priradený/);
     const stepCounter=dialog.getByText('Krok 1 z 2',{exact:true}),stepLine=dialog.locator('form > progress:visible');
@@ -971,6 +976,16 @@ try{
     await lens.getByText('Skenovať znova').click();await shutter.waitFor();await shutter.click();
     await lens.getByText('Použiť fotku').click();await upload.waitFor();
     assert(await file.evaluate(e=>e.files[0]?.type==='image/jpeg'));
+    assert(await dialog.evaluate(parent=>{
+      const input=parent.querySelector('input[type=file]'),draft=input.files[0];
+      const previous=state.data;
+      if(!previous.vaccination_proofs.some(p=>p.id===6123))return false;
+      state.data={...previous,vaccination_proofs:previous.vaccination_proofs.map(p=>p.id===6123?{...p,image_url:'fixture-2'}:p)};
+      window.customerRefreshPilotWarmV594(state.data,previous,true);
+      renderAll();
+      return parent.open&&parent.isConnected&&parent.proofCurrent()&&parent.contains(input)&&input.files[0]===draft;
+    }),'the same mounted editor and captured file survive re-sign and repaint');
+    assert(await upload.isVisible());
     await dialog.locator('.bella-replace').click();await camera.click();await shutter.waitFor();
     await lens.locator('header button').click();
     assert.deepEqual(await page.evaluate(()=>window.cameraTracks),{starts:3,stops:3});
@@ -1070,6 +1085,7 @@ try{
     assert(await stagedUpload.isHidden(),'upload CTA hidden after staging');
     assert.equal(await stagedUpload.getAttribute('aria-busy'),null,'staged upload clears the spinner');
     await close(); // A staged upload without a submitted date never enters review.
+    await page.evaluate(rows=>{state.data.vaccination_proofs=rows;},previousProofs);
     assert(await card('kennel_cough').evaluate(button=>document.activeElement===button),'close returns to the one card, not the vaccine grid');
     assert.deepEqual(await queue(),[]);
     assert.deepEqual(await readApproved(),original);
@@ -1106,8 +1122,10 @@ try{
     await save.press('Enter');
     assert.deepEqual(await queue(),[],'unchecked confirmation cannot submit a document');
     await reviewed.check();
+    const draftEditor=await dialog.elementHandle();
     await slide(save);
     await dialog.getByText(/Návrh sa nepodarilo potvrdiť/).waitFor();
+    assert(await draftEditor.evaluate(node=>node.open&&node.isConnected),'failed response retains the writable editor');
     const [draft]=await queue();
     assert.deepEqual({...draft,passport_upload_id:undefined},{dog_id:1,vaccination_type:'rabies',new_valid_until:null,passport_proposed_until:renewal,passport_upload_id:undefined});
     assert.equal(await date.inputValue(),renewal);
@@ -1116,6 +1134,9 @@ try{
     assert.doesNotMatch(await dialog.innerText(),/Prijatie potvrdené|2099/,'a replay cannot establish the original submission time');
     assert.equal(await dialog.locator('h2').textContent(),'Doklad uložený','server-confirmed replay still acknowledges saved evidence, not approval');
     assert.deepEqual(await queue(),[draft],'replay returns the same pending event');
+    assert(await draftEditor.evaluate(node=>!node.open&&!node.isConnected),'receipt closes and removes the upload dialog');
+    assert.equal(await dialog.locator('form,input').count(),0,'read-only receipt cannot resubmit a draft');
+    await draftEditor.dispose();
     // The accepted proposal must survive a genuinely fresh app runtime before a detail fetch.
     const refreshed=await get('fixture-owner');assert.equal(refreshed.status,200);
     assert.deepEqual(refreshed.body.passport_pending,{rabies:renewal});

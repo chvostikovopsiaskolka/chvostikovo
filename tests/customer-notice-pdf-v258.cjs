@@ -46,6 +46,27 @@ const run=s=>vm.runInContext(s,ctx),tick=()=>new Promise(r=>setTimeout(r,0));
  assert.match(meta.querySelector('#schoolRulesAcceptedV55').textContent,/Potvrdené dňa.*21:39/);
  assert(!meta.querySelector('#schoolRulesAcceptedV55').classList.contains('hidden'));
  w.document.getElementById('schoolRulesCloseV55').click();
+ // A scoped reader gets the exact active version before the legal text.
+ w.customerBellinBookingPreview=()=>true;
+ history.unshift({...history[0],terms_version:'old'});
+ const currentPdf=()=>w.document.querySelector('.terms-current-pdf');
+ const openAgain=async()=>{const p=w.openCustomerRulesV55();await tick();releaseHistory();await p};
+ await openAgain();
+ assert.equal(currentPdf().nextElementSibling.id,'schoolRulesBodyV55');
+ assert.equal(currentPdf().querySelector('[data-terms-pdf]:not([data-open])').dataset.termsPdf,'1');
+ assert.equal(typeof currentPdf().querySelector('[data-open]').onclick,'function');
+ assert.equal(w.document.querySelectorAll('[data-terms-pdf]').length,4);
+ assert.equal(w.document.querySelectorAll('#schoolRulesHistoryV141 .terms-history-row').length,1);
+ w.document.getElementById('schoolRulesCloseV55').click();
+ history[1].accepted_at='2026-10-14T19:39:00Z';await openAgain();
+ assert(!currentPdf(),'a different acceptance cannot be presented as the current PDF');
+ assert.equal(w.document.querySelectorAll('#schoolRulesHistoryV141 [data-terms-pdf]').length,4);
+ w.document.getElementById('schoolRulesCloseV55').click();
+ history[1].accepted_at='2026-10-15T19:39:00Z';history.push({...history[1]});await openAgain();
+ assert(!currentPdf(),'multiple matches remain in history');
+ assert.equal(w.document.querySelectorAll('#schoolRulesHistoryV141 [data-terms-pdf]').length,6);
+ w.document.getElementById('schoolRulesCloseV55').click();
+ history.pop();history.shift();w.customerBellinBookingPreview=()=>false;
  // An account switch while waiting must never show the old owner's modal.
  const stale=w.openCustomerRulesV55();await tick();run("state.session={user:{id:'other-owner'},access_token:'other'}");releaseHistory();await stale;
  assert(w.document.getElementById('schoolRulesModalV55').classList.contains('hidden'));

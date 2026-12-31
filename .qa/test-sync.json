@@ -1,24 +1,24 @@
 {
   "version": 2,
-  "base": "90bcca5fdcfbc183b638bd518ad30d31d81fc014",
-  "fingerprint": "8ad0063b5a76323bffec2570d728ff4a022fb52bc8980c2d069fcaa4e1e4c30b",
+  "base": "f8424aa022adc5b067da1bdf616db7a4499ec8b6",
+  "fingerprint": "a9e5e46940ec8d8cb5dcaaf26be9881b71194eda9a33e50a69666d4c44e43695",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "e767f7d94e53fb365690b860728d951ab196c51a",
-    "route": "CHV-PWA",
+    "route": "QA-CI",
     "applied": [
       {
-        "reference": "Bellaris-workspace #1020 / PWA v623",
-        "decision": "Retain #950 owner-only maintenance, never infer document type or recipient from another owner."
+        "reference": "01-Chvostikovo/12-PWA-runtime-instalacia-a-UI and STABILITY.md §11",
+        "decision": "Use v624 / 2.0.297 for the PWA shell, versioned asset references and required beta update. Preserve native bypass, the separate chvo-pwa/623 protocol and maintenance."
       },
       {
-        "reference": "APP-01 / QA-SCOPE-01 / #1021",
-        "decision": "Full shared auth, SQL and both browser gates remain mandatory. Shadow result cannot narrow CI."
+        "reference": "APP-01 and 01-Chvostikovo/07-PWA-ucty-onboarding-a-prava",
+        "decision": "Preserve credentials, owner and dog scope checks. Review the same-document resume separately from revoked sessions, actual proof changes and retries."
       },
       {
-        "reference": "31 Dec reviewed aggregate production preflight / user-confirmed internal noncustomer record",
-        "decision": "Preserve global anomaly; exact one internal-only dangling accepted record, no eligible invalid links; require 29 eligible pairs,26 accounts,26 dogs; reject any further anomaly or changed shape. No mutation, full restore gate unchanged."
+        "reference": "QA-SCOPE-01",
+        "decision": "Compare against the production squash and retain every mandatory unit, browser and aggregate check. The older CBM binding was excluded from candidate evidence."
       }
     ]
   },
@@ -27,883 +27,930 @@
       "path": "tests/admin-access-v336.cjs",
       "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
       "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
       "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
       "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
       "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
       "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-existing-v275.cjs",
       "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
       "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
       "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
       "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
       "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
       "digest": "5f1fcdef00b4b6807307e5cb3a09b29d0d7a885b3d5707f1da33fb60ac9311f8",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
       "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-push-v275.cjs",
       "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
       "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
       "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
       "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
       "digest": "d82571f6ebd61c43ede07ac570f97fa84b62674e86d98920edb3e4c4cf362787",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for bookingDockDogV485."
     },
     {
       "path": "tests/customer-app-usage-browser.cjs",
-      "digest": "60308181eabf6e32b7843d7bbd76cc340fc5a621e3c2160c4a8c382bd14f7552",
+      "digest": "9e258a0140e06b10ebf99781e4eb5ff8ae481dd28ccb8465650c9bdfcb3a5b40",
       "status": "updated",
-      "approvedContract": "Marek v623 staged candidate under #950 maintenance, no live activation",
+      "approvedContract": "Marek v624 / Use the release marker for the pure lifecycle envelope",
       "securityPreserved": true,
-      "evidence": "Build a transport-free, consent-gated lifecycle shape with no account, dog or route fields",
+      "evidence": "Source review against v623. Read the current build from version.json for both. Still require exactly phase, platform and build on cold start, warm start and resume.",
       "assertions": [
         {
-          "scenario": "Consent and lifecycle minimization",
-          "before": "Daily usage only",
-          "after": "Build a transport-free, consent-gated lifecycle shape with no account, dog or route fields"
+          "scenario": "Use the release marker for the pure lifecycle envelope",
+          "before": "The valid synthetic input and the expected minimized output both pinned v623.",
+          "after": "Read the current build from version.json for both. Still require exactly phase, platform and build on cold start, warm start and resume."
         }
       ],
       "retained": [
-        "Existing disabled, reset and no-consent checks"
+        "Reject invalid builds, absent consent, closed maintenance, invisible and ineligible surfaces.",
+        "No account, dog or route in the result. Unchanged transport and withdrawal assertions."
       ],
       "isolation": {
         "strategy": "not-stateful",
-        "evidence": "Pure module call before the unchanged browser session"
+        "evidence": "The file read and pure assertions precede browser.newContext and do not touch storage, network, permissions or fixtures."
       }
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
       "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
       "digest": "fad15c3239017263695c8f842ae81ee723b083ceb0b4349eca11d3df8f254605",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "digest": "879e4dae58c845c6f25ea0ebe4da7d0f3bd0776b4c59a9c16615bac6f5878726",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
       "digest": "e377864335a6f6e5b147b0642e4483036dadf82e1d346945a9c0025831c0dcb5",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. The vaccine title, dialog ID, close button and passport dock entry remain reachable under identical selectors."
     },
     {
       "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "4ed21a0abac696c51dfacac88294eb51ca9a961d13151663d5b62ff9df2e093a",
-      "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "digest": "76cbc10c0e0b344aff28f0a738f70bc8a96ed2e4e1f8638efd448302895f9a21",
+      "status": "updated",
+      "evidence": "Same WebKit failure as previously isolated #950: all three metrics null, width0, empty computed font and no fragments following redraw. Chromium complete pass; prior isolated #950 rerun proved transient readiness. The current fixture selects and measures in one synchronous page callback after bounded attachment/render readiness, without polling for a passing line count.",
+      "approvedContract": "Keep existing one-line offer copy, native and fallback font; measure the live rendered nodes rather than a detached reference.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Measurement target readiness on overview offer rerender",
+          "before": "Locator may resolve an old element separately before evaluation; a detached subtree has no actual geometry.",
+          "after": "Bounded wait obtains current connected three rendered nodes and measures them atomically; identical one-line and no-overflow assertions still execute with native and fallback fonts."
+        }
+      ],
+      "retained": [
+        "Original single/multi account, reservation, optically measured card, color, exact one-line counts, no-overflow and fallback assertions remain unchanged."
+      ],
+      "isolation": {
+        "strategy": "not-stateful",
+        "evidence": "Wait checks only current DOM connection and existence of client rectangles; no expected geometry is used to qualify readiness, fallback font is restored in finally."
+      }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
       "digest": "9b2a18318e253ac27b1f8b54de9da1ddd1ea251caa55d5c1ef15d153cb3a369a",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep ordinary-account exclusion, dog choice and the existing vaccine dialog header close action."
     },
     {
       "path": "tests/customer-calendar-sheet-v600-browser.cjs",
-      "digest": "e968ab6eda3b27db8ee28a9ad4439994f445e63ee539b0701ccbf66d112ab23e",
-      "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "digest": "2605e717e3b07f22b2cbe9573874facd7997f893dbd94233fca289e34f17d958",
+      "status": "updated",
+      "approvedContract": "Marek v624 / Held reservation gesture on selected dates",
+      "securityPreserved": true,
+      "evidence": "Source review against v623. At 25%, 50% and 75% in both themes require matching logical displacement, transform and fill, zero transition time, and painted pixels under the curve but not ahead of it.",
+      "assertions": [
+        {
+          "scenario": "Held reservation gesture on selected dates",
+          "before": "Existing coverage checked selected cards, interruptions and eventual geometry without sampling the track under a held thumb.",
+          "after": "At 25%, 50% and 75% in both themes require matching logical displacement, transform and fill, zero transition time, and painted pixels under the curve but not ahead of it."
+        }
+      ],
+      "retained": [
+        "Keep all three selected dates and tappable cards. Preserve pointer cancellation, conditional calendar, bounds and immediate resize checks."
+      ],
+      "isolation": {
+        "strategy": "reset",
+        "evidence": "Each synthetic touch ends in pointercancel with empty fill asserted. The test restores light mode and checks three selected dates before continuing to the resize scenario. No release or booking submission."
+      }
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
       "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-confirmed-terms-browser.cjs",
-      "digest": "9ccc291af8f4715aa5b64749dd42293bdbe9ab2884737b1f99cf9202d73b58dd",
-      "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "digest": "af4a45472fa0bda426ed245f146d88a783b309bdad0be167ebb45fafb409f23b",
+      "status": "updated",
+      "approvedContract": "Marek v624 / Current signed PDF and all earlier confirmations",
+      "securityPreserved": true,
+      "evidence": "Source review against v623. Require the matching version and confirmation time in the header, its green badge aligned right, and the original index 1 download in view before the body. The earlier label and dated green badge remain in history. Ordinary mode has no promoted row.",
+      "assertions": [
+        {
+          "scenario": "Current signed PDF and all earlier confirmations",
+          "before": "Both version labels and green date badges belonged to two history rows below the body.",
+          "after": "Require the matching version and confirmation time in the header, its green badge aligned right, and the original index 1 download in view before the body. The earlier label and dated green badge remain in history. Ordinary mode has no promoted row."
+        }
+      ],
+      "retained": [
+        "Two rows and two PDF icons, real PDF blob size and type, preview, download, dog scope, keyboard wrap, Escape and unconfirmed flow remain checked."
+      ],
+      "isolation": {
+        "strategy": "not-stateful",
+        "evidence": "The new checks only read the existing modal before any scroll or PDF action. They do not change focus, acceptance state, order of the RPC rows or selected dog."
+      }
     },
     {
       "path": "tests/customer-design.cjs",
       "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for version.json, privacyInfoModal."
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "digest": "c425d1bea0bce87076a0f18a4fabb55be4ed3ed9fdd8aef4915f9ab36fbb5c7f",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep initial empty fill, movement and cancel checks. Held-state painting must not change the gesture variables."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
       "digest": "da06fbb7d8e47d3f270d68a36d244d7b8d9353e05627cee5ea197f902b59938b",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
       "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for bookingDockDogV485."
     },
     {
       "path": "tests/customer-gradebook-browser-candidate.cjs",
-      "digest": "930b5ed4e1e7f2bf86b73ca78cb0676d7525b12699f4fe99b017937b4d8c29f4",
-      "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "digest": "9972cafde31bd86c60951df5fb0313ce452d3e6feb675551240ee40ef3c08c3e",
+      "status": "updated",
+      "approvedContract": "Marek v624 / Exclusive current navigation on passport entry and return",
+      "securityPreserved": true,
+      "evidence": "Source review against v623. Assert exactly bookingDockDogV485 while the passport is open. After Back, wait for detachment and require exactly navGradebook.",
+      "assertions": [
+        {
+          "scenario": "Exclusive current navigation on passport entry and return",
+          "before": "Gradebook opening and its first warm read were tested without covering passport selection above the open gradebook.",
+          "after": "Assert exactly bookingDockDogV485 while the passport is open. After Back, wait for detachment and require exactly navGradebook."
+        }
+      ],
+      "retained": [
+        "Keep single warm read, no premature read receipt, month filters, gated access, retry, JWT rotation and stale response disposal."
+      ],
+      "isolation": {
+        "strategy": "reset",
+        "evidence": "The extra entry follows the original gradebook load assertions. It exits via the actual Back control and confirms the restored page before the original month checks."
+      }
     },
     {
       "path": "tests/customer-gradebook-catalog-correction-db-candidate.mjs",
       "digest": "2c75a6edad6d5e2fdfc9aede2f9894949db542d096e198e06ac32593b498c1c5",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-gradebook-db-candidate.mjs",
       "digest": "9dcf5a3864072b8daf8e902438b8cb9ed49654d9bb274cf7c010bebd34a6ed86",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-gradebook-edge-candidate.mjs",
       "digest": "a272113189f1bb80b1fa00562f3bb079cd9ed905ec3a7421b0dcab68401bef21",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-gradebook-push-candidate.cjs",
       "digest": "40fab890431c41c139eb9649374ed56b8f3df4377eb975b69c8d87f87d17a02d",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-gradebook-ui-candidate.mjs",
       "digest": "baffd20cb34d3b44cd99f81a7a4a952814ac2b5cce278c1cb15a6e060ef04ccc",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
       "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
       "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
       "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
       "digest": "9cdc59ad532a0a6ab8cc85f99e21e591c243128732677988622d222a84533063",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for version.json."
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
       "digest": "afcc2b025c98e3ca614cd92602d4839eee66c617fbaf2d0399f50769ef95e88e",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
       "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
       "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
-      "digest": "f5f2badec5865d962bb89786c3dc6dc7516c5028a647a4a192dfc21e0d54864f",
-      "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "digest": "17a509afaac47a9b6d098ce3e55effe764034695d87b2e838f0c246339d38129",
+      "status": "updated",
+      "approvedContract": "Marek v624 / Privacy close controls and mandatory acceptance",
+      "securityPreserved": true,
+      "evidence": "Source review against v623. Check the scoped settings reader hides the kicker and redundant action, focuses X, retains deletion and closes. Verify registration and ordinary settings restore their controls and mandatory confirmation cannot be dismissed.",
+      "assertions": [
+        {
+          "scenario": "Privacy close controls and mandatory acceptance",
+          "before": "Translation and registration coverage did not exercise the settings reader followed by registration or a mandatory disclosure.",
+          "after": "Check the scoped settings reader hides the kicker and redundant action, focuses X, retains deletion and closes. Verify registration and ordinary settings restore their controls and mandatory confirmation cannot be dismissed."
+        }
+      ],
+      "retained": [
+        "Bilingual legal text and original hashes, acceptance payload, retention disclosure, required single checkbox, account deletion link and no write on open remain checked."
+      ]
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Swipe displacement and logical fill still use the same progress variables. Retain all mobile and opt-in geometry checks."
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "digest": "2d99f3ff66d52de100912bce6b071cca30d27d8e524d181d84f371e81639924e",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. The signed-version and confirmation selectors, privacy acknowledgement footer, deletion flow and X still exist. Keep dog scope and rollback checks."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
       "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
       "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
       "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve original legal confirmation formatting, privacy disclosure and both email-confirmed language fixtures."
     },
     {
       "path": "tests/customer-locale-v409.cjs",
       "digest": "afca364d2439e11c3d09d018dd27e913290f48d85b00047018c26d1433242cf5",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for version.json, customer-auth-v554, privacyInfoModal, APP_BUILD, APP_VERSION."
     },
     {
       "path": "tests/customer-login-cutout-preview.cjs",
       "digest": "9f6fb90f7485dd61250140df8079dfa944f4ed29f7be9fcdd1fa198e5b2acf9b",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
       "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for version.json, APP_BUILD, APP_VERSION."
     },
     {
       "path": "tests/customer-maintenance-browser.cjs",
       "digest": "8b87758a48f3a1ee5eae2b6427e4235786ff8d59f69d157727006c3d90ef0c79",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Reads the actual build, generates its next build and tests the pre-auth update. Keep the active maintenance gate and private-request restrictions."
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
       "digest": "1fc1b20e2cae8383776c74ed9c380ccca2923022e41610e02bf04283c6378c61",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
       "digest": "76b42a33591fafd728e43cafb5a7894be27395450085015770669db98c24d845",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
       "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for version.json, APP_VERSION."
     },
     {
       "path": "tests/customer-native-push-v426-browser.cjs",
       "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
+    },
+    {
+      "path": "tests/customer-notice-pdf-v258.cjs",
+      "digest": "2351de5a40e807dcb215f7c6abf2bb94b6e95121c6edabd35aaa109bec28d249",
+      "status": "updated",
+      "approvedContract": "Marek v624 / Historical PDF selection under delayed, ambiguous or stale data",
+      "securityPreserved": true,
+      "evidence": "Source review against v623. Place the matching version second, verify its existing handler and row move before body, then reject a date mismatch and ambiguous duplicates without removing any PDF controls.",
+      "assertions": [
+        {
+          "scenario": "Historical PDF selection under delayed, ambiguous or stale data",
+          "before": "The fixture covered a single accepted version, deferred history and account changes without testing the promoted action.",
+          "after": "Place the matching version second, verify its existing handler and row move before body, then reject a date mismatch and ambiguous duplicates without removing any PDF controls."
+        }
+      ],
+      "retained": [
+        "Restore the original history and nonpilot gate before account-switch checks. Keep failure, absent dog, mandatory consent and release marker checks."
+      ]
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
       "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
       "digest": "2dfc3d492c2f3011d6b4d32cb6e72d3a24e7675ef1188ad524e104a190316101",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep dog and gradebook navigation, static vet map reuse and scoped vaccine dialog checks."
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
       "digest": "aacbe5c54e760ab60a43f97afc4d8106d08bbff4aea46d32c9d3719a2884cc84",
-      "status": "updated",
-      "approvedContract": "Marek v623 staged candidate under #950 maintenance, no live activation",
-      "securityPreserved": true,
-      "evidence": "Check selected dog scope against the per-account response with legacy fallback",
-      "assertions": [
-        {
-          "scenario": "Chip scanner identity",
-          "before": "Single server-issued pilot dog ID",
-          "after": "Check selected dog scope against the per-account response with legacy fallback"
-        }
-      ],
-      "retained": [
-        "CSP, worker isolation, local OCR and selected dog"
-      ],
-      "isolation": {
-        "strategy": "not-stateful",
-        "evidence": "Only source-path expectation changed before the intact browser flow"
-      }
+      "status": "current",
+      "evidence": "Unchanged from the verified v623 receipt. Preserve CSP, worker isolation, local OCR and selected dog"
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "5064f99462f9a5f28b4446ea7b81b7bcb2b8cd0ddf6010da3e81e8869d67cd8f",
+      "digest": "ac9e18b589688877503d1b6077d32abfb79c0abb072738d8385d9c6baffcfe58",
       "status": "updated",
-      "approvedContract": "Marek v623 staged candidate under #950 maintenance, no live activation",
+      "evidence": "Both required engines fail at line 630 old one-pixel separator expectation. Candidate CSS removes the border as approved. Only that literal changes to require zero pixels.",
+      "approvedContract": "Marek explicitly requested removal of separator under allergies on 31 Dec 02:14, reiterated 02:15.",
       "securityPreserved": true,
-      "evidence": "Switch two enrolled dogs, zoom their own archives, verify visit and badge selection and clear on account change; exact same scoped image counts after native details toggle attachment, bounded wait before assertion. Reproduced actual async race and verified assembled V623 WebKit at 320/360/390/430.",
       "assertions": [
         {
-          "scenario": "Shared owner and scoped gallery",
-          "before": "Legacy pilot plus ordinary account",
-          "after": "Switch two enrolled dogs, zoom their own archives, verify visit and badge selection and clear on account change"
-        },
-        {
-          "scenario": "Native details toggle asynchronously attaches scoped proof images",
-          "before": "Immediate count after synthetic click could read zero before the native toggle event ran",
-          "after": "Wait for the first image to attach, then preserve exact counts of two/one and closed/denied scope zero"
+          "scenario": "Profile summary allergy separator in light and dark",
+          "before": "Allergy row border-bottom must be 1px.",
+          "after": "Allergy row border-bottom must be 0px, as approved."
         }
       ],
       "retained": [
-        "Legacy read, edit, save, denied account and late response",
-        "All exact per-dog archive counts, denied scope, close reset, owner switching, legacy and late-response checks unchanged"
+        "All profile geometry, chip and temperament borders, portrait, photo upload, per-dog archive counts, denied scope, close reset, owner switching, legacy and late-response checks unchanged."
       ],
       "isolation": {
-        "strategy": "reset",
-        "evidence": "Close archive and clear scoped shell on switch, restore synthetic original session and data before existing editor flow; bounded wait for native toggle before exact count, no changed fixture/server auth"
+        "strategy": "not-stateful",
+        "evidence": "The modified check reads the same computed CSS property without altering DOM or fixture state."
       }
     },
     {
       "path": "tests/customer-passport-scope-v623-db.mjs",
       "digest": "f11cf05702ebf02fc4ae3d57b2d4d4fe62837f18405bdce47e944863cb711e95",
-      "status": "updated",
-      "approvedContract": "Marek v623 staged candidate under #950 maintenance, no live activation; user requested reviewed exception for known legacy internal state, no data change",
-      "securityPreserved": true,
-      "evidence": "Isolated installation and rollback twice, same-dog proof validation, rejected mixed-dog snapshot and no silent re-grant; new isolated PGlite 0.5.10 test PASS: exact eligible counts, rejected wrong proof, linked orphan, changed shape, second orphan; rollback/reinstall retained",
-      "assertions": [
-        {
-          "scenario": "Storage integrity and rollback",
-          "before": "No multi-recipient grant contract",
-          "after": "Isolated installation and rollback twice, same-dog proof validation, rejected mixed-dog snapshot and no silent re-grant"
-        },
-        {
-          "scenario": "Reviewed internal legacy orphan with eligible integrity gate",
-          "before": "72 global states; zero global anomalies only",
-          "after": "73 global states, exactly one reviewed internal orphan, zero eligible anomalies, exact 29/26/26 and unchanged proof counts; any extra/wrong/linkable anomaly fails"
-        }
-      ],
-      "retained": [
-        "No role access, disabled profile, dog, recipient and CAS protections",
-        "Global invalid count remains explicit and all exact proof/gallery totals retained",
-        "Mixed-dog snapshot rejection strengthened; actual auth, permissions and rollback fixture checks unchanged"
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "New PGlite instance closed in finally"
-      }
+      "status": "current",
+      "evidence": "Unchanged from the verified v623 receipt. Preserve No role access, disabled profile, dog, recipient and CAS protections / Global invalid count remains explicit and all exact proof/gallery totals retained / Mixed-dog snapshot rejection strengthened; actual auth, permissions and rollback fixture checks unchanged"
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "bcf7bd57c36d87ebf71ffe122e1665a44e037194b4c1bacef66ffdb60e753ad2",
+      "digest": "e45709c218557add810ffdee023736d697fbc3730b8a2052b1cc279f9294d7ee",
       "status": "updated",
-      "approvedContract": "Marek v623 staged candidate under #950 maintenance, no live activation",
+      "approvedContract": "Marek v624 / Whole-page vaccine capture, repaint and confirmed submission",
       "securityPreserved": true,
-      "evidence": "Assert full 1440 by 900 source and destination, uncropped origin, review, retry and accept",
+      "evidence": "Source review against v623. Renew only the synthetic file URL and repaint. Require the same parent and File reference with an enabled workflow. Keep the editor on lost response and remove it after confirmed retry, leaving a read-only receipt.",
       "assertions": [
         {
-          "scenario": "Vaccine camera framing",
-          "before": "Force a single cropped vaccine row",
-          "after": "Assert full 1440 by 900 source and destination, uncropped origin, review, retry and accept"
+          "scenario": "Whole-page vaccine capture, repaint and confirmed submission",
+          "before": "The camera fixture checked full-frame capture and retry but did not change an existing signed URL while the file was selected or verify disposal of the saved editor.",
+          "after": "Renew only the synthetic file URL and repaint. Require the same parent and File reference with an enabled workflow. Keep the editor on lost response and remove it after confirmed retry, leaving a read-only receipt."
         }
       ],
       "retained": [
-        "Stop tracks, validation, explicit save, pending proof privacy and original upload logic"
+        "Full 1440 by 900 uncropped capture, stop tracks, invalid file, upload gates, no submission without confirmation, unchanged approved proof, pending status, idempotent retry, staff scope and account switches."
       ],
       "isolation": {
         "strategy": "reset",
-        "evidence": "Replace geometry within same camera flow and retain retry and teardown"
+        "evidence": "The staged camera flow saves the prior proof array and restores it immediately after closing the staged editor, before the rabies run. The later handle only observes the existing retry and is disposed after checking the read-only receipt."
       }
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
       "digest": "dac38c61383669103f807d9daa0be6a617a172399c2687e3a38301e31adebb73",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-passport-visits-browser.cjs",
       "digest": "492400a6d9eed0ad6384e4127a089b118c3c6b1494f631a07414ab0fb131a73a",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for bookingDockDogV485."
     },
     {
       "path": "tests/customer-photo-lifecycle-v610-browser.cjs",
       "digest": "f073a2d80d29b708ec579e0fb3edd748571e6cb98ef91c0f36155ecfa3563535",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for version.json, bookingDockDogV485."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
       "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. The original acceptance timestamp remains on schoolRulesAcceptedV55 in the active terms header."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
       "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for version.json."
     },
     {
       "path": "tests/customer-prevention-v2-browser.cjs",
-      "digest": "9400ddcbeec332d272007304f609606f025dd27b7b4fa343154953dc6d081cae",
-      "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "digest": "4d81244f7d59c3df499a8b77fce3814ac3cfec5ade1bc050e6c4aa3d6c8db306",
+      "status": "updated",
+      "approvedContract": "Marek v624 / Add, edit and read a private treatment photo",
+      "securityPreserved": true,
+      "evidence": "Source review against v623. The transparent header adds a fresh record without saving. The summary owns Edit and Zobraziť fotku. Check both date inputs, full viewer bounds, contain and accessible close, and retain the orange save assertion on step two.",
+      "assertions": [
+        {
+          "scenario": "Add, edit and read a private treatment photo",
+          "before": "The header edited the current record, the body had no Edit control, and the dark action assertion targeted the orange add button.",
+          "after": "The transparent header adds a fresh record without saving. The summary owns Edit and Zobraziť fotku. Check both date inputs, full viewer bounds, contain and accessible close, and retain the orange save assertion on step two."
+        }
+      ],
+      "retained": [
+        "History order, exactly one historical photo read, no unintended writes, private photo lifecycle, two steps, identical operation_id after retry, read-only and legacy cases."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Each width and theme uses a new synthetic context with blocked service workers. The add probe returns to the summary before inspecting history, and the viewer is closed before editing. The context closes after the scenario."
+      }
     },
     {
       "path": "tests/customer-prevention-v2-db.mjs",
       "digest": "8ff349ad27dba520c5a730dd84027459e6c876c8d550bb020d7c87e68b1b9d61",
-      "status": "updated",
-      "approvedContract": "Marek v623 staged candidate under #950 maintenance, no live activation",
-      "securityPreserved": true,
-      "evidence": "Also execute v623 database fixture after the existing contract closes",
-      "assertions": [
-        {
-          "scenario": "CI execution of isolated scope",
-          "before": "Prevention SQL only",
-          "after": "Also execute v623 database fixture after the existing contract closes"
-        }
-      ],
-      "retained": [
-        "Existing prevention ownership, scheduler, photo and replay suite"
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Existing database closed before importing independent v623 database suite"
-      }
+      "status": "current",
+      "evidence": "Unchanged from the verified v623 receipt. Preserve Existing prevention ownership, scheduler, photo and replay suite"
     },
     {
       "path": "tests/customer-prevention-v2-edge.mjs",
       "digest": "635658688765d18a1c16c9c731374ebb50164d8a8a6f5f7e292893910aa673d9",
-      "status": "updated",
-      "approvedContract": "Marek v623 staged candidate under #950 maintenance, no live activation",
-      "securityPreserved": true,
-      "evidence": "Check old protocol, co-owner barred from maintenance, separate manager, owner and staff targets and revoked grants",
-      "assertions": [
-        {
-          "scenario": "Recipient gating during maintenance",
-          "before": "Existing pilot only",
-          "after": "Check old protocol, co-owner barred from maintenance, separate manager, owner and staff targets and revoked grants"
-        }
-      ],
-      "retained": [
-        "Existing auth, photo validation, disabled writes and no real messages"
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Additional requests after legacy conditions with separate synthetic data"
-      }
+      "status": "current",
+      "evidence": "Unchanged from the verified v623 receipt. Preserve Existing auth, photo validation, disabled writes and no real messages"
     },
     {
       "path": "tests/customer-prevention-v2-push.cjs",
       "digest": "fee874c1d1a56c82d838cfe82678ee577fd6577def6a0af0da703d6d3368d350",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
       "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
       "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-proof-delete-v392-browser.cjs",
       "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
       "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
       "digest": "a16ff3fe60ad26ea0d36c58aed37a83f975c8ce0bdff3f86c4c5d00706dbd0f0",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
       "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
       "digest": "fce9083fadcf6ff642c67cc8aec149c4fedc1fbf6a51b9fe779e574c69a73272",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
       "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
       "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-release-contract.cjs",
       "digest": "897aeda41acd0878992e475288c816c42ec148ce51e211a856ac95d0498f9132",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. The build, semver, shell cache, auth CSS, index and service-worker references are taken from version.json. Local contract passed."
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
       "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
       "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-scope-v623-bootstrap.mjs",
       "digest": "d05eb4080892855d9ab785d7f59233088b952ddb53a3e9f7c435e83a3200ff3e",
-      "status": "updated",
-      "approvedContract": "Marek v623 staged candidate under #950 maintenance, no live activation",
-      "securityPreserved": true,
-      "evidence": "Check additive scopes and precise recipient routes with access revoked, inactive and unlinked variants",
-      "assertions": [
-        {
-          "scenario": "Two-dog bootstrap",
-          "before": "Single legacy capability",
-          "after": "Check additive scopes and precise recipient routes with access revoked, inactive and unlinked variants"
-        }
-      ],
-      "retained": [
-        "Auth and native compatibility with no added photo signing"
-      ],
-      "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Separate synthetic Edge VM and local responses only"
-      }
+      "status": "current",
+      "evidence": "Unchanged from the verified v623 receipt. Preserve Auth and native compatibility with no added photo signing"
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
       "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
       "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Retain reauthentication and terms-opening checks with the original close control. Storage replacement must still invalidate the previous scope."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
-      "digest": "3300f9cd2c17be0a8a804bd9f5d7c571b50d4f0a079ed3cd9f6bc02e2c616ade",
-      "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "digest": "0c413e6042e8c0bcf087878c022c738d20a0b988ee00e48d555b95271fa16b2f",
+      "status": "updated",
+      "approvedContract": "Marek v624 / Resume after six seconds with a re-signed proof",
+      "securityPreserved": true,
+      "evidence": "Source review against v623. Exercise the real resync, editor and receipt in isolated JSDOM. Preserve the file after URL renewal and repaint, refresh permission on server rotation, retain failed submission and close after confirmed retry.",
+      "assertions": [
+        {
+          "scenario": "Resume after six seconds with a re-signed proof",
+          "before": "Token rotation tests did not mount a selected photo or cover the matching bootstrap that skips rendering.",
+          "after": "Exercise the real resync, editor and receipt in isolated JSDOM. Preserve the file after URL renewal and repaint, refresh permission on server rotation, retain failed submission and close after confirmed retry."
+        }
+      ],
+      "retained": [
+        "One upload across two confirmation attempts. Remove private media for replaced credentials, disabled profile, dog change, revoked scope and document or mutation changes. Keep offline, invalid refresh and logout checks."
+      ]
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
       "digest": "1cdbea7162285a9510ed0db1a5ef843c2927df54bde6e8b9418dc0ebfcf52473",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
       "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
       "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for version.json, APP_BUILD."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
       "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
       "digest": "117966ad733bdaaa5139d25ca395c95f426530d2676589ab02c0cab028c307d5",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for version.json, APP_BUILD, APP_VERSION."
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
       "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
       "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-upload-image-guard-v574.mjs",
       "digest": "a1f3e8e6fc05e03ee8076b3756be4f5919bbdd17817e94302d0e25ea5d8469b4",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
       "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
       "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-vaccine-photo-picker-v573.cjs",
       "digest": "0c02094cccde9d896a55738a4f667a0285ab30c790c310daaaeb5e85f0b60366",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. The original input, image checks and protected upload route remain. URL renewal grants no upload permission."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
       "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
       "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "1d5849fc60536ab9f9cbc2fb604123f7d6f297fcfbe0a3831d6221cbfcfa65b4",
-      "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "digest": "b23e6ca5949cb7c27cc900e9419aee186dbbc9e2fb97852c8290bfa1b1cf70f7",
+      "status": "updated",
+      "approvedContract": "Marek v624 / Full-width appointment reminder for each locale",
+      "securityPreserved": true,
+      "evidence": "Source review against v623. Require the approved shorter message in each language and a full-width Slovak reminder using at most two painted lines at default size, with no overflow. Both full CI engines failed the new geometry check; a synthetic offline WebKit probe of the exact source font/CSS reproduced 3 lines at 220–226px and corrected to 2 with left28/right10px spacing, preserving bell clearance and overflow. Actual integration remains to be verified. Test now includes geometry numbers in error output and retains exactly the same predicate.",
+      "assertions": [
+        {
+          "scenario": "Full-width appointment reminder for each locale",
+          "before": "The Slovak and English expectations described the longer reminder without a line-count or width regression.",
+          "after": "Require the approved shorter message in each language and a full-width Slovak reminder using at most two painted lines at default size, with no overflow."
+        }
+      ],
+      "retained": [
+        "Keep the bell glyph, notch clearance, background-only alpha, theme checks, reminder gating, save retry identity and cancellation.",
+        "No geometry predicate relaxed; failure diagnostics expose numeric synthetic width, line count and overflow only."
+      ],
+      "isolation": {
+        "strategy": "not-stateful",
+        "evidence": "Read-only DOM Range and geometry inspection in the existing synthetic context. It does not change the appointment, viewport, language, focus or reminder flags. The theme loop still restores the original value."
+      }
     },
     {
       "path": "tests/customer-vet-appointment-db.mjs",
       "digest": "03c4489c03df2382917071581f3f90782210c501d293ed73182187c95b52a94b",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-vet-appointment-edge.mjs",
       "digest": "399770de0efe84606342cacbd16016ffbcf8117cbf27598d11352b8350f834bb",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-vet-hours-suggestion-browser.cjs",
       "digest": "b32d2c20adfa6012faf0f345116f9c61734a8298234eabb312b832a2ed6f0221",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for bookingDockDogV485."
     },
     {
       "path": "tests/customer-vet-overview-call-v1.mjs",
       "digest": "a00a320f2aac80ccf3ec490036e127522c0c3be1483de15c017e8419da08882a",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-vet-prompt-policy.mjs",
       "digest": "f8e49c8bdafadbdff4c53fb62881171dd57d280abd06b616ef0b5eef977fb35e",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",
       "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
       "digest": "8d577bdf5b01e9ba9fd652bb92f179e073911f37feb041a27d2f476660126bd9",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. The callback still loads the same JS and authenticated CSS file paths. Keep recovery, locale and signup checks."
     },
     {
       "path": "tests/liquid-v3-fixture.cjs",
       "digest": "0495896cc7257b0554ce0c88bcf8729440e8742436d9ef35b53334e6e8bc58c9",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
       "digest": "09b3d5ad76d9a2ca7420c5cfcd794a18fb0475544cff2642130bd7a8c61483c5",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
       "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/security-access-v336.mjs",
       "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
       "digest": "a04909047fc8f38b43216094c12d7fc75b7ba5eb4ee68a87f453d0f46cd35dfa",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
       "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
       "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
       "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/telemetry-browser-v345.cjs",
       "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
       "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Keep existing checks for APP_BUILD."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
       "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
       "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
       "status": "current",
-      "evidence": "Digest verified unchanged from #950. Keep original functional, data integrity and security checks in mandatory CI."
+      "evidence": "Unchanged from the verified v623 receipt. Preserve the complete existing regression and access checks in the required suite."
     }
   ],
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Shared customer UI and Edge authorization, health photos and isolated SQL. Keep complete required unit and both browser lanes including the existing maintenance gate. New database and bootstrap fixtures run via the existing prevention runners. The reviewed read-only exception is strictly scoped; real full restore remains unproven and all release gates remain. Two bounded archive attachment waits correct a verified async test timing race, leaving exact authorization/count assertions and full CI gates unchanged."
+  "scopeEvidence": "Static assertion review only. Verified all 123 prior digests against production v623, including 114 unchanged files. Reviewed the nine changed inventory fixtures and the additional changed customer-notice-pdf-v258.cjs. For all ten changed files compared old and new checks, preserved security and reviewed browser isolation. Shared session, health, shell and service-worker changes retain full mandatory CI. Browser execution and device verification are outstanding. Follow-up: both CI engines identified the outdated allergy border assertion; only its expected rendered width was corrected. No application behavior or other assertion changed; required browser rerun pending. Follow-up: veterinarian reminder narrow CSS padding adjusted after synthetic WebKit reproduction. Full geometry assertion retained, with diagnostic metrics; full mandatory CI pending. Follow-up: WebKit known transient measurement of detached banner nodes corrected to bounded atomic live DOM readiness. Both one-line/no-overflow assertions with normal and fallback font retained. CI must pass on final candidate."
 }

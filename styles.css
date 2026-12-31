@@ -3504,6 +3504,9 @@ html:has(#schoolRulesModalV55[data-confirmed-sheet]:not(.hidden)) .bottom-nav{vi
 @media(min-width:720px) and (hover:hover) and (pointer:fine){html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .legal-card{width:var(--bella-desktop-canvas,400px)!important;max-width:var(--bella-desktop-canvas,400px)!important}}
 
 /* Confirmed Bellin terms history stays complete, compact, and directly accessible. */
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .school-rules-meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);align-items:center;gap:6px;overflow-wrap:anywhere;margin-bottom:4px}
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] #schoolRulesAcceptedV55{justify-self:end;text-align:right;box-sizing:border-box}
+html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .terms-current-pdf{margin-bottom:12px}
 html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] #schoolRulesAcceptedV55:not(.hidden),
 html[data-bella-redesign] #schoolRulesModalV55[data-confirmed-sheet] .terms-history-compact .terms-history-meta small{display:inline-flex;align-items:center;width:fit-content;max-width:100%;padding:3px 7px;border-radius:999px;background:#dcefe1;color:#24643e;font-size:11px;font-weight:700;line-height:1.25}
 html[data-bella-redesign][data-customer-theme=dark] #schoolRulesModalV55[data-confirmed-sheet] :is(#schoolRulesAcceptedV55:not(.hidden),.terms-history-compact .terms-history-meta small){background:#26392e;color:#9cd5ad}
