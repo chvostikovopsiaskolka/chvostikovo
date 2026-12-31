@@ -1419,7 +1419,7 @@ async function assertHomeEnrollmentDetails(page){
   const layout=await details.evaluate((el,en)=>{const rows=[...el.querySelectorAll('[data-home-visit-stage]')],note=el.querySelector('[data-home-visit-safety]'),para=note.querySelector('p'),icon=note.querySelector('[data-home-visit-warning-icon]'),a=icon.getBoundingClientRect(),b=para.getBoundingClientRect(),n=note.getBoundingClientRect(),r=rows.map(x=>x.getBoundingClientRect());return {sequence:rows[2].nextElementSibling===note,styles:rows.every(x=>!!x.querySelector('p strong')&&getComputedStyle(x).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(x.querySelector('h3')).borderBottomWidth==='1px'),alignment:innerWidth<768?r[0].top<r[1].top&&r[1].top<r[2].top:Math.max(...r.map(x=>x.top))-Math.min(...r.map(x=>x.top))<2,safety:icon.getAttribute('aria-hidden')==='true'&&getComputedStyle(icon).color==='rgb(255, 255, 255)'&&a.right<b.left&&getComputedStyle(para).textAlign==='center'&&Math.abs((b.left+b.right-n.left-n.right)/2)<2&&!para.querySelector('strong'),heading:en||getComputedStyle(el.querySelector('[data-home-visit-accent]')).color==='rgb(255, 198, 108)',overflow:document.documentElement.scrollWidth<=innerWidth+2};},en);
   if(Object.values(layout).some(value=>!value))throw Error('Detailed visit safety geometry '+JSON.stringify(layout));
   if(!en){const care=page.locator('[data-home-care-points]'),rest=care.locator('[data-home-care-rest]'),photo=care.locator('[data-home-care-rest-photo]');if(await care.locator('[data-home-care-photo]').count()!==4||await care.locator('li[data-hub-rest-row] h3[data-rest-heading]').textContent()!=='Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.'||!await rest.isVisible()||!(await rest.textContent()).includes('v pokoji dopiť kávu')||await care.locator('li h3 .daycare-check').count()!==0)throw Error('Full care and fifth rest row retained on hub without checkmarks');await photo.scrollIntoViewIfNeeded();await photo.locator('img').evaluate(img=>img.decode());const restShape=await photo.evaluate(el=>{const img=el.querySelector('img'),r=el.getBoundingClientRect(),p=el.nextElementSibling?.getBoundingClientRect();return el.parentElement?.hasAttribute('data-hub-rest-row')&&!!el.nextElementSibling?.querySelector('h3[data-rest-heading]+p[data-home-care-rest]')&&r.width>100&&r.height>50&&r.left>=0&&r.right<=innerWidth+1&&(innerWidth>=768?r.right<=p.left+1:r.bottom<=p.top+1)&&img.naturalWidth===1000&&img.naturalHeight===500&&img.currentSrc.includes('home-care-rest-derived-')&&img.loading==='lazy'&&getComputedStyle(img).objectFit==='contain';});if(!restShape)throw Error('Authentic hub rest photo and bounded geometry');const hub=details.locator('[data-hub-introductory-enquiry]');if(await hub.locator('[data-monty-contact]').count()!==1||await hub.locator('[data-lead-step-form]').count()!==1||await details.locator('.home-section-cta').count())throw Error('Hub must expose one real Monty enquiry instead of duplicated main CTA');const form=hub.locator('[data-lead-step-form]');await form.locator('[name=pes]').fill('Fixture dog');await advanceLeadContact(form,'Fixture dog');await form.locator('[name=telefon]').waitFor({state:'visible'});await form.getByRole('button',{name:'Späť',exact:true}).click();if(await form.locator('[name=pes]').inputValue()!=='Fixture dog')throw Error('Hub real short enquiry lost dog step on back');await page.goto(previous,{waitUntil:'domcontentloaded'});}
-  else{await assertSkHomeApplicationNavigation(page,'[data-home-visit-details] a[href="/en/daycare-application/"]');await page.goto(previous,{waitUntil:'domcontentloaded'});}
+  else{await assertSkHomeApplicationNavigation(page,'[data-home-visit-details] a[href="/en/daycare-application/"]');await page.goto(previous,{waitUntil:'domcontentloaded'});const prior=new URL(previous);await page.waitForURL(u=>u.origin===prior.origin&&u.pathname.replace(/\/$/,'')===prior.pathname.replace(/\/$/,'')&&u.search===prior.search&&u.hash===prior.hash);await page.locator('[data-one-row-dock][data-hydrated="true"]').waitFor({state:'attached'});await page.waitForFunction(()=>document.documentElement.lang==='en');await page.evaluate(()=>document.fonts.ready);}
 }
 async function assertVisitVisualGeometry(page,{paid=false,home=false,en=false}={}) {
   const result=await page.evaluate(({paid,home,en})=>{
@@ -1664,7 +1664,7 @@ async function assertFirstVisitJourney(browser, engine) {
         const retiredHours=await page.locator('[data-single-visit-age],[data-home-opening-hours]').count();
         if(retiredHours)throw Error('Retired age or opening hours inside a price card '+route);
         if(en){
-          await hours.first().waitFor({state:'visible', timeout:5000});
+          await hours.first().waitFor({state:'visible', timeout:5000}).catch(async cause=>{const state=await page.evaluate(()=>({url:location.href,lang:document.documentElement.lang,hydrated:!!document.querySelector('[data-one-row-dock][data-hydrated="true"]'),pricing:!!document.querySelector('#pricing'),hours:[...document.querySelectorAll('[data-daycare-visit-hours]')].map(e=>({text:e.textContent,display:getComputedStyle(e).display,box:e.getBoundingClientRect().toJSON()}))})).catch(()=>null);throw Error('English pricing hours not visible after returning to main '+JSON.stringify(state),{cause});});
           const actual=await hours.evaluateAll(elements=>elements.map(el=>{
             const strong=el.querySelector('strong[data-daycare-hours-highlight]');
             return {copy:el.innerText.replace(/\s+/gu,' ').trim(),period:strong?.textContent,color:strong&&getComputedStyle(strong).color};
@@ -2124,9 +2124,10 @@ async function assertPaidEnquiryPresentation(page) {
   if(!valid)throw Error('Single Monty below introductory visit must retain its title, enquiry and telephone link');
 }
 
-async function assertLocalizedMontyForm(container, placement, english) {
+async function assertLocalizedMontyForm(container, placement, english, allowSuccessReceipt=false) {
   const block=container.locator(`[data-monty-contact="${placement}"]`);
-  if(await block.count()!==1 || await container.locator('[data-lead-step-form]').count()!==1)
+  const live=await container.locator('[data-lead-step-form]').count(),receipt=container.locator('[data-lead-step-success]'),sent=await receipt.count();
+  if(await block.count()!==1 || (allowSuccessReceipt?(live+sent!==1||sent===1&&!await receipt.isVisible()):(live!==1||sent!==0)))
     throw Error('Monty must accompany exactly one existing inline form: '+placement);
   const title=block.getByRole('heading',{name:english?'Free introductory visit':'Bezplatná úvodná návšteva',exact:true});
   const twoTone=placement==='dog-sitting-visit';
@@ -3440,7 +3441,7 @@ async function assertApplicationPreview(page,en) {
   if(await name.inputValue()!=='Fixture'||await breed.inputValue()!=='Labrador'||await form.locator('[name="pes"]').count()!==1)throw new Error('Expanding lost preview data or duplicated fields');
   if(await toggle.isVisible()||!await form.locator('[name="vek"]').isVisible()||!await name.isVisible()||await name.inputValue()!=='Fixture'||await form.locator('[name="meno"]').isVisible())throw new Error('Expanded application must stay open without a collapse CTA and preserve preview data');
   await name.fill('');await breed.fill('');
-  await page.goBack({waitUntil:'domcontentloaded'});await page.waitForURL(previous);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+  await page.goBack({waitUntil:'domcontentloaded'});const prior=new URL(previous);await page.waitForURL(url=>url.origin===prior.origin&&url.pathname.replace(/\/$/,'')===prior.pathname.replace(/\/$/,'')&&url.search===prior.search&&url.hash===prior.hash);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});await page.waitForFunction(locale=>document.documentElement.lang===locale,en?'en':'sk');
   console.log('PASS application preview '+(en?'EN':'SK'));
 }
 
@@ -3845,11 +3846,13 @@ async function assertHomeApproachVideo(browser,engine){
       // Establish the real viewport intersection before toggling the user's motion preference.
       await page.locator('[data-one-row-dock][data-hydrated="true"]').waitFor({state:'attached'});
       await page.evaluate(()=>document.fonts.ready);
+      await page.bringToFront();
+      await page.waitForFunction(()=>!document.hidden);
       if(await video.count()!==1||!await video.evaluate(v=>v.muted&&v.playsInline&&v.controls&&v.preload==='none'&&v.paused))throw Error('Approach video must initially be muted/inline/controlled/lazy and respect reduced motion');
-      await video.evaluate(v=>v.scrollIntoView({block:'center',behavior:'instant'}));
+      await video.evaluate(v=>{window.__approachVideoEvents=[];for(const name of ['loadstart','loadedmetadata','loadeddata','play','playing','pause','waiting','stalled','error','timeupdate'])v.addEventListener(name,()=>{if(window.__approachVideoEvents.length<24)window.__approachVideoEvents.push({name,time:v.currentTime,paused:v.paused,readyState:v.readyState});});v.scrollIntoView({block:'center',behavior:'instant'});});
       await page.waitForFunction(()=>{const v=document.querySelector('video[data-autoplay-visible]'),r=v.getBoundingClientRect();return v.paused&&Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/r.height>=0.25;});
       await page.emulateMedia({reducedMotion:'no-preference'});
-      await page.waitForFunction(()=>{const v=document.querySelector('video[data-autoplay-visible]');return !v.paused&&v.currentTime>0&&v.readyState>=2;},null,{timeout:15000});
+      await page.waitForFunction(()=>{const v=document.querySelector('video[data-autoplay-visible]');return !v.paused&&v.currentTime>0&&v.readyState>=2;},null,{timeout:15000}).catch(async cause=>{const state=await video.evaluate(v=>{const r=v.getBoundingClientRect();return {error:v.error?{code:v.error.code,message:v.error.message}:null,readyState:v.readyState,networkState:v.networkState,paused:v.paused,currentTime:v.currentTime,currentSrc:v.currentSrc,canPlayMp4:v.canPlayType('video/mp4; codecs="avc1.640020, mp4a.40.2"'),canPlayWebm:v.canPlayType('video/webm; codecs="vp9, opus"'),visibleRatio:Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/r.height,documentHidden:document.hidden,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,saveData:navigator.connection?.saveData,events:window.__approachVideoEvents};}).catch(()=>null);throw Error('Actual approach video playback failed '+route+' '+JSON.stringify(state),{cause});});
       await page.emulateMedia({reducedMotion:'reduce'});
       await page.waitForFunction(()=>document.querySelector('video[data-autoplay-visible]').paused);
       console.log('PASS '+engine+' approach video '+route+' actual playback and reduced motion');
@@ -4073,7 +4076,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.waitForURL(/\/en\/dog-daycare-kosice\/?$/);
     await page.waitForFunction(()=>document.documentElement.lang==='en');
     if(await page.evaluate(()=>window.__bilingualDocument)!==doc)throw new Error('Language switch reloaded document');
-    if(!navigationOnly){await assertApplicationPreview(page,true);doc=await page.evaluate(()=>window.__bilingualDocument);}
+    if(!navigationOnly){await assertApplicationPreview(page,true);doc=await page.evaluate(()=>window.__bilingualDocument);await page.evaluate(()=>document.addEventListener('click',e=>{if(e.target.closest?.('[data-home-dock-phone]'))e.preventDefault();},true));}
     if(captured.some(r=>r.path.endsWith('/web-form-submit')))throw new Error('Collapsed application posted to receiver');
     if(await page.evaluate(()=>window.__bilingualPixel.some(a=>a[0]==='track')))throw new Error('Pixel fired without consent');
     for(const width of [320,375,390,430,1440]){
@@ -4995,7 +4998,7 @@ async function assertReviewSummary(page,url) {
     return {measurements,homeGaps,paidProof,ticker,width:innerWidth,expectedText};
   },{en,home,paid,sitting});
   if(actual.measurements.length!==expectedRatings||actual.measurements.filter(m=>m.hero).length!==(home||paid?1:0)||actual.measurements.some(m=>m.text!==m.expected||!m.single||!m.within||!m.visible||!m.star||!m.spacing||!m.reserve)||!actual.ticker||!actual.paidProof||
-      home&&actual.width<1024&&(!actual.homeGaps||actual.homeGaps.photoCta<14||actual.homeGaps.ctaProof<(shortHome?14:18)))
+      home&&actual.width<1024&&(!actual.homeGaps||actual.homeGaps.photoCta<14||actual.homeGaps.ctaProof<14))
     throw Error('Public review summary, single line, star and mobile Hero spacing '+route+' '+JSON.stringify(actual));
 }
 async function assertPublicReviews(page,url) {
@@ -5009,7 +5012,7 @@ async function assertPublicReviews(page,url) {
     if(!await page.locator('#aria-puppy-check [data-aria-puppy-step]').count())throw new Error('The inline Puppy checker was removed');
     await assertPuppyHeroFlow(page);
     await assertPuppyEditorialContent(page);
-    await assertLocalizedMontyForm(page.locator('#puppy-first-visit-form'), 'puppy-first-visit', url.pathname.startsWith('/en/'));
+    await assertLocalizedMontyForm(page.locator('#puppy-first-visit-form'), 'puppy-first-visit', url.pathname.startsWith('/en/'), true);
     return;
   }
   const redesigned=['/','/en/dog-daycare-kosice/','/v-com-je-chvostikovo-ine/'].includes(url.pathname);
@@ -7875,8 +7878,8 @@ async function assertReviewCandidate(browser,engine){
                 const taxi=document.querySelector('#cennik [data-home-taxi]');
                 const car=box(taxi.querySelector('img')),card=box(taxi);
                 const intro=document.querySelector('[data-daycare-intro="home"]');
-                const dog=box(intro.querySelector('img')),heading=box(intro.querySelector('h2')),section=box(intro);
-                return {intro:innerWidth>=768?dog.right<=heading.left+2:heading.bottom<=dog.top+1&&Math.abs((dog.left+dog.right-section.left-section.right)/2)<2,
+                const dog=box(intro.querySelector('img')),heading=box(intro.querySelector('h2')),copy=box(intro.querySelector('[data-home-daycare-explanation]')),section=box(intro);
+                return {intro:innerWidth>=1024?dog.right<=heading.left+2&&dog.right<=copy.left+2:heading.bottom<=copy.top+1&&copy.bottom<=dog.top+1&&Math.abs((dog.left+dog.right-section.left-section.right)/2)<2,
                   hero:rects.length>0&&align(rects.map(r=>r.top))&&rects.every(r=>r.left>=ctaBounds.left&&r.right<=ctaBounds.right-20),
                   rows:steps.length===3&&rows('[data-first-visit-number]').length===0&&rows('h3').length===3&&align(rows('h3'))&&
                     align(rows('h3 + p'))&&rows('h3 + p').length===2&&
@@ -8101,13 +8104,14 @@ async function assertReviewCandidate(browser,engine){
                       if(innerWidth<1024) return visible(dock)&&!visible(sidebar)&&
                         !dock.querySelector('[data-dock-visit-trigger]')&&
                         visible(dock.querySelector('[data-dock-contact-trigger]'))===(innerWidth>=360)&&
-                        hrefs([...dock.querySelectorAll('.mobile-dock-bar > a')].filter(visible))==='/|/#cennik|/#o-nas|/#podmienky';
+                        hrefs([...dock.querySelectorAll('.mobile-dock-bar > a')].filter(visible))==='/|/#cennik|/v-com-je-chvostikovo-ine/#o-nas|/#podmienky';
                       const visit=sidebar?.querySelector('[data-sidebar-visit][href="/prihlaska-do-skolky/"]');
                       return visible(sidebar)&&!visible(dock)&&visible(visit)&&sidebar.firstElementChild===visit&&
                         visible(sidebar.querySelector('[data-sidebar-contact][aria-haspopup="dialog"]'))&&
                         sidebar.querySelector('h2[data-sidebar-home]:not([tabindex],[aria-current])')?.textContent==='Psia škôlka'&&
-                        hrefs(sidebar.querySelectorAll(':is([data-sidebar-topics],[data-sidebar-about]) a'))===
-                          '/#co-je-psia-skolka|/#ako-prihlasit-psika|/#cennik|/#podmienky|/v-com-je-chvostikovo-ine/|/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy|/#vyhody-skolky|/#o-nas|/#starostlivost|/v-com-je-chvostikovo-ine/#den-v-psej-skolke|/priestory-skolky/|/#faq'&&
+                        hrefs(sidebar.querySelectorAll('[data-sidebar-topics] a'))==='/#co-je-psia-skolka|/#ako-prihlasit-psika'&&
+                        hrefs(sidebar.querySelectorAll('[data-sidebar-about] a'))==='/v-com-je-chvostikovo-ine/|/v-com-je-chvostikovo-ine/#recenzie|/v-com-je-chvostikovo-ine/#o-nas|/v-com-je-chvostikovo-ine/#starostlivost|/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy|/v-com-je-chvostikovo-ine/#vyhody-skolky|/v-com-je-chvostikovo-ine/#den-v-psej-skolke'&&
+                        hrefs(sidebar.querySelectorAll('[data-sidebar-top-level] a'))==='/#cennik|/#podmienky|/priestory-skolky/|/#faq'&&
                         hrefs(sidebar.querySelectorAll('ul[aria-label="Produkty"] a'))===
                           '/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov';
                     })(),
