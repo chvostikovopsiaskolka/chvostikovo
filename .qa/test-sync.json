@@ -1,23 +1,27 @@
 {
   "version": 2,
-  "base": "16d2a338c4f7f3497fe439d711870fcda3adbc72",
-  "fingerprint": "7891b834aeaa95129126bee13519e9db3598d145c4a1a85bd788101ee3c8db58",
+  "base": "41245c941b70cdaa1d36769038ed7cd3b1f5c8e3",
+  "fingerprint": "e5b8c753682874301e5d22fd282aa1a9ef8c951bf064d66cefbd5f82cf5ca710",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Candidate-bound assertion review; exact 13 intended source/test paths. Local WebKit affected entry, synthetic form (zero production refs, 2/2), review/hub first paint and exact layout 4 widths plus content, first-visit and contextual nav checks. Type, build, SEO/font, static dock, unit 21/21. Full mandatory hosted Chromium/WebKit and form regression pending. Generated product assets, temporary preview binding and fixture substitutions excluded. First hosted run identified cross-document cleanup race and premature inline readiness; exact unchanged product build retested on isolated WebKit 320/390/1440, with native link navigation and full dog controls visible. Chromium local executable unavailable; mandatory CI remains required. Second hosted run 52932699292 confirmed both body lanes and form tracking passed; both prefix lanes stopped at accidental undefined previousUrl in unrelated dog-sitting fixture. Restored that entire function byte-for-byte from current main. Exact unchanged isolated product safe WebKit dog-sitting, mobile dock, shared content, both locale stable cookie and full first-visit cookie tail all passed; no product changes or reduced required CI.",
+  "scopeEvidence": "Candidate-bound assertion review for the approved combined SK homepage, standalone application/hub/facilities, EN and existing paid campaign. Exact local production build; TypeScript, 21/21 unit/dock, SEO and earlier complete critical synthetic form suite (460 cases) passed. Local WebKit 1.62.1 via isolated headless wrapper: 8/8 first-paint, SK/EN 3/6 and hub 20/14 review interactions and original exact content, SK 390/1440 actual contact conversion with mocked 1 submit/correction/supplement, first visit six SK/EN 320/390/1440 cases and original 2-dog standalone full FormData at 320/375/390/430/1440, unchanged exact HOME layout block 49 properties/5 widths, complete bilingual navigation/consent, direct legacy enquiry 390/1440, paid lead Safari/FB/restricted 3/3, hub/facilities 320/390/1280 including original moved full care/story/certifications, all 11 public content routes passed. Exact known obsolete selectors/placement constraints migrated to corresponding visible surfaces; no backend payload, pricing, consent or campaign tracking contract weakened. No production network requests; local Chromium installation unavailable (403), and full hosted mandatory form + both engines remain pending; this is assertion review, not production release or complete local full suite. Generated restored asset/source and temporary local preview binding excluded.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
     "snapshotSha": "e767f7d94e53fb365690b860728d951ab196c51a",
-    "route": "CHV-WEB-SURFACE",
+    "route": "CHV-HERO",
     "applied": [
       {
         "reference": "01-Chvostikovo/04-Web-stranky-a-UX",
-        "decision": "Use existing standalone application and hub, preserve legacy contact and paid/EN, existing components and source attribution."
+        "decision": "Use existing approved visual components, preserve actual user photo assets, no invented design, standard navigation and confirmed preview. Restructure whole SK home and preserve EN/paid routes."
+      },
+      {
+        "reference": "CHV-FORM-CRM / 01-Chvostikovo/05-Web-formulare-a-CRM",
+        "decision": "Separate genuine retained Contact lead from new public application navigation. Same existing LongForm/receiver, transient local dog identity handoff only, no query/PII telemetry, preserve full original form and payload tests."
       },
       {
         "reference": "QA-SCOPE-01",
-        "decision": "Structural, shared CSS and form-navigation change, preserve all full CI lanes; actual exact edited historical tests and isolated destination-only local fixture."
+        "decision": "Structural/source changes span shared components and form navigation; full fallback and every required mandatory hosted check preserved. Candidate-bound source assertion review with actual isolated browser proof."
       }
     ]
   },
@@ -25,75 +29,72 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "status": "updated",
-      "approvedContract": "Marek approved new SK Home compact hero, short review carousel, full reviews on existing hub, standalone application primary links and retained separate contact/first-visit forms. Preserve EN and paid campaign flows.",
+      "approvedContract": "Marek explicitly approved combined standalone website release, reviewed SK visual preview, English faithful adaptation and paid original Monty flow. Exact current layout and actual route changes only, retain old functional/security/data/attribution behavior.",
       "securityPreserved": true,
-      "evidence": "Local candidate actual WebKit SK 390/1440 synthetic conversion, 320/375/390/1440 layout, SK first-visit 320/390/1440, new menu/hero/sidebar/pricing clicks, short native cards + hub original 3D reviews and 8 first-paint cases, original caption/quote identities, exact content, modal/locale targeted transition passed. Destination-only local fixture artifact had zero production Supabase refs with all outside-origin requests aborted. Full hosted browser and form lanes pending. CI run 52927512774 reported cross-document page.evaluate cleanup failure and inline dog-step timing. Isolated exact product WebKit 320/390/1440 all passed actual navigation, return and inline dog step (owner hidden, female visible, no modal). No product changes; Chromium requires hosted retry. CI 52932699292 body Chromium/WebKit and form tracking PASS; prefix both stopped at dog-sitting fixture undefined variable. Entire dog-sitting function restored verbatim from current main. Actual unchanged product localhost-only WebKit dog-sitting 320/1280, remaining prefix fixtures mobile dock/shared content/stable cookie/slim first-visit cookie all PASS. Browser CI still required.",
+      "evidence": "WebKit: 8/8 prehydration, SK/EN/hub review identities and geometry; 6 first-visit SK/EN cases; original expanded LongForm 5 widths and full FormData; SK contact conversion 390 and1440 with validation, consent, corrections, supplement, actual attribution and no PII; 49 exact HOME layout properties at 5 widths; bilingual navigation, 2/2 legacy direct routes, 3/3 paid lead Safari/FB/restricted and all 11 public content routes; full hub 3 widths with 5/3 facility photos and original 3 hygiene cards. Full hosted mandatory CI remains pending.",
       "assertions": [
         {
-          "scenario": "SK Home primary navigation and retained short enquiry",
-          "before": "Hero/mobile menu and sidebar primary opened a short inline or dialog; legacy sources were hero/mobile menu.",
-          "after": "Click actual new standalone links and verify dog-first LongForm and attribution; separately exercise real unchanged compact contact and contextual visit forms with true sources and exact payload/receipt checks."
+          "scenario": "Home and responsive media",
+          "before": "SK desktop two photos and mobile shared hero; old details/reviews later with inline lead; obsolete combined hero proof selectors.",
+          "after": "Desktop existing collapsed LongForm left/right layout with actual dog-first continuation; mobile photos+single standalone link; exact 100+/52 proof, 3/6 real 3D reviews immediately below hero; proper visible responsive proof and exact mobile/desktop geometry."
         },
         {
-          "scenario": "SK review placement, geometry and original review identities",
-          "before": "Home required two 3D decks, hero review before intro, original full set and hydration regression on home.",
-          "after": "Home contains three native slides after pricing, exact short original copy/controls and no hero cards; preserve original complete 20 review identities/excerpts, photos, 3D movement, inert copies, reduced motion and first paint on existing dedicated hub."
+          "scenario": "Exact reviews",
+          "before": "SK flattened three card preview and full stacked 3D in hub; EN split old hero/lower decks.",
+          "after": "SK 3/6 original 3D single rows, hub 20 complete desktop 3×3 page carousel and 14 unique mobile; EN localized 3/6 and complete archive. First paint/no autoplay/inert clones/reduced motion/original text and image hashes retained."
         },
         {
-          "scenario": "New approach and regular day benefits section geometry",
-          "before": "Legacy reasons/cutout and mobile video/photo grid before form; immediate intro→visit and care→day ordering.",
-          "after": "Check approved exact three approach blocks, text/video responsive ordering, real hub CTA, benefits before day timeline and original care/intro/requirements/form spacing preserved."
+          "scenario": "Enrollment/Contact and form receipt",
+          "before": "Old SK contextual and inline Mounty leads with obsolete home placement and shared draft.",
+          "after": "Real standalone link and one-time dog identity handoff; old direct URL compatibility; real Contact user path tests same original lead payload with actual home_dock_contact_form source and retained correction, supplement, validation, focus, consent and no personal telemetry. EN existing localized form and paid single Monty remain."
         },
         {
-          "scenario": "Bilingual navigation and real primary action",
-          "before": "SK menu/sidebar opened modal within document; locale switch baseline retained same document.",
-          "after": "Actual standalone page navigation and return resets measurement baseline only at this intentional cross-page trip; locale switches still no reload. Retained contextual modal preserves branding, keyboard/focus and contact actions."
+          "scenario": "Detailed content and facilities",
+          "before": "Full first-visit safety, care, story, diplomas, day and mosaic hosted on HOME with FAQ/mosaic copy duplication.",
+          "after": "Approved three-step short home and real link to full hub; exact full story/trust quote/health/first-visit warning/care/rest original photo/day retained on hub. Separate facilities 5 original/user inner photos +3 outer, dots and full hygiene/lightbox. FAQ retains exact six emphasis facts and real map link. User-approved visual, no invented facts."
         },
         {
-          "scenario": "Real page navigation and inline expanded readiness",
-          "before": "Same-document control helper attempted CSS restoration during cross-document navigation; already-visible identity field was not proof expanded dog fields mounted.",
-          "after": "Center native link and await action plus destination in parallel, verify actual destination and first dog step, return; await newly visible age and assert single visible sex radio, hidden owner and no true modal while excluding only nonmodal consent banner."
-        },
-        {
-          "scenario": "Unchanged dog-sitting return regression",
-          "before": "Accidental edit to independent dog-sitting fixture referenced a variable scoped only to new Home navigation.",
-          "after": "Restore original absolute homepage expectation byte-for-byte; verify original full subpage navigation and Aria with return to Home; keep subsequent dock, content and cookie regressions unchanged."
+          "scenario": "Navigation and localization",
+          "before": "Old home anchors/flows for facilities and visit context, one short app link.",
+          "after": "Real header/sidebar/menu destinations and anchor navigation for normal web, standalone registration, preserved EN form, true facilities URL with back and language/consent proof; original paid noindex and single relocated Monty exact real section order."
         }
       ],
       "retained": [
-        "Original paid/English routes, exact campaign Monty single-form placement and conversion assertions; no production form traffic during local replay.",
-        "Consent checks, invalid/empty payload, owner/dog data retention, correction/supplement, safe analytics, focus trap and real return focus.",
-        "Authentic review names, quote hashes, portrait hashes and original full-review animation checks on the hub; actual home short carousel no autoplay.",
-        "Original form, care, health, admission, pricing, FAQ, responsive and mobile/desktop safety assertions outside intentional SK layout changes."
+        "Original exact pricing and requirements, CTA geometry/accessibility, local font and Poppins/Plus Jakarta hierarchy",
+        "Actual safe synthetic conversion with real source and single lead, prior consent and no PII, no new API endpoint",
+        "Original review copy/photo identities, exact photo digests, no autoplay, reduced motion, loop/peek and physical interaction",
+        "Original EN localized application and paid Monty forms/tracking, existing receipt and original required full hosted CI",
+        "All original non-public-test-route safeguards, exact FAQ aria-controls and mutation regression, original product/blog links and map facts"
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Each focused route used fresh browser context/cookie fixture and localhost-only static build whose Supabase origins were replaced solely for testing, verified zero residual host references; intercepted synthetic form submissions/analytics only, no production requests. Intentional navigation fixture resets document/focus baseline after return. Existing full CI isolation stays unchanged."
+        "evidence": "Local loopback production artifact, browser fresh contexts; route intercept permits same-origin GET/HEAD only. Original conversion fixture fulfills mocked submission/analytics and asserts consent, exact source and payload; no live writes. Separate route navigation/back and full original fixture; 8 first-paint uses held script gate, no real external network."
       },
-      "digest": "695d44722d10ecabe0f389b759c3b5570fc663c1c3e37c017fcc051fc07a0e5c"
+      "digest": "0c99e1f59c40181dc2ac101eaa371baaa50534693f93782ae109c0d8e4bab06c"
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "status": "updated",
-      "approvedContract": "SK Home links standalone application; same shared navigation component and all unaffected routes preserved.",
+      "approvedContract": "Approved existing desktop sidebar/mobile dock structure, true standalone application and new facilities/hub destinations, preserved ordinary navigation and EN/paid forms.",
       "securityPreserved": true,
-      "evidence": "Actual source guard passed and exact candidate unit tests 21/21. New Home-only route order and primary links; paid/EN and original short enquiry form/terms remain covered.",
+      "evidence": "21/21 combined static unit/dock, complete actual bilingual same-document navigation and consent/pageview test passed, real new cross-route facility and application navigation/back validated.",
       "assertions": [
         {
-          "scenario": "Homepage application link and layout",
-          "before": "SK Home header/dock opened existing modal plus old hero/reasons/reviews order.",
-          "after": "SK Home uses explicit standalone route and compact layout, actual old EN opener remains as a separate branch, retained short forms and unchanged other surfaces."
+          "scenario": "SK normal web CTA and nav destination",
+          "before": "Desktop/sidebar and mobile menu linked historical home sections and old inline application.",
+          "after": "Real existing sidebar/dock and standalone application links plus real hub/facilities targets, preserved EN and product navigation."
         }
       ],
       "retained": [
-        "Unchanged mobile dock size/order, campaign/puppy/dog-sitting navigation, forms, contact, legal/consent and responsive guards."
+        "Existing exact dock viewport/labels, keyboard/focus, destination and consent invariants",
+        "No production form submission or duplicate navigation behavior"
       ],
-      "digest": "b256691745aff7c3f5590a1a039e391a5c896abf45122de51cce43ef338cb48c"
+      "digest": "74db1384410a496d52d6836eedb4e286dfffb33c5eaabcf28a340460f08af04d"
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "status": "current",
-      "evidence": "Actual unit suite 21/21 including selector fail-closed, paid form/order and FAQ preservation. No selector or workflow narrowing; structural/shared changes use full CI.",
+      "evidence": "Existing complete 21/21 unit/dock after fetching precisely two required historical immutable commits in shallow local recovery clone. Original FAQ mutation guard retained, selector full fallback maintained; no changes or weakening.",
       "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66"
     }
   ]

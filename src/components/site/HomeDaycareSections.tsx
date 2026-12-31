@@ -109,7 +109,8 @@ const carePhotos = [
   { src: careHealth, alt: { sk: "Tri psíky v škôlke", en: "Three dogs at daycare" }, width: 452, height: 550 },
 ] as const;
 
-export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
+export function HomeSignupSteps({language="sk"}:{language?:Language}={}) {const en=language==="en";return <section id={en?"en-first-visit":"ako-prihlasit-psika"} aria-labelledby="home-signup-title" className="relative scroll-mt-24 bg-background px-4 py-10 sm:px-8 sm:py-14"><div className="mx-auto max-w-5xl"><h2 id="home-signup-title" className="section-title text-center text-3xl sm:text-4xl">{en?"How do I enrol my dog?":"Ako prihlásiť psíka?"}</h2><ol className="mt-7 grid list-none divide-y divide-forest/15 p-0 md:grid-cols-3 md:divide-x md:divide-y-0">{enrollmentSteps(language).map(([heading,body],i)=><li key={heading} data-home-signup-step={i+1} className="min-w-0 px-1 py-5 first:pt-0 last:pb-0 md:px-6 md:py-0 md:first:pl-0 md:last:pr-0"><FirstVisitPhoto language={language} number={i+1}/><h3 className="font-display text-xl font-bold text-forest">{heading}</h3>{body&&<p className="mt-3 text-base leading-relaxed text-forest/85">{body}</p>}</li>)}</ol></div></section>;}
+export function HomeEnrollment({ language = "sk", standaloneApplication=false, visitDetailsOnly=false }: { language?: Language; standaloneApplication?:boolean; visitDetailsOnly?:boolean }) {
   const t = copy[language];
   const english = language === "en";
   const [visitOpen, setVisitOpen] = useState(false);
@@ -121,9 +122,10 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
     void trackCookielessInteraction("inquiry_cta", source, language);
     setVisitOpen(true);
   };
-  return <section id={english ? "en-first-visit" : "prva-navsteva"} data-home-enrollment data-home-sk={!english || undefined} aria-labelledby="home-enrollment-heading" className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
+  return <section id={english ? visitDetailsOnly?"en-visit-details":"en-first-visit" : "prva-navsteva"} data-home-enrollment data-home-sk={!english || undefined} aria-labelledby={visitDetailsOnly?"home-visit-details-heading":"home-enrollment-heading"} className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
     <SectionAmbientPaws tone="dark" />
     <div className="relative z-10 mx-auto max-w-6xl px-4">
+      {!visitDetailsOnly&&<>
       <div data-first-visit-intro className="text-center">
         <h2 id="home-enrollment-heading" className="font-display text-3xl font-bold sm:text-4xl">{t.join}</h2>
       </div>
@@ -139,8 +141,9 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
       {english && <div data-home-visit-paw-trail className="home-enrollment-trail" aria-hidden="true">
         {[0, 1, 2, 3].map(step => <span className="home-enrollment-paw-pair" key={step}><ChvostikovoPaw /><ChvostikovoPaw /></span>)}
       </div>}
-      <div id={english ? "en-introductory-visit" : "priebeh-uvodnej-navstevy"} data-home-visit-details className={english ? "scroll-mt-24" : "mt-8 scroll-mt-24 sm:mt-10"}>
-        <h2 className="font-display text-center text-3xl font-bold sm:text-4xl">{english ? t.visit : <>Ako prebieha <span data-home-visit-accent>úvodná návšteva</span> v psej škôlke?</>}</h2>
+      </>}
+      <div id={english ? "en-introductory-visit" : "priebeh-uvodnej-navstevy"} data-home-visit-details className={english || visitDetailsOnly ? "scroll-mt-24" : "mt-8 scroll-mt-24 sm:mt-10"}>
+        <h2 id={visitDetailsOnly?"home-visit-details-heading":undefined} className="font-display text-center text-3xl font-bold sm:text-4xl">{english ? t.visit : <>Ako prebieha <span data-home-visit-accent>úvodná návšteva</span> v psej škôlke?</>}</h2>
         <ol className="home-enrollment-grid home-enrollment-visit mt-5">
           {t.visitSteps.map(([heading, body], i) => (
             <li key={heading} data-home-visit-stage={i + 1}>
@@ -149,7 +152,7 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
           ))}
           <li data-home-visit-safety className="visit-safety-note"><TriangleAlert data-home-visit-warning-icon size={23} aria-hidden="true" /><p>{t.visitSafety}</p></li>
         </ol>
-        <div className="mt-5 text-center"><button ref={visitTrigger} type="button" className="home-section-cta" data-home-visit-interest-cta onClick={openVisit}>{visitLabel}<ArrowRight size={19} aria-hidden="true" /></button></div>
+        <div className="mt-5 text-center">{standaloneApplication?<a href="/prihlaska-do-skolky/" className="home-section-cta">{visitLabel}</a>:<button ref={visitTrigger} type="button" className="home-section-cta" data-home-visit-interest-cta onClick={openVisit}>{visitLabel}<ArrowRight size={19} aria-hidden="true" /></button>}</div>
       </div>
     </div>
     <FormDialog open={visitOpen} onOpenChange={setVisitOpen} returnFocusRef={visitTrigger} title={english ? "What are you looking for for your dog?" : FIRST_VISIT_HEADING} subtitle={english ? "Fill in a short, no-obligation enquiry. We will be in touch." : FIRST_VISIT_SUBHEADING}>
@@ -158,8 +161,9 @@ export function HomeEnrollment({ language = "sk" }: { language?: Language }) {
   </section>;
 }
 
-export function HomeDaycareCare({ language = "sk", heading }: { language?: Language; heading?: string }) {
+export function HomeDaycareCare({ language = "sk", heading, teaser=false }: { language?: Language; heading?: string; teaser?:boolean }) {
   const t = copy[language];
+  if(teaser)return <section id="starostlivost" data-home-care-teaser className="relative scroll-mt-24 py-10 sm:py-14"><SectionAmbientPaws/><div className="relative z-10 mx-auto max-w-5xl px-4"><h2 className="section-title text-center text-3xl sm:text-4xl">{t.care}</h2><div className="mt-7 grid grid-cols-2 gap-5 lg:grid-cols-4">{t.careSteps.map(([heading],i)=><article key={heading} className="text-center"><img src={carePhotos[i]!.src} alt={carePhotos[i]!.alt[language]} loading="lazy" decoding="async" className="mx-auto h-28 w-full object-contain sm:h-40"/><h3 className="mt-3 font-display text-base font-extrabold text-forest sm:text-xl">{heading}</h3></article>)}</div><div className="mt-7 text-center"><a href="/v-com-je-chvostikovo-ine/#o-nas" className="btn-coral inline-flex min-h-11 items-center justify-center">Spoznajte nás a našu starostlivosť</a></div></div></section>;
   return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points data-home-sk={language === "sk" || undefined} aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden py-10 sm:py-14">
     <SectionAmbientPaws />
     <div className="relative z-10 mx-auto max-w-5xl px-4">

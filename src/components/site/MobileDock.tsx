@@ -297,11 +297,13 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
 
   if (oneRow) {
     const prices = english ? "pricing" : "cennik";
-    const how = english ? "en-first-visit" : "prva-navsteva";
+    const how = english ? "en-first-visit" : standaloneHome ? "ako-prihlasit-psika" : "prva-navsteva";
     const spaces = english ? "spaces" : "priestory";
     const puppyHref = english ? "/en/puppy-daycare-kosice/" : "/psia-skolka-pre-steniatka/";
     const mainHref = english ? "/en/dog-daycare-kosice/" : "/";
-    const skHomeSections = [
+    const skHomeSections = standaloneHome ? [
+      { id: "co-je-psia-skolka", label: "Čo je psia škôlka?" }, { id: "preco-chvostikovo", label: "V čom je Chvostíkovo iné?" }, { id: "ako-prihlasit-psika", label: "Ako prihlásiť psíka" }, { id: "prva-navsteva", label: "Úvodná návšteva" }, { id: "vyhody-skolky", label: "Výhody škôlky" }, { id: "cennik", label: "Cenník" }, { id: "podmienky", label: "Podmienky" }, { id: "o-nas", label: "Kto sa postará" }, { id: "starostlivost", label: "Ako sa postaráme" }, { id: "den-v-psej-skolke", label: "Deň v psej škôlke" }, { id: "priestory", label: "Priestory" }, { id: "faq", label: "Časté otázky" },
+    ] : [
       { id: "co-je-psia-skolka", label: "Čo je psia škôlka?" },
       { id: "prva-navsteva", label: "Ako prihlásiť psíka" },
       { id: "priebeh-uvodnej-navstevy", label: "Úvodná návšteva" },
@@ -314,8 +316,9 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       { id: "priestory", label: "Priestory" },
       { id: "faq", label: "Časté otázky" },
     ];
+    const sectionHref = (id:string) => standaloneHome && !subpage ? id === "preco-chvostikovo" ? "/v-com-je-chvostikovo-ine/" : id === "den-v-psej-skolke" ? "/v-com-je-chvostikovo-ine/#den-v-psej-skolke" : id === "priestory" ? "/priestory-skolky/" : homePath + "#" + id : homePath + "#" + id;
     const secondary = skHomeSurface ? [
-      ...skHomeSections.filter(({id}) => !["steniatka", "cennik", "faq"].includes(id)).map(({id, label}) => ({href: standaloneHome && id === "preco-chvostikovo" ? "/v-com-je-chvostikovo-ine/" : homePath + "#" + id, label, mobile: false})),
+      ...skHomeSections.filter(({id}) => !["steniatka", "cennik", "faq"].includes(id)).map(({id, label}) => ({href: sectionHref(id), label, mobile: false})),
       { href: "/#recenzie-dalsie", label: "Recenzie", mobile: false },
       { href: "/produkty", label: "Produkty", mobile: false },
     ] : [
@@ -331,7 +334,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       openApplication();
     };
     const item = (id: string, label: string, Icon: typeof House, desktopOnly = false) => {
-      const href = homePath + (id === "top" ? "" : "#" + id);
+      const href = id === "top" ? homePath : sectionHref(id);
       return <a key={id} href={href} data-one-row-desktop-only={desktopOnly || undefined}
         aria-current={activeSection === id ? "location" : undefined}
         className={"mobile-dock-item" + (activeSection === id ? " is-active" : "")}
@@ -345,7 +348,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     const visitLabel = english ? "Free introductory visit" : standaloneHome ? "Chcem prihlásiť psíka" : FIRST_VISIT_HEADING;
     const menuProduct = useMainNavigation ? secondary.find(({ href }) => href === "/produkty") : undefined;
     const displayedSecondary = secondary.filter(({ href }) => !useMainNavigation || ![homePath + "#" + about, homePath + "#" + rules, menuProduct?.href].includes(href));
-    const spacesIndex = displayedSecondary.findIndex(({ href }) => href === homePath + "#" + spaces);
+    const spacesIndex = displayedSecondary.findIndex(({ href }) => href === sectionHref(spaces));
     const moreSplit = spacesIndex < 0 ? displayedSecondary.length : spacesIndex;
     const secondaryLinks = (items: typeof displayedSecondary) => items.map(({ href, label, mobile }) => (
       <a key={href} href={href} data-one-row-mobile-only={mobile || undefined} onClick={(event) => go(event, href, true, homeDock)}>{label}</a>
@@ -390,9 +393,9 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     ];
     const groupedHome = useMainNavigation;
     const howIds = new Set(english ? ["en-what-is-daycare", "en-first-visit", "en-introductory-visit", "pricing", "requirements"]
-      : ["co-je-psia-skolka", "prva-navsteva", "priebeh-uvodnej-navstevy", "cennik", "podmienky"]);
+      : ["co-je-psia-skolka", "ako-prihlasit-psika", "prva-navsteva", "priebeh-uvodnej-navstevy", "cennik", "podmienky"]);
     const sidebarLinks = (rows: typeof sidebarItems) => rows.map(({id,label}) => <li key={id}>
-      <a href={standaloneHome && id === "preco-chvostikovo" ? "/v-com-je-chvostikovo-ine/" : homePath + "#" + id} onClick={event => go(event, standaloneHome && id === "preco-chvostikovo" ? "/v-com-je-chvostikovo-ine/" : homePath + "#" + id)}
+      <a href={sectionHref(id)} onClick={event => go(event, sectionHref(id))}
         data-sidebar-pricing={id === prices || undefined} data-sidebar-key={id === prices || id === (english ? "requirements" : "podmienky") || undefined}
         aria-current={activeSection === id ? "location" : undefined}><span className="chv-sidebar-caption">{label}</span></a>
     </li>);
@@ -402,7 +405,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     return <>
       {mobileLanguage}
       {homeSidebar && <nav data-home-sidebar={language} data-home-sidebar-grouped={groupedHome || undefined} aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
-        {subpage ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" onClick={subpage.visit}>{visitLabel}</button> : english ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-expanded={desktopInterestOpen}
+        {subpage && !standaloneHome ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" onClick={subpage.visit}>{visitLabel}</button> : english ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-expanded={desktopInterestOpen}
           aria-controls={desktopInterestOpen ? "home-hero-inline-form" : undefined} onClick={() => {
             void trackCookielessInteraction("nav_click", "desktop_nav_en_first_visit_form", language);
             void trackCookielessInteraction("inquiry_cta", "en_sidebar_visit", language);

@@ -298,7 +298,7 @@ export function SlovakDaycareAboutCopy() {
   return <><strong className="font-extrabold text-forest">Ahojte, sme Adriana a Marek.</strong> Chvostíkovo sme otvorili, pretože máme psíkov radi a už roky s nimi pracujeme. Doma máme <strong className="font-extrabold text-forest">štyroch psíkov</strong>: dvoch írskych vlkodavov, jedného weimarského stavača a jedného ruského barzoja. Chceli sme vytvoriť <strong className="font-extrabold text-forest">miesto, kam by sme aj my s pokojom zverili vlastných psíkov</strong>. Teší nás, že sa už druhý rok môžeme starať aj o tých vašich.</>;
 }
 
-export function About({ language = "sk", homeLayout = false, approachHub = false }: { language?: "sk" | "en"; homeLayout?: boolean; approachHub?: boolean }) {
+export function About({ language = "sk", homeLayout = false, approachHub = false, teaser=false }: { language?: "sk" | "en"; homeLayout?: boolean; approachHub?: boolean; teaser?:boolean }) {
   const isEnglish = language === "en";
 
   const teamPhotos = (
@@ -326,6 +326,7 @@ export function About({ language = "sk", homeLayout = false, approachHub = false
         </div>
   );
 
+  if(teaser)return <section id="o-nas" className="relative scroll-mt-24 overflow-hidden px-4 py-10 sm:py-14"><SectionAmbientPaws/><div className="relative z-10 mx-auto max-w-5xl grid items-center gap-6 md:grid-cols-2"><img src={teamPhoto} alt="Majitelia psej škôlky Chvostíkovo so svojimi psíkmi" loading="lazy" decoding="async" className="w-full rounded-4xl shadow-card"/><div><h2 className="section-title text-3xl sm:text-4xl">Kto sa postará o vášho psíka?</h2><p className="mt-4 leading-relaxed text-forest/85"><strong>Sme Adriana a Marek.</strong> Chvostíkovo vzniklo z našej lásky k psom a skúseností s nimi. Chceme, aby sa u nás každý psík cítil bezpečne a dobre.</p></div></div></section>;
   return (
     <section id={isEnglish ? "about" : "o-nas"} className="relative scroll-mt-24 overflow-hidden py-12 sm:py-16">
       <SectionAmbientPaws />

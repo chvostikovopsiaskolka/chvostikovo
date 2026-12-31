@@ -7,6 +7,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { ArrowDown, ChevronLeft, ChevronRight, HeartHandshake, PawPrint, Play, Sparkles, type LucideIcon } from "lucide-react";
 import happyDog from "@/assets/lead-hero-user-1.jpg";
 import skolkariVideo from "@/assets/skolkari.mp4";
+import skolkariPoster from "@/assets/skolkari-poster.webp";
 import schoolmatesLineup from "@/assets/skolkari-lineup.webp";
 import schoolmatesCutout from "@/assets/skolkari-lineup-transparent.png";
 import reviewGaston from "@/assets/review-gaston.webp";
@@ -471,11 +472,11 @@ function ReviewCarousel({ reviews, hero = false, language = "sk", editorialUpdat
 }
 
 /** One or two real reviews per slide. Native touch scrolling, no autoplay; loop copies are inert. */
-function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, editorialUpdates = false, newPublicPhotos = false, initialPortraits = false }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2; depth?: boolean; editorialUpdates?: boolean; newPublicPhotos?: boolean; initialPortraits?: boolean }) {
+function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, editorialUpdates = false, newPublicPhotos = false, initialPortraits = false }: { reviews: typeof REVIEWS; language: "sk" | "en"; pageSize?: 1 | 2 | 9; depth?: boolean; editorialUpdates?: boolean; newPublicPhotos?: boolean; initialPortraits?: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const target = useRef<number | null>(null);
   const [physical, setPhysical] = useState(depth ? 1 : 0);
-  const pairs = Array.from({ length: Math.ceil(reviews.length / pageSize) }, (_, i) => reviews.slice(i * pageSize, i * pageSize + pageSize));
+  const pairs = Array.from({ length: Math.ceil(reviews.length / pageSize) }, (_, i) => {const start=pageSize===9?Math.min(i*pageSize,Math.max(0,reviews.length-pageSize)):i*pageSize;return reviews.slice(start,start+pageSize);});
   const count = pairs.length;
   const loops = depth && count > 1;
   const logical = (index: number) => loops ? (index - 1 + count) % count : index;
@@ -567,20 +568,20 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, 
             step(event.key === "ArrowRight" ? 1 : -1);
           }
         }}
-        className={"mt-3 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto overscroll-x-contain pb-6 [scrollbar-width:none] [touch-action:auto] [&::-webkit-scrollbar]:hidden " + (depth ? "review-depth-track" : "relative left-1/2 w-screen max-w-[760px] -translate-x-1/2 px-4 scroll-px-4")}>
+        className={"mt-3 flex snap-x snap-mandatory items-start gap-3 overflow-x-auto overscroll-x-contain pb-6 [scrollbar-width:none] [touch-action:auto] [&::-webkit-scrollbar]:hidden " + (depth ? "review-depth-track" : pageSize===9?"relative w-full max-w-full":"relative left-1/2 w-screen max-w-[760px] -translate-x-1/2 px-4 scroll-px-4")}>
         {slides.map((pair, i) => {
           const clone = loops && (i === 0 || i === count + 1);
           return <div key={i} data-review-slide={i} data-review-pair={clone ? undefined : logical(i)} data-review-loop-copy={clone || undefined}
             data-review-depth-state={depth ? (i === physical ? "center" : i < physical ? "previous" : "next") : undefined}
             inert={clone || (depth && i !== physical) || undefined} aria-hidden={clone || undefined}
-            className={"flex min-w-0 shrink-0 flex-col gap-3 " + (depth ? "review-depth-pair snap-center" : "w-[86%] " + (i === pairs.length - 1 ? "snap-end" : "snap-start"))}>
+            className={pageSize===9?"grid w-full min-w-0 shrink-0 snap-start grid-cols-3 gap-3":"flex min-w-0 shrink-0 flex-col gap-3 " + (depth ? "review-depth-pair snap-center" : "w-[86%] " + (i === pairs.length - 1 ? "snap-end" : "snap-start"))}>
             {pair.map((review) => <ReviewCard key={review.name} name={review.name} text={review.text} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} initialPortrait={initialPortraits && !clone && logical(i) === 0} paired />)}
           </div>;
         })}
       </div>
       </div>
-      {pairs.length > 1 && <div className={depth ? "flex items-center justify-center gap-2" : "contents"}>
-        {depth && depthButton(-1)}
+      {pairs.length > 1 && <div className={depth || pageSize===9 ? "flex items-center justify-center gap-2" : "contents"}>
+        {(depth || pageSize===9) && depthButton(-1)}
         <div data-review-pagination className={"flex flex-wrap justify-center " + (editorialUpdates ? "gap-0" : "gap-0.5")} role="group" aria-label={language === "en" ? "Review pages" : "Strany recenzií"}>
         {pairs.map((_, i) => <button key={i} type="button" data-review-page={i}
           aria-label={language === "en" ? "Review page " + (i + 1) : "Strana recenzií " + (i + 1)}
@@ -589,7 +590,7 @@ function ManualReviewCarousel({ reviews, language, pageSize = 2, depth = false, 
           <span aria-hidden="true" className={"h-2 rounded-full transition-[width,background-color] motion-reduce:transition-none " + (active === i ? "w-4 bg-coral-dark" : "w-2 bg-forest/30")} />
         </button>)}
         </div>
-        {depth && depthButton(1)}
+        {(depth || pageSize===9) && depthButton(1)}
       </div>}
     </>
   );
@@ -632,11 +633,11 @@ const HOME_REVIEW_REASONS = [
 ];
 
 /** Existing daycare video, reusable in the combined Why section without changing the lead video. */
-export function InlineDaycareVideo({ language = "sk" }: { language?: "sk" | "en" }) {
+export function InlineDaycareVideo({ language = "sk", natural = false }: { language?: "sk" | "en"; natural?: boolean }) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const video = ref.current;
-    if (!video || typeof IntersectionObserver === "undefined") return;
+    if (!video || natural || typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(([entry]) => {
       if (!entry) return;
       if (entry.isIntersecting) void video.play().catch(() => undefined);
@@ -644,14 +645,15 @@ export function InlineDaycareVideo({ language = "sk" }: { language?: "sk" | "en"
     }, { rootMargin: "200px 0px" });
     observer.observe(video);
     return () => observer.disconnect();
-  }, []);
+  }, [natural]);
 
   return (
-    <div className="relative h-full min-h-[260px] w-full overflow-hidden rounded-3xl bg-forest/40 shadow-card ring-1 ring-cream/20">
+    <div className={natural ? "relative mx-auto aspect-[9/16] w-full max-w-[248px] overflow-hidden rounded-3xl bg-forest/40" : "relative h-full min-h-[260px] w-full overflow-hidden rounded-3xl bg-forest/40 shadow-card ring-1 ring-cream/20"}>
       <video
         ref={ref}
         src={skolkariVideo}
-        className="absolute inset-0 size-full object-cover"
+        className={"absolute inset-0 size-full "+(natural?"object-contain":"object-cover")}
+        poster={natural?skolkariPoster:undefined}
         muted
         loop
         playsInline
@@ -883,7 +885,7 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
           </>
         )}
 
-        {manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} depth={publicHero || lowerHomeDepth} initialPortraits={publicHero} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} />}
+        {approachHub ? <><div data-hub-reviews-mobile className="lg:hidden"><ManualReviewCarousel reviews={visibleReviews.slice(6)} language={language} pageSize={1} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos}/></div><div data-hub-reviews-desktop className="hidden lg:block"><ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={9} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos}/></div></> : manualPairs || variant === "lead" || afterPricing ? <ManualReviewCarousel reviews={visibleReviews} language={language} pageSize={afterPricing ? 1 : 2} depth={publicHero || lowerHomeDepth} initialPortraits={publicHero} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} /> : <ReviewCarousel reviews={visibleReviews} hero={variant === "hero"} language={language} editorialUpdates={editorialUpdates} newPublicPhotos={newPublicPhotos} />}
       </div>
     </section>
   );
@@ -959,15 +961,11 @@ export function VideoSection({ language = "sk" }: { language?: "sk" | "en" } = {
 
 
 /** HOME preview uses three existing verified owner reviews; full archive is on the approach hub. */
-export function HomeShortReviews() {
-  return <section id="recenzie-dalsie" data-home-short-reviews className="scroll-mt-24 bg-white px-4 py-10 sm:px-8 sm:py-14">
-    <div className="mx-auto max-w-5xl text-center">
-      <h2 className="section-title text-3xl sm:text-4xl">Čo o nás napísali majitelia škôlkarov</h2>
-      <ReviewVerification language="sk" />
-      <div className="mt-6">
-        <ManualReviewCarousel reviews={HERO_LEADING_REVIEWS_SK.slice(0,3)} language="sk" pageSize={1} editorialUpdates newPublicPhotos />
-      </div>
-      <a href="/v-com-je-chvostikovo-ine/#recenzie" className="mt-6 inline-flex min-h-11 items-center font-display font-bold text-coral-dark underline underline-offset-4">Všetky recenzie</a>
-    </div>
-  </section>;
+export function HomeShortReviews({language="sk"}:{language?:"sk"|"en"}={}) {
+  const en=language==="en";const originals=en?REVIEWS_EN:REVIEWS;const identities=new Set(originals.map(({name})=>reviewIdentity(name)));
+  const catalog=[...(en?HERO_LEADING_REVIEWS_EN:HERO_LEADING_REVIEWS_SK),...[...originals].sort((a,b)=>rankOfReview(a.name,identities)-rankOfReview(b.name,identities))];
+  return <section id={en?"more-reviews":"recenzie-dalsie"} data-home-short-reviews className="scroll-mt-24 bg-white px-4 py-10 sm:px-8 sm:py-14"><div className="mx-auto max-w-5xl text-center"><h2 className="section-title text-3xl sm:text-4xl">{en?"What our daycare dog owners wrote about us":"Čo o nás napísali majitelia škôlkarov"}</h2><ReviewVerification language={language}/><div className="mt-6"><div data-home-reviews-mobile className="lg:hidden"><ManualReviewCarousel reviews={catalog.slice(0,6)} language={language} pageSize={1} depth editorialUpdates newPublicPhotos/></div><div data-home-reviews-desktop className="hidden lg:block"><ManualReviewCarousel reviews={catalog.slice(0,3)} language={language} pageSize={1} depth editorialUpdates newPublicPhotos/></div></div></div></section>;
 }
+
+/** The English page retains every existing translated review without linking to an untranslated hub. */
+export function EnglishReviewArchive(){const identities=new Set(REVIEWS_EN.map(({name})=>reviewIdentity(name)));const catalog=[...HERO_LEADING_REVIEWS_EN,...[...REVIEWS_EN].sort((a,b)=>rankOfReview(a.name,identities)-rankOfReview(b.name,identities))];return <section id="en-review-archive" className="scroll-mt-24 bg-white px-4 py-10"><div className="mx-auto max-w-5xl text-center"><h2 className="section-title text-3xl">More reviews from dog owners</h2><ReviewVerification language="en"/><div className="lg:hidden"><ManualReviewCarousel reviews={catalog.slice(6)} language="en" pageSize={1} editorialUpdates newPublicPhotos/></div><div className="hidden lg:block"><ManualReviewCarousel reviews={catalog} language="en" pageSize={9} editorialUpdates newPublicPhotos/></div></div></section>}

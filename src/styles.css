@@ -3215,3 +3215,14 @@ body:has([data-state="open"][role="dialog"]:not([data-aria-compact-window])) [da
 }
 
 [data-home-stage3-hero] + [data-daycare-intro="home"] .daycare-intro__title img { margin-block-start:12px; }
+
+/* Approved standalone HOME and hub presentation. Preserve the shared review card styling. */
+.site-brand #preco-chvostikovo[data-home-approach-preview] [data-video-reasons-copy] { background:transparent; }
+@media (min-width:768px) { [data-home-approach-preview] [data-home-video-layout] video { border-radius:0; } }
+[data-hub-reviews-mobile] [data-review-pagination] { flex-wrap:nowrap; gap:0; }
+[data-hub-reviews-mobile] [data-review-pagination] button { width:20px; height:36px; }
+[data-home-short-reviews] .review-depth-stage { max-width:62rem; }
+[data-home-short-reviews] + [data-daycare-intro="home"] .daycare-intro__title img { margin-block-start:12px; }
+@media(max-width:1023px){[data-home-stage3-hero] [data-home-hero-core]{padding-block-start:calc(var(--hero-content-top) + var(--hero-safe-inset) + 22px);}}
+
+@media (min-width:1024px) { [data-home-hero-application-layout] { padding-block: 0 24px; } [data-home-hero-application-layout] [data-marketing-hero-title] { font-size:clamp(2rem,3.2vw,2.95rem); } }

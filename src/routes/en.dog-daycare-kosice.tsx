@@ -1,13 +1,13 @@
 import { criticalMarketingFontLinks } from "@/lib/critical-marketing-fonts";
 import { HomeAria } from "@/components/site/HomeAria";
 import { DaycareIntro } from "@/components/site/DaycareIntro";
-import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay } from "@/components/site/HomeDaycareSections";
+import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay, HomeSignupSteps } from "@/components/site/HomeDaycareSections";
 import "@/components/site/home-desktop-sidebar.css";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Hero } from "@/components/site/Hero";
 import { MobileDock } from "@/components/site/MobileDock";
-import { ReviewReasons, Reviews } from "@/components/site/Reviews";
+import { ReviewReasons, Reviews, HomeShortReviews, EnglishReviewArchive } from "@/components/site/Reviews";
 import { About, FriendshipApplication, Partners } from "@/components/site/Story";
 import { Pricing, Requirements, FirstVisitInlineForm, Faq } from "@/components/site/Info";
 import { DaycarePhotoCarousel } from "@/components/site/DaycarePhotoCarousel";
@@ -18,6 +18,7 @@ import { PhotoStrip } from "@/components/site/PhotoStrip";
 import { Footer } from "@/components/site/Contact";
 import { LongForm } from "@/components/site/Forms";
 import { FormDialog } from "@/components/site/FormDialog";
+import { HomeApproach, HomeRegularBenefits, HomeFirstVisitTeaser } from "@/components/site/HomeApproach";
 import { HOME_PRIMARY_FAQ_EN } from "@/content/home-faq-en";
 import { ADDRESS, EMAIL, PHONE } from "@/content/site";
 
@@ -123,21 +124,25 @@ function EnglishDogDaycarePage() {
   return <div data-home-sidebar-layout="en" className="min-h-screen bg-background">
     <main data-marketing-section-rhythm="refined">
       <EnglishHeader onInterestOpen={showHeroInquiry} desktopInterestOpen={heroInquiryOpen} />
-      <Hero language="en" mobileInquiryOpen={heroInquiryOpen} onMobileInquiryOpen={showHeroInquiry} />
+      <Hero language="en" mobileInquiryOpen={heroInquiryOpen} onMobileInquiryOpen={showHeroInquiry} separateReviews />
+      <HomeShortReviews language="en" />
       <DaycareIntro language="en" />
-      <HomeEnrollment language="en" />
+      <HomeApproach language="en" />
+      <HomeSignupSteps language="en" />
+      <HomeFirstVisitTeaser language="en" />
+      <HomeRegularBenefits language="en" />
       <Pricing interestMode homeLayout language="en" />
-      <Reviews variant="after-pricing" language="en" reviewGroup="lower" />
-      <ReviewReasons variant="home" withVideo showCta={false} language="en" />
-      <FirstVisitInlineForm language="en" narrowDesktop />
+      <Requirements id="requirements" language="en" contactSource="en_requirements_interest" title="What your dog needs before daycare" />
       <About language="en" homeLayout />
       <HomeDaycareCare language="en" />
+      <HomeEnrollment language="en" visitDetailsOnly />
       <HomeDaycareDay language="en" />
       <DaycarePhotoCarousel language="en" fadeTrackEdges />
+      <Gallery language="en" homeMosaic />
       <HomePuppyChecker language="en" />
       <FriendshipApplication language="en" />
-      <Requirements id="requirements" language="en" contactSource="en_requirements_interest" title="What your dog needs before daycare" />
-      <Gallery language="en" homeMosaic />
+      <FirstVisitInlineForm language="en" narrowDesktop />
+      <EnglishReviewArchive />
       <Faq homeLayout language="en" />
       <Partners language="en" />
       <PhotoStrip />

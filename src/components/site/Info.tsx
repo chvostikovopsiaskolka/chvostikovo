@@ -85,7 +85,7 @@ function RequirementsContact({ language, source, home = false, onInterest }: { l
   </>;
 }
 
-export function Requirements({ id = "podmienky", showContextFaq = false, ariaPreview = false, hideEyebrow = false, embedded = false, homeCards = false, contactSource, onContactInterest, title = "Čo musí psík spĺňať", language = "sk" }: { id?: string; showContextFaq?: boolean; ariaPreview?: boolean; hideEyebrow?: boolean; embedded?: boolean; homeCards?: boolean; contactSource?: string; onContactInterest?: (label: string) => void; title?: string; language?: "sk" | "en" } = {}) {
+export function Requirements({ id = "podmienky", showContextFaq = false, ariaPreview = false, hideEyebrow = false, embedded = false, homeCards = false, contactSource, onContactInterest, title = "Čo musí psík spĺňať", language = "sk", applicationHref }: { id?: string; showContextFaq?: boolean; ariaPreview?: boolean; hideEyebrow?: boolean; embedded?: boolean; homeCards?: boolean; contactSource?: string; onContactInterest?: (label: string) => void; title?: string; language?: "sk" | "en"; applicationHref?:string } = {}) {
   const Container = embedded ? "div" : "section";
   const Heading = embedded ? "h3" : "h2";
   return (
@@ -126,7 +126,7 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
                     <p><strong className="font-bold text-forest">{language === "en" ? DAYCARE_WALKS_EN : DAYCARE_WALKS_SK}</strong></p>
                   </div>
                 ) : <p className="mt-4 text-[0.95rem] leading-relaxed text-forest/80"><AriaHighlightedText text={r.text} /></p>}
-                {i === 4 && contactSource && <RequirementsContact language={language} source={contactSource} {...(onContactInterest ? { onInterest: onContactInterest } : {})} home={homeCards && language === "sk"} />}
+                {i === 4 && (applicationHref ? <div className="mt-5 text-center"><a href={applicationHref} className="btn-coral inline-flex min-h-11 items-center justify-center">Mám záujem</a></div> : contactSource && <RequirementsContact language={language} source={contactSource} {...(onContactInterest ? { onInterest: onContactInterest } : {})} home={homeCards && language === "sk"} />)}
               </article>
             );
           })}
