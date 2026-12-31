@@ -508,12 +508,24 @@ async function assertSlimCookieFirstVisit(browser,engine) {
               await testPage.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
               await testPage.locator('[data-cookie-panel]').waitFor({state:'visible'});
               const entry=testPage.locator('#top [data-home-hero-interest-cta]');await centerFixtureControl(entry);await entry.click();await testPage.waitForURL(/\/prihlaska-do-skolky\/$/);const action=testPage.locator('[data-application-form]').getByRole('button',{name:'Zobraziť celú prihlášku',exact:true});
+              // The standalone route has its own new document and cookie/dock
+              // measurement. Wait for its actual hydrated notice and fonts, not the
+              // outgoing Home notice or an intermediate position during hydration.
+              const destinationNotice=testPage.locator('[data-cookie-panel]');
+              await testPage.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+              await destinationNotice.waitFor({state:'visible'});
+              await waitForFixtureFonts(destinationNotice,'h2, p, button, a');
+              await waitForFixtureFonts(testPage.locator('[data-application-form]'),'button, input, label');
+              await testPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
               await centerFixtureControl(action);
               const reach=await action.evaluate(el=>{
-                const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-                return r.height>=44&&el.contains(hit)&&r.bottom<=document.querySelector('[data-cookie-panel]').getBoundingClientRect().top+1;
+                const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),cookie=document.querySelector('[data-cookie-panel]').getBoundingClientRect();
+                return {ready:r.height>=44&&el.contains(hit)&&r.bottom<=cookie.top+1,button:r.toJSON(),cookie:cookie.toJSON(),hit:hit?.outerHTML?.slice(0,180)};
               });
-              if(!reach)throw new Error('First-visit Hero form cannot be reached with visible consent notice '+width);
+              if(!reach.ready)throw new Error('First-visit Hero form cannot be reached with visible consent notice '+width+' '+JSON.stringify(reach));
+              await activateFixtureControl(action);
+              await testPage.locator('[data-application-expanded-fields]').waitFor({state:'visible'});
+              if(!await destinationNotice.isVisible()||await testPage.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null))throw Error('First-visit application cannot require or create consent');
             }finally{await testPage.close();}
           }
         }
@@ -2971,10 +2983,14 @@ async function restoreFixtureHomeNavigation(page) {
   }
   if(await page.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo-cookies')||'null')?.necessary)!==true)
     throw Error('Fixture HOME navigation must retain or restore necessary-only consent');
-  await page.locator('[data-one-row-dock]').waitFor({state:'visible',timeout:5000});
+  const desktop=await page.evaluate(()=>innerWidth>=1024);
+  await page.locator(desktop?'[data-home-sidebar]':'[data-one-row-dock]').waitFor({state:'visible',timeout:5000});
 }
 
 async function openCompactMenu(page,en=false) {
+  // Cross-document fixture navigation may clear consent on Home; always
+  // restore via the real consent choice before using its gated mobile dock.
+  if(isHomeCookieFixture(page)&&await page.evaluate(()=>innerWidth<1024))await restoreFixtureHomeNavigation(page);
   const trigger=page.locator('[data-one-row-dock]').getByRole('button',{name:en?'More':'Viac',exact:true});
   await trigger.click();
   const panel=page.locator('.one-row-menu');
@@ -3377,6 +3393,7 @@ async function assertApplicationPreview(page,en) {
 }
 
 async function openDockContact(page) {
+  if(isHomeCookieFixture(page)&&await page.evaluate(()=>innerWidth<1024))await restoreFixtureHomeNavigation(page);
   const directContact=page.locator('[data-sidebar-contact]:visible,[data-one-row-dock] [data-dock-contact-trigger]:visible');
   if(await directContact.count()) await activateFixtureControl(directContact);
   else {
@@ -9108,17 +9125,19 @@ async function assertReviewCandidate(browser,engine){
               throw new Error('Dog-sitting desktop hero is too tall: ' + dogHeroBox.height);
             }
             await productPage.goto(new URL('/', base).href);
-            await productPage.locator('.mobile-dock[data-hydrated="true"]').waitFor({ state: 'attached' });
-            const homeConsent = productPage.getByRole('button', { name: 'Len nevyhnutné', exact: true });
-            if (await homeConsent.isVisible()) await homeConsent.click();
+            await restoreFixtureHomeNavigation(productPage);
             await assertHomeEnrollmentDetails(productPage);
+            // The real details journey returns via a fresh document. Make its
+            // hydration/consent boundary explicit before testing a new disclosure.
+            await restoreFixtureHomeNavigation(productPage);
             const careToggle = productPage.locator('#faq').getByRole('button', { name: 'Ako zabezpečujete bezpečnosť psíkov v škôlke?', exact: true });
             if (await careToggle.count() !== 1 || await productPage.locator('#starostlivost').getByRole('button', { name: /Ako dbáme na bezpečnosť|Hrajú sa psíkovia/ }).count()) {
               throw new Error('Safety and daily-rhythm FAQ must live in the single homepage FAQ, not Care');
             }
             const closedAnswer = careToggle.locator('xpath=../..').locator('[data-faq-answer]');
             if (!(await closedAnswer.textContent()).includes('neustálym dohľadom') || await closedAnswer.isVisible()) throw new Error('Closed FAQ answer missing from HTML or unexpectedly visible');
-            await careToggle.click();
+            await activateFixtureControl(careToggle);
+            await closedAnswer.waitFor({state:'visible',timeout:5000});
             const careFaq = careToggle.locator('xpath=../..');
             if (await careToggle.getAttribute('aria-expanded') !== 'true' ||
                 !(await careFaq.getByText('neustálym dohľadom', { exact: false }).count())) {
@@ -9133,11 +9152,15 @@ async function assertReviewCandidate(browser,engine){
             if (!await careFaq.getByText('Bezpečnosť začína už vstupnou návštevou.', { exact: false }).count()) {
               throw new Error('Safety FAQ answer missing after consolidation');
             }
-            await careToggle.click();
+            await activateFixtureControl(careToggle);
+            await closedAnswer.waitFor({state:'hidden',timeout:5000});
             const eligibilityToggle = productPage.locator('#faq').getByRole('button', { name: 'Pre koho je škôlka určená?', exact: true });
-            await eligibilityToggle.click();
-            if (await eligibilityToggle.getAttribute('aria-expanded') !== 'true' || !(await eligibilityToggle.locator('xpath=../..').locator('p').count())) throw new Error('Eligibility FAQ must retain its answer');
-            await eligibilityToggle.click();
+            await activateFixtureControl(eligibilityToggle);
+            const eligibilityAnswer=eligibilityToggle.locator('xpath=../..').locator('[data-faq-answer]');
+            await eligibilityAnswer.waitFor({state:'visible',timeout:5000});
+            if (await eligibilityToggle.getAttribute('aria-expanded') !== 'true' || !(await eligibilityAnswer.locator('p').count())) throw new Error('Eligibility FAQ must retain its answer');
+            await activateFixtureControl(eligibilityToggle);
+            await eligibilityAnswer.waitFor({state:'hidden',timeout:5000});
             for (const [name, phrases] of [
               ['Koľko stojí deň v psej škôlke?', ['25 €','200 €','10 vstupov']],
               ['Ako si rezervujem miesto v škôlke?', ['ideálne na nasledujúci týždeň do nedele 20:00']],
@@ -9147,7 +9170,9 @@ async function assertReviewCandidate(browser,engine){
               ['Zabezpečujete aj stravu?', ['stravu nepodávame']],
             ]) {
               const item=productPage.locator('#faq').getByRole('button',{name,exact:true});
-              await item.click();
+              await activateFixtureControl(item);
+              const answerSurface=item.locator('xpath=../..').locator('[data-faq-answer]');
+              await answerSurface.waitFor({state:'visible',timeout:5000});
               const answer=await item.locator('xpath=../..').innerText();
               if(!phrases.every(p=>answer.includes(p))) throw new Error('Missing practical FAQ content: '+name);
               if(name.startsWith('Musí psík chodiť') && /Dve návštevy týždenne sa týkajú|len permanentky/i.test(answer)) throw new Error('Retired pass requirement must not appear in the Slovak attendance FAQ');
@@ -9156,7 +9181,8 @@ async function assertReviewCandidate(browser,engine){
                 if(/od prvého vstupu|permanentka platí|platnosť permanentky/i.test(answer)) throw new Error('Slovak pricing FAQ must not publish internal pass expiry');
                 if(!await item.locator('xpath=../..').locator('a[href="/#cennik"]').isVisible()) throw new Error('Missing pricing link');
               }
-              await item.click();
+              await activateFixtureControl(item);
+              await answerSurface.waitFor({state:'hidden',timeout:5000});
             }
             const friends=productPage.locator('section').filter({has:productPage.locator('[data-home-friendship-cta]')});if(await friends.locator('p strong').getByText('pravidelne',{exact:true}).count()!==1||await friends.locator('[data-home-friendship-cta]').getAttribute('href')!=='/prihlaska-do-skolky/')throw Error('Friendship standalone application CTA and emphasized regular-visits explanation missing');
             const previousHome=productPage.url();await productPage.locator('#starostlivost a[href="/v-com-je-chvostikovo-ine/#o-nas"]').click();await productPage.waitForURL(/\/v-com-je-chvostikovo-ine\/#o-nas$/);const whyArticle=productPage.locator('#preco a[href="/blog/je-psia-skolka-vhodna-pre-kazdeho-psa/"]');if(await whyArticle.count()!==1||await productPage.locator('#preco button,#preco a[href^="tel:"]').count())throw Error('Suitability article retained beside full hub care, without duplicate phone/application');await productPage.goBack({waitUntil:'domcontentloaded'});await productPage.waitForURL(previousHome);
