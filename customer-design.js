@@ -848,7 +848,11 @@
   window.addEventListener('pagehide',()=>purgeProofs(true));
   function proofRevision(id,key,mutation=customerMutationRevisionV145){
     const rows=(state.data?.vaccinations||[]).filter(v=>Number(v.dog_id)===id&&v.vaccination_type===key);
-    const files=(state.data?.vaccination_proofs||[]).filter(v=>Number(v.dog_id)===id);
+    // Bootstrap re-signs the same object on resume. Retain every revision field
+    // and loss of access, but never use a renewed URL as the document identity.
+    const files=(state.data?.vaccination_proofs||[]).filter(v=>Number(v.dog_id)===id).map(file=>
+      Number.isSafeInteger(file.id)&&file.id>0&&file.storage_path&&typeof file.image_url==='string'&&file.image_url
+        ? {...file,image_url:true} : file);
     return JSON.stringify([rows,files,passportScopeV623(state.data)?.passport_pending?.[key],mutation]);
   }
   function proofDetail(dog,key,prepare=false,freshPermission=false,pendingUntil=null){
@@ -1121,11 +1125,11 @@
     viewer.onclose=()=>{viewer.remove();if(dialog.open&&trigger.isConnected&&!trigger.hidden)trigger.focus({preventScroll:true});};
     trigger.focus({preventScroll:true});dialog.append(viewer);viewer.showModal();
   }
-  function mountPassportVaccineUpdate(dialog,entry,dog,trial=null,fromAppointment=false){
+  function mountPassportVaccineUpdate(dialog,entry,dog,trial=null,fromAppointment=false,trigger=null){
     const tr=passportCopyV500,account=bellaAccountV450();
     let session=state.session,token=session?.access_token;
     let revision=proofRevision(dog.id,entry.key);
-    const sameScope=()=>dialog.isConnected&&dialog.open&&session===state.session&&!!token&&token===session.access_token&&account===bellaAccountV450()&&dog.id===passportDogV500()?.id&&
+    const sameScope=(surface=dialog)=>surface.isConnected&&surface.open&&session===state.session&&!!token&&token===session.access_token&&account===bellaAccountV450()&&dog.id===passportDogV500()?.id&&
       (entry.key!=='lepto_l4'||passportL4AllowedV607(dog))&&(trial?bellinPassportTrial(dog)===trial:dog.id===passportScopeV623(state.data)?.passport_vaccine_pilot_dog_id);
     const current=()=>sameScope()&&!customerSessionNeedsRefreshV357(session);
     const request=(action,fields={})=>api({action,dog_id:dog.id,vaccination_type:entry.key,...fields});
@@ -1433,8 +1437,8 @@
           if(!data?.pending_until)throw Error('Missing receipt');
           if(current()){
             showSubmission(data);
-            dialog.querySelector('.care-info')?.remove();
-            dialog.querySelector('h2').textContent=tr('Doklad uložený','Record saved');
+            const heading=dialog.querySelector('header').cloneNode(true);
+            heading.querySelector('h2').textContent=tr('Doklad uložený','Record saved');
             // v549 returns a proposed expiry, never a submission timestamp. A replay may be on a different day.
             const stamp=responseLost?NaN:Date.parse(confirmedAt);
             const confirmation=Number.isFinite(stamp)?tr('Prijatie potvrdené ','Receipt confirmed ')+new Intl.DateTimeFormat(document.documentElement.lang==='en'?'en-GB':'sk-SK',{timeZone:'Europe/Bratislava'}).format(stamp)+'\n':'';
@@ -1443,7 +1447,15 @@
             const status=document.createElement('strong');status.textContent=tr('Očkovanie čaká na kontrolu','Vaccination pending review');
             message.replaceChildren(badge,status);if(confirmation){const receipt=document.createElement('span');receipt.textContent=confirmation.trim();message.append(receipt);}
             message.classList.add('proof-submitted-confirmation');
-            dialog.querySelector('header button').focus({preventScroll:true});
+            // End the writable editor only after the server receipt. The acknowledgement
+            // owns no form, preview, upload ID or reusable write controls.
+            const saved=document.createElement('dialog'),body=document.createElement('div');
+            saved.id=dialog.id;saved.setAttribute('aria-labelledby',heading.querySelector('h2').id);
+            body.className='care-read';body.append(message);saved.append(heading,body);
+            saved.proofCurrent=()=>sameScope(saved)&&revision===proofRevision(dog.id,entry.key);
+            disposeProofDialog(dialog);
+            showProofSheet(saved,trigger?.isConnected?trigger:byId('passportVaccine-'+entry.key)?.querySelector('button'));
+            saved.querySelector('header button').focus({preventScroll:true});
           }
         }
       }catch(_){
@@ -1482,6 +1494,11 @@
       ${enabled?'':'<small>'+tr('Samostatná aktualizácia tohto očkovania ešte nie je aktivovaná.','Updating this vaccination separately is not active yet.')+'</small>'}`;
     const link=dialog.querySelector('.care-link');
     if(link)link.onclick=()=>{dialog.addEventListener('close',()=>showPassportVaccineV503(passportVaccineEntriesV503(dog,bratislavaToday()).find(row=>row.key==='infectious')),{once:true});dialog.close();};
+    showProofSheet(dialog,trigger);
+    if(enabled)mountPassportVaccineUpdate(dialog,entry,dog,trial,fromAppointment,trigger);
+    if(matchMedia('(max-width:700px)').matches)animateSheet(dialog,true);
+  }
+  function showProofSheet(dialog,trigger){
     let pointerClose=false;
     dialog.querySelector('header button').onpointerdown=()=>{pointerClose=true;};
     dialog.querySelector('header button').onkeydown=()=>{pointerClose=false;};
@@ -1502,8 +1519,6 @@
     // Safari taps can leave the scrolling grid as the native return target.
     if(trigger?.isConnected)trigger.focus({preventScroll:true});
     dialog.showModal();
-    if(enabled)mountPassportVaccineUpdate(dialog,entry,dog,trial,fromAppointment);
-    if(matchMedia('(max-width:700px)').matches)animateSheet(dialog,true);
   }
   // Context switches must remove private media before renderAll returns.
   // The native close event is queued and may run after a new account renders.
@@ -1514,6 +1529,12 @@
     dialog.close();
     dialog.remove();
   }
+  function reconcileProofScope(dog){
+    purgeProofs(!dog);
+    const proof=byId('passportVaccineDialogV503');
+    if(proof&&(!dog||proof.open&&proof.proofCurrent&&!proof.proofCurrent()))disposeProofDialog(proof);
+  }
+  window.customerInvalidateProofSession=()=>reconcileProofScope(null);
   let passportReturnV500=null,passportAppWasInertV500=false;
   function closePassportV500(restoreFocus=true){
     purgeProofs(!passportDogV500());
@@ -3117,6 +3138,8 @@
   // authorized response. A changed capability/data generation gets a fresh read.
   window.customerRefreshPilotWarmV594=(data,previous,identical=false)=>{
     if(!state.session?.user?.id||state.data!==data)return;
+    // An identical bootstrap skips render, even when the session or access changed.
+    reconcileProofScope(passportDogV500());
     const safeRetarget=(entry,boot)=>{
       if(!identical||!entry||entry.data!==previous||entry.session!==state.session||
         entry.token!==state.session?.access_token||entry.owner!==state.session?.user?.id)return false;
@@ -3135,9 +3158,7 @@
   function syncBellaShell(dog){
     syncGradebookPilotV1(dog);
     if(!dog||passportScopeV623(state.data)?.passport_classmates_and_name!==true||dog.id!==passportScopeV623(state.data)?.passport_vaccine_pilot_dog_id)clearPassportExtrasWarmV585();else startPassportExtrasWarmV585();
-    purgeProofs(!dog);
-    const proof=byId('passportVaccineDialogV503');
-    if(proof&&(!dog||proof.open&&proof.proofCurrent&&!proof.proofCurrent()))disposeProofDialog(proof);
+    reconcileProofScope(dog);
     const root=document.documentElement;
     const leaving=root.hasAttribute('data-bella-redesign')&&!dog;
     root.toggleAttribute('data-bella-redesign',!!dog);

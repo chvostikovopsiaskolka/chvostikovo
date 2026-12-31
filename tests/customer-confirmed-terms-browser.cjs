@@ -34,7 +34,27 @@ const historical=[1,2].map(n=>{const body=`${n}. Synthetic historical terms\n\nP
   assert.equal(await modal.locator('.legal-kicker').isVisible(),false);assert.equal(await modal.locator('#schoolRulesDoneV55').isVisible(),false);assert.equal(await page.locator('.bottom-nav').isVisible(),false);
   const geom=await card.evaluate(e=>{const r=e.getBoundingClientRect(),c=e.querySelector('#schoolRulesCloseV55').getBoundingClientRect(),s=e.querySelector('.school-rules-scroll-v595');return {r:{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width},close:[c.width,c.height],height:innerHeight,width:innerWidth,scroll:[s.scrollHeight,s.clientHeight,s.scrollWidth,s.clientWidth]}});assert.equal(geom.r.width,width>=720?(process.env.TERMS_ORDINARY==='1'?560:400):width);assert(Math.abs(geom.r.bottom-geom.height)<=1&&geom.r.left>=0&&geom.r.right<=geom.width+1&&geom.close.every(n=>n>=44)&&geom.scroll[0]>geom.scroll[1]&&geom.scroll[2]<=geom.scroll[3]+1,JSON.stringify(geom));
   assert.equal(await modal.locator('#schoolRulesCloseV55').evaluate(e=>document.activeElement===e),true);
-  assert.equal(await modal.locator('.terms-history-row').count(),2);assert.equal(await modal.locator('.terms-pdf-item-v595 svg').count(),2);if(process.env.TERMS_ORDINARY==='1')assert.equal(await modal.locator('.terms-history').evaluate(e=>e.open),true);else{assert.equal(await modal.locator('.terms-history-compact>summary').count(),0);assert.deepEqual(await modal.locator('.terms-history-meta>strong').allTextContents(),historical.map(r=>'Verzia '+r.terms_version));assert.equal(await modal.locator('.terms-history-meta small').count(),2);assert(await modal.locator('.terms-history-meta small').evaluateAll(nodes=>nodes.every(e=>getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'&&e.textContent.includes('Potvrdené dňa'))));}
+  assert.equal(await modal.locator('.terms-history-row').count(),2);
+  assert.equal(await modal.locator('.terms-pdf-item-v595 svg').count(),2);
+  const primary=modal.locator('.terms-current-pdf');
+  if(process.env.TERMS_ORDINARY==='1'){
+    assert.equal(await modal.locator('.terms-history').evaluate(e=>e.open),true);
+    assert.equal(await primary.count(),0);
+  }else{
+    assert.equal(await modal.locator('.terms-history-compact>summary').count(),0);
+    const meta=modal.locator('#schoolRulesTitleV55 + .school-rules-meta');
+    assert.equal(await meta.locator('#schoolRulesVersionV55').innerText(),'Verzia '+historical[1].terms_version);
+    const badge=meta.locator('#schoolRulesAcceptedV55');
+    assert.match(await badge.innerText(),/Potvrdené dňa.*21:39/);
+    assert(await badge.evaluate(e=>getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'&&Math.abs(e.getBoundingClientRect().right-e.parentElement.getBoundingClientRect().right)<2));
+    const download=primary.locator('[data-terms-pdf="1"]:not([data-open])');
+    assert(await download.isVisible());
+    assert(await download.evaluate(e=>{const r=e.getBoundingClientRect(),scroll=e.closest('.school-rules-scroll-v595'),first=scroll.firstElementChild;
+      return first.contains(e)&&first.nextElementSibling.id==='schoolRulesBodyV55'&&r.height>=44&&r.top>=scroll.getBoundingClientRect().top-1&&r.bottom<=scroll.getBoundingClientRect().bottom+1;}));
+    assert.deepEqual(await modal.locator('.terms-history-meta>strong').allTextContents(),['Verzia '+historical[0].terms_version]);
+    assert.equal(await modal.locator('.terms-history-meta small').count(),1);
+    assert(await modal.locator('.terms-history-meta small').evaluateAll(nodes=>nodes.every(e=>getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'&&e.textContent.includes('Potvrdené dňa'))));
+  }
   if(process.env.TERMS_SHOTS){fs.mkdirSync(process.env.TERMS_SHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.TERMS_SHOTS,`${engine.name()}-${width}-top.png`),animations:'disabled'})}
   await scroll.evaluate(e=>e.scrollTop=e.scrollHeight);assert(await modal.locator('.terms-history-row').last().isVisible());
   if(process.env.TERMS_SHOTS)await page.screenshot({path:path.join(process.env.TERMS_SHOTS,`${engine.name()}-${width}-pdf.png`),animations:'disabled'});

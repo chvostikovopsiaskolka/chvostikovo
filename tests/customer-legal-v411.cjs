@@ -60,6 +60,23 @@ for(const text of ['Privacy and personal data','Photos and visibility','7 days',
 w.ChvostikovoLocale.setLanguage('sk');
 assert.equal(modal.querySelector('h2').textContent,'Súkromie a osobné údaje');
 assert(ack.checked,'Display language must not reset acknowledgement');
+const privacy=w.eval('(()=>{let privacyMandatory=false,privacyReturnFocus=null;const $=id=>document.getElementById(id),state={session:{},data:{}},hideFlow=()=>{},customerLegalDateTime=()=>"";'+privacyOpen+';return {openPrivacyInfo,closePrivacyInfo}})()');
+const ok=d.getElementById('privacyInfoOk'),close=d.getElementById('privacyInfoClose'),kicker=modal.querySelector('.legal-kicker');
+const hidden=el=>el.classList.contains('hidden');
+w.customerBellinBookingPreview=()=>true;
+privacy.openPrivacyInfo(false,true);
+assert(hidden(kicker)&&hidden(ok)&&!hidden(close)&&d.activeElement===close);
+assert(modal.querySelector('a[href$="#vymazanie-uctu"]'));
+privacy.closePrivacyInfo();assert(hidden(modal));
+privacy.openPrivacyInfo(false);assert(!hidden(ok)&&!hidden(close)&&!hidden(kicker)&&ack.checked);
+privacy.closePrivacyInfo();
+w.customerBellinBookingPreview=()=>false;
+privacy.openPrivacyInfo(false,true);assert(!hidden(ok)&&!hidden(kicker));
+privacy.closePrivacyInfo();
+w.customerBellinBookingPreview=()=>true;
+privacy.openPrivacyInfo(true);privacy.closePrivacyInfo();
+assert(!hidden(modal)&&hidden(close)&&!hidden(ok)&&ok.textContent==='Potvrdiť a pokračovať');
+assert(ack.checked);
 w.requestAnimationFrame(()=>w.setTimeout(()=>{
   w.close();
   console.log('PASS: legal terms unchanged; bilingual privacy notice and single registration checkbox verified');

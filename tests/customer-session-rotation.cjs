@@ -11,7 +11,116 @@ function client({store=storage(),locks,fetch=async()=>({...fixture('new'),expire
  ctx.clearSession=()=>{store.removeItem(key);ctx.state.session=null};ctx.saveSession=s=>{store.setItem(key,JSON.stringify(s));ctx.state.session=s};vm.createContext(ctx);vm.runInContext(code,ctx);
  return {ctx,run:s=>vm.runInContext(s,ctx),store};
 }
+// Exercise the real resync, editor and receipt. Only the clock, API and device
+// primitives are synthetic. No network, camera, browser or persistent media.
+async function checkProofResume(){
+ const {JSDOM}=require('./shared-v244/node_modules/jsdom');
+ const ui=fs.readFileSync('customer-design.js','utf8');
+ function section(text,begin,end){
+   const start=text.indexOf(begin),stop=text.indexOf(end,start+begin.length);
+   assert(start>=0&&stop>start,begin);return text.slice(start,stop);
+ }
+ const flow=[
+   section(source,'function passportScopeV623','function gradebookNoticeDogV623'),
+   section(source,'function customerDataFingerprintV18','function nextPaintV18'),
+   section(source,'let customerLiveSocket=','function customerScopeForMessage'),
+   section(source,'async function refreshOnResume()', "window.addEventListener('focus',refreshOnResume)"),
+   section(ui,'const bellaAccountV450=', 'const bellaReadyV450='),
+   section(ui,'function passportDogV500()', 'window.customerBellinBookingPreview'),
+   section(ui,'function recordSubmission(', 'function bindProofIntent'),
+   section(ui,'function mountPassportVaccineUpdate(', 'let passportReturnV500='),
+   section(ui,'window.customerRefreshPilotWarmV594=', "addCustomerHook('afterSwitchTab',tab=>{"),
+   section(ui,'function syncBellaShell(dog)', 'const root=document.documentElement;')+'}'
+ ].join('\n');
+ async function scenario({change,render=false,rotate=false,save=false}={}){
+   const {ctx,run,store}=client(),{state}=ctx;
+   const access={passport_classmates_and_name:true,passport_vaccine_pilot_dog_id:1,passport_pending:{}};
+   state.data={dogs:[{id:1,active:true}],profile:{status:'active'},passport_scope_v623:{account_id:state.session.user.id,dogs:[access]},
+     vaccinations:[{dog_id:1,vaccination_type:'rabies',valid_until:'2030-01-01'}],
+     vaccination_proofs:[{dog_id:1,id:31,storage_path:'sample/1',image_url:'signed-1'}]};
+   state.selectedDogId=1;state.session.expires_at=9999999999;
+   const {window:w}=new JSDOM('<button id="open"></button>',{pretendToBeVisual:true});
+   const document=w.document,byId=id=>document.getElementById(id);
+   w.HTMLDialogElement.prototype.showModal=function(){assert(!this.open);this.open=true};
+   w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
+   w.HTMLElement.prototype.scrollIntoView=()=>{};
+   w.HTMLImageElement.prototype.decode=async()=>{};
+   let timer=null,detailReads=0,uploads=0,submits=0,completed=false;
+   const noop=()=>{},date=()=>6000,next=structuredClone(state.data);
+   next.vaccination_proofs[0].image_url='signed-2';
+   const api=async body=>{
+     if(body===null)return next;
+     assert.equal(body.dog_id,1);assert.equal(body.vaccination_type,'rabies');
+     if(body.action==='get_passport_vaccine'){detailReads++;return {data:{writes_enabled:true}}}
+     if(body.action==='upload_passport_vaccine_proof'){uploads++;return {data:{upload_id:'draft'}}}
+     assert.equal(body.action,'submit_passport_vaccine');assert.equal(body.upload_id,'draft');assert.equal(body.valid_until,'2031-02-01');
+     if(++submits===1)throw Error('response lost');
+     return {data:{pending_until:body.valid_until}};
+   };
+   Object.assign(ctx,{window:ctx,addEventListener:noop,Date:{now:date,parse:Date.parse},performance:{now:date},lastResumeRefresh:0,bootstrapInFlight:null,
+     document,customerPassSummaryDate:'2029-12-31',bratislavaToday:()=> '2029-12-31',checkCustomerRelease:noop,$:()=>({classList:{contains:()=>true}}),
+     setTimeout:(fn,delay)=>{if(delay===40)timer=fn},clearTimeout:noop,navigator:{onLine:false},api,customerMutationRevisionV145:0,dogSaveInFlightV145:false,
+     customerLastApiTimingV423:null,customerResumeStartedV423:0,customerStartupTimingV423:({status})=>{completed=status==='complete'},
+     authorizeOwnThumbsV474:noop,scheduleWaitingDogFallbackV101:noop,syncCustomerAppBadgeV186:noop,loadAnnouncements:noop,
+     selectedDog:()=>state.data.dogs.find(d=>d.id===state.selectedDogId),bellaReadyV450:()=>true,bellaPassportAllowedV500:true,
+     bellaAllowedV450:state.session.user.id,byId,passportCopyV500:sk=>sk,syncGradebookPilotV1:noop,clearPassportExtrasWarmV585:noop,
+     startPassportExtrasWarmV585:noop,passportExtrasWarmV585:null,passportExtrasBootV585:null,gradebookWarmV585:null,gradebookBootV585:null,
+     passportExtrasCurrentV585:()=>true,gradebookWarmCurrentV585:()=>true,bindPassportSwipe:noop,skDate:x=>x,bellinPassportTrial:()=>null,
+     bellinCutoutSymbols:{submitted:''},matchMedia:()=>({matches:false}),v105VaccinationPhotoCandidate:()=>true,
+     v105BlobToDataUrl:async()=> 'data:image/jpeg;base64,AA==',v105PrepareProof:async()=>({dataUrl:'synthetic'}),
+     preloadDogVisualV56:noop,nextPaintV18:fn=>fn(),renderWeekHeader:noop,renderUpcoming:noop,renderDays:noop,renderMessages:noop,
+     updateUnread:noop,renderPassSummary:noop,renderDogSelector:noop,renderProfile:noop,renderDog:()=>run('syncBellaShell(passportDogV500())'),
+     renderNotifications:noop,renderStaff:noop});
+   try{
+     run(flow);
+     const dialog=()=>byId('passportVaccineDialogV503');
+     await ctx.showPassportVaccineV503({key:'rabies',label:'Fixture'},byId('open'));
+     const parent=dialog(),form=parent.querySelector('form'),file=form.querySelector('input[type=file]');
+     const draft=new w.File(['fixture'],'sample.jpg',{type:'image/jpeg'});
+     Object.defineProperty(file,'files',{value:[draft]});await file.onchange();
+     const preview=form.querySelector('[data-passport-selected-photo]');
+     assert(parent.proofCurrent()&&!preview.hidden&&preview.hasAttribute('src'));
+     if(rotate)state.session.expires_at=1;
+     change?.(next,ctx,store);
+     if(render)next.announcements=[{}];
+     await run('refreshOnResume()');assert(timer,'expected scheduled resume');await timer();
+     assert(completed,'resync completed');assert.equal(state.data,next);
+     assert.equal(uploads+submits,0);
+     if(change){
+       assert(!parent.open&&!parent.isConnected&&!preview.hasAttribute('src'),'stale proof removed: '+change);
+       return;
+     }
+     assert(parent.proofCurrent()&&parent.open&&dialog()===parent,'same proof survives re-sign and repaint');
+     assert.equal(file.files[0],draft);assert(!preview.hidden&&preview.hasAttribute('src'));
+     assert.equal(detailReads,rotate?2:1,'only authorized rotation needs a fresh grant');
+     if(save){
+       const submit=()=>form.onsubmit(new w.Event('submit'));
+       await submit();const expiry=form.querySelector('input[type=date]');
+       assert(!expiry.disabled);expiry.value='2031-02-01';form.querySelector('[type=checkbox]').checked=true;
+       await submit();assert(parent.open&&dialog()===parent&&expiry.value==='2031-02-01');
+       await submit();assert(!parent.isConnected&&!parent.open);
+       assert.equal(uploads,1);assert.equal(submits,2);
+       assert(dialog().open&&dialog().proofCurrent()&&!dialog().querySelector('form,input'));
+       assert.match(dialog().textContent,/Doklad uložený.*Očkovanie čaká na kontrolu/s);
+     }
+     dialog().querySelector('header button').click();assert.equal(dialog(),null);
+   }finally{w.close()}
+ }
+ await scenario();await scenario({render:true});await scenario({rotate:true,save:true});
+ for(const change of [
+   d=>d.vaccination_proofs[0].storage_path='sample/2',d=>d.vaccination_proofs[0].id++,
+   d=>d.vaccination_proofs[0].image_url=null,d=>d.vaccinations[0].valid_until=null,
+   d=>d.passport_scope_v623.dogs[0].passport_pending.rabies='2031-01-01',
+   d=>d.passport_scope_v623.dogs=[],d=>d.passport_scope_v623.account_id='other',d=>d.dogs[0].active=false,
+   (d,ctx)=>{d.dogs.push({id:2,active:true});d.passport_scope_v623.dogs.push({passport_classmates_and_name:true,passport_vaccine_pilot_dog_id:2});ctx.state.selectedDogId=2;},
+   d=>{d.profile.status='blocked';},
+   (_,ctx)=>ctx.customerMutationRevisionV145++,
+   (_,ctx,store)=>store.setItem(key,JSON.stringify({...fixture('replaced'),expires_at:9999999999}))
+ ])await scenario({change});
+ console.log('PASS proof resume: signed URL, repaint, rotation, explicit close, retry, receipt, document, grant and session invalidation');
+}
 (async()=>{
+ await checkProofResume();
  const store=storage(),locks=mutex();let calls=0;
  const fetch=async()=>{calls++;await new Promise(r=>setTimeout(r,10));return {...fixture('new'),expires_at:9999999999}};
  const a=client({store,locks,fetch}),b=client({store,locks,fetch});
