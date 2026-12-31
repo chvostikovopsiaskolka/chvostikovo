@@ -430,6 +430,19 @@ assert([...sittingPage.matchAll(/<link\b[^>]*>/g)].some(([tag]) => tag.includes(
 assert.deepEqual(hreflangSet(sittingPage, /<link\b[^>]*>/g), {}, "Sitting HTML must not claim a locale pair");
 console.log("[seo] PASS: sitemap/HTML agree for both locale pairs; sitting stays separate");
 
+// Standalone application reuses the established two-step form, not the lead modal.
+const applicationPath = "/prihlaska-do-skolky/";
+const applicationUrl = origin + applicationPath;
+assert(sitemapRows.has(applicationUrl), "Standalone application must be in the public sitemap");
+assert.deepEqual(hreflangSet(sitemapRows.get(applicationUrl), /<xhtml:link\b[^>]*>/g), {}, "Do not claim an English application URL before it exists");
+assert(pagesConfig.includes('{ path: "/prihlaska-do-skolky" }'), "Standalone application must be prerendered");
+const applicationHtml = fs.readFileSync("dist/client" + applicationPath + "index.html", "utf8");
+assert([...applicationHtml.matchAll(/<link\b[^>]*>/g)].some(([tag]) => tag.includes('rel="canonical"') && tag.includes('href="' + applicationUrl + '"')), "Application must be self-canonical");
+assert.deepEqual(hreflangSet(applicationHtml, /<link\b[^>]*>/g), {}, "Application HTML must not claim a locale pair");
+assert(applicationHtml.includes("data-standalone-application") && applicationHtml.includes('data-application-step="1"') && applicationHtml.includes("Prihláška do škôlky"), "Inline application must be present in initial HTML");
+assert(!applicationHtml.includes("data-lead-step-form"), "Standalone route must not use the short lead form");
+console.log("[seo] PASS: standalone application prerender, self-canonical, inline two-step form and correct locale status");
+
 // AI-readable navigation index: optional discovery aid, same published content.
 // Do not treat it as a ranking signal or create duplicate product/pricing pages.
 const llmsPath = "dist/client/llms.txt";

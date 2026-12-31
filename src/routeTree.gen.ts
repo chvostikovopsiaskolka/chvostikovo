@@ -16,6 +16,7 @@ import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as KosikRouteImport } from './routes/kosik'
 import { Route as ObjednavkaRouteImport } from './routes/objednavka'
 import { Route as OchranaOsobnychUdajovRouteImport } from './routes/ochrana-osobnych-udajov'
+import { Route as PrihlaskaDoSkolkyRouteImport } from './routes/prihlaska-do-skolky'
 import { Route as ProduktyRouteImport } from './routes/produkty'
 import { Route as PsiaSkolkaKosiceRouteImport } from './routes/psia-skolka-kosice'
 import { Route as PsiaSkolkaPreSteniatkaRouteImport } from './routes/psia-skolka-pre-steniatka'
@@ -69,6 +70,11 @@ const ObjednavkaRoute = ObjednavkaRouteImport.update({
 const OchranaOsobnychUdajovRoute = OchranaOsobnychUdajovRouteImport.update({
   id: '/ochrana-osobnych-udajov',
   path: '/ochrana-osobnych-udajov',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrihlaskaDoSkolkyRoute = PrihlaskaDoSkolkyRouteImport.update({
+  id: '/prihlaska-do-skolky',
+  path: '/prihlaska-do-skolky',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProduktyRoute = ProduktyRouteImport.update({
@@ -180,6 +186,7 @@ export interface FileRoutesByFullPath {
   '/kosik': typeof KosikRoute
   '/objednavka': typeof ObjednavkaRoute
   '/ochrana-osobnych-udajov': typeof OchranaOsobnychUdajovRoute
+  '/prihlaska-do-skolky': typeof PrihlaskaDoSkolkyRoute
   '/produkty': typeof ProduktyRoute
   '/psia-skolka-kosice': typeof PsiaSkolkaKosiceRoute
   '/psia-skolka-pre-steniatka': typeof PsiaSkolkaPreSteniatkaRoute
@@ -208,6 +215,7 @@ export interface FileRoutesByTo {
   '/kosik': typeof KosikRoute
   '/objednavka': typeof ObjednavkaRoute
   '/ochrana-osobnych-udajov': typeof OchranaOsobnychUdajovRoute
+  '/prihlaska-do-skolky': typeof PrihlaskaDoSkolkyRoute
   '/produkty': typeof ProduktyRoute
   '/psia-skolka-kosice': typeof PsiaSkolkaKosiceRoute
   '/psia-skolka-pre-steniatka': typeof PsiaSkolkaPreSteniatkaRoute
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   '/kosik': typeof KosikRoute
   '/objednavka': typeof ObjednavkaRoute
   '/ochrana-osobnych-udajov': typeof OchranaOsobnychUdajovRoute
+  '/prihlaska-do-skolky': typeof PrihlaskaDoSkolkyRoute
   '/produkty': typeof ProduktyRoute
   '/psia-skolka-kosice': typeof PsiaSkolkaKosiceRoute
   '/psia-skolka-pre-steniatka': typeof PsiaSkolkaPreSteniatkaRoute
@@ -267,6 +276,7 @@ export interface FileRouteTypes {
     | '/kosik'
     | '/objednavka'
     | '/ochrana-osobnych-udajov'
+    | '/prihlaska-do-skolky'
     | '/produkty'
     | '/psia-skolka-kosice'
     | '/psia-skolka-pre-steniatka'
@@ -295,6 +305,7 @@ export interface FileRouteTypes {
     | '/kosik'
     | '/objednavka'
     | '/ochrana-osobnych-udajov'
+    | '/prihlaska-do-skolky'
     | '/produkty'
     | '/psia-skolka-kosice'
     | '/psia-skolka-pre-steniatka'
@@ -323,6 +334,7 @@ export interface FileRouteTypes {
     | '/kosik'
     | '/objednavka'
     | '/ochrana-osobnych-udajov'
+    | '/prihlaska-do-skolky'
     | '/produkty'
     | '/psia-skolka-kosice'
     | '/psia-skolka-pre-steniatka'
@@ -352,6 +364,7 @@ export interface RootRouteChildren {
   KosikRoute: typeof KosikRoute
   ObjednavkaRoute: typeof ObjednavkaRoute
   OchranaOsobnychUdajovRoute: typeof OchranaOsobnychUdajovRoute
+  PrihlaskaDoSkolkyRoute: typeof PrihlaskaDoSkolkyRoute
   ProduktyRoute: typeof ProduktyRoute
   PsiaSkolkaKosiceRoute: typeof PsiaSkolkaKosiceRoute
   PsiaSkolkaPreSteniatkaRoute: typeof PsiaSkolkaPreSteniatkaRoute
@@ -422,6 +435,13 @@ declare module '@tanstack/react-router' {
       path: '/ochrana-osobnych-udajov'
       fullPath: '/ochrana-osobnych-udajov'
       preLoaderRoute: typeof OchranaOsobnychUdajovRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prihlaska-do-skolky': {
+      id: '/prihlaska-do-skolky'
+      path: '/prihlaska-do-skolky'
+      fullPath: '/prihlaska-do-skolky'
+      preLoaderRoute: typeof PrihlaskaDoSkolkyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/produkty': {
@@ -568,6 +588,7 @@ const rootRouteChildren: RootRouteChildren = {
   KosikRoute: KosikRoute,
   ObjednavkaRoute: ObjednavkaRoute,
   OchranaOsobnychUdajovRoute: OchranaOsobnychUdajovRoute,
+  PrihlaskaDoSkolkyRoute: PrihlaskaDoSkolkyRoute,
   ProduktyRoute: ProduktyRoute,
   PsiaSkolkaKosiceRoute: PsiaSkolkaKosiceRoute,
   PsiaSkolkaPreSteniatkaRoute: PsiaSkolkaPreSteniatkaRoute,
