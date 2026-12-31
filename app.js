@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v625';
-const APP_VERSION='2.0.298';
+const APP_BUILD='v626';
+const APP_VERSION='2.0.299';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -100,7 +100,7 @@ const CUSTOMER_IOS_V171=(()=>{
   return iOS;
 })();
 // iOS home-screen badge follows unread customer data, not the number of received pushes.
-const CUSTOMER_BADGE_EXCLUDED_V186=new Set(['staff_message_customer','customer_message_admin','pass_request_admin','pass_interest_registered','weekly_booking_reminder','weekly_booking_reminder_test','announcement_push']);
+const CUSTOMER_BADGE_EXCLUDED_V186=new Set(['staff_message_customer','customer_message_admin','pass_request_admin','pass_interest_registered','vet_appointment_before','weekly_booking_reminder','weekly_booking_reminder_test','announcement_push']);
 function customerUnreadBadgeCountV186(){
   if(!state.session||!state.data)return null;
   const messages=(state.data.messages||[]).filter(m=>m.sender_role==='staff'&&!m.read_at).length;
@@ -718,7 +718,7 @@ function startCustomerLive(force=false){
   socket.onerror=()=>{};socket.onclose=()=>{if(socket!==customerLiveSocket)return;customerLiveSocket=null;clearInterval(customerLiveHeartbeat);customerLiveHeartbeat=0;scheduleCustomerReconnect()};
 }
 function renderWeekHeader(){const days=state.data?.availability?.days||[];const el=$('weekTitle');if(!el)return;if(!days.length){el.textContent='Nasledujúce dni';return}const a=String(days[0].date||''),b=String(days[days.length-1].date||'');const pa=a.split('-').map(Number),pb=b.split('-').map(Number);if(pa.length<3||pb.length<3){el.textContent='Nasledujúce dni';return}el.textContent=pa[0]===pb[0]?`${pa[2]}. ${pa[1]}. – ${pb[2]}. ${pb[1]}. ${pb[0]}`:`${pa[2]}. ${pa[1]}. ${pa[0]} – ${pb[2]}. ${pb[1]}. ${pb[0]}`}
-function careNotificationIsCurrent(n,today=bratislavaToday()){if(n.visible_from&&n.visible_from>today)return false;if(n.visible_until&&n.visible_until<today)return false;if(n.notification_type==='vaccination_expiry'){const vaccination=(state.data?.vaccinations||[]).find(v=>Number(v.id)===Number(n.entity_id));return !!vaccination?.valid_until&&vaccination.valid_until>=today&&vaccination.valid_until<=vaccineDateAddV470(today,7)&&n.event_key===`vaccination:${vaccination.dog_id}:${vaccination.vaccination_type}:${vaccination.valid_until}`}if(n.notification_type==='pass_expiry'){const pass=(state.data?.passes||[]).find(p=>Number(p.id)===Number(n.entity_id));const remaining=pass?Number(pass.total_entries)-Number(pass.used_entries):0;return !!pass&&pass.status==='active'&&pass.no_expiry!==true&&remaining>2&&pass.valid_until>=today&&n.event_key===`pass_expiry:${pass.id}:${pass.valid_until}:14`}if(n.notification_type==='dog_birthday'){const dog=(state.data?.dogs||[]).find(d=>Number(d.id)===Number(n.entity_id));return !!dog?.birth_date&&String(dog.birth_date).slice(5)===today.slice(5)}return true}
+function careNotificationIsCurrent(n,today=bratislavaToday()){if(n.visible_from&&n.visible_from>today)return false;if(n.visible_until&&n.visible_until<today)return false;if(n.notification_type==='vaccination_expiry'){const vaccination=(state.data?.vaccinations||[]).find(v=>Number(v.id)===Number(n.entity_id));return !!vaccination?.valid_until&&vaccination.valid_until>=today&&vaccination.valid_until<=vaccineDateAddV470(today,7)&&n.event_key===`vaccination:${vaccination.dog_id}:${vaccination.vaccination_type}:${vaccination.valid_until}`}if(n.notification_type==='pass_expiry'){const pass=(state.data?.passes||[]).find(p=>Number(p.id)===Number(n.entity_id));const remaining=pass?Number(pass.total_entries)-Number(pass.used_entries):0;return !!pass&&pass.status==='active'&&pass.no_expiry!==true&&remaining>5&&pass.valid_until>=today&&n.event_key===`pass_expiry:${pass.id}:${pass.valid_until}:14`}if(n.notification_type==='dog_birthday'){const dog=(state.data?.dogs||[]).find(d=>Number(d.id)===Number(n.entity_id));return !!dog?.birth_date&&String(dog.birth_date).slice(5)===today.slice(5)}return true}
 const customerClosedNotificationIdsV59=new Set();
 function customerCareAction(n){
   $('notificationPopup')?.classList.add('hidden');
@@ -774,8 +774,7 @@ function bellinAriaNoticeRowsV561(){
   const allowed=new Set(['booking_cancelled_by_staff','booking_rejected','day_closed']);
   const rows=(state.data?.notifications||[]).filter(n=>{
     const id=Number(n.id);
-    const typedVet=n.notification_type==='vet_appointment_before'&&vetNoticeAvailable(n);
-    if((!allowed.has(n.notification_type)&&!typedVet)||n.read_at||!Number.isSafeInteger(id)||id<=0
+    if(!allowed.has(n.notification_type)||n.read_at||!Number.isSafeInteger(id)||id<=0
       ||customerClosedNotificationIdsV59.has(id)||!careNotificationIsCurrent(n)
       ||!(String(n.title||'').trim()||String(n.body||'').trim()))return false;
     return true;
@@ -795,7 +794,7 @@ window.customerBellinActAriaNoticeV561=(id,selectDate,group=[id])=>{
   if(selectDate&&vetNoticeAvailable(row))void openVetNotice(Number(row.entity_id),Number(row.id),row.notification_type==='vet_appointment_vaccination');
 };
 
-function customerPopupRowsV454(){return (state.data?.notifications||[]).filter(n=>!hideBellinPassExpiryNotice(n)&&!(window.customerBellinBookingPreview?.()===true&&n.notification_type==='vet_appointment_vaccination')&&!n.read_at&&!customerClosedNotificationIdsV59.has(Number(n.id))&&!['pass_interest_registered','dog_approved','weekly_booking_reminder','weekly_booking_reminder_test','staff_message_customer','announcement_push','vaccination_expiry','vaccination_milestone_push','gradebook_entry'].includes(n.notification_type)&&careNotificationIsCurrent(n)).slice(0,5)}
+function customerPopupRowsV454(){return (state.data?.notifications||[]).filter(n=>!hideBellinPassExpiryNotice(n)&&!(window.customerBellinBookingPreview?.()===true&&n.notification_type==='vet_appointment_vaccination')&&!n.read_at&&!customerClosedNotificationIdsV59.has(Number(n.id))&&!['pass_interest_registered','dog_approved','vet_appointment_before','weekly_booking_reminder','weekly_booking_reminder_test','staff_message_customer','announcement_push','vaccination_expiry','vaccination_milestone_push','gradebook_entry'].includes(n.notification_type)&&careNotificationIsCurrent(n)).slice(0,5)}
 function bellaPopupRowsV454(){
   if(window.__customerOnboardingCompleteV75!==true||window.customerBellaPilotEnabledV453?.()!==true||matchMedia('(max-height:420px) and (orientation:landscape)').matches)return [];
   // Only short informational rows that the old popup could acknowledge. Retain the vaccine policy and lengthy notices in their original UI.
@@ -4714,7 +4713,7 @@ function customerLegalDateTime(value){
         day.textContent=isShared
           ?'Posledný vstup zo spoločnej permanentky na '+skDay(item.date)+' '+skDate(item.date)+' využije '+lastDog.name+'. '+dog.name+' má zatiaľ na tento deň jednorazový vstup.'
           :isLast?'Rezervácia pre '+dog.name+' na '+skDay(item.date)+' '+skDate(item.date)+' využije posledný voľný vstup z aktuálnej permanentky. Máte záujem o novú?'
-          :expiry?'Na '+skDay(item.date)+' '+skDate(item.date)+' už permanentka nebude platiť. '+((state.data?.dogs||[]).length>1?'Pre psíka „'+dog.name+'“ je to preto jednorazový vstup.':'Vybraný termín je preto jednorazový vstup.')
+          :expiry?'Na '+skDay(item.date)+' '+skDate(item.date)+ ' už permanentka nebude platiť, pretože jej skončila platnosť. '+((state.data?.dogs||[]).length>1?'Pre psíka „'+dog.name+'“ je to preto jednorazový vstup.':'Ide preto o jednorazový vstup.')
           :dog.name+' má na '+skDay(item.date)+' '+skDate(item.date)+' odoslanú jednorazovú rezerváciu.';
         if(description)description.textContent=isShared
           ?'Máte záujem o novú spoločnú '+renewalTotal+'-vstupovú permanentku pre oboch psíkov – '+sharedNames+'?'
@@ -4755,7 +4754,7 @@ function customerLegalDateTime(value){
             day.textContent=(isBella?'Belle skončila platnosť permanentky.':'Platnosť permanentky pre '+dogRecipient+' sa skončila.')+' Rezervácia na '+date+' je jednorazová.';
             if(hint)hint.textContent='Záujem je nezáväzný, bez automatického nákupu či platby. Pri voľbe Neskôr zostane rezervácia jednorazová.';
           }else if(expiry){
-            day.textContent='Na '+date+' už permanentka nebude platiť. Ide preto o jednorazový vstup.';
+            day.textContent='Na '+date+' už permanentka nebude platiť, pretože jej skončila platnosť. Ide preto o jednorazový vstup.';
             if(hint)hint.textContent='Záujem je nezáväzný, bez automatického nákupu či platby. Pri voľbe Neskôr zostane rezervácia jednorazová.';
           }else{
             day.textContent=dog.name+' má na '+date+' jednorazovú rezerváciu.';
