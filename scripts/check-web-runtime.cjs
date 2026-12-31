@@ -250,8 +250,15 @@ async function assertSkHomeApplicationNavigation(page, selector, verifyLayout=fa
   const previousUrl=page.url(), campaign=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('chvostikovo_traffic_attribution')||'{}').campaign||'');
   const link=page.locator(selector);
   if(await link.getAttribute('href')!=='/prihlaska-do-skolky/'||await link.getAttribute('aria-haspopup')==='dialog')throw Error('SK Home application must be a real page link: '+selector);
-  await activateFixtureControl(link);
-  await page.waitForURL(/\/prihlaska-do-skolky\/?$/);
+  // This is a real cross-document link. Do not use the same-document
+  // helper, whose finally block restores a CSS property by evaluating in
+  // the old document after the click has already navigated away.
+  await centerFixtureControl(link);
+  const touch=await page.evaluate(()=>navigator.maxTouchPoints>0);
+  await Promise.all([
+    page.waitForURL(/\/prihlaska-do-skolky\/?$/),
+    touch?link.tap({timeout:5000}):link.click({timeout:5000}),
+  ]);
   await page.locator('#application-heading').waitFor({state:'visible'});
   if(campaign&&await page.evaluate(()=>JSON.parse(sessionStorage.getItem('chvostikovo_traffic_attribution')||'{}').campaign)!==campaign)throw Error('Standalone application lost prior landing attribution');
   const surface=page.locator('[data-application-form]');
@@ -8253,8 +8260,10 @@ async function assertReviewCandidate(browser,engine){
               const owner=application.locator('input[name="meno"]');
               if(await owner.isVisible() || !await application.locator('input[name="pes"]').isVisible() || !await application.locator('input[name="plemeno"]').isVisible() || await application.locator('input[name="vek"]').isVisible()) throw new Error('Collapsed application must show only count and first identity fields');
               await activateFixtureControl(toggle);
-              await application.locator('input[name="pes"]').waitFor({state:'visible',timeout:5000});
-              if(await owner.isVisible() || !await application.getByRole('radio',{name:'Fena',exact:true}).count() || await page.getByRole('dialog').count()) throw new Error('Inline application did not open dog step');
+              await application.locator('input[name="vek"]').waitFor({state:'visible',timeout:5000});
+              const female=application.getByRole('radio',{name:'Fena',exact:true});
+              const inlineState={owner:await owner.isVisible(),female:await female.count(),femaleVisible:await female.first().isVisible(),dialogs:await modalDialogsOutsideNotice(page).count()};
+              if(inlineState.owner||inlineState.female!==1||!inlineState.femaleVisible||inlineState.dialogs)throw new Error('Inline application did not open dog step: '+JSON.stringify(inlineState));
               if(brandPreviewCandidate)await assertApplicationDogLayout(application,engine,'inline');
               if(await toggle.isVisible()||!await application.locator('input[name="vek"]').isVisible()||await owner.isVisible())
                 throw new Error('Expanded application must keep its dog step without a collapse control');
