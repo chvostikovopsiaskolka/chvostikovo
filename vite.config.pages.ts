@@ -16,6 +16,7 @@ export default defineConfig({
     pages: [
       { path: "/" },
       { path: "/v-com-je-chvostikovo-ine" },
+      { path: "/prihlaska-do-skolky" },
       { path: "/psia-skolka-kosice" },
       { path: "/caste-otazky" },
       { path: "/cookies" },
