@@ -1,24 +1,23 @@
 {
   "version": 2,
-  "base": "db2a8c89201d4e2f461050380a5bcaa00fe74c20",
-  "fingerprint": "9111f1fcfe02678ea69015c98c8f6e4ee3e9ef7fc2acd7e044f5b2f45b0d3c4e",
+  "base": "d5ec748072dfe6ae3716acf85da5eeb2462c26c5",
+  "fingerprint": "982ad06d0f9a6789038a5363d98bfb1d482d424d5be80c0bf5636b8c792b6b3b",
+  "complete": true,
+  "unresolved": 0,
+  "scopeEvidence": "Exact verified V625 base and scoped V626 notice candidate. Existing full CI retained for shared app/cache and backend draft; 122 prior checked exact test digests and 3 explicitly reviewed changed fixtures. Isolated SQL and local targeted proof do not replace mandatory CI or authorize production activation.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "e767f7d94e53fb365690b860728d951ab196c51a",
-    "route": "CHV-PWA",
+    "snapshotSha": "861af9dcb219f881332f46dc4fc3a7ce5e8870ce",
+    "route": "CHV-MESSAGES",
     "applied": [
       {
-        "reference": "APP-01 scoped warm read lifecycle",
-        "decision": "Only submitted card read-only intent retains its existing warm scope/TTL; missing form remains disabled until fresh permission, no new grants."
+        "reference": "01-Chvostikovo/11-PWA-oznamy-spravy-a-push",
+        "decision": "Separate published content/history, push and popup. Preserve read state and recipient-scoped exact push route; no actual test send."
       },
       {
-        "reference": "APP-01 startup and cache",
-        "decision": "Use existing same-origin versioned service worker cache, move public font off boot, preserve scope/expiry and version manifest. No private persistent caching introduced."
-      },
-      {
-        "reference": "QA-SCOPE-01 and Chvostikovo PWA release",
-        "decision": "Exact V624 production squash verified tree before starting V625; full fallback for shared app/SW and absent dependency observations. Preserve four required checks."
+        "reference": "03-Spolocne-znalosti/01-Standard-vyvoja#QA-SCOPE-01",
+        "decision": "Reuse exact successful inventory; explicitly review changed cases, synthetic backend guard and rollback; retain full mandatory CI due shared app and workflow. No production DB/cron activation."
       }
     ]
   },
@@ -27,800 +26,809 @@
       "path": "tests/admin-access-v336.cjs",
       "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
       "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
       "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
       "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
       "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
       "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-existing-v275.cjs",
       "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
       "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
       "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
       "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
       "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
       "digest": "5f1fcdef00b4b6807307e5cb3a09b29d0d7a885b3d5707f1da33fb60ac9311f8",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
       "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-push-v275.cjs",
       "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
       "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
       "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
       "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-android-dock-v389-browser.cjs",
-      "digest": "d82571f6ebd61c43ede07ac570f97fa84b62674e86d98920edb3e4c4cf362787",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-app-usage-browser.cjs",
-      "digest": "9e258a0140e06b10ebf99781e4eb5ff8ae481dd28ccb8465650c9bdfcb3a5b40",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-auth-glass-v386-browser.cjs",
-      "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
       "digest": "fad15c3239017263695c8f842ae81ee723b083ceb0b4349eca11d3df8f254605",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-auth-v418-browser.cjs",
-      "digest": "879e4dae58c845c6f25ea0ebe4da7d0f3bd0776b4c59a9c16615bac6f5878726",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "e377864335a6f6e5b147b0642e4483036dadf82e1d346945a9c0025831c0dcb5",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "76cbc10c0e0b344aff28f0a738f70bc8a96ed2e4e1f8638efd448302895f9a21",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "9b2a18318e253ac27b1f8b54de9da1ddd1ea251caa55d5c1ef15d153cb3a369a",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-calendar-sheet-v600-browser.cjs",
-      "digest": "2605e717e3b07f22b2cbe9573874facd7997f893dbd94233fca289e34f17d958",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
       "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-confirmed-terms-browser.cjs",
-      "digest": "af4a45472fa0bda426ed245f146d88a783b309bdad0be167ebb45fafb409f23b",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-design.cjs",
       "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
-      "digest": "c425d1bea0bce87076a0f18a4fabb55be4ed3ed9fdd8aef4915f9ab36fbb5c7f",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-en-ui-v420-browser.cjs",
-      "digest": "da06fbb7d8e47d3f270d68a36d244d7b8d9353e05627cee5ea197f902b59938b",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-followup-v376-browser.cjs",
-      "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-gradebook-browser-candidate.cjs",
-      "digest": "9972cafde31bd86c60951df5fb0313ce452d3e6feb675551240ee40ef3c08c3e",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-gradebook-catalog-correction-db-candidate.mjs",
       "digest": "2c75a6edad6d5e2fdfc9aede2f9894949db542d096e198e06ac32593b498c1c5",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-gradebook-db-candidate.mjs",
       "digest": "9dcf5a3864072b8daf8e902438b8cb9ed49654d9bb274cf7c010bebd34a6ed86",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-gradebook-edge-candidate.mjs",
       "digest": "a272113189f1bb80b1fa00562f3bb079cd9ed905ec3a7421b0dcab68401bef21",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-gradebook-push-candidate.cjs",
       "digest": "40fab890431c41c139eb9649374ed56b8f3df4377eb975b69c8d87f87d17a02d",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-gradebook-ui-candidate.mjs",
       "digest": "baffd20cb34d3b44cd99f81a7a4a952814ac2b5cce278c1cb15a6e060ef04ccc",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-guide-browser-v358.cjs",
-      "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
       "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
       "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
       "digest": "d31a3045a08ce561aaa38537fc87c665c143eb3e871653bb3561b92c963fd735",
-      "status": "updated",
-      "approvedContract": "Marek explicitly requested V625 performance optimization after verified V624; preserve actual authorization and existing functionality.",
-      "securityPreserved": true,
-      "evidence": "Actual source VM and existing image/network fixture passed locally offline; both mandatory browser lanes still required.",
-      "assertions": [
-        {
-          "scenario": "Versioned public shell, on-demand PDF font and cache/request boundaries",
-          "before": "Eleven runtime requests had no matching static service-worker interception; the font was in the shell.",
-          "after": "All 27 existing versioned runtime JS/CSS hit exact synthetic cache entries; font fetched once on first use; unrecognized, foreign and mutation requests remain outside the shell; version check stays network-fresh."
-        }
-      ],
-      "retained": [
-        "Original first-paint image/notice behavior and scoped owner thumbnail revision, logout and no-persistence requirements."
-      ]
-    },
-    {
-      "path": "tests/customer-inbox-browser-v363.cjs",
-      "digest": "afcc2b025c98e3ca614cd92602d4839eee66c617fbaf2d0399f50769ef95e88e",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
       "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-ios-menu-v426-browser.cjs",
-      "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
       "digest": "17a509afaac47a9b6d098ce3e55effe764034695d87b2e838f0c246339d38129",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-liquid-browser-v364.cjs",
-      "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-liquid-v3-browser.cjs",
-      "digest": "2d99f3ff66d52de100912bce6b071cca30d27d8e524d181d84f371e81639924e",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
       "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
       "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
       "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-locale-v409.cjs",
       "digest": "afca364d2439e11c3d09d018dd27e913290f48d85b00047018c26d1433242cf5",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-login-cutout-preview.cjs",
-      "digest": "9f6fb90f7485dd61250140df8079dfa944f4ed29f7be9fcdd1fa198e5b2acf9b",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
       "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-maintenance-browser.cjs",
-      "digest": "8b87758a48f3a1ee5eae2b6427e4235786ff8d59f69d157727006c3d90ef0c79",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-mobile-v393-browser.cjs",
-      "digest": "1fc1b20e2cae8383776c74ed9c380ccca2923022e41610e02bf04283c6378c61",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
       "digest": "76b42a33591fafd728e43cafb5a7894be27395450085015770669db98c24d845",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
       "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
-      "path": "tests/customer-native-push-v426-browser.cjs",
-      "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-notice-pdf-v258.cjs",
-      "digest": "758cff3ef224f00a71fdccfbf599c04290d1789dc1eb4bb4eab38199661bf237",
+      "path": "tests/customer-notices-v626-db.mjs",
+      "digest": "0c82abe0a3b5c27315d6dc9ee21ed9e29f47a1d742a292a9685c627c7f9ea7ef",
       "status": "updated",
-      "approvedContract": "Marek explicitly requested V625 performance optimization after verified V624; preserve actual authorization and existing functionality.",
       "securityPreserved": true,
-      "evidence": "Existing JSDOM legal fixture and exact local font passed offline.",
+      "approvedContract": "Approved 18:30 next-day visit, vaccination 30/7 wording based on assigned vet, permanentka >5, veterinary reminder one hour after same-day visit and prior-day reminder push-only.",
+      "evidence": "Actual new draft function definitions executed in isolated PGlite; existing hash preflight/guard and rollback, mocked cron single job, synthetic owner scope, event keys and grouped notification inserts pass.",
       "assertions": [
         {
-          "scenario": "PDF font loads only after authorized confirmed history",
-          "before": "A fully bundled font was in runtime and service-worker shell.",
-          "after": "No font load during startup or before authorized history; one deferred load; failed load removed/retried; exact existing font loads without blocking the panel."
+          "scenario": "Notification server changes",
+          "before": "19:15 old schedule, generic vaccination copy, more than two entries, at appointment time",
+          "after": "18:30 local winter/summer and same single row; 30/7 vet/no-vet copy, >5, one-hour delay, before-stage push-only read state; aggregate results and deduplication preserved."
         }
       ],
       "retained": [
-        "Current acceptance/hash verification, account/dog/window scope, mandatory legal confirmation, earlier history matches and failure behavior."
-      ]
+        "Existing production function signatures, scope joins and event keys unchanged; synthetic duplicate and rollback check; unchanged mandatory appointment authorization and push routing tests remain required. No actual transmission or production DDL."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Fresh PGlite in memory with synthetic users and mocked cron; no port, actual pg_cron scheduling, production connection or provider sends."
+      }
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
       "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "2dfc3d492c2f3011d6b4d32cb6e72d3a24e7675ef1188ad524e104a190316101",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-passport-chip-scanner-browser.cjs",
-      "digest": "aacbe5c54e760ab60a43f97afc4d8106d08bbff4aea46d32c9d3719a2884cc84",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "ac9e18b589688877503d1b6077d32abfb79c0abb072738d8385d9c6baffcfe58",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-passport-scope-v623-db.mjs",
-      "digest": "f11cf05702ebf02fc4ae3d57b2d4d4fe62837f18405bdce47e944863cb711e95",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "314a89b1f550a2a9d15358dc945bfec18126570355a322942f9eb7c5311d70ea",
-      "status": "updated",
-      "approvedContract": "Marek explicitly requested V625 performance optimization after verified V624; preserve actual authorization and existing functionality.",
-      "securityPreserved": true,
-      "evidence": "Earlier isolated controlled WebKit A/B on V624 showed duplicate pending read 2→1 and ready 1293→381ms, exact same one-line selector fix; new browser assertion syntax verified. Actual exact candidate mandatory browser not yet run.",
-      "assertions": [
-        {
-          "scenario": "Submitted read-only proof pointer intent",
-          "before": "The submitted card had its warm handler overwritten by editable pointer registration.",
-          "after": "Actual submitted card shares the same read-only handler for pointer enter and down; all real pending proof, no previous approved proof fallback and write-gate tests retained."
-        }
-      ],
-      "retained": [
-        "Scoped signed pending photo, distinct approved proof, failed image handling, revoked scope, write and review behavior; no replacement of the actual interactions."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Check actual handler identity in existing submitted rabies scenario directly after prior dialog close and before the existing click; no extra warmup, write, response override or cross-scenario state."
-      }
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
       "digest": "dac38c61383669103f807d9daa0be6a617a172399c2687e3a38301e31adebb73",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-passport-visits-browser.cjs",
-      "digest": "492400a6d9eed0ad6384e4127a089b118c3c6b1494f631a07414ab0fb131a73a",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-photo-lifecycle-v610-browser.cjs",
-      "digest": "f073a2d80d29b708ec579e0fb3edd748571e6cb98ef91c0f36155ecfa3563535",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-polish-v396-browser.cjs",
-      "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-polls-pilot-v432-browser.cjs",
-      "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-prevention-v2-browser.cjs",
-      "digest": "4d81244f7d59c3df499a8b77fce3814ac3cfec5ade1bc050e6c4aa3d6c8db306",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-prevention-v2-db.mjs",
       "digest": "8ff349ad27dba520c5a730dd84027459e6c876c8d550bb020d7c87e68b1b9d61",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-prevention-v2-edge.mjs",
       "digest": "635658688765d18a1c16c9c731374ebb50164d8a8a6f5f7e292893910aa673d9",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-prevention-v2-push.cjs",
       "digest": "fee874c1d1a56c82d838cfe82678ee577fd6577def6a0af0da703d6d3368d350",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
       "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
       "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-proof-delete-v392-browser.cjs",
-      "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
       "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
       "digest": "a16ff3fe60ad26ea0d36c58aed37a83f975c8ce0bdff3f86c4c5d00706dbd0f0",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-push-onboarding-v398-browser.cjs",
-      "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
       "digest": "fce9083fadcf6ff642c67cc8aec149c4fedc1fbf6a51b9fe779e574c69a73272",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
       "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-reels-v385-browser.cjs",
-      "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-release-contract.cjs",
       "digest": "897aeda41acd0878992e475288c816c42ec148ce51e211a856ac95d0498f9132",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
       "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
       "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-scope-v623-bootstrap.mjs",
-      "digest": "d05eb4080892855d9ab785d7f59233088b952ddb53a3e9f7c435e83a3200ff3e",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-scroll-optics-v389-browser.cjs",
-      "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-session-rotation-browser.cjs",
-      "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
       "digest": "036e4f27d5d1533114dab23ec40ea7224f394344d7baeb433741a7a61cd51b52",
-      "status": "updated",
-      "approvedContract": "Marek explicitly requested V625 performance optimization after verified V624; preserve actual authorization and existing functionality.",
-      "securityPreserved": true,
-      "evidence": "Existing session resume and held permission success/denial JSDOM fixture passed offline.",
-      "assertions": [
-        {
-          "scenario": "Missing vaccination editor during held authorization",
-          "before": "First step hidden until permission result.",
-          "after": "Missing shell immediately visible, disabled by fieldset, zero uploads/submits before fresh permission, denied hides it and stays disabled."
-        }
-      ],
-      "retained": [
-        "Current account/dog/revision checks, session rotation/retry, draft cleanup and no cross-owner access, all prior receipt assertions."
-      ]
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
       "digest": "1cdbea7162285a9510ed0db1a5ef843c2927df54bde6e8b9418dc0ebfcf52473",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
       "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
       "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
       "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
       "digest": "117966ad733bdaaa5139d25ca395c95f426530d2676589ab02c0cab028c307d5",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
       "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
       "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-upload-image-guard-v574.mjs",
       "digest": "a1f3e8e6fc05e03ee8076b3756be4f5919bbdd17817e94302d0e25ea5d8469b4",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-vaccination-actions-v416-browser.cjs",
-      "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
       "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-vaccine-photo-picker-v573.cjs",
       "digest": "0c02094cccde9d896a55738a4f667a0285ab30c790c310daaaeb5e85f0b60366",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
       "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
-      "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "b23e6ca5949cb7c27cc900e9419aee186dbbc9e2fb97852c8290bfa1b1cf70f7",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-vet-appointment-db.mjs",
       "digest": "03c4489c03df2382917071581f3f90782210c501d293ed73182187c95b52a94b",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-vet-appointment-edge.mjs",
       "digest": "399770de0efe84606342cacbd16016ffbcf8117cbf27598d11352b8350f834bb",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-vet-hours-suggestion-browser.cjs",
-      "digest": "b32d2c20adfa6012faf0f345116f9c61734a8298234eabb312b832a2ed6f0221",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-vet-overview-call-v1.mjs",
       "digest": "a00a320f2aac80ccf3ec490036e127522c0c3be1483de15c017e8419da08882a",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/customer-vet-prompt-policy.mjs",
       "digest": "f8e49c8bdafadbdff4c53fb62881171dd57d280abd06b616ef0b5eef977fb35e",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-weight-v415-browser.cjs",
-      "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/customer-welcome-v403-browser.cjs",
-      "digest": "8d577bdf5b01e9ba9fd652bb92f179e073911f37feb041a27d2f476660126bd9",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/liquid-v3-fixture.cjs",
-      "digest": "0495896cc7257b0554ce0c88bcf8729440e8742436d9ef35b53334e6e8bc58c9",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
       "digest": "09b3d5ad76d9a2ca7420c5cfcd794a18fb0475544cff2642130bd7a8c61483c5",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
       "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/security-access-v336.mjs",
       "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
       "digest": "a04909047fc8f38b43216094c12d7fc75b7ba5eb4ee68a87f453d0f46cd35dfa",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
       "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
       "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
       "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
-    },
-    {
-      "path": "tests/telemetry-browser-v345.cjs",
-      "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
-      "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
       "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
       "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
       "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
       "status": "current",
-      "evidence": "Exact unchanged assertions from the fully successful V624 run 52970740266, reviewed affected static asset, startup, legal and vaccine interactions; retain this test in required full coverage."
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-android-dock-v389-browser.cjs",
+      "digest": "d82571f6ebd61c43ede07ac570f97fa84b62674e86d98920edb3e4c4cf362787",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-auth-glass-v386-browser.cjs",
+      "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-auth-v418-browser.cjs",
+      "digest": "879e4dae58c845c6f25ea0ebe4da7d0f3bd0776b4c59a9c16615bac6f5878726",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-bella-pilot-v450-browser.cjs",
+      "digest": "9b2a18318e253ac27b1f8b54de9da1ddd1ea251caa55d5c1ef15d153cb3a369a",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-calendar-sheet-v600-browser.cjs",
+      "digest": "2605e717e3b07f22b2cbe9573874facd7997f893dbd94233fca289e34f17d958",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-confirmed-terms-browser.cjs",
+      "digest": "af4a45472fa0bda426ed245f146d88a783b309bdad0be167ebb45fafb409f23b",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
+      "digest": "c425d1bea0bce87076a0f18a4fabb55be4ed3ed9fdd8aef4915f9ab36fbb5c7f",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-en-ui-v420-browser.cjs",
+      "digest": "da06fbb7d8e47d3f270d68a36d244d7b8d9353e05627cee5ea197f902b59938b",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-followup-v376-browser.cjs",
+      "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-gradebook-browser-candidate.cjs",
+      "digest": "9972cafde31bd86c60951df5fb0313ce452d3e6feb675551240ee40ef3c08c3e",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-guide-browser-v358.cjs",
+      "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-inbox-browser-v363.cjs",
+      "digest": "afcc2b025c98e3ca614cd92602d4839eee66c617fbaf2d0399f50769ef95e88e",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-ios-menu-v426-browser.cjs",
+      "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-liquid-browser-v364.cjs",
+      "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-liquid-v3-browser.cjs",
+      "digest": "2d99f3ff66d52de100912bce6b071cca30d27d8e524d181d84f371e81639924e",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-login-cutout-preview.cjs",
+      "digest": "9f6fb90f7485dd61250140df8079dfa944f4ed29f7be9fcdd1fa198e5b2acf9b",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-maintenance-browser.cjs",
+      "digest": "8b87758a48f3a1ee5eae2b6427e4235786ff8d59f69d157727006c3d90ef0c79",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-mobile-v393-browser.cjs",
+      "digest": "1fc1b20e2cae8383776c74ed9c380ccca2923022e41610e02bf04283c6378c61",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-native-push-v426-browser.cjs",
+      "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-overview-care-browser.cjs",
+      "digest": "2dfc3d492c2f3011d6b4d32cb6e72d3a24e7675ef1188ad524e104a190316101",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-passport-chip-scanner-browser.cjs",
+      "digest": "aacbe5c54e760ab60a43f97afc4d8106d08bbff4aea46d32c9d3719a2884cc84",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-passport-extras-browser.cjs",
+      "digest": "ac9e18b589688877503d1b6077d32abfb79c0abb072738d8385d9c6baffcfe58",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-passport-single-vaccine-browser.mjs",
+      "digest": "314a89b1f550a2a9d15358dc945bfec18126570355a322942f9eb7c5311d70ea",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-passport-visits-browser.cjs",
+      "digest": "492400a6d9eed0ad6384e4127a089b118c3c6b1494f631a07414ab0fb131a73a",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-photo-lifecycle-v610-browser.cjs",
+      "digest": "41d75fb0aa60ca2008e0cbee57855d21fd7d900c3aeb2bfe456ab3d75fb11f73",
+      "status": "updated",
+      "securityPreserved": true,
+      "approvedContract": "Appointment reminder before scheduled veterinary visit is push-only, not an Aria or generic popup.",
+      "evidence": "Local Chromium 1.62.1 PASS 4/4 layouts and dog counts; newly checks no overlay, no auto read and retained notification record.",
+      "assertions": [
+        {
+          "scenario": "Appointment prior-day popup",
+          "before": "Prior-day reminder opens Aria and clicking X acknowledges it",
+          "after": "Prior-day reminder is retained without popup or automatic acknowledgement, as existing same-day pilot behavior."
+        }
+      ],
+      "retained": [
+        "Original nested photo chooser/crop, focus, camera, veterinary vaccination route and dog-scoped booking gate tests remain intact; actual push routing checked separately."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing browser fixture with intercepted synthetic data, no production network, 320/390 x 1/2 dogs."
+      }
+    },
+    {
+      "path": "tests/customer-polish-v396-browser.cjs",
+      "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-polls-pilot-v432-browser.cjs",
+      "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-prevention-v2-browser.cjs",
+      "digest": "4d81244f7d59c3df499a8b77fce3814ac3cfec5ade1bc050e6c4aa3d6c8db306",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-proof-delete-v392-browser.cjs",
+      "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-push-onboarding-v398-browser.cjs",
+      "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-reels-v385-browser.cjs",
+      "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-scroll-optics-v389-browser.cjs",
+      "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-session-rotation-browser.cjs",
+      "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-vaccination-actions-v416-browser.cjs",
+      "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
+      "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-vet-appointment-browser.cjs",
+      "digest": "b23e6ca5949cb7c27cc900e9419aee186dbbc9e2fb97852c8290bfa1b1cf70f7",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-vet-hours-suggestion-browser.cjs",
+      "digest": "b32d2c20adfa6012faf0f345116f9c61734a8298234eabb312b832a2ed6f0221",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-weight-v415-browser.cjs",
+      "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-welcome-v403-browser.cjs",
+      "digest": "8d577bdf5b01e9ba9fd652bb92f179e073911f37feb041a27d2f476660126bd9",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/telemetry-browser-v345.cjs",
+      "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-app-usage-browser.cjs",
+      "digest": "9e258a0140e06b10ebf99781e4eb5ff8ae481dd28ccb8465650c9bdfcb3a5b40",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-bella-approved-design-browser.cjs",
+      "digest": "e0fe1225cf16f908af85d8ed91941a83d6d0cab34e5ee2c0c07b9b1633e4ae8e",
+      "status": "updated",
+      "securityPreserved": true,
+      "approvedContract": "Marek requested push-only scheduled veterinary appointment, no Aria; permanentka notice at 14 days only when more than five entries remain; approved expiry message.",
+      "evidence": "Reviewed actual changed assertions: ordinary six vs five remaining, pilot prior-day appointment no overlay and no read acknowledgement, exact replacement expiry copy. Existing fixture and routes retained; exact full browser CI still required.",
+      "assertions": [
+        {
+          "scenario": "Remaining permanentka entries",
+          "before": "Ordinary care prompt with more than two remaining",
+          "after": "Ordinary care prompt with six remaining, none with five, and existing pilot behavior unchanged."
+        },
+        {
+          "scenario": "Appointment before",
+          "before": "Aria overlay and close read receipt",
+          "after": "No Aria or generic popup, no automatic read, while explicit push route remains tested in unchanged routing fixture."
+        },
+        {
+          "scenario": "Expired-before-booking copy",
+          "before": "Future booking copy did not state previous pass validity ended",
+          "after": "Exact requested date text includes the expiry explanation and explicitly single visit."
+        }
+      ],
+      "retained": [
+        "Existing previous booking rejection, staff cancellation and ordinary notice acknowledgement remain required; pass purchase/interest/last-entry, owner scope and reservation logic unaffected."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "Existing fresh synthetic browser context per 320/390 and one/two dogs; remaining-entry cases reset to original value; no real recipient or data."
+      }
+    },
+    {
+      "path": "tests/customer-bella-desktop-browser.cjs",
+      "digest": "76cbc10c0e0b344aff28f0a738f70bc8a96ed2e4e1f8638efd448302895f9a21",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-notice-pdf-v258.cjs",
+      "digest": "758cff3ef224f00a71fdccfbf599c04290d1789dc1eb4bb4eab38199661bf237",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-passport-scope-v623-db.mjs",
+      "digest": "f11cf05702ebf02fc4ae3d57b2d4d4fe62837f18405bdce47e944863cb711e95",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/customer-scope-v623-bootstrap.mjs",
+      "digest": "d05eb4080892855d9ab785d7f59233088b952ddb53a3e9f7c435e83a3200ff3e",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
+    },
+    {
+      "path": "tests/liquid-v3-fixture.cjs",
+      "digest": "0495896cc7257b0554ce0c88bcf8729440e8742436d9ef35b53334e6e8bc58c9",
+      "status": "current",
+      "evidence": "Exact unchanged test bytes inherited from the verified V625 release CI52982076942. Current product diff reviewed for notice scheduling/copy, appointment popup, pass threshold and mechanically changed cache labels; retain this test in mandatory full coverage. No assertion alteration or claim of a new run."
     }
-  ],
-  "complete": true,
-  "unresolved": 0,
-  "scopeEvidence": "Static impact review of current candidate against exact V624. All prior test digests matched V624; four changed tests separately reviewed and three targeted offline fixtures plus release contract pass. Required complete unit, browser and aggregate gates remain; physical device and overall cold startup improvement not yet measured. V625 frontend only, no Edge, DB, push, maintenance or Android behavior change."
+  ]
 }

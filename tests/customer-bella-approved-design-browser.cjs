@@ -69,7 +69,12 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      state.data.notifications=[{id:789,entity_id:81,notification_type:'pass_expiry',event_key:'pass_expiry:81:2026-12-23:14',title:'Permanentka končí',body:'Vyberte termín.'}];
      renderNotifications();
    });
-   assert.equal(await tr('#notificationList .care-notice').count(),1,'ordinary accounts keep the same pass expiry prompt');
+   assert.equal(await tr('#notificationList .care-notice').count(),1,'ordinary accounts keep the pass expiry prompt with more than five entries');
+   await page.evaluate(()=>{state.data.passes[0].used_entries=5;renderNotifications();});
+   assert.equal(await tr('#notificationList .care-notice').count(),0,'five remaining entries do not prompt');
+   await page.evaluate(()=>{state.data.passes[0].used_entries=4;renderNotifications();});
+   assert.equal(await tr('#notificationList .care-notice').count(),1,'six remaining entries prompt');
+   await page.evaluate(()=>{state.data.passes[0].used_entries=3;renderNotifications();});
    assert.deepEqual(await page.evaluate(()=>window.customerBellinAriaNoticeRowsV561()),[],'ordinary accounts never use the pilot router');
    await page.evaluate(()=>{state.data.notifications=[];renderNotifications();});
  }
@@ -663,14 +668,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[801,802,803],[794],[795]]);
  await aria.getByRole('button',{name:'Zavrieť oznam'}).click();
  assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[801,802,803],[794],[795],[806]]);
- // A typed notice shows the existing explicit route CTA; X only acknowledges it.
+ // A veterinarian appointment reminder is push-only; the existing push routing fixtures cover its explicit destination.
  await page.evaluate(()=>{window.__savedVetPilot=[state.data.passport_vet_appointment_pilot,state.data.passport_vaccine_pilot_dog_id];state.data.passport_vet_appointment_pilot=true;state.data.passport_vaccine_pilot_dog_id=state.selectedDogId;state.data.notifications=[{id:807,notification_type:'vet_appointment_before',entity_id:state.selectedDogId,title:'Pripomienka návštevy veterinára',body:'Zajtra máte termín.'}];renderNotifications();});
- await visible('#bellaAriaDock[open]');
- assert.equal(await aria.locator('.bella-aria-action').innerText(),'Pozrieť termín');
- assert.match(await aria.locator('p').textContent(),/Zajtra máte termín\./);
+ assert.equal(await aria.count(),0,'scheduled appointment stays push-only');
  assert.equal(await tr('#notificationPopup').isVisible(),false);
- await aria.getByRole('button',{name:'Zavrieť oznam'}).click();
- assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[801,802,803],[794],[795],[806],[807]]);
+ assert.deepEqual(await page.evaluate(()=>window.__ariaNotificationReads),[[801,802,803],[794],[795],[806]],'no automatic acknowledgement of the push-only reminder');
  await page.evaluate(()=>{[state.data.passport_vet_appointment_pilot,state.data.passport_vaccine_pilot_dog_id]=window.__savedVetPilot;state.data.notifications=[];renderNotifications();});
  await page.evaluate(()=>document.querySelector('#customerNoticeOverviewV376 [data-announcement-id="797"]').click());
  await visible('#customerBulletinArticleV229');
@@ -1453,7 +1455,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await tr('#passRenewalModalV38').isHidden(),'last covered visit stays silent');
  await page.evaluate(()=>{void window.showPostBookingPassChoicesV281([{dogId:1,date:'2026-12-29',reason:'expiry',total:10}]);});
  await visible('#passRenewalModalV38[data-bellin-draft-renewal]');
- assert.match(await tr('#passRenewalModalV38 .bellin-renewal-bubble').innerText(),/už permanentka nebude platiť.*Neskôr zostane rezervácia jednorazová/s);
+ assert.match(await tr('#passRenewalModalV38 .bellin-renewal-bubble').innerText(),/už permanentka nebude platiť, pretože jej skončila platnosť\. Ide preto o jednorazový vstup\..*Neskôr zostane rezervácia jednorazová/s);
  const renewLater=tr('#passRenewalLaterV38'),renewYes=tr('#passRenewalRequestV38');
  assert(await renewLater.evaluate(el=>document.activeElement===el));
  await page.keyboard.press('Shift+Tab');

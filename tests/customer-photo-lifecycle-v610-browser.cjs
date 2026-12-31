@@ -82,7 +82,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await inject('vet_appointment_vaccination');await page.waitForTimeout(100);
  assert.equal(await page.locator('#bellaAriaDock[open],#notificationPopup:not(.hidden)').count(),0);
  assert(await page.evaluate(()=>state.data.notifications.length===1&&!state.data.notifications[0].read_at&&window.__testRead.length===0));
- await inject('vet_appointment_before');await page.locator('#bellaAriaDock[open]').waitFor();await page.locator('#bellaAriaDock .bella-aria-close').tap();
+ await inject('vet_appointment_before');
+ assert.equal(await page.locator('#bellaAriaDock[open],#notificationPopup:not(.hidden)').count(),0);
+ assert(await page.evaluate(()=>state.data.notifications.length===1&&!state.data.notifications[0].read_at&&window.__testRead.length===0));
  await page.evaluate(()=>{state.data.notifications=[];renderNotifications();const today=bratislavaToday(),day=vaccineDateAddV470(today,2),dog=state.data.dogs[0],rows=state.data.vaccinations.map(v=>({...v})),proofs=state.data.vaccination_proofs.map(v=>({...v}));state.data.visits=[];state.data.vaccination_proofs=[];const missing=customerVaccinationsBookingEligibleV470(dog,day);state.data.vaccination_proofs=proofs;state.data.vaccinations=rows.map(v=>({...v,valid_until:vaccineDateAddV470(day,-20)}));const first=customerVaccinationsBookingEligibleV470(dog,day);state.data.visits=[{dog_id:dog.id,visit_date:vaccineDateAddV470(today,-1)}];const grace=customerVaccinationsBookingEligibleV470(dog,day);state.data.vaccinations=rows.map(v=>({...v,valid_until:vaccineDateAddV470(day,-21)}));const late=customerVaccinationsBookingEligibleV470(dog,day);state.data.vaccination_proofs=[];const missingEstablished=customerVaccinationsBookingEligibleV470(dog,day);state.data.visits=[];state.data.vaccinations=rows;window.__gateEligibility=[missing,first,grace,late,missingEstablished];openBookingVaccineGateV307();});
  assert.deepEqual(await page.evaluate(()=>window.__gateEligibility),[false,false,true,false,false]);
  const gate=page.locator('#bookingVaccineModalV307[data-bellin-ordinary-aria]:not(.hidden)');await gate.waitFor();

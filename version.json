@@ -1,6 +1,6 @@
 {
-  "build": "v625",
-  "version": "2.0.298",
+  "build": "v626",
+  "version": "2.0.299",
   "channel": "beta",
-  "minimumSupportedBuild": "v625"
+  "minimumSupportedBuild": "v626"
 }
