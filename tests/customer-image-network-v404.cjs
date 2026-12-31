@@ -180,3 +180,22 @@ img.dispatchEvent(new dom.window.Event('load'));
  actor='b';const other=makeMedia(env);other.activate('b',[dog],false,()=>true);await other.warm([dog]);assert.equal(other.source(dog),null);assert.equal(stores.has(PREFIX+'b'),false);assert(MAX*MAX_BYTES<=320*1024);
  console.log('PASS own thumbnail revision, current authorization, expiry, logout and no persistence for session-only login');
 })().catch(err=>{console.error(err);process.exitCode=1});
+
+(async()=>{
+  // Exercise the real service-worker install/cache/fetch path with public synthetic assets.
+  const origin='https://app.chvostikovo.sk',events={},entries=new Map(),adds=[];let network=0;
+  const cache={match:async request=>entries.get(request.url||request),put:async(request,response)=>entries.set(request.url||request,response),add:async path=>{adds.push(path);entries.set(origin+path,new Response('public synthetic asset'));}};
+  const sw={URL,Headers,Response,Promise,self:{location:{origin},addEventListener:(name,fn)=>events[name]=fn,skipWaiting:async()=>{}},caches:{open:async()=>cache,match:async key=>entries.get(key)},fetch:async()=>{network++;return new Response('fresh');}};
+  vm.runInNewContext(fs.readFileSync('sw.js','utf8'),sw);
+  let install;events.install({waitUntil:value=>install=value});await install;
+  const html=fs.readFileSync('index.html','utf8');
+  const assets=[...new Set([...html.matchAll(/(?:src|href)="(\/[^"<> ]+\.(?:js|mjs|css)\?[^"<> ]+)"/g)].map(m=>m[1]))];
+  const get=async(url,method='GET')=>{let response;events.fetch({request:{url,method},respondWith:value=>response=value});return response&&await response;};
+  for(const path of assets){assert(adds.includes(path),'packaged static runtime asset precached '+path);assert(await get(origin+path),'static runtime asset uses its exact shell entry '+path);}
+  assert.equal(network,0,'all exact versioned runtime entries reused, not requested twice');
+  assert(!adds.some(path=>path.includes('/terms-pdf-font.js')),'font fetched only as needed');
+  assert(await get(origin+'/terms-pdf-font.js?v='+version.build));assert(await get(origin+'/terms-pdf-font.js?v='+version.build));assert.equal(network,1,'lazy font is cached only after demand');
+  assert.equal(await get(origin+'/private-record?v=1'),undefined);assert.equal(await get('https://fixture.invalid/customer-design.js?v='+version.build),undefined);assert.equal(await get(origin+'/app.js?v='+version.build,'POST'),undefined);assert.equal(network,1,'unknown, cross-origin and mutation requests never enter shell cache');
+  await get(origin+'/version.json');await get(origin+'/version.json');assert.equal(network,3,'version manifest remains network-fresh');
+  console.log('PASS static shell exact cache hits',assets.length,'no private or foreign request intercept, PDF font on demand');
+})().catch(err=>{console.error(err);process.exitCode=1;});

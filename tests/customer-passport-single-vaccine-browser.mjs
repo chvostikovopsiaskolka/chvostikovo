@@ -1174,6 +1174,7 @@ try{
     assert.deepEqual([staffRows[0].dog_id,staffRows[0].dog_name,staffRows[0].vaccination_type],[1,'Synthetic Dog','rabies']);
     await assert.rejects(db.query('select portal_staff_mark_vaccine_review_v234($1)',[staffRows[0].event_id]),/passport_review_fields/);
     await close();
+    assert(await card('rabies').evaluate(button=>typeof button.onpointerenter==='function'&&button.onpointerdown===button.onpointerenter),'submitted card retains its read-only warm intent on actual pointer tap');
     await card('rabies').click();
     await dialog.getByText('Očkovanie čaká na kontrolu',{exact:true}).waitFor();
     assert(await dialog.locator('.proof-review-strip').isVisible(),'pending state strip is displayed without representing validity');
