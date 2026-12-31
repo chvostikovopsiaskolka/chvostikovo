@@ -13,14 +13,14 @@ export function HomePuppyPerspective({ detail, language = "sk" }: { detail?: Rea
         <div className="relative mx-auto flex h-48 w-full max-w-[290px] items-end justify-center sm:h-56 lg:h-full lg:max-w-none">
           <div aria-hidden className="pointer-events-none absolute inset-x-1 top-8 bottom-4 rounded-full bg-[radial-gradient(ellipse,#ffcf8877,transparent_72%)]" />
           <img src={falcoPortrait} alt={language === "en" ? "Falco as a puppy" : "Falco ako šteniatko"} loading="lazy" decoding="async"
-            className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[calc(100%+22px)] w-full object-contain object-bottom drop-shadow-[0_8px_9px_#75491e38] lg:bottom-4 lg:h-[calc(100%+24px)]"
+            className={"pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[calc(100%+22px)] w-full object-contain object-bottom drop-shadow-[0_8px_9px_#75491e38] lg:bottom-4 lg:h-[calc(100%+24px)]"+(detail?" origin-bottom scale-90":"")}
             width={610} height={1100} />
         </div>
         <div className={detail ? "min-w-0 lg:py-8" : "min-w-0 text-center lg:self-center lg:py-8"}>
           <h2 id={titleId} className="font-display text-[clamp(23px,3vw,34px)] font-bold leading-tight tracking-tight text-forest">
             {detail ? (language === "en" ? "Our approach to puppies at daycare" : "Náš pohľad na šteniatko v škôlke") : "Máte šteniatko?"}
           </h2>
-          {detail ? <div className="mt-3 max-w-[65ch] space-y-3 text-sm leading-relaxed text-forest sm:text-base">{detail}</div> : (
+          {detail ? <figure data-puppy-perspective-quote className="mt-3 max-w-[65ch] text-sm leading-relaxed text-forest sm:text-base"><blockquote className="space-y-3 border-s-2 border-[#b82e7f]/50 ps-4">{detail}</blockquote><figcaption className="mt-4 text-end font-display text-sm font-bold text-[#78264f]">{language==="en"?"Adriana and Marek":"Adriana a Marek"}</figcaption></figure> : (
           <div>
           <p data-home-puppy-lead className="mx-auto mt-3 max-w-[47ch] text-sm leading-relaxed text-forest sm:text-base">V škôlke si šteniatka <strong>postupne zvykajú na nové prostredie</strong>. <strong>Hru, pohyb a oddych</strong> striedame podľa toho, čo zvládajú, aby sme ich nepreťažili fyzicky ani mentálne.</p>
           <a href="/psia-skolka-pre-steniatka/" onClick={() => void trackCookielessInteraction("nav_click", "home_puppy_story_to_puppy", "sk")}

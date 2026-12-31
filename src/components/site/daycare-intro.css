@@ -44,3 +44,18 @@
   [data-daycare-intro="campaign"] #daycare-intro-heading { grid-area: 1 / 2; font-size: clamp(24px, 3vw, 34px) !important; }
   [data-daycare-intro="campaign"] .daycare-intro__points { grid-area: 2 / 2; }
 }
+
+/* Homepage explanation: text precedes the photograph on mobile, two columns on PC. */
+[data-daycare-intro="home"] { padding-block: 36px 40px; }
+[data-daycare-intro="home"] .daycare-intro__layout { display:grid; grid-template-areas:"title" "copy" "photo"; max-inline-size: 960px; align-items:center; gap:16px; }
+[data-daycare-intro="home"] .daycare-intro__title { display:contents; }
+[data-daycare-intro="home"] #daycare-intro-heading { grid-area:title; }
+[data-daycare-intro="home"] [data-home-daycare-explanation] { grid-area:copy; margin-top:0; }
+[data-daycare-intro="home"] .daycare-intro__title img { grid-area:photo; justify-self:center; inline-size:min(100%,240px); block-size:auto; aspect-ratio:1; object-fit:cover; margin:4px 0 0 !important; }
+@media (min-width:1024px) {
+  [data-daycare-intro="home"] { padding-block: 52px; }
+  [data-daycare-intro="home"] .daycare-intro__layout { grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); grid-template-areas:"photo title" "photo copy"; column-gap:48px; row-gap:12px; text-align:left; }
+  [data-daycare-intro="home"] #daycare-intro-heading { align-self:end; text-align:left; }
+  [data-daycare-intro="home"] [data-home-daycare-explanation] { align-self:start; max-inline-size:none; margin-inline:0; }
+  [data-daycare-intro="home"] .daycare-intro__title img { inline-size:min(100%,360px); margin:0 !important; }
+}

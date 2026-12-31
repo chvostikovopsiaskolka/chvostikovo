@@ -1,4 +1,4 @@
-import { PawPrint } from "lucide-react";
+import { ChvostikovoPaw } from "./ChvostikovoPaw";
 
 type SectionAmbientPawsProps = {
   tone?: "light" | "dark";
@@ -18,7 +18,7 @@ export function SectionAmbientPaws({ tone = "light" }: SectionAmbientPawsProps) 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
       {PAWS.map((paw, index) => (
-        <PawPrint
+        <ChvostikovoPaw outline square
           key={index}
           className={`absolute ${paw.pos} ${paw.size} ${paw.rotate} ${
             tone === "dark"

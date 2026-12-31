@@ -689,3 +689,13 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
   body .mobile-dock .mobile-dock-item.is-active { color:#fff !important; background:#b82e7f !important; box-shadow:none !important; }
   body .mobile-dock .mobile-dock-item.is-active > svg { color:inherit !important; }
 }
+
+[data-home-more] [data-home-menu-group] { font-family:var(--font-display);font-weight:800; font-size:15px; padding:6px 8px; color:#482039; }
+[data-home-more] [data-home-menu-grouped] [data-home-menu-column] > a { min-height:44px; }
+[data-home-more] [data-home-menu-top-level] > :is(a,button,details) {font-weight:800;color:#482039;}
+[data-home-more] [data-home-menu-small] {padding:8px; text-align:end;font-size:14px;}
+[data-home-more] [data-home-menu-small] summary {cursor:pointer;min-height:44px;display:grid;align-content:center;}
+[data-home-more] [data-home-menu-small] p {font-size:12px;font-weight:600;}
+[data-home-more] [data-home-menu-grouped] a[aria-current="location"] { color:#842e45; text-decoration:underline; text-underline-offset:3px; }
+[data-home-more] [data-home-menu-grouped] [data-home-menu-contact] { display:flex; background:transparent; min-height:44px; }
+[data-home-more] [data-home-menu-grouped] [data-home-menu-contact]:hover { background:#ffe4ba; }

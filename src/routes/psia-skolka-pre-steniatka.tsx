@@ -38,7 +38,7 @@ const FAQ_EN = [
 ];
 const BENEFITS_EN = [
   {title:"Meets other dogs", text:"Puppies get to meet other dogs at their own pace. We don’t rush introductions. They can watch first and join in when they feel comfortable."},
-  {title:"Discovers the world away from home",text:"Your puppy meets new people and explores new surroundings while you’re away. We take it at their pace and tell you how they got on when you pick them up."},
+  {title:"Discovers the world away from home",text:"Your puppy can start discovering the world before their first daycare visit, at their own pace and in a safe environment. Your puppy meets new people and explores new surroundings while you’re away. We take it at their pace and tell you how they got on when you pick them up."},
   {title:"Enjoys play and learns to settle",text:"We alternate play and quiet time. If you practise basic cues at home, tell us the words and signals you use so we don’t confuse your puppy. They also learn to settle in their own spot, even with other dogs around."},
 ];
 const OG_IMAGE = BASE_URL + "/og-image.png";
@@ -83,7 +83,7 @@ const BENEFITS = [
   {
     icon: Heart,
     title: "Objavuje svet aj mimo domova",
-    text: "Spoznáva nové prostredie a ľudí, aj keď práve nie ste pri ňom. Sledujeme, čo zvláda v pohode, a podľa toho ho postupne zapájame. Po dni v škôlke vám povieme, čo mu išlo a na čo si ešte zvyká.",
+    text: "So svetom sa môže šteniatko zoznamovať už pred prvou návštevou škôlky, vlastným tempom a v bezpečnom prostredí. Spoznáva nové prostredie a ľudí, aj keď práve nie ste pri ňom. Sledujeme, čo zvláda v pohode, a podľa toho ho postupne zapájame. Po dni v škôlke vám povieme, čo mu išlo a na čo si ešte zvyká.",
   },
   {
     icon: Moon,
@@ -182,15 +182,16 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
       }} />
       <main data-marketing-section-rhythm="refined">
         <section id="top" data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pb-5 sm:pb-10">
+          <SectionAmbientPaws />
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
             <div className="mx-auto flex w-full max-w-[640px] min-w-0 flex-col items-center pt-4 sm:pt-7 lg:max-w-[44rem]">
               <h1 data-puppy-title className="mx-auto max-w-4xl text-[1.7rem] leading-[1.07] text-[#d8791c] sm:text-5xl lg:text-6xl">
                 {t("Odkedy môže šteniatko chodiť", "When can my puppy")}{" "}
                 <span data-puppy-title-second className="text-[#b82e7f]">{t("do psej škôlky?", "start daycare?")}</span>
               </h1>
-              <ul role="list" data-puppy-hero-conditions className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm font-bold text-forest sm:text-base">
-                <li className="inline-flex items-center gap-1.5"><DaycareCheck /> {t("Približne od 4 mesiacov","From around 4 months")}</li>
-                <li className="inline-flex items-center gap-1.5"><DaycareCheck /> {t("Kompletné očkovanie","Fully vaccinated")}</li>
+              <ul role="list" data-puppy-hero-conditions className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-base font-bold text-forest sm:text-lg">
+                <li className="inline-flex items-center gap-2 [--daycare-check-size:24px]"><DaycareCheck /> {t("Približne od 4 mesiacov","From around 4 months")}</li>
+                <li className="inline-flex items-center gap-2 [--daycare-check-size:24px]"><DaycareCheck /> {t("Kompletné očkovanie","Fully vaccinated")}</li>
               </ul>
             </div>
             <div className="mx-auto mt-4 w-full max-w-[min(640px,70svh)] text-center sm:mt-5">
@@ -220,11 +221,8 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
         <section id="puppy-benefits" className="relative scroll-mt-20 overflow-hidden bg-card py-10 sm:py-14">
           <SectionAmbientPaws />
           <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
-            <p className="font-display text-sm font-bold uppercase tracking-[0.16em] text-coral-dark">
+            <h2 className="section-title mx-auto max-w-3xl text-3xl sm:text-4xl">
               {t("Prečo šteniatku prospieva škôlka","Why daycare can help your puppy")}
-            </p>
-            <h2 className="section-title mx-auto mt-2 max-w-3xl text-3xl sm:text-4xl">
-              {t("Tu sa začínajú nové kamarátstva","Where new friendships begin")}
             </h2>
 
             <div className="mt-7 grid gap-3 md:grid-cols-3">

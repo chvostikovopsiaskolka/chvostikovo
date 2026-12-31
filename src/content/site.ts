@@ -7,7 +7,8 @@ export const HERO_IMAGE = `${M}fdc688_6d964e3e1c8b48b6a84a4d5c3cdfd456~mv2.jpg/v
 export const PHONE = "+421951069395";
 export const PHONE_PRETTY = "+421 951 069 395";
 export const EMAIL = "chvostikovo.psiaskolka@gmail.com";
-export const MAP_LINK = "https://maps.app.goo.gl/xRzZ8fC3fT8MCzeM7?g_st=ic";
+export const DAYCARE_APPLICATION_PATHS = { sk: "/prihlaska-do-skolky/", en: "/en/daycare-application/" } as const;
+export const MAP_LINK = "https://www.google.com/maps/search/?api=1&query=Chvost%C3%ADkovo+psia+%C5%A1k%C3%B4lka%2C+Po%C4%BEsk%C3%A1+6%2C+040+01+Ko%C5%A1ice";
 // Canonical practical location copy shared by Aria, HOME FAQ and paid gallery.
 export const DAYCARE_LOCATION_QUESTION = "Kde sa škôlka nachádza?";
 export const DAYCARE_LOCATION_ANSWER = "Nájdete nás v Košiciach na Poľskej 6, medzi Starou nemocnicou a Verejným cintorínom.\n\nOdbočuje sa z ulice Rastislavova pri autoumyvárke.\nPriamo pri škôlke máme bezplatné parkovisko.\n\nAk prichádzate MHD, najbližšia je zastávka Poľská, kam premávajú autobusy 12 a 54.";

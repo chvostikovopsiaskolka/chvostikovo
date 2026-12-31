@@ -26,9 +26,9 @@ const questions = [
 const homeAnswerHighlights = {
   pricing: /\d+(?:[,.]\d+)? €(?: za deň| per day)?|Úvodná návšteva je bezplatná|The introductory visit is free/gi,
   eligibility: /stredné a veľké psy|medium and large dogs|očkované šteniatka|vaccinated puppies|bezplatnej úvodnej návšteve|free introductory visit/gi,
-  first_visit: /bezplatn[áéúý] úvodn[áéúý] návštev[auy]|free introductory visit|Introductions are gradual|zoznámime postupne/gi,
+  first_visit: /Úvodná návšteva je bezplatná|bezplatn[áéúý] úvodn[áéúý] návštev[auy]|free introductory visit|Introductions are gradual|zoznámime postupne/gi,
   vaccinations: /besnote, infekčným ochoreniam \(DHPPi\+L\) a kotercovému kašľu|rabies, infectious diseases \(DHPPi\+L\) and kennel cough/gi,
-  day: /striedajú aktivity s časom na upokojenie a odpočinok|alternates activities and calm time/gi,
+  day: /Hru, pohyb a prechádzky striedame s oddychom|striedajú aktivity s časom na upokojenie a odpočinok|alternates activities and calm time/gi,
   taxi: /\d+(?:[,.]\d+)? € (?:za jednu jazdu|per trip)|vyzdvihnutia a odvozu psíka|pick-up and drop-off/gi,
 };
 function makeHomeQuestions(language: "sk" | "en"): AriaChatQuestion[] {
@@ -42,7 +42,7 @@ function makeHomeQuestions(language: "sk" | "en"): AriaChatQuestion[] {
 }
 const homeQuestions = { sk: makeHomeQuestions("sk"), en: makeHomeQuestions("en") };
 
-export function HomeAria({ language = "sk", trackingPrefix, usePublicPanel = language === "sk" }: { language?: "sk" | "en"; trackingPrefix?: string; usePublicPanel?: boolean }) {
+export function HomeAria({ language = "sk", trackingPrefix, applicationHref, usePublicPanel = language === "sk" }: { language?: "sk" | "en"; trackingPrefix?: string; applicationHref?:string; usePublicPanel?: boolean }) {
   const en = language === "en";
   const [open, setOpen] = useState(false);
   const [engaged, setEngaged] = useState(false);
@@ -101,7 +101,7 @@ export function HomeAria({ language = "sk", trackingPrefix, usePublicPanel = lan
     </div>
     {engaged && <AriaChatBoundary language={language} open={open} onClose={close}>
       <Suspense fallback={null}>
-        <AriaGuidedChat home={{ language, questions: homeQuestions[language] }} open={open}
+        <AriaGuidedChat home={{ language, questions: homeQuestions[language], ...(applicationHref ? { applicationHref } : {}) }} open={open}
           onClose={close} initialQuestionId={null} trackingPrefix={prefix} formPrefix={prefix}
           portraitSrc={portrait} publicPanel={usePublicPanel ? "home" : undefined} refinedBubbles briskTyping />
       </Suspense>

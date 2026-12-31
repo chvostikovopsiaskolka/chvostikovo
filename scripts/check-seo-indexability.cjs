@@ -120,6 +120,16 @@ assert(puppyHeroHeadings.length === 1 && puppyHeadingText === "Odkedy môže št
   !puppySeoHtml.includes("data-puppy-hero-photos"), "Organic puppy question must be one real, photo-free H1 before hydration");
 assert(!puppySeoHtml.includes('content="noindex'),
   "Puppy landing must remain indexable, unlike the paid lead route");
+// Editorial section titles stay semantic and prerendered in both languages.
+for(const [html,heading,author] of [
+  [puppySeoHtml,"Prečo šteniatku prospieva škôlka","Adriana a Marek"],
+  [fs.readFileSync("dist/client/en/puppy-daycare-kosice/index.html","utf8"),"Why daycare can help your puppy","Adriana and Marek"]
+]){
+  const content=html.match(/<section\b[^>]*id="puppy-benefits"[^>]*>([\s\S]*?)<\/section>/u)?.[1]??"";
+  const heads=[...content.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gu)].map(m=>m[1].replace(/<!--[^]*?-->/gu,"").trim());
+  assert(heads.length===1&&heads[0]===heading,"Puppy benefits need exactly one localized organic H2 in prerender");
+  assert(html.includes('data-puppy-perspective-quote')&&html.includes(author),"Puppy editorial quote attribution missing");
+}
 console.log("[seo] PASS: puppy sitemap, prerender, canonical, indexability and FAQ schema");
 
 // Retired shop aliases are static, noindex redirects, not checkout pages.
@@ -418,7 +428,7 @@ function hreflangSet(text, pattern) {
   }
   return linksByLang;
 }
-for (const [skPath, enPath] of [["/", "/en/dog-daycare-kosice/"], ["/psia-skolka-pre-steniatka/", "/en/puppy-daycare-kosice/"]]) {
+for (const [skPath, enPath] of [["/", "/en/dog-daycare-kosice/"], ["/psia-skolka-pre-steniatka/", "/en/puppy-daycare-kosice/"], ["/prihlaska-do-skolky/", "/en/daycare-application/"]]) {
   const expected = { sk: origin + skPath, en: origin + enPath, "x-default": origin + skPath };
   for (const path of [skPath, enPath]) {
     const loc = origin + path;
@@ -434,20 +444,26 @@ assert.deepEqual(hreflangSet(sitemapRows.get(sitting), /<xhtml:link\b[^>]*>/g), 
 const sittingPage = fs.readFileSync("dist/client/strazenie-psov-kosice/index.html", "utf8");
 assert([...sittingPage.matchAll(/<link\b[^>]*>/g)].some(([tag]) => tag.includes('rel="canonical"') && tag.includes('href="' + sitting + '"')), "Sitting must stay self-canonical");
 assert.deepEqual(hreflangSet(sittingPage, /<link\b[^>]*>/g), {}, "Sitting HTML must not claim a locale pair");
-console.log("[seo] PASS: sitemap/HTML agree for both locale pairs; sitting stays separate");
+console.log("[seo] PASS: sitemap/HTML agree for all three locale pairs; sitting stays separate");
 
 // Standalone application reuses the established two-step form, not the lead modal.
-const applicationPath = "/prihlaska-do-skolky/";
-const applicationUrl = origin + applicationPath;
-assert(sitemapRows.has(applicationUrl), "Standalone application must be in the public sitemap");
-assert.deepEqual(hreflangSet(sitemapRows.get(applicationUrl), /<xhtml:link\b[^>]*>/g), {}, "Do not claim an English application URL before it exists");
-assert(pagesConfig.includes('{ path: "/prihlaska-do-skolky" }'), "Standalone application must be prerendered");
-const applicationHtml = fs.readFileSync("dist/client" + applicationPath + "index.html", "utf8");
-assert([...applicationHtml.matchAll(/<link\b[^>]*>/g)].some(([tag]) => tag.includes('rel="canonical"') && tag.includes('href="' + applicationUrl + '"')), "Application must be self-canonical");
-assert.deepEqual(hreflangSet(applicationHtml, /<link\b[^>]*>/g), {}, "Application HTML must not claim a locale pair");
-assert(applicationHtml.includes("data-standalone-application") && applicationHtml.includes('data-application-step="1"') && applicationHtml.includes("Prihláška do škôlky"), "Inline application must be present in initial HTML");
-assert(!applicationHtml.includes("data-lead-step-form"), "Standalone route must not use the short lead form");
-console.log("[seo] PASS: standalone application prerender, self-canonical, inline two-step form and correct locale status");
+const applicationPaths={sk:"/prihlaska-do-skolky/",en:"/en/daycare-application/"};
+const applicationAlternates={sk:origin+applicationPaths.sk,en:origin+applicationPaths.en,"x-default":origin+applicationPaths.sk};
+for(const [locale,applicationPath] of Object.entries(applicationPaths)){
+  const applicationUrl=origin+applicationPath;
+  assert(sitemapRows.has(applicationUrl), "Standalone application must be in public sitemap: "+locale);
+  assert.deepEqual(hreflangSet(sitemapRows.get(applicationUrl), /<xhtml:link\b[^>]*>/g), applicationAlternates, "Reciprocal application sitemap locale pair: "+locale);
+  assert(pagesConfig.includes('{ path: "'+applicationPath.slice(0,-1)+'" }'), "Standalone application must be prerendered: "+locale);
+  const applicationHtml=fs.readFileSync("dist/client"+applicationPath+"index.html","utf8");
+  const canonicals=[...applicationHtml.matchAll(/<link\b[^>]*>/g)].filter(([tag])=>tag.includes('rel="canonical"'));
+  assert(canonicals.length===1&&canonicals[0][0].includes('href="'+applicationUrl+'"'),"Application self-canonical: "+locale);
+  assert.deepEqual(hreflangSet(applicationHtml,/<link\b[^>]*>/g),applicationAlternates,"Reciprocal application HTML locale pair: "+locale);
+  assert(applicationHtml.includes('data-standalone-application')&&applicationHtml.includes('data-application-step="1"')&&applicationHtml.includes(locale==='sk'?'Prihláška do psej škôlky':'Dog daycare application')&&new RegExp('<html[^>]+lang="'+locale+'"').test(applicationHtml),"Localized inline application exists in initial HTML: "+locale);
+  assert(!applicationHtml.includes('data-lead-step-form')&&!applicationHtml.includes('home-aria-bubble'),"Standalone route must not use a lead form or Aria: "+locale);
+  const home=locale==='sk'?homeHtml:enHome;
+  assert(home.includes('href="'+applicationPath+'"'),"Localized HOME must link directly to its standalone form: "+locale);
+}
+console.log("[seo] PASS: both standalone applications prerendered, self-canonical, reciprocal locale alternates and real two-step form");
 
 // AI-readable navigation index: optional discovery aid, same published content.
 // Do not treat it as a ranking signal or create duplicate product/pricing pages.

@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import { Car, MapPin, ChevronLeft, ChevronRight } from "lucide-react";
 import { FaqAnswer } from "./ContextFaq";
@@ -222,7 +222,7 @@ export function Gallery({ language = "sk", homeMosaic = false }: { language?: "s
 
 
 /** A dedicated spaces group on the approach hub; the original HOME gallery remains unchanged. */
-function SpacesPhotoGroup({ heading, photoIndexes, description, additionalPhotos = [] }: { heading: string; photoIndexes: readonly number[]; description?: string; additionalPhotos?: ReadonlyArray<{src:string;alt:string;caption:string}> }) {
+function SpacesPhotoGroup({ heading, photoIndexes, description, additionalPhotos = [] }: { heading: string; photoIndexes: readonly number[]; description?: ReactNode; additionalPhotos?: ReadonlyArray<{src:string;alt:string;caption:string}> }) {
   const photos = [...photoIndexes.map(index => GALLERY[index]!), ...additionalPhotos];
   const desktopCarousel = photos.length > 3;
   const [api, setApi] = useState<CarouselApi>();
@@ -263,18 +263,23 @@ export function GroupedSpacesGallery() {
     <SectionAmbientPaws />
     <div className="relative z-10 mx-auto max-w-5xl space-y-9 sm:space-y-12">
       <h2 id="approach-spaces-heading" className="sr-only">Priestory škôlky</h2>
-      <SpacesPhotoGroup heading="Vnútorné priestory" photoIndexes={[0,4,5]} additionalPhotos={[{src:indoorDogs1288,alt:"Skupina psích škôlkarov vo vnútorných priestoroch Chvostíkova",caption:"Vnútorné priestory so škôlkarmi"},{src:indoorDogs0964,alt:"Psí kamaráti vo vnútorných priestoroch Chvostíkova",caption:"Spoločný oddych"}]} description="V Chvostíkove má váš psík k dispozícii vykurované vnútorné miestnosti a bezpečný vonkajší výbeh s rozlohou približne 80 m² na hry, šantenie a oddych." />
+      <SpacesPhotoGroup heading="Vnútorné priestory" photoIndexes={[0,4,5]} additionalPhotos={[{src:indoorDogs1288,alt:"Skupina psích škôlkarov vo vnútorných priestoroch Chvostíkova",caption:"Vnútorné priestory so škôlkarmi"},{src:indoorDogs0964,alt:"Psí kamaráti vo vnútorných priestoroch Chvostíkova",caption:"Spoločný oddych"}]} description={<>V Chvostíkove má váš psík k dispozícii <strong>vykurované vnútorné miestnosti</strong> a <strong>bezpečný vonkajší výbeh</strong> s rozlohou <strong>približne 80 m²</strong> na hry, šantenie a oddych.</>} />
       <SpacesPhotoGroup heading="Výbeh" photoIndexes={[1,6,7]} />
       <div data-approach-space-hygiene className="mx-auto max-w-4xl">
         <h3 className="section-title mb-4 text-center text-2xl sm:text-3xl">Čistota a hygiena</h3>
-        <div className="grid items-stretch gap-4 lg:grid-cols-3">{HYGIENE_SK.map(h => <article key={h.title} className="rounded-3xl border border-forest/10 bg-card p-5 text-left shadow-card lg:rounded-[2rem] lg:border-0 lg:p-6">
+        <div className="grid items-stretch gap-4 lg:grid-cols-3">{HYGIENE_SK.map((h,i) => <article key={h.title} className="rounded-3xl border border-forest/10 bg-card p-5 text-left shadow-card lg:rounded-[2rem] lg:border-0 lg:p-6">
           <div className="flex items-center gap-3">
             <span className="shrink-0 text-2xl leading-none" aria-hidden="true">{h.icon}</span>
             <h4 className="min-w-0 font-display text-lg font-bold leading-snug text-forest">{h.title}</h4>
           </div>
-          <p className="mt-3 text-[0.95rem] leading-relaxed text-forest/80">{h.text}</p>
+          <p className="mt-3 text-[0.95rem] leading-relaxed text-forest/80">{h.text.split(["pravidelne dezinfikujeme","germicídnu lampu s ozónom","dôkladne upratujeme"][i]!).map((part,j)=><Fragment key={j}>{j>0&&<strong>{["pravidelne dezinfikujeme","germicídnu lampu s ozónom","dôkladne upratujeme"][i]}</strong>}{part}</Fragment>)}</p>
         </article>)}</div>
       </div>
+      <section data-spaces-arrival aria-labelledby="spaces-arrival-title" className="mx-auto max-w-3xl text-center">
+        <h3 id="spaces-arrival-title" className="section-title text-2xl sm:text-3xl">Ako sa k nám dostanete</h3>
+        <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-forest/85">Sme na <strong>Poľskej 6 v Košiciach</strong>. Priamo pri škôlke je <strong>bezplatné parkovisko</strong>. Ak prídete MHD, najbližšia je autobusová zastávka <strong>Poľská</strong>.</p>
+        <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="btn-coral mt-5 inline-flex min-h-11 items-center justify-center gap-2"><MapPin aria-hidden="true" className="size-5"/>Pozrite si nás v Mapách</a>
+      </section>
     </div>
   </section>;
 }

@@ -12,7 +12,7 @@ import { HomeFaqContactForm, LongForm } from "./Forms";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { trackMarketingInteraction } from "@/lib/analytics";
 import { trackCookielessInteraction, trackPublicFaqOpen } from "@/lib/cookieless-interactions";
-import { REQUIREMENTS, PRICING, INCLUDED, FAQ, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
+import { REQUIREMENTS, PRICING, INCLUDED, FAQ, DAYCARE_APPLICATION_PATHS, PHONE, PHONE_PRETTY, MAP_LINK, DAYCARE_LOCATION_QUESTION, VISIT_INQUIRY_TITLE, FIRST_VISIT_STEPS_SK, FIRST_VISIT_STEPS_EN, DAYCARE_VISIT_HOURS, DAYCARE_WALKS_SK, DAYCARE_WALKS_EN } from "@/content/site";
 import { AdmissionVaccinationList, ARIA_PREVIEW_REQUIREMENTS, AriaHighlightedText } from "@/components/site/AriaPreviewText";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { FirstVisitPhoto } from "./FirstVisitPhoto";
@@ -85,7 +85,7 @@ function RequirementsContact({ language, source, home = false, onInterest }: { l
   </>;
 }
 
-export function Requirements({ id = "podmienky", showContextFaq = false, ariaPreview = false, hideEyebrow = false, embedded = false, homeCards = false, contactSource, onContactInterest, title = "Čo musí psík spĺňať", language = "sk", applicationHref }: { id?: string; showContextFaq?: boolean; ariaPreview?: boolean; hideEyebrow?: boolean; embedded?: boolean; homeCards?: boolean; contactSource?: string; onContactInterest?: (label: string) => void; title?: string; language?: "sk" | "en"; applicationHref?:string } = {}) {
+export function Requirements({ id = "podmienky", showContextFaq = false, ariaPreview = false, hideEyebrow = false, embedded = false, homeCards = false, contactSource, onContactInterest, title = "Čo musí psík spĺňať", language = "sk", applicationHref, homeEditorial=false }: { id?: string; showContextFaq?: boolean; ariaPreview?: boolean; hideEyebrow?: boolean; embedded?: boolean; homeCards?: boolean; contactSource?: string; onContactInterest?: (label: string) => void; title?: string; language?: "sk" | "en"; applicationHref?:string; homeEditorial?:boolean } = {}) {
   const Container = embedded ? "div" : "section";
   const Heading = embedded ? "h3" : "h2";
   return (
@@ -93,8 +93,8 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-6xl px-4">
         <div className="text-center">
-          {!hideEyebrow && <span className="font-display text-sm font-semibold tracking-wide text-coral uppercase">{language === "en" ? "Admission requirements" : "Podmienky prijatia"}</span>}
-          <Heading className={"section-title text-3xl sm:text-4xl " + (hideEyebrow ? "" : "mt-2")}>{title}</Heading>
+          {!hideEyebrow && !homeEditorial && <span className="font-display text-sm font-semibold tracking-wide text-coral uppercase">{language === "en" ? "Admission requirements" : "Podmienky prijatia"}</span>}
+          <Heading className={"section-title text-3xl sm:text-4xl " + (hideEyebrow || homeEditorial ? "" : "mt-2")}>{title}</Heading>
           <p className="mt-3 text-sm text-forest/65 sm:hidden">{language === "en" ? "Swipe to see all requirements." : "Potiahnite do strany a pozrite si všetky podmienky."}</p>
         </div>
 
@@ -106,7 +106,7 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
               <article key={r.title} data-requirements-first-visit={i === 4 || undefined} className={"w-[86%] shrink-0 snap-start rounded-3xl border border-forest/10 bg-card p-6 shadow-card sm:w-auto sm:shrink sm:p-7" + (i === 4 ? " lg:col-span-2" : "")}>
                 <div className="flex items-center gap-3">
                   <span className="grid size-12 shrink-0 place-items-center rounded-full bg-secondary text-forest">
-                    {i === 1 ? <ChvostikovoPaw className="size-6" outline /> : <Icon className="size-6" aria-hidden />}
+                    {i === 1 ? <ChvostikovoPaw className="size-6" outline /> : <Icon className="size-6" strokeWidth={2} aria-hidden />}
                   </span>
                   <h3 className="font-display text-lg font-bold text-[#ffa414] sm:text-xl">{r.title}</h3>
                 </div>
@@ -120,13 +120,17 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
                     <p><strong className="font-bold text-forest">Majiteľ je povinný</strong> psa ráno vyvenčiť pred príchodom do škôlky.</p>
                     <p><strong className="font-bold text-forest">{DAYCARE_WALKS_SK}</strong></p>
                   </div>
+                ) : homeEditorial && i === 1 ? (
+                  <ul data-home-behaviour-list className="mt-4 list-disc space-y-2 pl-5 text-[0.95rem] leading-relaxed text-forest/80">
+                    {r.text.match(/[^.!?]+[.!?]?/g)?.map((sentence)=><li key={sentence}><AriaHighlightedText text={sentence.trim()}/></li>)}
+                  </ul>
                 ) : i === 2 ? (
                   <div className="mt-4 space-y-2 text-[0.95rem] leading-relaxed text-forest/80">
                     <p><AriaHighlightedText text={r.text.replace(language === "en" ? DAYCARE_WALKS_EN : DAYCARE_WALKS_SK, "").trim()} /></p>
                     <p><strong className="font-bold text-forest">{language === "en" ? DAYCARE_WALKS_EN : DAYCARE_WALKS_SK}</strong></p>
                   </div>
                 ) : <p className="mt-4 text-[0.95rem] leading-relaxed text-forest/80"><AriaHighlightedText text={r.text} /></p>}
-                {i === 4 && (applicationHref ? <div className="mt-5 text-center"><a href={applicationHref} className="btn-coral inline-flex min-h-11 items-center justify-center">Mám záujem</a></div> : contactSource && <RequirementsContact language={language} source={contactSource} {...(onContactInterest ? { onInterest: onContactInterest } : {})} home={homeCards && language === "sk"} />)}
+                {i === 4 && (applicationHref ? <div className="mt-5 text-center"><a href={applicationHref} className="btn-coral inline-flex min-h-11 items-center justify-center">{language==="en"?"Apply for daycare":"Mám záujem"}</a></div> : contactSource && <RequirementsContact language={language} source={contactSource} {...(onContactInterest ? { onInterest: onContactInterest } : {})} home={homeCards && language === "sk"} />)}
               </article>
             );
           })}
@@ -225,7 +229,7 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
   const included = PRICE_BENEFITS[language];
   return (<div data-home-prices={!campaign || undefined} data-lead-prices={campaign || undefined} className="daycare-price-grid grid" data-home-single-application={!campaign && !onInterest || undefined}>
     <div className="daycare-price-paws" aria-hidden="true">
-      <PawPrint /><PawPrint /><PawPrint /><PawPrint />
+      <ChvostikovoPaw outline square /><ChvostikovoPaw outline square /><ChvostikovoPaw outline square /><ChvostikovoPaw outline square />
     </div>
     {PRICING.map((item) => {
       const plan = item.highlight ? "pass" : "single";
@@ -242,10 +246,10 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
         </button>}
         <div data-daycare-included className="daycare-price-included">
           <h4>{en ? "Included with every visit" : "Čo je v cene zahrnuté:"}</h4>
-          <ul role="list">{included.map(([label, detail]) => <li key={label}><DaycareCheck /><span><strong>{label}</strong>{detail}</span></li>)}
-            {item.highlight && <li data-price-app-booking data-pass-app-benefit>
+          <ul role="list">{included.map(([label, detail]) => <li key={label}><DaycareCheck /><span><strong>{label}</strong>{!campaign&&(label==="Individuálny prístup"||label==="Individual attention")?"":detail}</span></li>)}
+            {(item.highlight||!campaign) && <li data-price-app-booking data-pass-app-benefit={item.highlight||undefined}>
               <DaycareCheck />
-              <span>{en ? <><strong>Book a spot and see remaining visits</strong> in the customer app.</> : <><strong>Rezervácia miesta a prehľad zostávajúcich vstupov</strong> v zákazníckej appke.</>}</span>
+              <span>{en ? <><strong>{item.highlight?"Book a spot and see remaining visits":"Book a spot"}</strong> in the customer app.</> : <><strong>{item.highlight?"Rezervácia miesta a prehľad zostávajúcich vstupov":"Rezervácia miesta"}</strong> v zákazníckej appke.</>}</span>
             </li>}
           </ul>
         </div>
@@ -287,7 +291,7 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
         <div data-home-pricing-columns className="mx-auto mt-6 max-w-3xl sm:mt-8">
           <DaycarePricingCards language={language} />
           <DaycareTaxiNote language={language} />
-          <div className="mt-5 flex w-full justify-center text-center">{standaloneApplication ? <a href="/prihlaska-do-skolky/" className="home-section-cta" data-home-pricing-application-cta onClick={()=>void trackCookielessInteraction("nav_click","home_pricing_application",language)}>Chcem prihlásiť psíka<ArrowRight size={19} aria-hidden="true" /></a> : <button ref={applicationTrigger} type="button" className="home-section-cta" data-home-pricing-application-cta onClick={openApplication}>{language === "en" ? "Enrol your dog" : "Prihlásiť psíka"}<ArrowRight size={19} aria-hidden="true" /></button>}</div>
+          <div className="mt-5 flex w-full justify-center text-center">{standaloneApplication ? <a href={DAYCARE_APPLICATION_PATHS[language]} className="home-section-cta" data-home-pricing-application-cta onClick={()=>void trackCookielessInteraction("nav_click",language==="en"?"en_pricing_application":"home_pricing_application",language)}>{language==="en"?"Apply for daycare":"Chcem prihlásiť psíka"}<ArrowRight size={19} aria-hidden="true" /></a> : <button ref={applicationTrigger} type="button" className="home-section-cta" data-home-pricing-application-cta onClick={openApplication}>{language === "en" ? "Enrol your dog" : "Prihlásiť psíka"}<ArrowRight size={19} aria-hidden="true" /></button>}</div>
         </div>
       </div>
       {!standaloneApplication && <FormDialog open={open} onOpenChange={setOpen} returnFocusRef={applicationTrigger} hideHeader={applicationSent}

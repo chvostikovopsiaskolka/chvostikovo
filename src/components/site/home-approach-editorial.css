@@ -1,0 +1,24 @@
+/* Home only: retain campaign's previous layout and manually controlled video. */
+[data-home-approach-editorial] { overflow:hidden; padding-block: 48px; }
+[data-home-approach-editorial] .home-approach-editorial { position:relative; max-width:100%; margin-top:42px; gap:0; padding: 0 16px 21px; border: 1px solid #f4e3bf; }
+[data-home-approach-editorial] .home-approach-video { position:relative; z-index:1; margin-top:-24px; }
+[data-home-approach-editorial] [data-daycare-video-frame] { max-width:min(100%,280px); box-shadow:0 12px 22px -12px #50362253; }
+[data-home-approach-editorial] .home-approach-copy { padding:24px 6px 6px; }
+[data-home-approach-editorial] .home-approach-point + .home-approach-point { margin-top:21px; }
+[data-home-approach-editorial] .home-approach-point h3 { display:flex; align-items:center; gap:9px; font-size:clamp(17px,2vw,20px); }
+[data-home-approach-editorial] [data-home-approach-icon] { flex:none; color:#a95400; }
+[data-home-approach-editorial] .home-approach-point p { margin-top:7px; }
+[data-home-approach-editorial] .home-approach-action { margin-top:22px; }
+@media (min-width:768px) {
+  [data-home-approach-editorial] { padding-block:64px 72px; }
+  [data-home-approach-editorial] .home-approach-editorial { grid-template-columns:minmax(0, .86fr) minmax(0, 1.14fr); gap:28px; margin-block:48px 23px; padding:25px 32px 25px 22px; }
+  [data-home-approach-editorial] .home-approach-video { margin-block:-48px; }
+  [data-home-approach-editorial] [data-daycare-video-frame] { max-width:min(100%,310px); }
+  [data-home-approach-editorial] .home-approach-copy { padding:5px 0; }
+  [data-home-approach-editorial] .home-approach-point + .home-approach-point { margin-top:26px; }
+  [data-home-approach-editorial] .home-approach-action { margin-top:27px; }
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  [data-home-approach-editorial] .home-approach-action a { transition:transform 150ms ease,box-shadow 150ms ease; }
+  [data-home-approach-editorial] .home-approach-action a:hover { transform:scale(1.025); }
+}

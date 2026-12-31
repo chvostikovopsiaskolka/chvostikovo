@@ -8,7 +8,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { Header } from "@/components/site/Header";
 import { Hero } from "@/components/site/Hero";
-import { MontyContact } from "@/components/site/MontyContact";
+import { PHONE, PHONE_PRETTY } from "@/content/site";
 import { FriendshipFeature } from "@/components/site/FriendshipFeature";
 import { GALLERY } from "@/content/site";
 import { Gallery } from "@/components/site/Gallery";
@@ -97,14 +97,14 @@ function Index() {
         <HomeFirstVisitTeaser />
         <HomeRegularBenefits teaser />
         <Pricing interestMode homeLayout standaloneApplication />
-        <Requirements homeCards contactSource="home_requirements_interest" applicationHref="/prihlaska-do-skolky/" />
+        <Requirements homeCards homeEditorial contactSource="home_requirements_interest" applicationHref="/prihlaska-do-skolky/" />
         <About teaser />
         <HomeDaycareCare teaser />
         <DaycarePhotoCarousel fadeTrackEdges />
         <section id="priestory" className="scroll-mt-24 bg-[#fff9f3] px-4 py-10 sm:py-14"><div className="mx-auto max-w-5xl text-center"><h2 className="section-title text-3xl sm:text-4xl">Priestory škôlky</h2><p className="mt-3 text-forest/85">Vnútorné priestory a vlastný bezpečný výbeh pre hry aj oddych.</p><div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">{[GALLERY[0]!,GALLERY[1]!,GALLERY[5]!,GALLERY[6]!].map((photo,i)=><img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className={"aspect-[4/3] w-full rounded-3xl object-cover"+(i===3?" sm:hidden":"")}/>)}</div><a href="/priestory-skolky/" className="btn-coral mt-6 inline-flex min-h-11 items-center justify-center">Spoznajte naše priestory</a></div></section>
         <HomePuppyPerspective />
         <FriendshipFeature applicationMode applicationHref="/prihlaska-do-skolky/" />
-        <div id="kontakt" className="scroll-mt-24 mx-auto max-w-3xl px-4 py-10"><MontyContact placement="home-contact" contactOnly /></div>
+        <section id="kontakt" className="scroll-mt-24 mx-auto max-w-3xl px-4 py-8 text-center"><h2 className="section-title text-2xl">Bezplatná úvodná návšteva</h2><p className="mt-3 text-forest/85">Chcete nás s vaším psíkom spoznať?</p><a href={`tel:${PHONE}`} className="mt-3 inline-flex min-h-11 items-center font-bold text-coral-dark underline underline-offset-4">{PHONE_PRETTY}</a></section>
         <Faq homeLayout />
         <ProductSection />
         <Partners />
@@ -112,7 +112,7 @@ function Index() {
         <PhotoStrip />
       </main>
       <Footer staticArrivalMap />
-      <HomeAria />
+      <HomeAria applicationHref="/prihlaska-do-skolky/" />
       {directInquiryOpen && (
         <FormDialog open={directInquiryOpen} onOpenChange={closeDirectInquiry} aboveCookieNotice
           title={FIRST_VISIT_HEADING} subtitle={FIRST_VISIT_SUBHEADING}>

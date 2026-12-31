@@ -9,7 +9,7 @@ export type MontyPlacement = "home-first-visit" | "paid-hero" | "puppy-first-vis
 
 export function MontyContact({ placement, language = "sk", focusHeading = false, contactOnly=false }: { placement: MontyPlacement; language?: "sk" | "en"; focusHeading?: boolean; contactOnly?:boolean }) {
   const en = language === "en";
-  const twoTone = placement === "puppy-first-visit" || placement === "dog-sitting-visit";
+  const twoTone = placement === "dog-sitting-visit";
   const phoneTrackingSource = `monty_${placement.replace(/-/g, "_")}_phone`;
   return (
     <div className="monty-contact" data-monty-contact={placement}>

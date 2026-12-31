@@ -104,8 +104,8 @@ function ContactDetails({ language, staticArrivalMap }: { language: "sk" | "en";
   const isEnglish = language === "en";
 
   return (
-    <div className={"grid gap-7 lg:items-center " + (staticArrivalMap ? "lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]")}>
-      <div className={"grid min-w-0 gap-5 sm:grid-cols-2 " + (staticArrivalMap ? "lg:grid-cols-[minmax(0,1fr)_12.5rem] [&>div]:lg:gap-2 [&>div>span]:lg:size-8 [&>div>div>p:last-child]:lg:text-sm" : "lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]")}>
+    <div data-footer-contact-grid className="grid gap-5 lg:grid-cols-[minmax(0,.82fr)_minmax(0,1.18fr)] lg:items-center lg:gap-6">
+      <div data-footer-contact-details className="grid min-w-0 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-1 lg:gap-3 [&>div>div>p:last-child]:lg:text-sm">
         <ContactRow icon={<MapPin className="size-5" />} label={isEnglish ? "Address" : "Adresa"}>
           <a href={MAP_LINK} target="_blank" rel="noreferrer" className="hover:text-coral">
             Poľská 6, 040 01 Košice
@@ -125,14 +125,14 @@ function ContactDetails({ language, staticArrivalMap }: { language: "sk" | "en";
           <span className="block">{isEnglish ? "Monday – Friday" : "Pondelok – piatok"}</span>
           <span className="block">7:00 – 17:00</span>
         </ContactRow>
-        <div className="hidden lg:col-span-2 lg:block">
+        <div className="hidden lg:block">
           <SocialLinks language={language} />
         </div>
       </div>
 
       <div className="min-w-0">
         {staticArrivalMap ? (
-          <div data-footer-map className={`overflow-hidden shadow-card ${footerMapRadius}`}>
+          <div id="footer-map" data-footer-map className={`scroll-mt-24 overflow-hidden shadow-card ${footerMapRadius}`}>
             <DaycareArrivalMap language={language} contactContext className="footer-static-arrival-map" />
           </div>
         ) : <FunctionalMap language={language} />}
@@ -204,8 +204,8 @@ function ContactRow({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-start gap-3">
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-secondary text-forest">
+    <div data-footer-contact-row className="flex items-start gap-2">
+      <span className="flex size-6 shrink-0 items-center justify-center text-forest">
         {icon}
       </span>
       <div className="min-w-0">
@@ -227,7 +227,7 @@ export function Footer({ language = "sk", staticArrivalMap = false }: { language
       <footer className="bg-forest py-9 text-cream/80">
         <div className="mx-auto max-w-6xl px-4">
           <div id={staticArrivalMap ? "footer-contact" : undefined} data-footer-contact-card className="rounded-[var(--footer-card-radius)] bg-cream p-[var(--footer-card-padding)] text-forest [--footer-card-radius:calc(var(--radius)_+_12px)] [--footer-card-padding:1.25rem] sm:[--footer-card-padding:1.75rem]">
-            <div className="mb-6 flex flex-col items-center gap-4 lg:flex-row lg:justify-between">
+            <div className="mb-4 flex flex-col items-center gap-3 lg:mb-3 lg:flex-row lg:justify-between">
               <img {...publicRasterLogoSources} alt={isEnglish ? "Chvostíkovo dog daycare" : "Chvostíkovo psia škôlka"} className="h-8 w-auto" loading="lazy" />
               <div className="w-full lg:hidden">
                 <SocialLinks language={language} />
@@ -262,9 +262,8 @@ export function Footer({ language = "sk", staticArrivalMap = false }: { language
               </button>
             </div>
           </nav>
-          <p className="mt-1 text-center text-[10px] leading-relaxed sm:text-xs">
-            <span className="block">© {new Date().getFullYear()} Chvostíkovo</span>
-            <span className="block">{isEnglish ? "All rights reserved." : "Všetky práva vyhradené."}</span>
+          <p data-footer-copyright className="mt-1 text-center text-[10px] leading-relaxed sm:text-xs">
+            <span>© {new Date().getFullYear()} Chvostíkovo</span>{" · "}<span>{isEnglish ? "All rights reserved." : "Všetky práva vyhradené."}</span>
           </p>
           <div className="mt-5 border-t border-cream/25 pt-3 text-center">
             <a
