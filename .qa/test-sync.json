@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "16d2a338c4f7f3497fe439d711870fcda3adbc72",
-  "fingerprint": "a9d675b37947638f333122e2c956a63003067156a4a232ae3f926f569a44230d",
+  "fingerprint": "7891b834aeaa95129126bee13519e9db3598d145c4a1a85bd788101ee3c8db58",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Candidate-bound assertion review; exact 13 intended source/test paths. Local WebKit affected entry, synthetic form (zero production refs, 2/2), review/hub first paint and exact layout 4 widths plus content, first-visit and contextual nav checks. Type, build, SEO/font, static dock, unit 21/21. Full mandatory hosted Chromium/WebKit and form regression pending. Generated product assets, temporary preview binding and fixture substitutions excluded. First hosted run identified cross-document cleanup race and premature inline readiness; exact unchanged product build retested on isolated WebKit 320/390/1440, with native link navigation and full dog controls visible. Chromium local executable unavailable; mandatory CI remains required.",
+  "scopeEvidence": "Candidate-bound assertion review; exact 13 intended source/test paths. Local WebKit affected entry, synthetic form (zero production refs, 2/2), review/hub first paint and exact layout 4 widths plus content, first-visit and contextual nav checks. Type, build, SEO/font, static dock, unit 21/21. Full mandatory hosted Chromium/WebKit and form regression pending. Generated product assets, temporary preview binding and fixture substitutions excluded. First hosted run identified cross-document cleanup race and premature inline readiness; exact unchanged product build retested on isolated WebKit 320/390/1440, with native link navigation and full dog controls visible. Chromium local executable unavailable; mandatory CI remains required. Second hosted run 52932699292 confirmed both body lanes and form tracking passed; both prefix lanes stopped at accidental undefined previousUrl in unrelated dog-sitting fixture. Restored that entire function byte-for-byte from current main. Exact unchanged isolated product safe WebKit dog-sitting, mobile dock, shared content, both locale stable cookie and full first-visit cookie tail all passed; no product changes or reduced required CI.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -27,7 +27,7 @@
       "status": "updated",
       "approvedContract": "Marek approved new SK Home compact hero, short review carousel, full reviews on existing hub, standalone application primary links and retained separate contact/first-visit forms. Preserve EN and paid campaign flows.",
       "securityPreserved": true,
-      "evidence": "Local candidate actual WebKit SK 390/1440 synthetic conversion, 320/375/390/1440 layout, SK first-visit 320/390/1440, new menu/hero/sidebar/pricing clicks, short native cards + hub original 3D reviews and 8 first-paint cases, original caption/quote identities, exact content, modal/locale targeted transition passed. Destination-only local fixture artifact had zero production Supabase refs with all outside-origin requests aborted. Full hosted browser and form lanes pending. CI run 52927512774 reported cross-document page.evaluate cleanup failure and inline dog-step timing. Isolated exact product WebKit 320/390/1440 all passed actual navigation, return and inline dog step (owner hidden, female visible, no modal). No product changes; Chromium requires hosted retry.",
+      "evidence": "Local candidate actual WebKit SK 390/1440 synthetic conversion, 320/375/390/1440 layout, SK first-visit 320/390/1440, new menu/hero/sidebar/pricing clicks, short native cards + hub original 3D reviews and 8 first-paint cases, original caption/quote identities, exact content, modal/locale targeted transition passed. Destination-only local fixture artifact had zero production Supabase refs with all outside-origin requests aborted. Full hosted browser and form lanes pending. CI run 52927512774 reported cross-document page.evaluate cleanup failure and inline dog-step timing. Isolated exact product WebKit 320/390/1440 all passed actual navigation, return and inline dog step (owner hidden, female visible, no modal). No product changes; Chromium requires hosted retry. CI 52932699292 body Chromium/WebKit and form tracking PASS; prefix both stopped at dog-sitting fixture undefined variable. Entire dog-sitting function restored verbatim from current main. Actual unchanged product localhost-only WebKit dog-sitting 320/1280, remaining prefix fixtures mobile dock/shared content/stable cookie/slim first-visit cookie all PASS. Browser CI still required.",
       "assertions": [
         {
           "scenario": "SK Home primary navigation and retained short enquiry",
@@ -53,6 +53,11 @@
           "scenario": "Real page navigation and inline expanded readiness",
           "before": "Same-document control helper attempted CSS restoration during cross-document navigation; already-visible identity field was not proof expanded dog fields mounted.",
           "after": "Center native link and await action plus destination in parallel, verify actual destination and first dog step, return; await newly visible age and assert single visible sex radio, hidden owner and no true modal while excluding only nonmodal consent banner."
+        },
+        {
+          "scenario": "Unchanged dog-sitting return regression",
+          "before": "Accidental edit to independent dog-sitting fixture referenced a variable scoped only to new Home navigation.",
+          "after": "Restore original absolute homepage expectation byte-for-byte; verify original full subpage navigation and Aria with return to Home; keep subsequent dock, content and cookie regressions unchanged."
         }
       ],
       "retained": [
@@ -65,7 +70,7 @@
         "strategy": "fresh-context",
         "evidence": "Each focused route used fresh browser context/cookie fixture and localhost-only static build whose Supabase origins were replaced solely for testing, verified zero residual host references; intercepted synthetic form submissions/analytics only, no production requests. Intentional navigation fixture resets document/focus baseline after return. Existing full CI isolation stays unchanged."
       },
-      "digest": "a819edfe87a1851982a7d0ec88e29d018d57e03948f616c48bc9372abac9c090"
+      "digest": "695d44722d10ecabe0f389b759c3b5570fc663c1c3e37c017fcc051fc07a0e5c"
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",

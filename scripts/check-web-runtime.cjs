@@ -3314,7 +3314,7 @@ async function assertDogSittingNavigation(browser,engine) {
     }
     await page.setViewportSize({width:320,height:844});
     await nav.locator('[data-subpage-main]').click();
-    await page.waitForURL(previousUrl);
+    await page.waitForURL(new URL('/',base).href);
     if(await page.locator('[data-home-sidebar], .mobile-dock').locator('a[href^="/strazenie-psov-kosice"]').count())
       throw new Error('Dog-sitting must not become a homepage navigation item');
     console.log('PASS '+engine+' Dog-sitting responsive navigation and Aria');
