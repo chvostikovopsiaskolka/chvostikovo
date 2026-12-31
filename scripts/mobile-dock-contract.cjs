@@ -483,7 +483,7 @@ assert(oneRowMenu.includes('data-home-menu-columns') &&
   oneRowMenu.includes('secondaryLinks(displayedSecondary.slice(moreSplit))') &&
   oneRowDock.includes('href === sectionHref(spaces)') &&
   oneRowCss.includes('border-inline-start: 1px solid rgb(56 30 49 / 20%)'), "Split shared primary More links before the spaces destination");
-const standaloneSk = oneRowDock.slice(oneRowDock.indexOf("const skHomeSections = standaloneHome ? ["), oneRowDock.indexOf("] : [",oneRowDock.indexOf("const skHomeSections = standaloneHome ? [")));
+const standaloneSk = oneRowDock.slice(oneRowDock.indexOf("const skMainSections = ["), oneRowDock.indexOf("const skHomeSections = standaloneHome ? skMainSections",oneRowDock.indexOf("const skMainSections = [")));
 const standaloneEn = oneRowDock.slice(oneRowDock.indexOf("const sidebarItems = english ? ["), oneRowDock.indexOf("] : skHomeSections"));
 const sectionIds=source=>[...source.matchAll(/\bid:\s*"([^"]+)"/g)].map(m=>m[1]);
 assert.deepStrictEqual(sectionIds(standaloneSk),["co-je-psia-skolka","ako-prihlasit-psika","preco-chvostikovo","recenzie","o-nas","starostlivost","prva-navsteva","vyhody-skolky","den-v-psej-skolke","cennik","podmienky","priestory","faq"]);
@@ -494,8 +494,9 @@ assert(oneRowDock.includes('const topIds=new Set([prices,english?"requirements":
        oneRowMenu.includes('data-home-menu-group="daycare"') && oneRowMenu.includes('data-home-menu-group="about"') && oneRowMenu.includes('data-home-menu-top-level') &&
        oneRowMenu.includes('data-home-menu-contact aria-haspopup="dialog"') && oneRowMenu.includes('data-home-menu-small') && oneRowMenu.includes('data-home-menu-products'),
        "Both menus retain identical topical order, standalone contact sheet, small-breed and product navigation");
-for(const href of ['hub+"#recenzie"','hub+"#o-nas"','hub+"#starostlivost"','hub+"#priebeh-uvodnej-navstevy"','hub+"#vyhody-skolky"','hub+"#den-v-psej-skolke"','"/priestory-skolky/"'])
+for(const href of ['hub+"#nas-pristup"','hub+"#recenzie"','hub+"#o-nas"','hub+"#starostlivost"','hub+"#priebeh-uvodnej-navstevy"','hub+"#vyhody-skolky"','hub+"#den-v-psej-skolke"','"/priestory-skolky/"'])
   assert(oneRowDock.includes(href),"Direct actual standalone navigation missing: "+href);
+assert(oneRowDock.includes('const aboutLabel = english ? "What makes us different" : "V čom sme iní"') && oneRowDock.includes('label:"Kto sa postará o psíkov"') && oneRowDock.indexOf('className="chv-sidebar-logo" href={mainHref}') < oneRowDock.indexOf('<div className="chv-sidebar-scroll">') && oneRowDock.indexOf('className="chv-sidebar-footer"') < oneRowDock.indexOf('className="chv-sidebar-visit"') && oneRowDock.includes('data-subpage-main-topics') && oneRowDock.includes('data-subpage-main-about') && !oneRowDock.includes('<li><a href={mainHref}>{english ? "Main website"'),"Desktop brand precedes nav and application follows footer; legacy subpage shared groups use canonical links without duplicate main row");
 const standaloneApplication=read("src/components/site/StandaloneDaycareApplication.tsx");
 assert(standaloneApplication.includes('<LongForm collapsible resumeHandoff language={language}/>') &&
        standaloneApplication.includes('desktopHome standaloneHome applicationPage') &&

@@ -70,7 +70,7 @@ function OurApproachPage() {
   return <div className="min-h-screen bg-background" data-chvostikovo-approach-hub data-home-sidebar-layout>
     <MobileDock desktopHome standaloneHome subpage={{ heading: "V čom sme iní", path: "/v-com-je-chvostikovo-ine/", sections: [
       { id: "nas-pristup", label: "Náš prístup" }, { id: "recenzie", label: "Recenzie" },
-      { id: "o-nas", label: "Kto sa stará" }, { id: "starostlivost", label: "Bezpečie a zdravie" }, { id: "priebeh-uvodnej-navstevy", label: "Úvodná návšteva" }, { id: "vyhody-skolky", label: "Výhody škôlky" }, { id:"den-v-psej-skolke",label:"Deň v škôlke" },
+      { id: "o-nas", label: "Kto sa postará o psíkov" }, { id: "starostlivost", label: "Bezpečie a zdravie" }, { id: "priebeh-uvodnej-navstevy", label: "Úvodná návšteva" }, { id: "vyhody-skolky", label: "Výhody škôlky" }, { id:"den-v-psej-skolke",label:"Deň v škôlke" },
       { id: "priestory", label: "Priestory", href: "/priestory-skolky/" },
     ], visit: () => window.location.assign("/prihlaska-do-skolky/") }} />
     <main data-marketing-section-rhythm="refined">
@@ -80,12 +80,12 @@ function OurApproachPage() {
           <div className="mb-6 text-center sm:mb-8">
             <h1 id="approach-title" className="section-title mx-auto max-w-3xl text-[clamp(2rem,7vw,3.8rem)] leading-tight">V čom je Chvostíkovo iné?</h1>
           </div>
-          <EditorialBenefits mobilePhotosAbove image={dogFriends} firstPhotoPosition="object-[center_65%]" alt="Dvaja psí kamaráti v psej škôlke Chvostíkovo" secondImage={carePhoto} secondAlt="Individuálna starostlivosť o psíka">
+          <div data-hub-opening><EditorialBenefits mobilePhotosAbove image={dogFriends} firstPhotoPosition="object-[center_65%]" alt="Dvaja psí kamaráti v psej škôlke Chvostíkovo" secondImage={carePhoto} secondAlt="Individuálna starostlivosť o psíka">
             {approach.map(([heading, body], i) => <article key={heading} className={`py-4 first:pt-0 last:pb-0 sm:py-4 ${i ? "border-t border-forest/15" : ""}`}>
               <h2 className="font-display text-xl font-bold leading-snug text-forest sm:text-2xl">{heading}</h2>
               <p className="mt-2 text-base leading-relaxed text-forest/85"><ApproachText body={body} index={i}/></p>
             </article>)}
-          </EditorialBenefits>
+          </EditorialBenefits></div>
         </div>
       </section>
       <Reviews variant="lead" />

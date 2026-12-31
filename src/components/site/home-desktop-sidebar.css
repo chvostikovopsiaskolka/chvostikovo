@@ -23,7 +23,7 @@
   [data-sidebar-paws] { position: absolute; inset: 64px 0 92px; pointer-events: none; isolation: isolate; overflow: hidden; }
   [data-sidebar-paws] svg { color: rgb(118 54 84 / 10%); fill: none; }
   [data-sidebar-paws] svg:nth-child(even) { color: rgb(163 77 19 / 10%); }
-  [data-home-sidebar] > :is(.chv-sidebar-visit, .chv-sidebar-scroll, .chv-sidebar-footer) { position: relative; z-index: 1; }
+  [data-home-sidebar] > :is(.chv-sidebar-logo, .chv-sidebar-visit, .chv-sidebar-scroll, .chv-sidebar-footer) { position: relative; z-index: 1; }
   @media (forced-colors: active) { [data-sidebar-paws] { display: none; } }
   /* One real, locally bundled display weight for group headings, links and disclosures. */
   [data-home-sidebar] :is(.chv-sidebar-group, .chv-sidebar-branch, .chv-sidebar-mini) {
@@ -73,8 +73,8 @@
   .chv-sidebar-address { color:inherit; display:inline-flex; align-items:center; gap:5px; font-size:13px; font-weight:700; min-height:30px; }
   .chv-sidebar-address:hover { text-decoration:underline; text-underline-offset:3px; }
   .chv-sidebar-address svg { flex:none; }
-  .chv-sidebar-logo { margin-inline-start: 10px; max-width: calc(100% - 10px); padding: 5px 8px; border-radius: 9px; background: transparent; filter: drop-shadow(0 1px 1px rgb(77 34 19 / 14%)); }
-  .chv-sidebar-footer img { width: min(100%, 178px); height: auto; display: block; }
+  .chv-sidebar-logo { display:grid; place-items:center; flex:none; min-height:44px; max-width:100%; padding:4px 8px; border-radius:9px; background:transparent; filter:drop-shadow(0 1px 1px rgb(77 34 19 / 14%)); }
+  .chv-sidebar-logo img { width:min(100%, 178px); height:auto; display:block; }
   [data-home-sidebar] :is(button,a):focus-visible { outline: 2px solid #54213e; outline-offset: -2px; }
 
   /* Allow the standalone Puppy link and longer small-breed label without

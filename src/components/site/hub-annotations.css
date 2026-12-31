@@ -103,3 +103,14 @@
   [data-chvostikovo-approach-hub] [data-hub-benefits-copy] { grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.5rem; }
   [data-chvostikovo-approach-hub] [data-hub-benefits-copy] h3 { flex-direction:column; align-items:flex-start; min-block-size:5.7rem; font-size:clamp(1.09rem,1.4vw,1.3rem); gap:.45rem; }
 }
+
+/* Keep both dogs intact in the original portrait, crop mostly empty upper
+   wall on desktop, and let the existing phone photo pair keep its layout. */
+@media (min-width:1024px) {
+  [data-chvostikovo-approach-hub] [data-hub-opening] > div { grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr); align-items:center; }
+  [data-chvostikovo-approach-hub] [data-hub-opening] > div > img {
+    height:auto; min-height:0; aspect-ratio:1080/1180; object-position:center 80%;
+    filter:brightness(1.035) saturate(1.07);
+  }
+  [data-chvostikovo-approach-hub] main[data-marketing-section-rhythm] #nas-pristup [data-hub-opening] article h2 { font-size:clamp(1.2rem,1.55vw,1.45rem); line-height:1.28; text-wrap:wrap; overflow-wrap:normal; }
+}
