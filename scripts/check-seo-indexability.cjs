@@ -325,8 +325,9 @@ assert.equal(sitemap.split("<loc>"+approachUrl+"</loc>").length-1,1,"Approach hu
 assert(pagesConfig.includes('{ path: "'+approachPath.slice(0,-1)+'" }'),"Approach hub needs its own prerender");
 assert(/<html[^>]+lang="sk"/.test(approachHtml)&&!approachHtml.includes('content="noindex'),"Approach hub must be indexable in Slovak");
 assert(approachHtml.includes('data-chvostikovo-approach-hub')&&approachHtml.includes('V čom je Chvostíkovo iné?'),"Approach hub content must be prerendered");
-for(const existing of [homeHtml,enHome,html]) {
-  assert(!existing.includes('data-chvostikovo-approach-hub')&&!existing.includes('href="'+approachPath+'"'),"Stage 1 must not mount or link the hub on existing HOME/EN/campaign");
+assert(!homeHtml.includes('data-chvostikovo-approach-hub')&&homeHtml.includes('href="'+approachPath+'"')&&homeHtml.includes('href="/prihlaska-do-skolky/"'),"SK HOME must link both standalone pages without mounting their content");
+for(const existing of [enHome,html]) {
+  assert(!existing.includes('data-chvostikovo-approach-hub')&&!existing.includes('href="'+approachPath+'"'),"EN and paid campaign must retain their original route isolation");
 }
 console.log("[seo] PASS: standalone approach hub, canonical, sitemap, indexability and existing route isolation");
 for (const [markup, priceHeading, visitHeading] of [

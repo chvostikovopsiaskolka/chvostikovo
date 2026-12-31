@@ -956,3 +956,18 @@ export function VideoSection({ language = "sk" }: { language?: "sk" | "en" } = {
     </section>
   );
 }
+
+
+/** HOME preview uses three existing verified owner reviews; full archive is on the approach hub. */
+export function HomeShortReviews() {
+  return <section id="recenzie-dalsie" data-home-short-reviews className="scroll-mt-24 bg-white px-4 py-10 sm:px-8 sm:py-14">
+    <div className="mx-auto max-w-5xl text-center">
+      <h2 className="section-title text-3xl sm:text-4xl">Čo o nás napísali majitelia škôlkarov</h2>
+      <ReviewVerification language="sk" />
+      <div className="mt-6">
+        <ManualReviewCarousel reviews={HERO_LEADING_REVIEWS_SK.slice(0,3)} language="sk" pageSize={1} editorialUpdates newPublicPhotos />
+      </div>
+      <a href="/v-com-je-chvostikovo-ine/#recenzie" className="mt-6 inline-flex min-h-11 items-center font-display font-bold text-coral-dark underline underline-offset-4">Všetky recenzie</a>
+    </div>
+  </section>;
+}

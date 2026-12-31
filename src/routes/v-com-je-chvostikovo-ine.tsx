@@ -9,6 +9,7 @@ import { GroupedSpacesGallery } from "@/components/site/Gallery";
 import { EditorialBenefits } from "@/components/site/EditorialBenefits";
 import { SectionAmbientPaws } from "@/components/site/SectionAmbientPaws";
 import dogFriends from "@/assets/care-dog-friends-square.webp";
+import { approach } from "@/content/approach";
 import carePhoto from "@/assets/care-individual-original.webp";
 
 const BASE_URL = "https://chvostikovo.sk";
@@ -28,11 +29,7 @@ export const Route = createFileRoute("/v-com-je-chvostikovo-ine")({
   component: OurApproachPage,
 });
 
-const approach = [
-  ["Miesto, kam sa psíkovia tešia", "Najkrajšou odmenou je pre nás vidieť škôlkarov, ako nás ráno vítajú pri dverách. Tešia sa nielen na svojich psích kamošov, ale aj na nás a na miesto, ktoré už dobre poznajú."],
-  ["Každého škôlkara poznáme", "Vieme, kto má rád divoké hry, kto potrebuje viac pozornosti a kto si radšej oddýchne. Aj v kolektíve má každý psík svoje tempo a potreby, ktoré rešpektujeme."],
-  ["Bezpečie a pohoda sú na prvom mieste", "Počas celého dňa sú so psíkmi minimálne dvaja opatrovatelia. Sledujeme ich správanie, striedame aktivity s oddychom a dbáme na zdravie, čistotu a bezpečné prostredie."],
-] as const;
+
 
 function OurApproachPage() {
   return <div className="min-h-screen bg-background" data-chvostikovo-approach-hub data-home-sidebar-layout>

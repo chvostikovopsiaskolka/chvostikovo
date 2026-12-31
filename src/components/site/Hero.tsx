@@ -30,10 +30,11 @@ function preloadHeroPhotos() {
 }
 const hiddenDesktopPhoto = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }: {
+export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk", standaloneApplication = false }: {
   onMobileInquiryOpen?: () => void;
   mobileInquiryOpen?: boolean;
   language?: "sk" | "en";
+  standaloneApplication?: boolean;
 }) {
   preloadHeroPhotos();
   const t = (sk: string, en: string) => language === "en" ? en : sk;
@@ -74,7 +75,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
   }, [isHome]);
 
   return (
-    <section id="top" data-home-hero-layout data-home-en-form-open={!isHome && mobileInquiryOpen || undefined} className="hero-safe-top hero-safe-top-main relative overflow-hidden pt-7 pb-0 sm:pt-9 lg:pt-24 lg:pb-1">
+    <section id="top" data-home-hero-layout data-home-stage3-hero={standaloneApplication || undefined} data-home-en-form-open={!isHome && mobileInquiryOpen || undefined} className="hero-safe-top hero-safe-top-main relative overflow-hidden pt-7 pb-0 sm:pt-9 lg:pt-24 lg:pb-1">
       <div data-home-hero-core className="relative overflow-hidden lg:contents">
       <PawTrailBackground />
 
@@ -109,12 +110,12 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
             ))}
           </div>
           <div className="home-hero-cta mx-auto mt-5 flex w-full max-w-[320px] flex-col items-center">
-            <button type="button" data-home-hero-interest-cta aria-controls="home-hero-interest"
+            {standaloneApplication ? <a href="/prihlaska-do-skolky/" data-home-hero-interest-cta onClick={() => { trackMarketingInteraction("inquiry_cta", mobileSource, "Chcem prihlásiť psíka"); void trackCookielessInteraction("inquiry_cta", mobileSource, language); }} className="hero-cta-primary inline-flex min-h-[46px] items-center justify-center rounded-full font-display text-base font-bold">Chcem prihlásiť psíka</a> : <button type="button" data-home-hero-interest-cta aria-controls="home-hero-interest"
               aria-expanded={isHome ? homeMobileInquiryOpen : (mobileInquiryOpen ?? false)}
               onClick={() => openInquiry(mobileSource)}
               className="hero-cta-primary min-h-[46px] w-full rounded-full font-display text-base font-bold">
               {visitCta}
-            </button>
+            </button>}
           </div>
 
         </div>
@@ -131,19 +132,24 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
               <span data-home-hero-title-line className="block">{t("ktorú si váš psík ", "your dog ")}<span className="text-coral-dark">{t("zamiluje", "will love")}</span></span>
             </h1>
 
-
+            {standaloneApplication && <>
+              <div data-home-stage3-desktop-photos className="order-3 mt-5 grid w-full max-w-[560px] grid-cols-2 gap-3">
+                {LEAD_REVIEW_GAP_PHOTOS.map((photo,index) => <button key={photo.src} type="button" data-home-hero-photo={index+1} aria-label={`Zobraziť fotografiu: ${photo.alt}`} onClick={()=>setActivePhoto(index)} className="h-[180px] overflow-hidden rounded-3xl shadow-card"><picture className="block size-full"><source media="(max-width: 1023.98px)" srcSet={hiddenDesktopPhoto} /><img src={photo.src} srcSet={heroMediaSrcSet(photo.src, index)} sizes="(min-width: 1024px) 280px, 1px" width={672} height={896} alt={photo.alt} decoding="async" className="size-full object-cover" /></picture></button>)}
+              </div>
+              <a href="/prihlaska-do-skolky/" data-home-stage3-desktop-cta onClick={()=>{trackMarketingInteraction("inquiry_cta","home_hero_interest_desktop","Chcem prihlásiť psíka");void trackCookielessInteraction("inquiry_cta","home_hero_interest_desktop",language);}} className="hero-cta-primary order-4 mt-5 inline-flex min-h-11 items-center justify-center">Chcem prihlásiť psíka</a>
+            </>}
           </div>
 
         </div>
       </div>
       <div data-home-hero-proof className="relative z-10 mt-5 sm:mt-5 lg:order-3 lg:mt-5">
         <SchoolmatesProof language={language} />
-        <div data-home-mobile-rating data-hero-review-lane className="mx-auto mt-1 flex w-[calc(100%-16px)] max-w-full items-center justify-center font-display font-bold text-[#26322b] lg:hidden">
+        <div data-home-mobile-rating data-hero-review-lane className={"mx-auto mt-1 flex w-[calc(100%-16px)] max-w-full items-center justify-center font-display font-bold text-[#26322b] " + (standaloneApplication ? "" : "lg:hidden")}>
           <ReviewRating language={language} hero />
         </div>
       </div>
       </div>
-      {isHome && <div id="home-hero-interest" ref={homeMobileInquiryRef} hidden={!homeMobileInquiryOpen} data-home-hero-revealed-form className="relative z-10 mx-auto mt-5 w-full max-w-xl scroll-mt-24 bg-white px-4 lg:hidden">
+      {isHome && !standaloneApplication && <div id="home-hero-interest" ref={homeMobileInquiryRef} hidden={!homeMobileInquiryOpen} data-home-hero-revealed-form className="relative z-10 mx-auto mt-5 w-full max-w-xl scroll-mt-24 bg-white px-4 lg:hidden">
         {homeMobileInquiryOpen && <HomeHeroVisitPanel trackingSource={mobileSource} />}
       </div>}
       {!isHome && mobileInquiryOpen && <section id={desktopInquiry ? "home-hero-inline-form" : "home-hero-interest"} data-home-hero-revealed-form={!desktopInquiry || undefined} data-compact-hero-form className={desktopInquiry ? "relative z-10 mx-auto mt-8 w-full min-w-0 max-w-[560px] scroll-mt-24 lg:order-2" : "relative z-10 scroll-mt-20 overflow-hidden bg-card px-4 pb-11 pt-6"}>
@@ -155,7 +161,7 @@ export function Hero({ onMobileInquiryOpen, mobileInquiryOpen, language = "sk" }
           </div>
         </div>
       </section>}
-      <div data-home-hero-review-section className="relative z-10 lg:order-4"><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly homeMobileSeparated /></div>
+      {!standaloneApplication && <div data-home-hero-review-section className="relative z-10 lg:order-4"><Reviews variant="hero" language={language} manualPairs reviewGroup="upper" ratingOnly homeMobileSeparated /></div>}
       <PhotoLightbox photos={LEAD_REVIEW_GAP_PHOTOS} active={activePhoto}
         onChange={setActivePhoto} onClose={() => setActivePhoto(null)} language={language} />
     </section>

@@ -264,7 +264,7 @@ export function DaycareTaxiNote({ campaign = false, language = "sk" }: { campaig
   </aside>;
 }
 
-export function Pricing({ interestMode = false, homeLayout = false, language = "sk" }: { interestMode?: boolean; homeLayout?: boolean; language?: "sk" | "en" } = {}) {
+export function Pricing({ interestMode = false, homeLayout = false, language = "sk", standaloneApplication = false }: { interestMode?: boolean; homeLayout?: boolean; language?: "sk" | "en"; standaloneApplication?: boolean } = {}) {
   const [open, setOpen] = useState(false);
 
   const [applicationSent, setApplicationSent] = useState(false);
@@ -287,14 +287,14 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
         <div data-home-pricing-columns className="mx-auto mt-6 max-w-3xl sm:mt-8">
           <DaycarePricingCards language={language} />
           <DaycareTaxiNote language={language} />
-          <div className="mt-5 flex w-full justify-center text-center"><button ref={applicationTrigger} type="button" className="home-section-cta" data-home-pricing-application-cta onClick={openApplication}>{language === "en" ? "Enrol your dog" : "Prihlásiť psíka"}<ArrowRight size={19} aria-hidden="true" /></button></div>
+          <div className="mt-5 flex w-full justify-center text-center">{standaloneApplication ? <a href="/prihlaska-do-skolky/" className="home-section-cta" data-home-pricing-application-cta onClick={()=>void trackCookielessInteraction("nav_click","home_pricing_application",language)}>Chcem prihlásiť psíka<ArrowRight size={19} aria-hidden="true" /></a> : <button ref={applicationTrigger} type="button" className="home-section-cta" data-home-pricing-application-cta onClick={openApplication}>{language === "en" ? "Enrol your dog" : "Prihlásiť psíka"}<ArrowRight size={19} aria-hidden="true" /></button>}</div>
         </div>
       </div>
-      <FormDialog open={open} onOpenChange={setOpen} returnFocusRef={applicationTrigger} hideHeader={applicationSent}
+      {!standaloneApplication && <FormDialog open={open} onOpenChange={setOpen} returnFocusRef={applicationTrigger} hideHeader={applicationSent}
         title={language === "en" ? applicationSent ? "Application submitted" : "Daycare application" : applicationSent ? "Prihláška odoslaná" : "Prihláška do škôlky"}
         subtitle={language === "en" ? "Tell us more about your dog. We will get in touch to arrange the next steps." : "Povedzte nám viac o svojom psíkovi. Po odoslaní prihlášky sa vám ozveme a dohodneme ďalší postup."}>
         <LongForm language={language} onSent={() => setApplicationSent(true)} />
-      </FormDialog>
+      </FormDialog>}
     </section>
   );
 
