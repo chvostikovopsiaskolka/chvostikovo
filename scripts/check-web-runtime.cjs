@@ -5420,10 +5420,22 @@ async function assertPawTrailFirstPaint(browser,engine) {
         await root.evaluate(el=>window.scrollTo(0,scrollY+el.getBoundingClientRect().bottom+200));
         await page.waitForFunction(()=>document.querySelector('.paw-trail-background')?.hasAttribute('data-paw-paused')&&getComputedStyle(document.querySelector('.paw-trail-print')).animationPlayState==='paused');
         await page.waitForFunction(()=>!document.querySelector('.hero-wandering-dog-layer')?.hasAttribute('data-wandering-dog-running'));
-        const paused=await root.evaluate(readOpacity);
+        // CSS animation-play-state changes before a browser has settled its
+        // pending native pause. Confirm every visible print has actually paused.
+        await page.waitForFunction(()=>{
+          const prints=[...document.querySelectorAll('.paw-trail-print:not(.paw-trail-lane-2)')];
+          return prints.length>0&&prints.every(p=>p.getAnimations().length>0&&p.getAnimations().every(a=>a.playState==='paused'&&!a.pending));
+        });
+        const pawState=el=>[...el.querySelectorAll('.paw-trail-print:not(.paw-trail-lane-2)')].map(p=>({opacity:Number(getComputedStyle(p).opacity).toFixed(2),times:p.getAnimations().map(a=>[a.playState,a.pending,a.currentTime])}));
+        // Reproduce an iteration notification delivered after the native pause.
+        // It must not recycle a trail while offscreen; actual animation clocks
+        // and pixels must also remain frozen for the original full 700 ms.
+        await root.evaluate(el=>{window.__pawPausedNode=el.querySelector('.paw-trail-lane-0');window.__pawPausedNode.dispatchEvent(new AnimationEvent('animationiteration',{bubbles:true}));});
+        const paused=await root.evaluate(pawState);
         const stillDog=await root.evaluate(readDog);
         await page.waitForTimeout(700);
-        if(await root.evaluate(readOpacity)!==paused)throw Error('Offscreen paw trail continued to animate');
+        const afterPause=await root.evaluate(pawState);
+        if(JSON.stringify(afterPause)!==JSON.stringify(paused)||!await page.evaluate(()=>window.__pawPausedNode.isConnected))throw Error('Offscreen paw trail continued to animate/recycle: '+JSON.stringify({paused,afterPause}));
         if(await root.evaluate(readDog)!==stillDog)throw Error('Offscreen dog transform continued to change');
         await page.evaluate(()=>window.scrollTo(0,0));
         await page.waitForFunction(()=>!document.querySelector('.paw-trail-background')?.hasAttribute('data-paw-paused')&&getComputedStyle(document.querySelector('.paw-trail-print')).animationPlayState==='running');

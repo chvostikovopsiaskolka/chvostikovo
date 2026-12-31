@@ -243,7 +243,10 @@ export function PawTrailBackground({ landingBottomPaws = false }: { landingBotto
   }, []);
 
   function recycleTrail(lane: Lane, id: number) {
-    setTrails((current) => current.map((trail) =>
+    // A native iteration event can already be queued when the layer pauses.
+    // Keep the offscreen DOM and its opacity timeline unchanged in that case.
+    if (layerRef.current?.hasAttribute("data-paw-paused")) return;
+    setTrails((current) => layerRef.current?.hasAttribute("data-paw-paused") ? current : current.map((trail) =>
       trail.lane === lane && trail.id === id
         ? makeTrail(lane, id + 2, 0, trail.variant)
         : trail,
