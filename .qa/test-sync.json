@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "f8424aa022adc5b067da1bdf616db7a4499ec8b6",
-  "fingerprint": "18a0c27547d909fa27ebd4a5f48ede5ca85bd67bf6a468d6e68bdcbb1e70d7c9",
+  "fingerprint": "a9e5e46940ec8d8cb5dcaaf26be9881b71194eda9a33e50a69666d4c44e43695",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -180,9 +180,25 @@
     },
     {
       "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "4ed21a0abac696c51dfacac88294eb51ca9a961d13151663d5b62ff9df2e093a",
-      "status": "current",
-      "evidence": "Unchanged from the verified v623 receipt. Preserve desktop bounds, gradebook navigation and passport proof geometry. Only one dock page may be selected."
+      "digest": "76cbc10c0e0b344aff28f0a738f70bc8a96ed2e4e1f8638efd448302895f9a21",
+      "status": "updated",
+      "evidence": "Same WebKit failure as previously isolated #950: all three metrics null, width0, empty computed font and no fragments following redraw. Chromium complete pass; prior isolated #950 rerun proved transient readiness. The current fixture selects and measures in one synchronous page callback after bounded attachment/render readiness, without polling for a passing line count.",
+      "approvedContract": "Keep existing one-line offer copy, native and fallback font; measure the live rendered nodes rather than a detached reference.",
+      "securityPreserved": true,
+      "assertions": [
+        {
+          "scenario": "Measurement target readiness on overview offer rerender",
+          "before": "Locator may resolve an old element separately before evaluation; a detached subtree has no actual geometry.",
+          "after": "Bounded wait obtains current connected three rendered nodes and measures them atomically; identical one-line and no-overflow assertions still execute with native and fallback fonts."
+        }
+      ],
+      "retained": [
+        "Original single/multi account, reservation, optically measured card, color, exact one-line counts, no-overflow and fallback assertions remain unchanged."
+      ],
+      "isolation": {
+        "strategy": "not-stateful",
+        "evidence": "Wait checks only current DOM connection and existence of client rectangles; no expected geometry is used to qualify readiness, fallback font is restored in finally."
+      }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
@@ -936,5 +952,5 @@
   ],
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Static assertion review only. Verified all 123 prior digests against production v623, including 114 unchanged files. Reviewed the nine changed inventory fixtures and the additional changed customer-notice-pdf-v258.cjs. For all ten changed files compared old and new checks, preserved security and reviewed browser isolation. Shared session, health, shell and service-worker changes retain full mandatory CI. Browser execution and device verification are outstanding. Follow-up: both CI engines identified the outdated allergy border assertion; only its expected rendered width was corrected. No application behavior or other assertion changed; required browser rerun pending. Follow-up: veterinarian reminder narrow CSS padding adjusted after synthetic WebKit reproduction. Full geometry assertion retained, with diagnostic metrics; full mandatory CI pending."
+  "scopeEvidence": "Static assertion review only. Verified all 123 prior digests against production v623, including 114 unchanged files. Reviewed the nine changed inventory fixtures and the additional changed customer-notice-pdf-v258.cjs. For all ten changed files compared old and new checks, preserved security and reviewed browser isolation. Shared session, health, shell and service-worker changes retain full mandatory CI. Browser execution and device verification are outstanding. Follow-up: both CI engines identified the outdated allergy border assertion; only its expected rendered width was corrected. No application behavior or other assertion changed; required browser rerun pending. Follow-up: veterinarian reminder narrow CSS padding adjusted after synthetic WebKit reproduction. Full geometry assertion retained, with diagnostic metrics; full mandatory CI pending. Follow-up: WebKit known transient measurement of detached banner nodes corrected to bounded atomic live DOM readiness. Both one-line/no-overflow assertions with normal and fallback font retained. CI must pass on final candidate."
 }
