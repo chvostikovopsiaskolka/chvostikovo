@@ -2211,7 +2211,7 @@ async function assertCampaignContentFlow(page, {visualOnly=false,trackedEvents=n
     await trust.locator('[data-owner-quote]').textContent()!=='„Vieme, že zveriť svojho psíka niekomu inému nie je len tak. Chceme, aby ste od nás odchádzali s pokojom a vedeli, že váš psík je v dobrých rukách.“'||
     await trust.locator('[data-owner-signature]').textContent()!=='Adriana, Marek a naši štvornohí parťáci')
     throw Error('Lead caretakers must reuse the visible HOME trust note');
-  if(await page.locator('#lead-benefits h2').textContent()!=='Ako sa postaráme o psíka')throw Error('Paid care must replace the existing benefits heading');
+  if(await page.locator('#lead-benefits > div > h2').textContent()!=='Ako sa postaráme o psíka')throw Error('Paid care must replace the existing benefits heading');
   // Inspect the Hero from the top, not during a jump to the revealed form.
   await resetPaidHeroViewport(page);
   await page.evaluate(()=>document.fonts.ready);
@@ -2957,6 +2957,21 @@ async function assertCompactHomeMenu(page,en) {
     const checker=document.querySelectorAll('[data-home-puppy-checker]'), pricing=document.querySelector('[data-home-pricing-columns]');
     return checker.length===1&&!!pricing&&!!(pricing.compareDocumentPosition(checker[0])&Node.DOCUMENT_POSITION_FOLLOWING);
   }) : await page.locator('#aria-puppy-check').count())throw new Error('EN keeps its inline checker after the earlier prices; SK links to the dedicated Puppy route');
+}
+
+async function restoreFixtureHomeNavigation(page) {
+  await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+  const notice=page.locator('[data-cookie-consent][role="dialog"]');
+  // Fresh fixtures intentionally clear consent on each document. The mobile dock
+  // must remain hidden before the choice; restore necessary-only through its UI.
+  if(!await page.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo-cookies')||'null')?.necessary===true)) {
+    await notice.waitFor({state:'visible',timeout:5000});
+    await activateFixtureControl(notice.locator('[data-cookie-action="necessary"]'));
+    await notice.waitFor({state:'hidden',timeout:10000});
+  }
+  if(await page.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo-cookies')||'null')?.necessary)!==true)
+    throw Error('Fixture HOME navigation must retain or restore necessary-only consent');
+  await page.locator('[data-one-row-dock]').waitFor({state:'visible',timeout:5000});
 }
 
 async function openCompactMenu(page,en=false) {
@@ -4144,7 +4159,11 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       const previous=page.url(),link=sidebar.locator('a[href="'+href+'"]');await link.click();await page.waitForURL(url=>url.pathname===new URL(href,base).pathname&&url.hash===new URL(href,base).hash);await page.locator(heading).waitFor({state:'visible'});await page.goBack({waitUntil:'domcontentloaded'});await page.waitForURL(previous);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
     }
     const checkSidebarHighlight=async nav=>{
-      const afterScroll=nav.locator('.chv-sidebar-links a[aria-current=location]').first();
+      // Back from a cross-document link may restore a section which has no sidebar item.
+      // Exercise passive scroll on a known linked section, not any arbitrary restored location.
+      const sectionId=(await nav.getAttribute('data-home-sidebar'))==='en'?'pricing':'cennik';
+      await page.evaluate(id=>{const box=document.getElementById(id).getBoundingClientRect();window.scrollTo({top:scrollY+box.top-12,behavior:'instant'});},sectionId);
+      const afterScroll=nav.locator('.chv-sidebar-links a[aria-current=location][href$="#'+sectionId+'"]');
       await page.mouse.move(900,90);
       await afterScroll.waitFor({state:'visible'});
       const active=await afterScroll.evaluate(a=>[getComputedStyle(a).backgroundColor,getComputedStyle(a.querySelector('.chv-sidebar-caption')).backgroundColor]);
@@ -7558,6 +7577,7 @@ async function assertReviewCandidate(browser,engine){
             if(faqPosts.length!==1||faqPayload.cta_source!=='home_faq_contact'||faqPayload.marketing_consent!==false||faqPayload.email!=='test@example.com'||faqPayload.raw_payload?.['Otázka návštevníka']!=='Ako vyzerá deň v škôlke?'||faqPayload.dog_breed||trackedEvents.filter(e=>e.name==='explore_daycare'&&e.source==='home_faq_contact_submitted').length!==1||trackedEvents.some(e=>e.name==='form_submit'&&e.source==='home_faq_contact')) throw new Error('FAQ contact source, data, consent or non-conversion tracking regression');
             await page.unroute('**/functions/v1/web-form-submit',handler);
             await page.setViewportSize({ width: 390, height: 844 });
+            await restoreFixtureHomeNavigation(page);
             const puppyMenuPanel=await openCompactMenu(page);
             const puppyShortcut=puppyMenuPanel.locator('a[href="/psia-skolka-pre-steniatka/"]');
             if(await page.locator('[data-home-puppy-checker]').count())throw new Error('SK Home must not duplicate the Puppy checker');
@@ -7813,10 +7833,10 @@ async function assertReviewCandidate(browser,engine){
                   [...(root?.querySelectorAll('.hero-cta-primary')||[])].find(visible);
                 return {innerWidth,desktop:matchMedia('(min-width: 1024px)').matches,scrollY:window.scrollY,expectedVisible:visible(button),
                   primaryCount:count('.hero-cta-primary'),text:button?.textContent.trim(),photoCount:count('[data-home-hero-photo]'),
-                  visibleFormCount:count('[data-lead-step-form]'),visiblePairCount:count('.hero-cta-pair')};
+                  visibleFormCount:count('[data-lead-step-form]'),visibleApplicationCount:count('[data-application-form]'),visibleHandoffCount:count('[data-hero-application-handoff]'),visiblePairCount:count('.hero-cta-pair')};
               },{homeRoute,width});
               const deadline=Date.now()+4500;
-              const ready=state=>state.innerWidth===width&&state.desktop===(width>=1024)&&state.expectedVisible&&state.primaryCount===1;
+              const ready=state=>state.innerWidth===width&&state.desktop===(width>=1024)&&state.expectedVisible&&(homeRoute&&width>=1024?state.primaryCount===0&&state.visibleApplicationCount===1&&state.visibleHandoffCount===1:state.primaryCount===1);
               let homeState;
               do {
                 homeState=await readHeroState();
@@ -7838,13 +7858,27 @@ async function assertReviewCandidate(browser,engine){
               if (url.pathname === '/') {
                 if (width < 1024) {
                   if (homeState.photoCount !== 2 || !homeState.expectedVisible ||
-                      homeState.text !== 'Chcem prihlásiť psíka' || homeState.visibleFormCount !== 0 || homeState.visiblePairCount)
+                      homeState.text !== 'Chcem prihlásiť psíka' || homeState.visibleFormCount !== 0 || homeState.visibleApplicationCount !== 0 || homeState.visiblePairCount)
                     throw new Error('Mobile HOME needs two photos, a visit button and a closed enquiry: ' + width);
                 } else {
-                  if ((await primary.innerText()).trim() !== 'Chcem prihlásiť psíka' || homeState.visibleFormCount !== 0)
-                    throw new Error('Desktop HOME needs a sidebar visit CTA and closed enquiry: ' + width);
+                  if ((await primary.innerText()).trim() !== 'Chcem prihlásiť psíka' || homeState.visibleFormCount !== 0 || homeState.visibleApplicationCount !== 1 || homeState.visibleHandoffCount !== 1)
+                    throw new Error('Desktop HOME needs sidebar visit CTA and visible approved application step: ' + width);
                   await assertHomeHeroDesktop(page);
-
+                  if(restricted){
+                    const fallback=await context.newPage();
+                    try{
+                      await fallback.addInitScript(()=>{Object.defineProperty(window,'sessionStorage',{configurable:true,get(){throw new DOMException('Storage blocked by privacy settings','SecurityError');}});});
+                      await fallback.setViewportSize({width:1440,height:900});await fallback.goto(url.href);
+                      const notice=fallback.locator('[data-cookie-consent][role="dialog"]');await notice.waitFor({state:'visible'});await activateFixtureControl(notice.locator('[data-cookie-action="necessary"]'));await notice.waitFor({state:'hidden'});
+                      const form=fallback.locator('#top [data-application-form]'),cta=form.locator('[data-hero-application-handoff]');
+                      await form.locator('input[name=pes]').fill('Fixture Dog');await form.locator('input[name=plemeno]').fill('Fixture Breed');await cta.click();
+                      await form.getByRole('alert').getByText(/doplniť znova/).waitFor({state:'visible'});
+                      if(await cta.innerText()!=='Otvoriť prihlášku'||await cta.getAttribute('href')!=='/prihlaska-do-skolky/')throw Error('Storage-unavailable enrollment must offer a working explicit restart');
+                      await Promise.all([fallback.waitForURL(/\/prihlaska-do-skolky\/$/),cta.click()]);
+                      const application=fallback.locator('[data-application-form]');await application.locator('input[name=pes]').waitFor({state:'visible'});
+                      if(new URL(fallback.url()).search||await application.locator('input[name=pes]').inputValue()||await application.locator('input[name=plemeno]').inputValue()||await application.locator('input[name=meno]').isVisible())throw Error('Restricted storage must open a clean ordinary dog-first application without personal data in URL');
+                    }finally{await fallback.close();}
+                  }
                 }
                 if(width===320){
                   // The old decorative review cutout moved out of Home.
@@ -8249,6 +8283,15 @@ async function assertReviewCandidate(browser,engine){
             if (url.pathname === '/' && count < 2) throw new Error('Missing homepage carousel tracks');
             for (let i = 0; i < count; i++) {
               const carousel = tracks.nth(i);
+              const originalViewport=page.viewportSize();
+              // Both approved responsive decks stay in the document. Exercise each
+              // at the breakpoint where its actual user-facing track is visible.
+              if(!await carousel.isVisible()) {
+                const mode=await carousel.evaluate(el=>{for(let node=el.parentElement;node;node=node.parentElement){if(node.classList.contains('lg:hidden'))return 'mobile';if(node.classList.contains('lg:block')&&node.classList.contains('hidden'))return 'desktop';}return null;});
+                if(!mode||!originalViewport)throw Error('Invisible non-responsive carousel track '+i);
+                await page.setViewportSize({width:mode==='desktop'?1440:390,height:844});
+                await carousel.waitFor({state:'visible',timeout:5000});
+              }
               const touchAction = await carousel.evaluate(el => getComputedStyle(el).touchAction);
               if (touchAction !== 'auto') throw new Error('Carousel blocks vertical touch panning: ' + touchAction);
               // Settle setup before measuring a real wheel; a pending smooth
@@ -8281,6 +8324,7 @@ async function assertReviewCandidate(browser,engine){
                 if (!gate.scrollable || gate.overflow === 'hidden' || gate.overflow === 'clip')
                   throw new Error('WebKit page is not vertically scrollable over carousel ' + i);
               }
+              if(originalViewport&&page.viewportSize()?.width!==originalViewport.width)await page.setViewportSize(originalViewport);
             }
           }
           // Check dialogs only after scrolling/carousels: Radix locks background
@@ -9158,6 +9202,7 @@ async function assertReviewCandidate(browser,engine){
               if (!hours.social || hours.social.y <= hours.day.y) throw new Error('Desktop footer socials must be below opening hours '+JSON.stringify(hours));
             }
             if (width === 390) {
+              await restoreFixtureHomeNavigation(productPage);
               await assertCompactHomeMenu(productPage,false);
             }
             const sectionOrder = await productPage.evaluate(() => {

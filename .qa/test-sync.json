@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "41245c941b70cdaa1d36769038ed7cd3b1f5c8e3",
-  "fingerprint": "e5b8c753682874301e5d22fd282aa1a9ef8c951bf064d66cefbd5f82cf5ca710",
+  "fingerprint": "e3a53744075067dc14bc139f01f8ec03b25a0021c512db609adb3da294480850",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Candidate-bound assertion review for the approved combined SK homepage, standalone application/hub/facilities, EN and existing paid campaign. Exact local production build; TypeScript, 21/21 unit/dock, SEO and earlier complete critical synthetic form suite (460 cases) passed. Local WebKit 1.62.1 via isolated headless wrapper: 8/8 first-paint, SK/EN 3/6 and hub 20/14 review interactions and original exact content, SK 390/1440 actual contact conversion with mocked 1 submit/correction/supplement, first visit six SK/EN 320/390/1440 cases and original 2-dog standalone full FormData at 320/375/390/430/1440, unchanged exact HOME layout block 49 properties/5 widths, complete bilingual navigation/consent, direct legacy enquiry 390/1440, paid lead Safari/FB/restricted 3/3, hub/facilities 320/390/1280 including original moved full care/story/certifications, all 11 public content routes passed. Exact known obsolete selectors/placement constraints migrated to corresponding visible surfaces; no backend payload, pricing, consent or campaign tracking contract weakened. No production network requests; local Chromium installation unavailable (403), and full hosted mandatory form + both engines remain pending; this is assertion review, not production release or complete local full suite. Generated restored asset/source and temporary local preview binding excluded.",
+  "scopeEvidence": "Candidate-bound assertion review for the approved combined SK homepage, standalone application/hub/facilities, EN and existing paid campaign. Exact local production build; TypeScript, 21/21 unit/dock, SEO and earlier complete critical synthetic form suite (460 cases) passed. Local WebKit 1.62.1 via isolated headless wrapper: 8/8 first-paint, SK/EN 3/6 and hub 20/14 review interactions and original exact content, SK 390/1440 actual contact conversion with mocked 1 submit/correction/supplement, first visit six SK/EN 320/390/1440 cases and original 2-dog standalone full FormData at 320/375/390/430/1440, unchanged exact HOME layout block 49 properties/5 widths, complete bilingual navigation/consent, direct legacy enquiry 390/1440, paid lead Safari/FB/restricted 3/3, hub/facilities 320/390/1280 including original moved full care/story/certifications, all 11 public content routes passed. Exact known obsolete selectors/placement constraints migrated to corresponding visible surfaces; no backend payload, pricing, consent or campaign tracking contract weakened. No production network requests; local Chromium installation unavailable (403), and full hosted mandatory form + both engines remain pending; this is assertion review, not production release or complete local full suite. Generated restored asset/source and temporary local preview binding excluded. Follow-up exact PR #958 mandatory runtime failure diagnosis: 5 stale fixture assumptions (nested paid headings, responsive hidden tracks, fresh consent after cross-document return, old desktop CTA count, scroll highlight after Back) corrected without suppressing any required lane. Real sessionStorage-unavailable Hero handoff now gives explicit safe restart via existing application link. Same local production Pages build passed, TypeScript, dock contract and SEO checks passed; exact WebKit paid content flow passed, 5 EN responsive tracks verified, compact menu fresh consent and compact row after cross-document Back passed, both-storage-blocked explicit restart passed. Mandatory hosted both-engine full runtime and form CI must rerun on this final candidate. Exact complete WebKit bilingual navigation fixture additionally passed including SK/EN sidebar scroll-active highlight and hover.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -31,7 +31,7 @@
       "status": "updated",
       "approvedContract": "Marek explicitly approved combined standalone website release, reviewed SK visual preview, English faithful adaptation and paid original Monty flow. Exact current layout and actual route changes only, retain old functional/security/data/attribution behavior.",
       "securityPreserved": true,
-      "evidence": "WebKit: 8/8 prehydration, SK/EN/hub review identities and geometry; 6 first-visit SK/EN cases; original expanded LongForm 5 widths and full FormData; SK contact conversion 390 and1440 with validation, consent, corrections, supplement, actual attribution and no PII; 49 exact HOME layout properties at 5 widths; bilingual navigation, 2/2 legacy direct routes, 3/3 paid lead Safari/FB/restricted and all 11 public content routes; full hub 3 widths with 5/3 facility photos and original 3 hygiene cards. Full hosted mandatory CI remains pending.",
+      "evidence": "WebKit: 8/8 prehydration, SK/EN/hub review identities and geometry; 6 first-visit SK/EN cases; original expanded LongForm 5 widths and full FormData; SK contact conversion 390 and1440 with validation, consent, corrections, supplement, actual attribution and no PII; 49 exact HOME layout properties at 5 widths; bilingual navigation, 2/2 legacy direct routes, 3/3 paid lead Safari/FB/restricted and all 11 public content routes; full hub 3 widths with 5/3 facility photos and original 3 hygiene cards. Full hosted mandatory CI remains pending. Follow-up local WebKit confirmed exact paid content flow, both-storage-blocked application restart, 5 EN tracks at their visible breakpoint, compact menu with first-visit consent and cross-document return. Same build, no external traffic or actual submission. Full hosted regression rerun required. Exact complete WebKit bilingual navigation fixture passed.",
       "assertions": [
         {
           "scenario": "Home and responsive media",
@@ -57,6 +57,11 @@
           "scenario": "Navigation and localization",
           "before": "Old home anchors/flows for facilities and visit context, one short app link.",
           "after": "Real header/sidebar/menu destinations and anchor navigation for normal web, standalone registration, preserved EN form, true facilities URL with back and language/consent proof; original paid noindex and single relocated Monty exact real section order."
+        },
+        {
+          "scenario": "Mandatory runtime failure fixture and blocked browser storage",
+          "before": "Old desktop primary CTA count expected one hidden Hero CTA; consent-free dock assumed visible after fresh document; all responsive track DOM nodes incorrectly assumed visible; heading selector matched three approved campaign headings; scroll highlight depended on arbitrary Back-restored section; sessionStorage-disabled handoff displayed error with no direct continuation.",
+          "after": "Require visible desktop dog-first application and sole existing sidebar CTA, plus exact mobile CTA; restore necessary-only through real consent UI for fresh fixture; test every track at its responsive visible breakpoint (no dropped carousel); assert exact direct campaign heading while retaining nested section checks; deliberately scroll known linked sidebar section and assert active/hover geometry; if both storage APIs throw, actual two-click explicit restart opens clean standalone dog-first form with no PII URL or storage transfer."
         }
       ],
       "retained": [
@@ -64,13 +69,14 @@
         "Actual safe synthetic conversion with real source and single lead, prior consent and no PII, no new API endpoint",
         "Original review copy/photo identities, exact photo digests, no autoplay, reduced motion, loop/peek and physical interaction",
         "Original EN localized application and paid Monty forms/tracking, existing receipt and original required full hosted CI",
-        "All original non-public-test-route safeguards, exact FAQ aria-controls and mutation regression, original product/blog links and map facts"
+        "All original non-public-test-route safeguards, exact FAQ aria-controls and mutation regression, original product/blog links and map facts",
+        "No narrowing of full browser gates: fresh and blocked storage, consent-gated navigation, original paid nested content/attribution, and every responsive carousel touch/wheel assertion remain. Existing successful normal storage one-time dog identity handoff is unchanged."
       ],
       "isolation": {
         "strategy": "fresh-context",
-        "evidence": "Local loopback production artifact, browser fresh contexts; route intercept permits same-origin GET/HEAD only. Original conversion fixture fulfills mocked submission/analytics and asserts consent, exact source and payload; no live writes. Separate route navigation/back and full original fixture; 8 first-paint uses held script gate, no real external network."
+        "evidence": "Local loopback production artifact, browser fresh contexts; route intercept permits same-origin GET/HEAD only. Original conversion fixture fulfills mocked submission/analytics and asserts consent, exact source and payload; no live writes. Separate route navigation/back and full original fixture; 8 first-paint uses held script gate, no real external network. For blocked handoff open separate page in existing restricted context, additionally throw from sessionStorage on this page only, use actual necessary-only UI and actual route transition, then close; no mutation of primary fixture state."
       },
-      "digest": "0c99e1f59c40181dc2ac101eaa371baaa50534693f93782ae109c0d8e4bab06c"
+      "digest": "6a673f2f82510af08f32e08c94020c3dc471f3f9390f5ca317661cb086e268f1"
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",

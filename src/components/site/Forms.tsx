@@ -443,6 +443,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
   const [step, setStep] = useState<1 | 2>(1);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const [error, setError] = useState<string | null>(null);
+  const [handoffUnavailable, setHandoffUnavailable] = useState(false);
   const formStarted = useRef(false);
   const trackingSource = "application_form";
   const progress = useFormProgress(trackingSource, language);
@@ -458,7 +459,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
     const name=form.elements.namedItem("pes"),breed=form.elements.namedItem("plemeno");
     if(!(name instanceof HTMLInputElement)||!(breed instanceof HTMLInputElement))return;
     if(!name.value.trim()||!breed.value.trim()||name.value.length>200||breed.value.length>200){setError("Vyplňte meno a plemeno psíka.");(!name.value.trim()?name:breed).focus();return;}
-    try {sessionStorage.setItem(handoffKey,JSON.stringify({name:name.value.trim(),breed:breed.value.trim(),count:dogCount,at:Date.now()}));window.location.assign("/prihlaska-do-skolky/");}catch{setError("Pokračovanie nie je dostupné. Otvorte prihlášku a doplňte údaje znova.");}
+    try {sessionStorage.setItem(handoffKey,JSON.stringify({name:name.value.trim(),breed:breed.value.trim(),count:dogCount,at:Date.now()}));window.location.assign("/prihlaska-do-skolky/");}catch{setHandoffUnavailable(true);setError("Prehliadač neumožňuje preniesť údaje. V prihláške ich budete musieť doplniť znova.");}
   }
 
 
@@ -756,7 +757,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
       </div>
         </fieldset>
       </div>
-      {heroHandoff ? <><a href="/prihlaska-do-skolky/" data-hero-application-handoff className="btn-coral flex min-h-11 w-full items-center justify-center" onClick={e=>{if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(formRef.current)handoff(formRef.current);}}>Pokračovať</a>{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}</> : collapsible && (
+      {heroHandoff ? <><a href="/prihlaska-do-skolky/" data-hero-application-handoff className="btn-coral flex min-h-11 w-full items-center justify-center" onClick={e=>{if(handoffUnavailable||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();if(formRef.current)handoff(formRef.current);}}>{handoffUnavailable?"Otvoriť prihlášku":"Pokračovať"}</a>{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}</> : collapsible && (
         <button id="home-friendship-application" type="button" hidden={expanded}
           aria-expanded={expanded} aria-controls={`l-${formId}-details`} disabled={loading}
           className="btn-coral w-full" onClick={() => {
