@@ -3840,7 +3840,7 @@ async function assertHomeApproachVideo(browser,engine){
     try{
       await context.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
       await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
-      const page=await context.newPage();await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
+      const page=await context.newPage(),mediaRequests=[];page.on('request',req=>{if(/\.(?:mp4|webm)(?:$|\?)/.test(req.url()))mediaRequests.push(req.url());});await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
       const video=page.locator('video[data-autoplay-visible]');await video.waitFor({state:'visible'});
       // The prerendered video can exist before React hydration and font/layout settlement.
       // Establish the real viewport intersection before toggling the user's motion preference.
@@ -3848,14 +3848,16 @@ async function assertHomeApproachVideo(browser,engine){
       await page.evaluate(()=>document.fonts.ready);
       await page.bringToFront();
       await page.waitForFunction(()=>!document.hidden);
-      if(await video.count()!==1||!await video.evaluate(v=>v.muted&&v.playsInline&&v.controls&&v.preload==='none'&&v.paused))throw Error('Approach video must initially be muted/inline/controlled/lazy and respect reduced motion');
+      if(await video.count()!==1||!await video.evaluate(v=>v.muted&&v.playsInline&&v.controls&&v.preload==='none'&&v.paused&&!v.hasAttribute('src')&&v.querySelectorAll('source').length===0)||mediaRequests.length)throw Error('Approach video must initially be muted/inline/controlled/lazy with no eager media source or fetch, and respect reduced motion');
       await video.evaluate(v=>{window.__approachVideoEvents=[];for(const name of ['loadstart','loadedmetadata','loadeddata','play','playing','pause','waiting','stalled','error','timeupdate'])v.addEventListener(name,()=>{if(window.__approachVideoEvents.length<24)window.__approachVideoEvents.push({name,time:v.currentTime,paused:v.paused,readyState:v.readyState});});v.scrollIntoView({block:'center',behavior:'instant'});});
-      await page.waitForFunction(()=>{const v=document.querySelector('video[data-autoplay-visible]'),r=v.getBoundingClientRect();return v.paused&&Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/r.height>=0.25;});
+      await page.waitForFunction(()=>{const v=document.querySelector('video[data-autoplay-visible]'),r=v.getBoundingClientRect();return v.paused&&Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/r.height>=0.25&&Array.from(v.querySelectorAll('source')).map(s=>s.type).join('|')==='video/mp4; codecs="avc1.640020, mp4a.40.2"|video/webm; codecs="vp9, opus"';});
       await page.emulateMedia({reducedMotion:'no-preference'});
       await page.waitForFunction(()=>{const v=document.querySelector('video[data-autoplay-visible]');return !v.paused&&v.currentTime>0&&v.readyState>=2;},null,{timeout:15000}).catch(async cause=>{const state=await video.evaluate(v=>{const r=v.getBoundingClientRect();return {error:v.error?{code:v.error.code,message:v.error.message}:null,readyState:v.readyState,networkState:v.networkState,paused:v.paused,currentTime:v.currentTime,currentSrc:v.currentSrc,canPlayMp4:v.canPlayType('video/mp4; codecs="avc1.640020, mp4a.40.2"'),canPlayWebm:v.canPlayType('video/webm; codecs="vp9, opus"'),visibleRatio:Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/r.height,documentHidden:document.hidden,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,saveData:navigator.connection?.saveData,events:window.__approachVideoEvents};}).catch(()=>null);throw Error('Actual approach video playback failed '+route+' '+JSON.stringify(state),{cause});});
+      const selection=await video.evaluate(v=>({selected:v.currentSrc,mp4:v.canPlayType('video/mp4; codecs="avc1.640020, mp4a.40.2"'),webm:v.canPlayType('video/webm; codecs="vp9, opus"'),sources:Array.from(v.querySelectorAll('source')).map(s=>s.src)}));
+      if(!selection.sources.includes(selection.selected)||(!selection.mp4&&selection.webm&&!selection.selected.endsWith('.webm'))||new Set(mediaRequests).size!==1||mediaRequests.some(url=>url!==selection.selected))throw Error('Approach video must request only its one supported selected source '+JSON.stringify({selection,mediaRequests}));
       await page.emulateMedia({reducedMotion:'reduce'});
       await page.waitForFunction(()=>document.querySelector('video[data-autoplay-visible]').paused);
-      console.log('PASS '+engine+' approach video '+route+' actual playback and reduced motion');
+      console.log('PASS '+engine+' approach video '+route+' actual playback and reduced motion '+JSON.stringify(selection));
     }finally{await context.close();}
   }
 }
