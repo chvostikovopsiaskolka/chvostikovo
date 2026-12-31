@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "b3054a3f6b3983591271138fc76637617fd52a27",
-  "fingerprint": "d8b7f83f6e824026a6e787ade086d7aa43ad0e63573684115a4fcc115b956dec",
+  "fingerprint": "f457ef584a667a71128c72b454e8bf3af7f9dfbbd6b71287f423b19099b587da",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact current production base b3054a3f6b3983591271138fc76637617fd52a27 integrated normally; previous local baseline tree was byte-identical. Approved visual preview and latest user LIVE authorization. Actual finalized Pages build, TypeScript, full existing SEO indexability and local units 21/21. Exact canonical WebKit home-sidebar PASS (320/375/390/430/1440 full application FormData + bilingual navigation/consent PageView), hub PASS 320/390/1280 including reviews 20/14, anchors, care, facilities; canonical actual video SK/EN playback currentTime advances and reduced-motion pauses PASS after explicit hydration and font/layout boundary corrected; exact canonical content all 11 routes PASS. Actual six-width hub benefit layout 1440/1280 4 columns, 1024/768 2 columns, 390/320 1; four outline icons, zero overflow, correct palette, no photo/quote paw. Actual PC/mobile care five rows, no checks, continuous apricot and two original certs; footer map 614 vs 426 desktop and same-line copyright, no round icon backgrounds. Standalone EN actual seven CTA links both widths, two-dog desktop handoff and session key cleanup; blocked storage explicit safe open with no URL PII. Actual hub consent gate and one mock POST retaining cta_source home_visit_details_interest and receipt. Puppy SK/EN PC/mobile actual uniform heading, 24px eligibility markers, 7 actual four-toe paws, signed original quote and approved sentence; campaign existing Monty and noindex preserved. Complete critical form suite PASS: 460 synthetic React submissions, 8 foreign prefixes, attribution/consent/recovery, modal, Edge scoped write stubs, Aria analytics. No real form/production writes. Full mandatory hosted Chromium + WebKit and form CI must run; local Chromium unavailable. Source assertion review explicitly not claimed as browser/hosted release completion.",
+  "scopeEvidence": "Exact current production base b3054a3f6b3983591271138fc76637617fd52a27 integrated normally; previous local baseline tree was byte-identical. Approved visual preview and latest user LIVE authorization. Actual finalized Pages build, TypeScript, full existing SEO indexability and local units 21/21. Exact canonical WebKit home-sidebar PASS (320/375/390/430/1440 full application FormData + bilingual navigation/consent PageView), hub PASS 320/390/1280 including reviews 20/14, anchors, care, facilities; canonical actual video SK/EN playback currentTime advances and reduced-motion pauses PASS after explicit hydration and font/layout boundary corrected; exact canonical content all 11 routes PASS. Actual six-width hub benefit layout 1440/1280 4 columns, 1024/768 2 columns, 390/320 1; four outline icons, zero overflow, correct palette, no photo/quote paw. Actual PC/mobile care five rows, no checks, continuous apricot and two original certs; footer map 614 vs 426 desktop and same-line copyright, no round icon backgrounds. Standalone EN actual seven CTA links both widths, two-dog desktop handoff and session key cleanup; blocked storage explicit safe open with no URL PII. Actual hub consent gate and one mock POST retaining cta_source home_visit_details_interest and receipt. Puppy SK/EN PC/mobile actual uniform heading, 24px eligibility markers, 7 actual four-toe paws, signed original quote and approved sentence; campaign existing Monty and noindex preserved. Complete critical form suite PASS: 460 synthetic React submissions, 8 foreign prefixes, attribution/consent/recovery, modal, Edge scoped write stubs, Aria analytics. No real form/production writes. Full mandatory hosted Chromium + WebKit and form CI must run; local Chromium unavailable. Source assertion review explicitly not claimed as browser/hosted release completion. Latest explicit correction after PR #961 opened: only hub quote rose #f5d7e5 and third icon actual existing customer app ci-dog outline (source read-only); apricot section unchanged. Actual new candidate WebKit PC 1440 and mobile 390 verified exact icon path, RGB(245,215,229) quote and unchanged RGB(255,240,213) section, 4/1 columns and zero overflow. New build, TypeScript, SEO and full static 21/21 PASS; prior candidate exact critical forms and other browser checks retained as evidence for unchanged functionality, not as substitute for fresh mandatory hosted CI.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -28,11 +28,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "e4dc8f699a85084a3b1bab3b57fe4e0a592983c1128ac2cc6b37bc1437c8d218",
+      "digest": "9e91521b1f47ea42457d3d248763787c32488672666c6a1ce8912c095c963f46",
       "status": "updated",
       "approvedContract": "Marek approved the actual rendered SK/EN home, hub, navigation, shared footer, spaces and puppy annotations and explicitly authorized LIVE. Use existing original components and real assets. EN main mirrors SK localized standalone application; campaign Monty lead and existing attribution/SEO/form contracts retained. Hub short Monty enquiry is the explicit approved exception.",
       "securityPreserved": true,
-      "evidence": "Canonical WebKit home-sidebar, actual video, approach hub and 11 public content routes passed; separately verified localized actual handoff, blocked storage, hub synthetic single lead, responsive six-width benefit and five-row care, puppy, map/footer and the approved actual preview. Mandatory full hosted lanes pending.",
+      "evidence": "Canonical WebKit home-sidebar, actual video, approach hub and 11 public content routes passed; separately verified localized actual handoff, blocked storage, hub synthetic single lead, responsive six-width benefit and five-row care, puppy, map/footer and the approved actual preview. Mandatory full hosted lanes pending. Latest exact PC/mobile quote and app dog icon verified; mandatory fresh hosted checks required on corrected candidate.",
       "assertions": [
         {
           "scenario": "Main home and EN parity",
@@ -53,6 +53,11 @@
           "scenario": "Video playback",
           "before": "Static visible video and SSR-era geometry could scroll prior to hydration.",
           "after": "Actual rendered muted inline video uses viewport, lazy load, respects reduced motion and currentTime/readyState verified after hydrate/font boundary. Real playback and dynamic pause retained."
+        },
+        {
+          "scenario": "Later explicitly approved hub quote color and dog icon",
+          "before": "Pale rose quote and generic Cloud outline in third benefit.",
+          "after": "Visible rose #f5d7e5 on unchanged apricot section; exact original approved app ci-dog vector for Socializácia a pokoj, 4 outline icons and responsive grid retained; runtime asserts actual RGB and SVG path."
         }
       ],
       "retained": [

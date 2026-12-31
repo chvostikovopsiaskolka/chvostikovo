@@ -1,7 +1,8 @@
 import "@/components/site/home-desktop-sidebar.css";
 import "@/components/site/hub-annotations.css";
 import { createFileRoute } from "@tanstack/react-router";
-import { HeartHandshake, Activity, Cloud, CalendarDays } from "lucide-react";
+import { HeartHandshake, Activity, CalendarDays } from "lucide-react";
+import type { SVGProps } from "react";
 import { MobileDock } from "@/components/site/MobileDock";
 import { Footer } from "@/components/site/Contact";
 import { Reviews } from "@/components/site/Reviews";
@@ -35,11 +36,15 @@ export const Route = createFileRoute("/v-com-je-chvostikovo-ine")({
 
 
 
+// Exact approved customer app ci-dog outline; reused without touching the app.
+function HubDogIcon(props:SVGProps<SVGSVGElement>) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" {...props}><path d="M5 10c-1.5-1-3-.5-3 1.2S3 13 5 13v5h3v-4h8v4h3v-7l-2-2-1-4-3-1-2 4H7L5 10Zm10-4 3 1m1 4 2 1"/></svg>;
+}
 function HubBenefits() {
   const benefits = [
     { icon: HeartHandshake, heading: "Psie priateľstvá", copy: <>Pravidelne stretáva <strong>známych kamošov</strong>, učí sa s nimi komunikovať a môže si medzi nimi nájsť svojho najlepšieho parťáka.</> },
     { icon: Activity, heading: "Pohyb a kondícia", copy: <>Hra, prechádzky a pobyt vo výbehu mu dávajú príležitosť hýbať sa <strong>primerane jeho veku a možnostiam.</strong></> },
-    { icon: Cloud, heading: "Socializácia a pokoj", copy: <>V bezpečnom prostredí sa postupne zoznamuje s <strong>rôznymi zvukmi, situáciami a novými podnetmi.</strong> Zároveň sa učí, že v spoločnosti iných psíkov sa nemusí neustále hrať ani byť v strehu – <strong>môže si oddýchnuť aj v ich prítomnosti.</strong></> },
+    { icon: HubDogIcon, heading: "Socializácia a pokoj", copy: <>V bezpečnom prostredí sa postupne zoznamuje s <strong>rôznymi zvukmi, situáciami a novými podnetmi.</strong> Zároveň sa učí, že v spoločnosti iných psíkov sa nemusí neustále hrať ani byť v strehu – <strong>môže si oddýchnuť aj v ich prítomnosti.</strong></> },
     { icon: CalendarDays, heading: "Pravidelnosť a známy rytmus", copy: <>Keď sa psík pravidelne vracia do <strong>známeho prostredia</strong>, stretáva svojich kamošov a vie, čo môže počas dňa očakávať, škôlka sa môže stať jeho <strong>obľúbeným rituálom.</strong> Tak ako sa my tešíme na svoje krúžky či stretnutia s priateľmi.</> },
   ];
   return (

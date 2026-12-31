@@ -53,9 +53,9 @@
   max-inline-size: 48rem;
   margin: clamp(2rem, 4vw, 3rem) auto 0;
   padding: clamp(1.25rem, 3vw, 2rem);
-  border: 1px solid #e7c8da;
+  border: 1px solid #d5a4bd;
   border-radius: 1.25rem;
-  background: #fff4f8;
+  background: #f5d7e5;
   text-align: center;
 }
 [data-chvostikovo-approach-hub] [data-hub-benefits-quote] blockquote {
