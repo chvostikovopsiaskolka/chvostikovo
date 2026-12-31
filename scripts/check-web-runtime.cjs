@@ -8422,50 +8422,71 @@ async function assertReviewCandidate(browser,engine){
             const tracks = page.locator('[data-gesture-track]');
             const count = await tracks.count();
             if (url.pathname === '/' && count < 2) throw new Error('Missing homepage carousel tracks');
+            const identity=el=>{
+              let mode=null,wrapper=null;
+              for(let node=el.parentElement;node;node=node.parentElement){
+                if(node.classList.contains('lg:hidden')){mode='mobile';wrapper=node.hasAttribute('data-home-reviews-mobile')?'home-mobile':'responsive-mobile';break;}
+                if(node.classList.contains('lg:block')&&node.classList.contains('hidden')){mode='desktop';wrapper=node.hasAttribute('data-home-reviews-desktop')?'home-desktop':'responsive-desktop';break;}
+              }
+              return {mode,wrapper,type:el.getAttribute('data-gesture-track'),size:el.getAttribute('data-review-page-size'),depth:el.getAttribute('data-review-depth'),section:el.closest('section')?.id||null};
+            };
+            const inventory=[];for(let i=0;i<count;i++)inventory.push(await tracks.nth(i).evaluate(identity));
             for (let i = 0; i < count; i++) {
-              const carousel = tracks.nth(i);
-              const originalViewport=page.viewportSize();
-              // Both approved responsive decks stay in the document. Exercise each
-              // at the breakpoint where its actual user-facing track is visible.
-              if(!await carousel.isVisible()) {
-                const mode=await carousel.evaluate(el=>{for(let node=el.parentElement;node;node=node.parentElement){if(node.classList.contains('lg:hidden'))return 'mobile';if(node.classList.contains('lg:block')&&node.classList.contains('hidden'))return 'desktop';}return null;});
-                if(!mode||!originalViewport)throw Error('Invisible non-responsive carousel track '+i);
-                await page.setViewportSize({width:mode==='desktop'?1440:390,height:844});
-                await carousel.waitFor({state:'visible',timeout:5000});
-              }
-              const touchAction = await carousel.evaluate(el => getComputedStyle(el).touchAction);
-              if (touchAction !== 'auto') throw new Error('Carousel blocks vertical touch panning: ' + touchAction);
-              // Settle setup before measuring a real wheel; a pending smooth
-              // anchor scroll can otherwise cancel the wheel and report 0 -> 0.
-              await carousel.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
-              await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-              const box = await carousel.boundingBox();
-              if (!box) throw new Error('Invisible carousel track');
-              if (engine === 'chromium') {
-                const before = await page.evaluate(() => window.scrollY);
-                // Chromium can simulate wheel input; verify actual scroll chaining.
-                await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-                await page.mouse.wheel(0, 330);
-                await page.waitForTimeout(320);
-                const after = await page.evaluate(() => window.scrollY);
-                if (after <= before + 15)
-                  throw new Error('Vertical page scroll blocked on carousel ' + i + ': ' + before + ' -> ' + after);
-              } else {
-                // Mobile WebKit cannot dispatch an actual mouse wheel. Programmatic
-                // scrollBy in this carousel is altered by scroll anchoring and can
-                // return near-identical positions even when touch panning is allowed.
-                // Guard scrollability and touch-action without treating synthetic
-                // window scrolling as a real iOS swipe.
-                const gate = await page.evaluate(() => {
-                  const root = document.scrollingElement;
-                  const overflow = getComputedStyle(document.documentElement).overflowY;
-                  return { scrollable: !!root && root.scrollHeight > root.clientHeight + 20,
-                    overflow };
-                });
-                if (!gate.scrollable || gate.overflow === 'hidden' || gate.overflow === 'clip')
-                  throw new Error('WebKit page is not vertically scrollable over carousel ' + i);
-              }
-              if(originalViewport&&page.viewportSize()?.width!==originalViewport.width)await page.setViewportSize(originalViewport);
+              let targetPage=page,carousel=tracks.nth(i),responsiveContext=null;
+              try{
+                // The original journey retains its consent, form and scroll state.
+                // Responsive hidden decks must be exercised at their actual initial
+                // viewport rather than resizing an already stateful document.
+                if(!await carousel.isVisible()) {
+                  const mode=inventory[i].mode;
+                  if(!mode)throw Error('Invisible non-responsive carousel track '+i+' '+JSON.stringify(inventory[i]));
+                  responsiveContext=await browser.newContext({viewport:{width:mode==='desktop'?1440:390,height:844},isMobile:mode==='mobile',hasTouch:mode==='mobile'});
+                  await responsiveContext.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
+                  await responsiveContext.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin?r.continue():r.abort());
+                  targetPage=await responsiveContext.newPage();
+                  const response=await targetPage.goto(url.href,{waitUntil:'domcontentloaded'});
+                  if(!response?.ok()||new URL(targetPage.url()).pathname!==url.pathname)throw Error('Responsive carousel fixture reached wrong route '+targetPage.url());
+                  if(url.pathname==='/'||url.pathname==='/en/dog-daycare-kosice/')await targetPage.locator('[data-one-row-dock][data-hydrated="true"]').waitFor({state:'attached'});
+                  await targetPage.evaluate(()=>document.fonts.ready);
+                  const targetTracks=targetPage.locator('[data-gesture-track]');
+                  if(await targetTracks.count()!==count)throw Error('Responsive carousel inventory changed '+count+' -> '+await targetTracks.count());
+                  carousel=targetTracks.nth(i);
+                  if(JSON.stringify(await carousel.evaluate(identity))!==JSON.stringify(inventory[i]))throw Error('Responsive carousel identity changed '+i+' '+JSON.stringify(inventory[i]));
+                  await carousel.waitFor({state:'visible',timeout:5000}).catch(async cause=>{const state=await targetPage.evaluate(i=>{const x=document.querySelectorAll('[data-gesture-track]')[i];return {width:innerWidth,path:location.pathname,rect:x?.getBoundingClientRect().toJSON(),state:x?.parentElement?.parentElement?.className};},i).catch(()=>null);throw Error('Responsive carousel did not become visible '+JSON.stringify({expected:inventory[i],state}),{cause});});
+                }
+                const touchAction = await carousel.evaluate(el => getComputedStyle(el).touchAction);
+                if (touchAction !== 'auto') throw new Error('Carousel blocks vertical touch panning: ' + touchAction);
+                // Settle setup before measuring a real wheel; a pending smooth
+                // anchor scroll can otherwise cancel the wheel and report 0 -> 0.
+                await carousel.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+                await targetPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+                const box = await carousel.boundingBox();
+                if (!box) throw new Error('Invisible carousel track');
+                if (engine === 'chromium') {
+                  const before = await targetPage.evaluate(() => window.scrollY);
+                  // Chromium can simulate wheel input; verify actual scroll chaining.
+                  await targetPage.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+                  await targetPage.mouse.wheel(0, 330);
+                  await targetPage.waitForTimeout(320);
+                  const after = await targetPage.evaluate(() => window.scrollY);
+                  if (after <= before + 15)
+                    throw new Error('Vertical page scroll blocked on carousel ' + i + ': ' + before + ' -> ' + after);
+                } else {
+                  // Mobile WebKit cannot dispatch an actual mouse wheel. Programmatic
+                  // scrollBy in this carousel is altered by scroll anchoring and can
+                  // return near-identical positions even when touch panning is allowed.
+                  // Guard scrollability and touch-action without treating synthetic
+                  // window scrolling as a real iOS swipe.
+                  const gate = await targetPage.evaluate(() => {
+                    const root = document.scrollingElement;
+                    const overflow = getComputedStyle(document.documentElement).overflowY;
+                    return { scrollable: !!root && root.scrollHeight > root.clientHeight + 20,
+                      overflow };
+                  });
+                  if (!gate.scrollable || gate.overflow === 'hidden' || gate.overflow === 'clip')
+                    throw new Error('WebKit page is not vertically scrollable over carousel ' + i);
+                }
+              }finally{if(responsiveContext)await responsiveContext.close();}
             }
           }
           // Check dialogs only after scrolling/carousels: Radix locks background
