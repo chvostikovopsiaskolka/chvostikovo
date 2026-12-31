@@ -5245,9 +5245,27 @@ async function assertPawTrailFirstPaint(browser,engine) {
         const initial=await root.evaluate(readOpacity);
         await page.waitForFunction(initial=>[...document.querySelectorAll('.paw-trail-print:not(.paw-trail-lane-2)')].map(p=>Number(getComputedStyle(p).opacity).toFixed(2)).join('|')!==initial,initial);
       }
+      // Scroll the actual prerendered page while every JavaScript request is
+      // still held. This is separate from the existing post-hydration journey.
+      const nativeScroll=async y=>{
+        if(engine==='webkit')await page.evaluate(y=>window.scrollTo({top:y,behavior:'instant'}),y);
+        else{
+          await page.mouse.move(width/2,440);
+          const delta=await page.evaluate(y=>y-scrollY,y);
+          await page.mouse.wheel(0,delta);
+        }
+      };
+      if(route==='/'&&reducedMotion==='no-preference'){
+        await nativeScroll(500);
+        await page.waitForFunction(()=>scrollY>100);
+        if(await page.evaluate(()=>document.querySelector('.mobile-dock[data-hydrated="true"]')||document.body.style.position==='fixed'||document.documentElement.style.overflow==='hidden'))throw Error('Initial prerendered HOME scroll must be available before scripts hydrate');
+        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+        await page.waitForFunction(()=>scrollY===0);
+      }
       // Initial native motion was observed while every script was held. On
       // the home route also prove actual hydrate, cycle renewal, scrolling,
       // offscreen pause/resume and the absence of per-frame inline writes.
+      const readDog=el=>[el.querySelector('.hero-wandering-dog')?.style.transform,el.querySelector('.hero-wandering-dog-facing')?.style.transform,...[...el.querySelectorAll('.hero-wandering-dog-art .leg,.hero-wandering-dog-art .tail')].map(e=>e.getAttribute('transform'))].join('|');
       if(route==='/'&&reducedMotion==='no-preference'){
         await root.evaluate(el=>{
           window.__pawStyleMutations=0;
@@ -5268,11 +5286,26 @@ async function assertPawTrailFirstPaint(browser,engine) {
         await page.waitForFunction(()=>scrollY>100);
         await root.evaluate(el=>window.scrollTo(0,scrollY+el.getBoundingClientRect().bottom+200));
         await page.waitForFunction(()=>document.querySelector('.paw-trail-background')?.hasAttribute('data-paw-paused')&&getComputedStyle(document.querySelector('.paw-trail-print')).animationPlayState==='paused');
+        await page.waitForFunction(()=>!document.querySelector('.hero-wandering-dog-layer')?.hasAttribute('data-wandering-dog-running'));
         const paused=await root.evaluate(readOpacity);
-        await page.waitForTimeout(300);
+        const stillDog=await root.evaluate(readDog);
+        await page.waitForTimeout(700);
         if(await root.evaluate(readOpacity)!==paused)throw Error('Offscreen paw trail continued to animate');
+        if(await root.evaluate(readDog)!==stillDog)throw Error('Offscreen dog transform continued to change');
         await page.evaluate(()=>window.scrollTo(0,0));
         await page.waitForFunction(()=>!document.querySelector('.paw-trail-background')?.hasAttribute('data-paw-paused')&&getComputedStyle(document.querySelector('.paw-trail-print')).animationPlayState==='running');
+        await page.waitForFunction(()=>document.querySelector('.hero-wandering-dog-layer')?.hasAttribute('data-wandering-dog-running'));
+        const resumedDog=await root.evaluate(readDog);
+        await page.waitForTimeout(200);
+        if(await root.evaluate(readDog)===resumedDog)throw Error('Visible dog motion did not resume');
+        if(errors.length)throw Error(errors.join('; '));
+      }else if(route==='/'&&reducedMotion==='reduce'){
+        resume();
+        await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+        await page.waitForFunction(()=>Boolean(document.querySelector('.hero-wandering-dog')?.style.transform));
+        const staticDog=await root.evaluate(readDog);
+        await page.waitForTimeout(700);
+        if(await root.evaluate(readDog)!==staticDog||await root.locator('.hero-wandering-dog-layer[data-wandering-dog-running]').count())throw Error('Reduced motion must keep the hydrated dog static');
         if(errors.length)throw Error(errors.join('; '));
       }
       console.log('PASS '+engine+' paw motion '+route+' '+width+' '+reducedMotion);
