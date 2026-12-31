@@ -469,6 +469,49 @@ async function passportPendingOverview(user: Json, passportDogId: number | null)
   } catch { return undefined; }
 }
 
+// v623 protocol negotiation is not authorization. Only this authenticated
+// request can use the additional scope. Old clients retain their original wire contract.
+const passportRequestsV623 = new WeakSet<Json>();
+function passportRolloutV623() {
+  return Deno.env.get('PASSPORT_ROLLOUT_V623_ENABLED') === 'true';
+}
+async function passportGrantIdsV623(user:Json,profile:Json,dogs:Json[]) {
+  if (!passportRequestsV623.has(user) || !passportRolloutV623() || !user.email_confirmed_at ||
+      profile?.status !== 'active' || !dogs.length) return [];
+  try {
+    const ids=await rest('rpc/portal_passport_grants_v623',{method:'POST',body:{p_user:user.id}});
+    if(!Array.isArray(ids)||ids.some(r=>!Number.isSafeInteger(r?.id)||r.id<=0||typeof r.manage!=='boolean')||
+      new Set(ids.map(r=>r.id)).size!==ids.length)return [];
+    return ids.filter(r=>dogs.some(d=>d.active===true && Number(d.id)===r.id)) as Array<{id:number,manage:boolean}>;
+  }catch{return [];}
+}
+async function passportCapabilitiesV623(user:Json,ids:Array<{id:number,manage:boolean}>,notifications:Json[],legacy:Json|null){
+  if(!ids.length)return {};
+  const userId=String(user.id);
+  const scopes=await Promise.all(ids.map(async ({id,manage})=>{
+    if(legacy?.passport_vaccine_pilot_dog_id===id)return legacy;
+    const enabled=gradebookPilotCapability(userId,id);
+    const [pending,gradebook,badge,hours,details]=await Promise.all([passportPendingOverview(user,id),
+      enabled,gradebookPilotBadge(userId,id,enabled),manage&&vetHoursSuggestionCapability(user,id),manage&&vetAppointmentDetailsCapability(user,id)]);
+    return {passport_vaccine_pilot_dog_id:id,passport_classmates_and_name:true,
+      passport_vaccine_l4_pilot:passportL4PilotEnabled(),passport_pending:pending,
+      passport_vet_appointment_pilot:manage&&Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED')==='true',
+      passport_vet_hours_suggestion_pilot:hours,passport_vet_appointment_details_pilot:details,
+      gradebook_pilot:gradebook,gradebook_badge:badge};
+  }));
+  if(legacy&&!ids.some(r=>r.id===Number(legacy.passport_vaccine_pilot_dog_id)))scopes.push(legacy);
+  const visits=notifications.filter(n=>n.notification_type==='gradebook_entry'&&Number.isSafeInteger(n.entity_id)).map(n=>n.entity_id);
+  let routes:Json[]=[];
+  if(visits.length&&scopes.some(d=>d.gradebook_pilot===true)){
+    try{
+      const items=await rest('rpc/portal_passport_visit_routes_v623',{method:'POST',body:{p_user:userId,p_visits:visits}});
+      if(Array.isArray(items))routes=items.filter(r=>visits.includes(r.visit_id)&&scopes.some(s=>s.gradebook_pilot===true&&s.passport_vaccine_pilot_dog_id===r.dog_id))
+        .map(({visit_id,dog_id})=>({visit_id,dog_id}));
+    }catch{/* No ambiguous deep link when routing metadata is unavailable. */}
+  }
+  return {passport_scope_v623:{account_id:userId,dogs:scopes,visits:routes}};
+}
+
 async function customerBootstrap(user: Json, token: string) {
   const userId = String(user.id);
   const [profile, linkedDogRows] = await Promise.all([
@@ -477,6 +520,7 @@ async function customerBootstrap(user: Json, token: string) {
     ensureDogSubmission(user),
   ]);
   const passportDogId = passportPilotDog(user, profile, linkedDogRows);
+  const grantIds=passportGrantIdsV623(user,profile,linkedDogRows);
   const passportPending = passportPendingOverview(user,passportDogId);
   const gradebookCapability = gradebookPilotCapability(userId,passportDogId);
   const gradebookBadge = gradebookPilotBadge(userId,passportDogId,gradebookCapability);
@@ -509,6 +553,9 @@ async function customerBootstrap(user: Json, token: string) {
     rest('dog_visibility_consents?changed_by=eq.' + encodeURIComponent(userId) + '&select=dog_id,granted,consent_version,created_at&order=created_at.desc'),
     rest('portal_dog_onboarding?user_id=eq.' + encodeURIComponent(userId) + '&select=dog_id,details_prompt_answered_at,details_prompt_skipped'),
     rest('portal_push_subscriptions?user_id=eq.' + encodeURIComponent(userId) + '&active=eq.true&select=id&limit=1'),
+    // These are already linked to the authenticated user. Signing need not
+    // wait for availability, notifications or the dog's display name.
+    withSignedPhotos(linkedDogRows,userId),
   ]);
   const submissions = results[0] as Array<Json>;
   const registrationDogName = cleanText((user.user_metadata as Json | undefined)?.dog_name, 100);
@@ -518,14 +565,15 @@ async function customerBootstrap(user: Json, token: string) {
     const submittedName = cleanText(submission.dog_name, 100);
     if (linkedId && submittedName && !nameByDogId.has(linkedId)) nameByDogId.set(linkedId, submittedName);
   }
-  const dogs = await withSignedPhotos(linkedDogRows.map((dog) => ({
+  const issued=await grantIds;
+  const dogs = (results[9] as Array<Json>).map((dog) => ({
     ...dog,
-    name: (Number(dog.id) === passportDogId ? cleanText(dog.customer_name, 100) : null) ||
+    name: (Number(dog.id) === passportDogId || issued.some(r=>r.id===Number(dog.id)) ? cleanText(dog.customer_name, 100) : null) ||
       nameByDogId.get(Number(dog.id)) ||
       (linkedDogRows.length === 1 ? registrationDogName : null) ||
       cleanText(dog.customer_name, 100) ||
       dog.name,
-  })), userId);
+  }));
   const ownRequests = results[1] as Array<Json>;
   const dogRequests = results[2] as Array<Json>;
   const requests = [...new Map(
@@ -592,13 +640,17 @@ async function customerBootstrap(user: Json, token: string) {
     vaccinationProofs = await withSignedVaccinationProofs(dogResults[5] as Array<Json>);
   }
 
-  return {
-    profile,
-    dogs,
+  const legacyPassport={
     ...(passportDogId ? {passport_vaccine_pilot_dog_id:passportDogId,passport_vaccine_l4_pilot:passportL4PilotEnabled(),passport_classmates_and_name:true,passport_vet_appointment_pilot:Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED') === 'true',passport_vet_hours_suggestion_pilot:await vetHoursSuggestionCapability(user,passportDogId),passport_vet_appointment_details_pilot:await vetAppointmentDetailsCapability(user,passportDogId)} : {}),
     passport_pending: await passportPending,
     gradebook_pilot: await gradebookCapability,
     gradebook_badge: await gradebookBadge,
+  };
+  return {
+    profile,
+    dogs,
+    ...legacyPassport,
+    ...await passportCapabilitiesV623(user,issued,notifications,passportDogId?legacyPassport:null),
     submissions,
     requests,
     shared_passes_enabled: sharedInfo.enabled === true,
@@ -802,20 +854,22 @@ function passportPilotDog(user: Json, profile: Json, dogs: Array<Json>) {
     dogs.some(dog => Number(dog.id) === dogId && dog.active === true) ? dogId : null;
 }
 
-async function authorizedPassportDogs(user: Json, dogId: unknown) {
+async function authorizedPassportDogs(user: Json, dogId: unknown, manages=false) {
   const userId = String(user.id);
-  if (userId !== Deno.env.get('PASSPORT_VACCINE_PILOT_USER_ID') ||
-      dogId !== Number(Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID')) ||
-      !Number.isSafeInteger(dogId) || Number(dogId) <= 0) return null;
+  if (typeof dogId!=='number' || !Number.isSafeInteger(dogId) || dogId<=0) return null;
+  const original=userId===Deno.env.get('PASSPORT_VACCINE_PILOT_USER_ID') &&
+      dogId===Number(Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID'));
+  if (!original && (!passportRolloutV623() || !passportRequestsV623.has(user))) return null;
   const [profiles, dogs] = await Promise.all([
     rest('customer_profiles?user_id=eq.' + encodeURIComponent(userId) + '&select=status&limit=1') as Promise<Array<Json>>,
     linkedDogs(userId),
   ]);
-  return passportPilotDog(user, profiles[0], dogs) === dogId ? dogs : null;
+  if(original)return passportPilotDog(user, profiles[0], dogs) === dogId ? dogs : null;
+  return (await passportGrantIdsV623(user,profiles[0],dogs)).some(r=>r.id===dogId&&(!manages||r.manage))?dogs:null;
 }
 
-async function authorizedPassportDog(user: Json, dogId: unknown) {
-  return !!await authorizedPassportDogs(user, dogId);
+async function authorizedPassportDog(user: Json, dogId: unknown, manages=false) {
+  return !!await authorizedPassportDogs(user, dogId, manages);
 }
 
 async function pendingPassportClassmates(user: Json, payload: Json) {
@@ -939,7 +993,7 @@ async function preventionV2Data(scope:Json,base:Json){
   return base;
 }
 async function passportPreventionV2(user:Json,payload:Json,action:string){
-  if(Deno.env.get('PASSPORT_EXTRAS_PILOT_ENABLED')!=='true'||Deno.env.get('PASSPORT_PREVENTION_V2_ENABLED')!=='true'||!await authorizedPassportDog(user,payload.dog_id))return fail('Prevencia nie je dostupná.',403);
+  if(Deno.env.get('PASSPORT_EXTRAS_PILOT_ENABLED')!=='true'||Deno.env.get('PASSPORT_PREVENTION_V2_ENABLED')!=='true'||!await authorizedPassportDog(user,payload.dog_id,true))return fail('Prevencia nie je dostupná.',403);
   const scope={p_user:String(user.id),p_dog:payload.dog_id},baseScope={p_user_id:scope.p_user,p_dog_id:scope.p_dog};
   const uuid=(v:unknown)=>typeof v==='string'&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(v);
   if(!uuid(payload.entry_id))return fail('Skontrolujte údaje prevencie.');
@@ -974,7 +1028,7 @@ async function passportPreventionV2(user:Json,payload:Json,action:string){
 async function passportExtrasPilot(user: Json, payload: Json, action: string) {
   const dogId = payload.dog_id;
   if (Deno.env.get('PASSPORT_EXTRAS_PILOT_ENABLED') !== 'true' ||
-      !await authorizedPassportDog(user, dogId)) return fail('Preukaz nie je dostupný.', 403);
+      !await authorizedPassportDog(user, dogId, action !== 'get_passport_extras_pilot')) return fail('Preukaz nie je dostupný.', 403);
   const allowWrites = Deno.env.get('PASSPORT_EXTRAS_PILOT_WRITES_ENABLED') === 'true';
   const scope = {p_user_id:String(user.id),p_dog_id:dogId};
   let rpc = 'portal_passport_extras_pilot_get_v1';
@@ -1064,7 +1118,7 @@ async function vetAppointmentDetailsCapability(user:Json,dogId:unknown){
 }
 async function vetAppointmentNoticeDetails(user:Json,payload:Json){
  const dogId=payload.dog_id;
- if(!vetAppointmentDetailsFlag()||Deno.env.get('PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED')!=='true'||!await authorizedPassportDog(user,dogId)||!await vetAppointmentDetailsCapability(user,dogId))return fail('Appointment unavailable',403);
+ if(!vetAppointmentDetailsFlag()||Deno.env.get('PASSPORT_VET_APPOINTMENT_REMINDERS_ENABLED')!=='true'||!await authorizedPassportDog(user,dogId,true)||!await vetAppointmentDetailsCapability(user,dogId))return fail('Appointment unavailable',403);
  if(Object.keys(payload).some(key=>!['action','dog_id','notice_id'].includes(key))||!Number.isSafeInteger(payload.notice_id)||Number(payload.notice_id)<=0)return fail('Invalid notice',400);
  try{
   const result=await rest('rpc/portal_passport_vet_notice_details_v1',{method:'POST',body:{p_user:String(user.id),p_dog:dogId,p_notice:payload.notice_id}});
@@ -1074,7 +1128,7 @@ async function vetAppointmentNoticeDetails(user:Json,payload:Json){
 // Bella-only private appointment; no booking/reservation, no direct clinic communication.
 async function passportVetAppointment(user: Json, payload: Json, action: string) {
   const dogId=payload.dog_id;
-  if (Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED')!=='true' || !await authorizedPassportDog(user,dogId))
+  if (Deno.env.get('PASSPORT_VET_APPOINTMENT_PILOT_ENABLED')!=='true' || !await authorizedPassportDog(user,dogId,true))
     return fail('Termín nie je dostupný.',403);
   const details=action.endsWith('_details_v1');
   if(details&&!await vetAppointmentDetailsCapability(user,dogId))return fail('Appointment unavailable',403);
@@ -1164,8 +1218,39 @@ async function passportVaccine(user: Json, payload: Json, action: string) {
 }
 
 async function staffPassportVaccine(userId: string, payload: Json, action: string) {
-  const account = Deno.env.get('PASSPORT_VACCINE_PILOT_USER_ID');
-  const dog = Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID') || '';
+  // Staff never supplies an owner or dog. Bind each event to its current
+  // submitter, then use the existing transactional RPC with that exact pair.
+  if(passportRolloutV623()){
+    const listing=action==='admin_passport_review_ids';
+    const ids=listing?payload.event_ids:[payload.event_id];
+    if(!Array.isArray(ids)||ids.length>50||ids.some(i=>!Number.isSafeInteger(i)||i<=0))return fail('Neplatný rozsah kontroly.');
+    if(!ids.length)return json({data:[]});
+    const rows=await rest('rpc/portal_staff_passport_targets_v623',{method:'POST',body:{p_staff:userId,p_events:ids}});
+    if(!Array.isArray(rows)||new Set(rows.map(r=>r.id)).size!==rows.length||
+      rows.some(r=>!ids.includes(r.id)||!Number.isSafeInteger(r.dog_id)||r.dog_id<1||typeof r.submitter!=='string'))return fail('Neplatný rozsah kontroly.',403);
+    if(!listing){
+      if(!rows.length)return staffPassportPairV623(userId,payload,action);
+      return staffPassportPairV623(userId,payload,action,rows[0].submitter,String(rows[0].dog_id));
+    }
+    const pairs=new Map<string,{owner:string,dog:string,ids:number[]}>();
+    for(const id of new Set(ids)){
+      const row=rows.find(r=>r.id===id);
+      const owner=row?.submitter??Deno.env.get('PASSPORT_VACCINE_PILOT_USER_ID'),dog=String(row?.dog_id??Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID'));
+      if(!owner||!/^[1-9]\d*$/.test(dog))continue;
+      const key=owner+':'+dog,group=pairs.get(key)||{owner,dog,ids:[] as number[]};group.ids.push(id);pairs.set(key,group);
+    }
+    const result:number[]=[];
+    for(const {owner,dog,ids:eventIds} of pairs.values()){
+      const accepted=await rest('rpc/portal_staff_passport_review_ids',{method:'POST',body:{p_staff_id:userId,p_user_id:owner,p_dog_id:Number(dog),p_event_ids:eventIds}});
+      if(Array.isArray(accepted))result.push(...accepted.filter(i=>eventIds.includes(i)));
+    }
+    return json({data:result.sort((a,b)=>a-b)});
+  }
+  return staffPassportPairV623(userId,payload,action);
+}
+async function staffPassportPairV623(userId:string,payload:Json,action:string,owner?:string,selected?:string){
+  const account = owner || Deno.env.get('PASSPORT_VACCINE_PILOT_USER_ID');
+  const dog = selected || Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID') || '';
   const dogId = Number(dog);
   if (!account || !/^[1-9]\d*$/.test(dog) || !Number.isSafeInteger(dogId)) {
     return action === 'admin_passport_review_ids' ? json({data:[]}) : fail('Pilotná kontrola nie je dostupná.',403);
@@ -1691,6 +1776,7 @@ Deno.serve(async (req: Request) => {
   try {
     const auth = await getUser(req);
     const user = auth.user as Json;
+    if (passportRolloutV623() && req.headers.get('x-client-info')==='chvo-pwa/623') passportRequestsV623.add(user);
     const token = auth.token;
     const staff = await isStaff(String(user.id));
     if (!staff) { const denied=await securityAccessV336(req,SUPABASE_URL,SERVICE_KEY,CORS);if(denied)return denied; }
@@ -1709,7 +1795,8 @@ Deno.serve(async (req: Request) => {
     if(!staff){const scope=action==='send_message'?'message_user':action.startsWith('upload_')?'upload_user':'mutation_user';const limited=await securityLimitV336(req,scope,String(user.id),SUPABASE_URL,SERVICE_KEY,CORS);if(limited)return limited;}
     if (action === 'maintenance_access') {
       // Application maintenance is a presentation gate, never an auth bypass.
-      // Reuse the server-authenticated, currently configured active pilot.
+      // Enrollment never opens maintenance, even for another linked owner of the pilot dog.
+      if (user.id !== Deno.env.get('PASSPORT_VACCINE_PILOT_USER_ID')) return json({ data: { allowed: false } });
       try { return json({ data: { allowed: await authorizedPassportDog(user, Number(Deno.env.get('PASSPORT_VACCINE_PILOT_DOG_ID'))) } }); }
       catch (_) { return json({ data: { allowed: false } }); }
     }

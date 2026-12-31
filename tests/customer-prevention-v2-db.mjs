@@ -19,3 +19,4 @@ for(const line of source.split(/\r?\n/)){
 if(sql.trim())parts.push(sql);
 try{for(const sql of parts)await db.exec(sql);console.log('PASS isolated prevention v2 SQL contract: gates, ownership, private photo, legacy, exact-day schedule, idempotency, CAS, expiry, revocation and rollback');}
 finally{await db.close();}
+await import('./customer-passport-scope-v623-db.mjs');

@@ -933,7 +933,7 @@ try{
     assert(await picker.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=80&&r.height<=104&&getComputedStyle(e).flexDirection==='column';}),'enlarged empty picker centers plus and label');
     assert(await upload.isHidden());
     assert.equal(await dialog.locator('[data-upload-slider]').isDisabled(),true);
-    // Replace only the camera and sensor. Use the actual modal, crop, JPEG and preview.
+    // Replace only the camera and sensor. Use the actual modal, full frame, JPEG and preview.
     const camera=dialog.locator('.proof-camera'),lens=dialog.locator('[data-vaccine-camera]');
     await page.evaluate(()=>{
       window.cameraTracks={starts:0,stops:0};
@@ -953,22 +953,23 @@ try{
         this.fillStyle='black';this.fillText('synthetic row',12,24);
       };
     });
-    const shutter=lens.getByText('Odfotiť riadok',{exact:true}).filter({visible:true}).last();
+    const shutter=lens.getByText('Odfotiť stranu',{exact:true}).filter({visible:true}).last();
     assert.equal((await picker.textContent()).trim(),'+Nahrať fotku');
     assert.equal(await camera.textContent(),'Odfotiť očkovanie');
     const [left,right]=await Promise.all([picker.boundingBox(),camera.boundingBox()]);
     assert(left.x+left.width<=right.x&&Math.abs(left.y-right.y)<1&&Math.abs(left.height-right.height)<1&&right.height>=44,JSON.stringify({left,right}));
     await camera.click();await shutter.waitFor();
     assert.equal(await lens.getByText(/Vybrať z galérie/).count(),0);
-    assert.match(await lens.innerText(),/Do rámika zaostrite len riadok/);
+    assert.match(await lens.innerText(),/Odfoťte celú stranu/);
     const assertVaccineLensLayout=async(centered)=>{const a=await lens.evaluate(d=>{const r=e=>e.getBoundingClientRect(),head=r(d.querySelector('header')),frame=r(d.querySelector('[data-chip-review-image]')),controls=r(d.querySelector('[data-chip-review-controls]')),target=d.querySelector('[data-chip-target]'),image=d.querySelector('[data-chip-review-image] img');return {frameTop:frame.top,frameBottom:frame.bottom,headerBottom:head.bottom,controlsTop:controls.top,controlsBottom:controls.bottom,center:target?(r(target).top+r(target).bottom)/2:null,viewport:innerHeight,fit:image?getComputedStyle(image).objectFit:null,scroll:d.scrollHeight,client:d.clientHeight}});assert(a.frameTop>=a.headerBottom-1&&a.controlsTop>=a.frameBottom-1&&a.controlsBottom<=a.viewport+1&&a.scroll<=a.client+1,JSON.stringify(a));if(centered&&a.viewport>=760)assert(Math.abs(a.center-a.viewport/2)<=1,JSON.stringify(a));if(a.fit)assert.equal(a.fit,'contain');};
     await assertVaccineLensLayout(true);
+    assert.equal(await lens.locator('video').evaluate(v=>getComputedStyle(v).objectFit),'contain');
     if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-vaccine-camera.png'});
-    await shutter.click();await lens.getByText('Použiť výrez').waitFor();await assertVaccineLensLayout(false);
-    assert(await page.evaluate(()=>{const [x,y,w,h]=window.rowCrop;return x>0&&y>0&&x+w<1440&&y+h<900&&w/h>1.8&&w/h<3&&window.cameraTracks.stops===1;}));
+    await shutter.click();await lens.getByText('Použiť fotku').waitFor();await assertVaccineLensLayout(false);
+    assert(await page.evaluate(()=>{const [x,y,w,h,dx,dy,dw,dh]=window.rowCrop;return !x&&!y&&!dx&&!dy&&w===1440&&h===900&&dw===1440&&dh===900&&window.cameraTracks.stops===1;}));
     assert.equal(await file.evaluate(e=>e.files.length),0);
     await lens.getByText('Skenovať znova').click();await shutter.waitFor();await shutter.click();
-    await lens.getByText('Použiť výrez').click();await upload.waitFor();
+    await lens.getByText('Použiť fotku').click();await upload.waitFor();
     assert(await file.evaluate(e=>e.files[0]?.type==='image/jpeg'));
     await dialog.locator('.bella-replace').click();await camera.click();await shutter.waitFor();
     await lens.locator('header button').click();

@@ -8,7 +8,8 @@ assert.match(csp('/'),/script-src 'self';/);assert.match(csp('/index.html'),/scr
 assert.match(csp(worker),/script-src 'self' 'wasm-unsafe-eval'; connect-src 'self';/);
 const source=fsSync.readFileSync('customer-design.js','utf8');
 assert(source.includes("scan:async photo=>(await import('/vendor/chip-scanner-v1/scanner.js')).scanChipPhoto(photo)"));
-assert(source.includes("dogId!==state.data?.passport_vaccine_pilot_dog_id"));
+assert(source.includes("dogId!==passportScopeV623(state.data)?.passport_vaccine_pilot_dog_id"));
+assert(source.includes("id===passportDogV500()?.id"),'scanner stays bound to the selected dog');
 const html='<!doctype html><meta charset=utf-8><title>Preukaz fixture</title><link rel="stylesheet" href="/passport-extras-bella-v1.css"><div id="fixture"></div><script src="/mount.js" type="module"></script>';
 const setup=`
 import {mountPassportExtras} from "/passport-extras-bella-v1.mjs";
