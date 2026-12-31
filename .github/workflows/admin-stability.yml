@@ -403,6 +403,7 @@ jobs:
           node tests/customer-vet-overview-call-v1.mjs
           PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-vet-appointment-db.mjs
           PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-notices-v626-db.mjs
+          PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-vet-hours-scope-v627-db.mjs
           node tests/customer-gradebook-edge-candidate.mjs
           node tests/customer-gradebook-push-candidate.cjs
           PGLITE_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/@electric-sql/pglite" node tests/customer-gradebook-db-candidate.mjs

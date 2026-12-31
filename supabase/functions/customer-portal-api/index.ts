@@ -945,7 +945,7 @@ async function passportVet(user: Json, payload: Json, action: string) {
 // Private pilot suggestions. Never writes the public catalogue or a dog's stored clinic contact.
 async function passportVetHoursSuggestion(user: Json, payload: Json, action: string) {
   const dogId=payload.dog_id;
-  if (!await authorizedPassportDog(user,dogId)) return fail('Doplnenie hodín nie je dostupné.',403);
+  if (!await authorizedPassportDog(user,dogId,action==='submit_passport_vet_hours_suggestion')) return fail('Doplnenie hodín nie je dostupné.',403);
   const scope={p_user_id:String(user.id),p_dog_id:dogId};
   const clinic=payload.clinic_id;
   const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
