@@ -175,6 +175,31 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await day29.tap();await day30.tap();await day28.tap();await page.waitForTimeout(100);
  await shot('selected');
  await assertVisible('interrupted opening',['2026-12-28','2026-12-29','2026-12-30']);for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.setAttribute('data-customer-theme',t),theme);const edges=await tray.locator('#bookingPickerTaxiByDayV91').evaluate(list=>{const box=list.getBoundingClientRect();return [...list.querySelectorAll('.bella-selected-compact')].map(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return {left:r.left-box.left,right:box.right-r.right,radius:parseFloat(s.borderRadius),shadow:s.boxShadow,overflow:e.scrollWidth>e.clientWidth+1}})});assert(edges.length===3&&edges.every(e=>e.left>=6&&e.right>=6&&e.radius>=12&&e.shadow!=='none'&&!e.overflow),JSON.stringify({theme,edges}));await shot('selected-'+theme);}await page.evaluate(()=>document.documentElement.setAttribute('data-customer-theme','light'));const threeRows=await tray.locator('[data-bella-remove-day]').evaluateAll(nodes=>nodes.map(e=>{const r=e.getBoundingClientRect();const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {date:e.dataset.bellaRemoveDay,hit:!!hit&&e.contains(hit),inside:r.top>=0&&r.bottom<=innerHeight};}));assert(threeRows.length===3&&threeRows.every(r=>r.hit&&r.inside),'all three selected rows are painted and tappable: '+JSON.stringify(threeRows));
+ // The held physical gesture must paint under its rounded thumb on every frame,
+ // not merely expose a logical percentage or repaint after release.
+ const heldSwipe=tray.locator('#bookingPickerSubmitV37');
+ for(const theme of ['light','dark']){
+   await page.evaluate(t=>document.documentElement.setAttribute('data-customer-theme',t),theme);
+   for(const fraction of [.25,.5,.75]){
+     const sample=await heldSwipe.evaluate((button,f)=>{
+       const r=button.getBoundingClientRect(),width=parseFloat(getComputedStyle(button,'::before').width),travel=r.width-width,start=r.left+10,y=r.top+r.height/2;
+       const emit=(type,x)=>button.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,pointerType:'touch',pointerId:624,isPrimary:true,clientX:x,clientY:y}));
+       emit('pointerdown',start);emit('pointermove',start+travel*f);
+       const a=getComputedStyle(button),t=getComputedStyle(button,'::before');
+       return {left:r.left,top:r.top,width:r.width,height:r.height,shift:parseFloat(button.style.getPropertyValue('--booking-swipe-x-v474')),fill:parseFloat(button.style.getPropertyValue('--booking-swipe-fill-v476')),thumb:parseFloat(t.left),handle:parseFloat(t.width),background:a.backgroundImage,transition:a.transitionDuration,thumbTransition:t.transitionDuration};
+     },fraction);
+     assert(Math.abs(sample.shift-(sample.width-sample.handle)*fraction)<1&&Math.abs(sample.fill-fraction*100)<1&&Math.abs(sample.shift-sample.thumb)<1&&sample.transition==='0s'&&sample.thumbTransition==='0s',JSON.stringify({theme,fraction,sample}));
+     const png=await heldSwipe.screenshot({animations:'disabled'});
+     const pixels=await page.evaluate(async({data,left,right})=>{const img=new Image();img.src='data:image/png;base64,'+data;await img.decode();const canvas=document.createElement('canvas');canvas.width=img.width;canvas.height=img.height;const c=canvas.getContext('2d');c.drawImage(img,0,0);const read=x=>[...c.getImageData(Math.round(x),6,1,1).data].slice(0,3);return {filled:read(left),empty:read(right)};},{data:png.toString('base64'),left:sample.shift+4,right:Math.min(sample.width-13,sample.shift+sample.handle+9)});
+     const expected=theme==='light'?[88,53,79]:[113,69,96],distance=(a,b)=>a.reduce((n,x,i)=>n+Math.abs(x-b[i]),0);
+     assert(distance(pixels.filled,expected)<=25&&distance(pixels.empty,expected)>30,'paint must extend underneath left curve of thumb and not ahead of thumb '+JSON.stringify({theme,fraction,sample,pixels}));
+     await heldSwipe.evaluate(button=>button.dispatchEvent(new PointerEvent('pointercancel',{bubbles:true,pointerType:'touch',pointerId:624,isPrimary:true})));
+     assert.equal(await heldSwipe.evaluate(b=>b.style.getPropertyValue('--booking-swipe-fill-v476')),'');
+   }
+ }
+ await page.evaluate(()=>document.documentElement.setAttribute('data-customer-theme','light'));
+ assert.equal(await page.locator('.booking-day-v37.selected').count(),3,'held/cancelled swipe preserves selected dates');
+ console.log('PASS held swipe physical track pixels and immediate thumb, both themes',engine.name(),width);
  // A viewport change can reach CSS before WebKit delivers either resize callback.
  // Force both layouts in one task, so an eventual JS refit cannot hide the gap.
  const immediate=await tray.evaluate(t=>{

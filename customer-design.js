@@ -2892,6 +2892,7 @@
     window.ChvostikovoTheme?.paintChrome();
     byId('navBooking')?.removeAttribute('aria-current');
     byId('bookingDockDogV485')?.setAttribute('aria-current','page');
+    syncBellaBookingDock();
     title.focus({preventScroll:true});
     updatePassportPortrait(root.querySelector('.passport-photo'),dog);
     bindCareRail(root,dog);
