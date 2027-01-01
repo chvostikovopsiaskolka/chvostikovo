@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "648aa04698dac9a81b101b112cfe52d30b11ed20",
-  "fingerprint": "99ee756d17e0ba24fcc7641e9923294c1c4d2d916409e1432ddf71a78373b413",
+  "fingerprint": "925369cdf6b5b801b39b72a86fb2d913b3a0c12a647303e19081731242466cb8",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact candidate, full shadow selection for policy/route/multi-surface/form changes; mandatory existing full browser and form CI remains required. Local build 31 prerendered pages, exact font and SEO PASS, typecheck PASS, critical forms full PASS, Mini 4 contract + React DOM PASS, Chromium 1.62.1 focused Mini care 4/4 SK/EN 390/1440 PASS; 25/27 selector suite passed on local shallow Windows, Monty subsequent focused LF-normalized case PASS, historical PR894 exact SHAs unavailable in shallow clone and remains mandatory full-history hosted. Full Chromium/WebKit not claimed local. Checked merge and live readback are still pending. Prior exact hosted form gate passed; hosted runtime contact preflight detected approved editorial map size incompatible with old strictly larger-width expectation. Reproduced actual Chromium geometry; original scoped contact preflight now passed on both installed Chromium and WebKit 1.62.1 across SK/EN/paid routes, desktop and mobile. Only the test geometry contract changed, all product bytes unchanged. Mandatory hosted checks pending exact new head.",
+  "scopeEvidence": "Exact candidate, full shadow selection for policy/route/multi-surface/form changes; mandatory existing full browser and form CI remains required. Local build 31 prerendered pages, exact font and SEO PASS, typecheck PASS, critical forms full PASS, Mini 4 contract + React DOM PASS, Chromium 1.62.1 focused Mini care 4/4 SK/EN 390/1440 PASS; 25/27 selector suite passed on local shallow Windows, Monty subsequent focused LF-normalized case PASS, historical PR894 exact SHAs unavailable in shallow clone and remains mandatory full-history hosted. Full Chromium/WebKit not claimed local. Checked merge and live readback are still pending. Prior exact hosted form gate passed; hosted runtime contact preflight detected approved editorial map size incompatible with old strictly larger-width expectation. Reproduced actual Chromium geometry; original scoped contact preflight now passed on both installed Chromium and WebKit 1.62.1 across SK/EN/paid routes, desktop and mobile. Only the test geometry contract changed, all product bytes unchanged. Mandatory hosted checks pending exact new head. Prior exact form and runtime prepare PASS, both hosted body/prefix lanes detected approved historical expectations. Actual full build and typecheck after two product fixes PASS, complete existing critical form chain PASS including 460 React submissions and Mini isolated checks. WebKit targeted structural 13/13 PASS including SSR 3, 820 blocked storage and actual SK/EN enrollment at 320/390/1440. Chromium initial affected layout/puppy/SK390 passed, desktop and EN prehydration genuine failures then repaired and retested full actual dog→contact→back at SK1440 EN390/1440, SSR 3/3 and localized contact/navigation 3/3 PASS. Full hosted gates remain pending exact new head.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -28,11 +28,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "77b3cd3fd417164ea5d9feceb8cddc3c951c4d703c90cbf13f2311285e82b4cb",
+      "digest": "bf2076e6939ea67907f47c14140eed9da0c4b848beb3a0d3687c040d443d3ab3",
       "status": "updated",
       "approvedContract": "Marek approved public website visual, localized route, FAQ, navigation and full application changes; Mini is preview-only.",
       "securityPreserved": true,
-      "evidence": "Reviewed changed existing browser assertions against actual public components and routes; actual Mini care Chromium 4/4 verified; existing full hosted browsers still required. Existing full contact preflight PASS Chromium and WebKit: SK/EN 1440 and 1280 map 480x320, contact height321.4/321.34, top delta0, bottom delta -1.4/-1.34, full link; desktop 1024 map386x257.33 gap24 top0; existing paid geometry and mobile map checks preserved. Seven negative map fixtures reject shrunk and clipped link, overlap and alignment/overflow.",
+      "evidence": "Reviewed changed existing browser assertions against actual public components and routes; actual Mini care Chromium 4/4 verified; existing full hosted browsers still required. Existing full contact preflight PASS Chromium and WebKit: SK/EN 1440 and 1280 map 480x320, contact height321.4/321.34, top delta0, bottom delta -1.4/-1.34, full link; desktop 1024 map386x257.33 gap24 top0; existing paid geometry and mobile map checks preserved. Seven negative map fixtures reject shrunk and clipped link, overlap and alignment/overflow. Hosted identical EN320 marker, EN rhythm, SK820, puppy products and enrollment stale contract failures reconciled with actual approved structure. Actual runtime extracted shared original layout checks, preserved full call sites, real localized navigation and enrollment replay on actual browsers. Genuine desktop hub implicit grid column fixed; native SSR lead GET blocked with both disabled fieldsets, method POST and guarded handler, verified on real SK/EN/paid static HTML and hydrated flow. All existing form tests retained.",
       "assertions": [
         {
           "scenario": "Home/EN structural localization",
@@ -53,11 +53,22 @@
           "scenario": "Approved editorial footer map alignment",
           "before": "Map width must strictly exceed contact column width even when approved equal-column design caps map at 480px",
           "after": "Editorial map must be fully usable and clickable, contained, clear of contact details, top-aligned and bottom-aligned at >=1280; narrower desktop preserves top alignment and natural aspect ratio. Existing non-editorial larger-width invariant retained."
+        },
+        {
+          "scenario": "Localized homepage and shared enrollment",
+          "before": "Older inline EN detail/archive, old vertical CTA and form wording, menu focus and old same-page facilities/overview anchors",
+          "after": "Actual localized home teasers with stable anchor destinations, approved 30/70 targets, correct application label, full hub safety/care/short enquiry route, direct Contact restores its trigger, actual EN localized links with active states and preserved consent tracking."
+        },
+        {
+          "scenario": "Safe native lead submission and desktop staged hub",
+          "before": "Static SSR form allowed default GET if clicked before destination hydration; global stage 3 grid-column created implicit third column at desktop despite approved 1-column hub.",
+          "after": "Native controls disabled until mounted and guarded post method, direct SSR no navigation/transport checked across SK/EN/paid; hydrated lead completes dog/contact and back without URL mutation. All three hub stages single-column and centered safety warning on desktop."
         }
       ],
       "retained": [
         "All existing lead, campaign Monty, owner/dog payload, consent, attribution, recovery, legal links, pricing, review identities and accessibility checks remain active.",
-        "All original contact row email/phone wrapping, containment, map source/link, icons, socials, copyright and paid/mobile visibility and consent assertions unchanged."
+        "All original contact row email/phone wrapping, containment, map source/link, icons, socials, copyright and paid/mobile visibility and consent assertions unchanged.",
+        "No user data or public endpoint POST in browser tests; actual isolated URL unchanged through hydrated lead steps. Keep all original conversions, consent, attribution, product links, legacy form paths, original mobile rhythm/overflow, explicit safety wording, and licensed review/photo content. Earlier positive focused test fragments do not replace mandatory full partition inventory."
       ],
       "isolation": {
         "strategy": "fresh-context",
