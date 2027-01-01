@@ -38,6 +38,20 @@ const run=s=>vm.runInContext(s,ctx),tick=()=>new Promise(r=>setTimeout(r,0));
  }
  setup(true,true);run(`state.data.requests[0].projected_entry_number=9;window.showPassRenewalAfterBookingV94(1,'2099-01-05')`);assert(w.document.getElementById('passRenewalModalV38').classList.contains('hidden'));
  setup(true,true);let finish;w.fetch=()=>new Promise(r=>finish=r);run(`window.showPassRenewalAfterBookingV94(1,'2099-01-05')`);const sending=w.document.getElementById('passRenewalRequestV38').onclick();run(`state.session.user.id='other';state.data.pass_requests=[]`);finish({ok:true,text:async()=>JSON.stringify({id:22})});await sending;assert.equal(run('state.data.pass_requests.length'),0);
+ w.document.getElementById('passRenewalCloseV38').click();setup(false,false);calls=[];w.customerBellinBookingPreview=()=>true;
+ run("state.data.passes=[];void window.showPostBookingPassChoicesV281([{dogId:1,date:'2099-01-05',reason:'single',total:10}])");
+ const pilotModal=w.document.getElementById('passRenewalModalV38');assert(pilotModal.classList.contains('hidden'));
+ for(const [status,used,copy] of [['expired',9,/Platnosť predchádzajúcej permanentky sa skončila/],['used_up',10,/Všetky vstupy z predchádzajúcej permanentky ste využili/]]){
+  run(`state.data.passes=[{id:11,dog_id:1,status:'${status}',total_entries:10,used_entries:${used},valid_until:'2026-12-30',no_expiry:false}];void window.showPostBookingPassChoicesV281([{dogId:1,date:'2099-01-05',reason:'single',total:20}])`);
+  assert(!pilotModal.classList.contains('hidden'));assert.equal(pilotModal.querySelector('h2').textContent,'Obnova permanentky');assert.match(pilotModal.querySelector('#passRenewalDayV38').textContent,copy);
+  assert.match(pilotModal.querySelector('.bellin-renewal-bubble').textContent,/ďalšiu 10-vstupovú/);assert.match(pilotModal.querySelector('.bellin-renewal-bubble').textContent,/rezervácia zostáva jednorazová/);
+  assert.equal(pilotModal.querySelector('#passRenewalLaterV38').textContent,'Neskôr');assert.equal(pilotModal.querySelector('#passRenewalRequestV38').textContent,'Mám záujem');
+  pilotModal.querySelector('#passRenewalCloseV38').click();assert(pilotModal.classList.contains('hidden'));await tick();
+ }
+ run("state.data.passes=[{id:11,dog_id:1,status:'active',total_entries:10,used_entries:9,valid_until:'2099-12-30'}];state.data.requests=[{id:100,dog_id:1,reservation_date:'2099-01-05',status:'pending',pass_id:11,projected_entry_number:10,projected_pass_total:10}];window.showPassRenewalAfterBookingV94(1,'2099-01-05')");
+ assert(!pilotModal.classList.contains('hidden'));assert.match(pilotModal.querySelector('#passRenewalDayV38').textContent,/Rezerváciou na .* využijete posledný vstup/);assert.match(pilotModal.querySelector('.bellin-renewal-bubble').textContent,/Máte záujem o jej obnovu/);
+ pilotModal.querySelector('#passRenewalLaterV38').click();assert(pilotModal.classList.contains('hidden'));await tick();
+ assert.equal(run('state.data.requests[0].pass_id'),11);assert.equal(calls.length,0);
  assert.equal(errors.length,0,errors.join('\n'));
  console.log('PASS normal last-entry renewal for one dog, two individual dogs and shared pool; sibling last entry; Later no write; Yes direct 10-entry interest without selectors; one shared request; retry same UUID; pending suppresses duplicate; no early prompt; account guard');
 }finally{w.close()}})().catch(e=>{console.error(e);process.exitCode=1});

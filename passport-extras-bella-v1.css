@@ -168,7 +168,7 @@ html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[da
   [data-passport-chip-review][data-error] p{color:#ffb7bd!important;font-weight:700}
   [data-passport-chip-review][data-error] p::before{content:'⚠ '}
   [data-passport-chip-review][data-error] [data-chip-target]{border-color:#ff8c9a}
-  [data-passport-chip-review] [data-chip-review-actions] button:first-child{grid-column:1/-1;width:min(100%,235px)!important;justify-self:center;background:#fff!important;color:#632151!important}
+  [data-passport-chip-review][data-vaccine-camera] [data-chip-review-actions] button:first-child{grid-column:1/-1;width:min(100%,235px)!important;justify-self:center;background:#fff!important;color:#632151!important}
   dialog[data-passport-chip-review][data-vaccine-camera]{background:#050505!important}
   [data-passport-chip-review] [data-chip-review-image] button[aria-pressed]{min-width:44px;min-height:44px;color:#fff!important;background:#222!important}
   [data-passport-chip-review] [data-chip-review-image] button[aria-pressed=true]{color:#241525!important;background:#ffdd79!important}
@@ -211,3 +211,73 @@ html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[da
   [data-passport-chip-review][open]>[data-chip-review-image]{min-height:120px;height:clamp(120px,34dvh,320px);margin-block:auto}
   [data-passport-chip-review][open]>[data-chip-review-controls]{margin-top:0}
 }
+
+/* Microchip camera only: manual entry and capture are two equal touch targets.
+   The vaccination/treatment full-page or crop paths retain their existing controls. */
+dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-review-actions]{
+ grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:8px
+}
+dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-review-actions]>button:not([hidden]){
+ width:100%!important;max-width:none!important;min-width:0;min-height:44px;grid-row:1;justify-self:stretch;font-size:clamp(11px,3.3vw,13px);padding:8px 6px;white-space:normal
+}
+dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-review-actions]>button[data-chip-manual-action]:not([hidden]){
+ grid-column:1;background:transparent!important;color:#fff!important;border:1px solid #9a8b9b!important;text-decoration:none
+}
+dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-review-actions]>button:is([data-chip-capture-action],[data-chip-retry-action]):not([hidden]){
+ grid-column:2;background:#fff!important;color:#632151!important
+}
+dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-recognized]:not([hidden])+[data-chip-review-actions]>button[data-chip-manual-action]:not([hidden]){
+ grid-column:1/-1;grid-row:2
+}
+dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-recognized]:not([hidden])+[data-chip-review-actions]>button[data-chip-retry-action]:not([hidden]){
+ grid-column:1;background:transparent!important;color:#fff!important;border:1px solid #9a8b9b!important
+}
+dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-review-actions]>button[data-chip-accept-action]:not([hidden]){grid-column:2;background:#fff!important;color:#632151!important}
+
+/* V628 prevention native date control: prevent the iOS intrinsic date width
+   from stretching a sheet past its content edge in either wizard step. */
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-body,
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-body label:has(.prevention-v2-native-date),
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-native-date{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ inline-size:100%!important;max-inline-size:100%!important;min-inline-size:0!important;box-sizing:border-box!important;
+}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-native-date{
+ display:block;contain:inline-size;
+}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-native-date input[type=date]{
+ display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ inline-size:100%!important;max-inline-size:100%!important;min-inline-size:0!important;
+ box-sizing:border-box!important;margin:0!important;overflow:hidden;
+}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-native-date input[type=date]::-webkit-datetime-edit-fields-wrapper,
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-native-date input[type=date]::-webkit-date-and-time-value{
+ min-width:0;max-width:100%;overflow:hidden;
+}
+
+/* V628 compact existing prevention detail, not the creation wizard. */
+#passportPreventionDialog[data-prevention-v2] header button.prevention-v2-header-edit{
+ display:flex;align-items:center;justify-content:flex-end;gap:4px;padding-inline:4px;
+ color:#bf4b06!important;font-size:12px;line-height:1.2;min-height:44px;
+}
+#passportPreventionDialog[data-prevention-v2] header button.prevention-v2-header-edit>span:first-child{font-size:17px;font-weight:800;flex:none}
+#passportPreventionDialog[data-prevention-v2] header button.prevention-v2-header-edit[hidden]{display:none!important}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary-actions{
+ display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0;
+}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary-due{font-size:12px;font-weight:750;line-height:1.3;text-align:left;overflow-wrap:anywhere;min-width:0}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary-actions button{margin-inline-start:auto;min-height:44px;min-width:44px;flex:none;padding-inline:8px}
+html[data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] header button.prevention-v2-header-edit{color:#ffb479!important}
+
+/* V628 latest treatment: reminder is its own compact two-column row.
+   Photo and Edit stay separate, equal touch target baseline. */
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary-due{display:flex;justify-content:space-between;font-size:12px;line-height:1.3;gap:6px}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary-due>span,#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary-due>strong{font-weight:750}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary-due>strong{text-align:right}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary-actions button{margin:0!important;min-height:44px;min-width:44px;flex:0 1 auto;padding-inline:8px;white-space:normal}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary-actions button[data-prevention-edit-record]{margin-inline-start:auto!important}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary-photo:has(>.prevention-v2-status:empty):not(:has(img)){display:none}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary-photo{min-width:0}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-history-record{padding:4px 12px}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-history-record:not([open])>summary{min-height:44px;padding-block:0;box-sizing:border-box}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-history-record[open]{padding-bottom:10px}

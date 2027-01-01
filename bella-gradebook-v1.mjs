@@ -2,10 +2,10 @@
 export const subjects=Object.freeze([
  ['civics','Občianska náuka','Civics'],['math','Matematika','Mathematics'],['physical','Telesná výchova','Physical education'],
  ['relationships','Vzťahová výchova','Relationships'],['music','Hudobná výchova','Music'],['geography','Geografia','Geography'],
- ['fur','Chlpatológia','Fur studies'],['rest','Výchova k oddychu','Rest practice']
+ ['fur','Chlpatológia','Fur studies'],['rest','Meditačné okienko','Meditation corner']
 ].map(Object.freeze));
 const descriptions=Object.freeze([
- ['Správanie v kolektíve','Behaviour in the group'],['Počet zhltnutých maškŕt','Number of treats gobbled'],['Beh za loptičkou','Chasing a ball'],['Psie priateľstvá','Dog friendships'],['Zvukové prejavy','Vocal expressions'],['Čítanie SMS-iek vo výbehu','Reading messages outdoors'],['Environmentálny prínos srsti','Environmental contribution of fur'],['Pokoj','Calm']]);
+ ['Správanie v kolektíve','Behaviour in the group'],['Počet zhltnutých maškŕt','Number of treats gobbled'],['Beh za loptičkou','Chasing a ball'],['Psie priateľstvá','Dog friendships'],['Zvukové prejavy','Vocal expressions'],['Čítanie SMS-iek vo výbehu','Reading messages outdoors'],['Environmentálny prínos srsti','Environmental contribution of fur'],['Oddychovanie v kolektíve psíkov','Resting with other dogs']]);
 export const defaultCatalog=Object.freeze(subjects.map(([id,sk,en],i)=>Object.freeze({id,sk,en,description_sk:descriptions[i][0],description_en:descriptions[i][1],active:true,sort_order:i,revision:1})));
 export function validateCatalog(raw){
  if(!Array.isArray(raw)||raw.length>200)throw Error('Invalid gradebook catalog');

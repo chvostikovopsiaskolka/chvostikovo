@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';import {createRequire} from 'node:module
 import {subjects,defaultCatalog,validateCatalog,validateEntries,entryCounts,gradebookBadge,subjectReport,renderGradebook} from '../bella-gradebook-v1.mjs';
 const require=createRequire(import.meta.url),{JSDOM}=require(process.env.JSDOM_MODULE||'jsdom');
 const a={date:'2026-12-24',visit_id:1,revision:2,marks:{civics:{mark:'pig',note:'<img src=x onerror=alert(1)>'},rest:{mark:'bee'}},note:'Synthetic note',day_bee:false},b={date:'2026-12-23',visit_id:2,revision:2,marks:{},note:'',day_bee:true};
-const list=validateEntries([b,a]);assert.deepEqual(list.map(x=>x.visit_id),[1,2]);assert.equal(subjects.length,8);
+const list=validateEntries([b,a]);assert.deepEqual(list.map(x=>x.visit_id),[1,2]);assert.equal(subjects.length,8);assert.deepEqual(defaultCatalog.find(x=>x.id==='rest'),{id:'rest',sk:'Meditačné okienko',en:'Meditation corner',description_sk:'Oddychovanie v kolektíve psíkov',description_en:'Resting with other dogs',active:true,sort_order:7,revision:1});assert.equal(list[0].marks.rest.mark,'bee');
 assert.deepEqual(entryCounts(a),{bee:1,pig:1,notes:2});
 assert.equal(gradebookBadge(list,new Set([1])),3);assert.equal(gradebookBadge(list,new Set([2])),0);
 assert.throws(()=>validateEntries([{...b,marks:{civics:{mark:'bee'}}}]));assert.throws(()=>validateEntries([{...a,draft:true}]));assert.throws(()=>validateEntries([a,{...b,date:a.date}]));assert.throws(()=>validateEntries([{...a,date:'2026-02-31'}]));

@@ -60,9 +60,11 @@ export async function openPassportCamera(options){
     const manual=button(l("Zadať číslo ručne","Enter number manually"),()=>leave(true));
     const actions=el("div",null,{"data-chip-review-actions":""});
     result.hidden=capture.hidden=retry.hidden=accept.hidden=true;
-    header.append(title,close);frame.append(video,target,torch);actions.append(capture,retry,accept);
+    header.append(title,close);frame.append(video,target,torch);
+    if(!vaccine){manual.dataset.chipManualAction="";capture.dataset.chipCaptureAction="";retry.dataset.chipRetryAction="";accept.dataset.chipAcceptAction="";actions.append(manual);}
+    actions.append(capture,retry,accept);
     const controls=el("div",null,{"data-chip-review-controls":""});
-    controls.append(status,result,actions);if(!vaccine)controls.append(manual);
+    controls.append(status,result,actions);
     panel.append(header,frame,controls);
     function fail(copy){
       if(!active())return leave(false);
@@ -163,7 +165,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
     b.addEventListener("click",fn); return b;
   };
   const textBox = (label, field) => {
-    const node=el("label",label); node.append(field); return node;
+    const node=el("label",label); if(["passportPreventionDateV2","passportPreventionReminderV2"].includes(field.id)){const control=el("span",null,{class:"prevention-v2-native-date"});control.append(field);node.append(control);}else node.append(field); return node;
   };
   const fieldset=el("fieldset",null,{"data-passport-prevention-extras":""});
   const chipSet=el("fieldset",null,{"data-passport-chip-extras":""});
@@ -273,7 +275,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
     const dismiss=button("",()=>dialog.close());
     dismiss.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4.5 4.5l9 9m0-9-9 9"/></svg>';
     dismiss.setAttribute("aria-label",l("Zavrieť","Close"));
-    v2HeaderEdit=button(l('Pridať nový záznam','Add new record'),()=>{});v2HeaderEdit.className='prevention-v2-header-edit';v2HeaderEdit.hidden=true;
+    v2HeaderEdit=button('',()=>{});v2HeaderEdit.append(el('span','+ ',{'aria-hidden':'true'}),el('span',l('Pridať ošetrenie','Add treatment')));v2HeaderEdit.className='prevention-v2-header-edit';v2HeaderEdit.hidden=true;
     dismiss.classList.add('prevention-v2-close');header.append(dialogTitle,v2HeaderEdit,dismiss);dialog.append(header,fieldset);
     dialog.addEventListener("close",()=>{
       if(dialog.open)return;
@@ -331,10 +333,11 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
   const pair=(title,value)=>{const d=el('div',null,{class:'prevention-v2-pair'});d.append(el('span',title),el('strong',value));return d;};
   const delta=(a,b)=>Math.round((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/86400000);
   function dueText(row){if(!row?.next_reminder)return l('Bez pripomienky','No reminder');const n=delta(row.next_reminder,today());return n>0?l('Pripomienka o '+n+' dní','Reminder in '+n+' days'):n===0?l('Pripomienka dnes','Reminder today'):l('Termín pripomienky uplynul','Reminder date passed');}
+  function dueValue(row){const n=delta(row.next_reminder,today());return n>0?l('o '+n+' '+(n===1?'deň':n>=2&&n<=4?'dni':'dní'),'in '+n+' '+(n===1?'day':'days')):n===0?l('dnes','today'):l('termín uplynul','date passed');}
   function progress(row){const node=el('progress',null,{max:'100',value:'0','aria-label':l('Čas do zvolenej pripomienky','Time until selected reminder')});const span=delta(row.next_reminder,row.treatment_on);if(span>0)node.value=Math.max(0,Math.min(100,100*delta(today(),row.treatment_on)/span));return node;}
   function setV2(id){stopPreventionCamera();v2Generation++;v2HeaderEdit.hidden=true;v2HeaderEdit.onclick=null;v2Body.replaceChildren();v2Body.hidden=false;fieldset.hidden=true;dialogTitle.textContent=kinds[id];dialog.dataset.preventionV2='';}
   function openPreventionV2(id){setV2(id);dialog.showModal();for(const c of cards)c.action.setAttribute('aria-expanded',String(c.id===id));const row=latestDone(id);if(row||rowsFor(id).length||!v2Writable())showV2Record(id,row);else editV2(id,null);focusV2();}
-  function privatePhoto(row, target, auto=false){
+  function privatePhoto(row, target, auto=false, photoTarget=target){
     const note=statusText();const load=quiet(l('Zobraziť fotku','View photo'),async()=>{
       if(!valid()||!dialog.open||!load.isConnected||load.disabled)return;
       const generation=v2Generation;load.disabled=true;note.textContent=l('Načítavam…','Loading…');
@@ -350,19 +353,22 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
           photo.onclick=()=>{if(valid()&&dialog.open&&generation===v2Generation)openProofViewer(dialog,photo);};
           photo.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();photo.click();}};
         }
-        load.replaceWith(photo);note.textContent='';
+        if(photoTarget===target)load.replaceWith(photo);else{load.remove();note.before(photo);}note.textContent='';
       }catch{if(valid()&&generation===v2Generation&&load.isConnected){note.textContent=error;load.disabled=false;}}
     });
-    target.append(load,note);
+    target.append(load);photoTarget.append(note);
     if(auto)target.addEventListener('toggle',()=>{if(target.open&&load.isConnected&&!load.disabled)load.click();});
   }
   function showV2Record(id,row){
     setV2(id);v2Draft=null;
     if(row){
       const box=el('div',null,{class:'prevention-v2-summary'});box.append(pair(l('Vykonané','Completed'),dateLabel(row.treatment_on)),pair(l('Ďalšia pripomienka','Next reminder'),row.next_reminder?dateLabel(row.next_reminder):l('Nenastavená','Not set')));
-      if(row.next_reminder)box.append(progress(row),muted(dueText(row)));
-      if(row.has_photo)privatePhoto(row,box);
-      if(v2Writable()&&row.version){const edit=quiet(l('Upraviť','Edit'),()=>editV2(id,row));edit.dataset.preventionEditRecord=row.entry_id;box.append(edit);}
+      if(row.next_reminder){box.append(progress(row));const due=pair(l('Pripomienka','Reminder'),dueValue(row));due.classList.add('prevention-v2-summary-due');box.append(due);}
+      const summaryActions=el('div',null,{class:'prevention-v2-summary-actions'}),photoContent=el('div',null,{class:'prevention-v2-summary-photo'});
+      if(row.has_photo)privatePhoto(row,summaryActions,false,photoContent);
+      if(v2Writable()&&row.version){const edit=quiet(l('Upraviť','Edit'),()=>editV2(id,row));edit.dataset.preventionEditRecord=row.entry_id;summaryActions.append(edit);}
+      if(summaryActions.childElementCount)box.append(summaryActions);
+      if(row.has_photo)box.append(photoContent);
       v2Body.append(box);
     }else v2Body.append(muted(l('Zatiaľ bez vykonaného ošetrenia.','No completed treatment yet.')));
     const history=rowsFor(id).filter(item=>item.entry_id!==row?.entry_id).sort(recordOrder);
@@ -373,7 +379,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
         const record=el('details',null,{class:'prevention-v2-history-record','data-prevention-history-entry':item.entry_id});
         const label=el('summary');label.append(el('strong',dateLabel(item.treatment_on)),el('span',states[item.status]||''));record.append(label);
         if(item.status==='done'){
-          record.append(pair(l('Pripomienka','Reminder'),item.next_reminder?dateLabel(item.next_reminder):l('Nenastavená','Not set')));
+          record.append(pair(l('Dátum ošetrenia','Treatment date'),dateLabel(item.treatment_on)),pair(l('Pripomienka','Reminder'),item.next_reminder?dateLabel(item.next_reminder):l('Nenastavená','Not set')));
           if(v2Writable()&&item.version){
             const edit=quiet(l('Upraviť','Edit'),()=>editV2(id,item));
             edit.dataset.preventionEditRecord=item.entry_id;record.append(edit);
@@ -442,7 +448,8 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
       }catch{if(valid()&&dialog.open&&generation===v2Generation){picker.value='';note.textContent=l('Fotografiu sa nepodarilo spracovať. Skúste inú.','Could not prepare photo. Try another.');}}
       finally{if(valid()&&dialog.open&&generation===v2Generation){picker.disabled=false;remove.disabled=false;next.disabled=false;}}
     });    const next=primary(l('Pokračovať','Continue'),async()=>{if(!valid()||!dialog.open||next.disabled||!v2Writable())return;if(!treatment.value||!treatment.checkValidity()){note.textContent=l('Zadajte dátum vykonaného ošetrenia.','Enter a completed treatment date.');return;}d.date=treatment.value;if(d.file&&!d.image){const generation=v2Generation;next.disabled=true;picker.disabled=true;remove.disabled=true;treatment.disabled=true;note.textContent=l('Spracúvam fotografiu…','Preparing photo…');try{if(typeof preparePreventionPhoto!=='function')throw Error('No converter');d.image=await preparePreventionPhoto(d.file);}catch{if(valid()&&dialog.open&&generation===v2Generation){note.textContent=l('Fotografiu sa nepodarilo spracovať. Skúste inú.','Could not prepare photo. Try another.');next.disabled=false;picker.disabled=false;remove.disabled=false;treatment.disabled=false;}return;}if(!valid()||!dialog.open||generation!==v2Generation||v2Draft!==d)return;}showV2Step2();});
-    v2Body.append(el('h3',l('Dátum ošetrenia','Treatment date')),textBox(l('Kedy bolo ošetrenie vykonané?','When was the treatment completed?'),treatment),choices,picker,proof,info,note,next);focusV2();
+    next.classList.add('prevention-v2-next');
+    v2Body.append(el('h3',l('Dátum ošetrenia','Treatment date')),textBox(l('Kedy bolo ošetrenie vykonané?','When was the treatment completed?'),treatment),info,choices,picker,proof,note,next);focusV2();
   }
   function showV2Step2(){const d=v2Draft;if(!d||!valid())return;renderStep(2);const reminder=el('input',null,{type:'date',min:today(),max:'2199-12-31',id:'passportPreventionReminderV2'});reminder.value=d.next;const mode=choose([['manual',l('Vlastný dátum','Custom date')],['1',l('O 1 mesiac od ošetrenia','1 month after treatment')],['3',l('O 3 mesiace od ošetrenia','3 months after treatment')],['6',l('O 6 mesiacov od ošetrenia','6 months after treatment')],['none',l('Bez pripomienky','No reminder')]]);mode.value=d.next?'manual':'none';const label=textBox(l('Dátum pripomienky','Reminder date'),reminder);label.hidden=mode.value==='none';const note=statusText();mode.addEventListener('change',()=>{label.hidden=mode.value==='none';if(mode.value==='none'){reminder.value='';return;}if(mode.value==='manual')return;const [y,m,day]=d.date.split('-').map(Number),target=new Date(Date.UTC(y,m-1+Number(mode.value),1));target.setUTCDate(Math.min(day,new Date(Date.UTC(target.getUTCFullYear(),target.getUTCMonth()+1,0)).getUTCDate()));reminder.value=target.toISOString().slice(0,10);});reminder.addEventListener('input',()=>{mode.value='manual';});
     const previous=quiet(l('Späť','Back'),()=>{d.next=reminder.value;showV2Step1();});const saveV2=primary(l('Uložiť záznam','Save record'),async()=>{

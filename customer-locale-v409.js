@@ -498,6 +498,17 @@
   "Permanentka je pripravená",
   "Your pass is ready"
  ],
+ ["Novú 10-vstupovú permanentku sme zaradili k vášmu psíkovi. V prehľade ju uvidíte ako 0/10 a jej platnosť sa počíta na 2 mesiace od prvého použitia. Uhradíte ju pri návšteve škôlky.", "We have assigned a new 10-visit pass to your dog. It appears as 0/10 in Overview, valid for two months from the first visit used. Pay for it during a daycare visit."],
+ ["Novú 10-vstupovú permanentku sme zaradili k vášmu psíkovi. V prehľade ju uvidíte ako 0/10 a jej platnosť sa počíta na 5 týždňov od prvého použitia. Uhradíte ju pri návšteve škôlky.", "We have assigned a new 10-visit pass to your dog. It appears as 0/10 in Overview, valid for five weeks from the first visit used. Pay for it during a daycare visit."],
+ ["Novú spoločnú 10-vstupovú permanentku sme zaradili k vašim psíkom. V prehľade ju uvidíte ako 0/10 a jej platnosť sa počíta na 2 mesiace od prvého použitia. Uhradíte ju pri návšteve škôlky.", "We have assigned a new shared 10-visit pass to your dogs. It appears as 0/10 in Overview, valid for two months from the first visit used. Pay for it during a daycare visit."],
+ ["Novú spoločnú 10-vstupovú permanentku sme zaradili k vašim psíkom. V prehľade ju uvidíte ako 0/10 a jej platnosť sa počíta na 5 týždňov od prvého použitia. Uhradíte ju pri návšteve škôlky.", "We have assigned a new shared 10-visit pass to your dogs. It appears as 0/10 in Overview, valid for five weeks from the first visit used. Pay for it during a daycare visit."],
+ ["Novú 20-vstupovú permanentku sme zaradili k vášmu psíkovi. V prehľade ju uvidíte ako 0/20 a jej platnosť sa počíta na 2 mesiace od prvého použitia. Uhradíte ju pri návšteve škôlky.", "We have assigned a new 20-visit pass to your dog. It appears as 0/20 in Overview, valid for two months from the first visit used. Pay for it during a daycare visit."],
+ ["Novú spoločnú 20-vstupovú permanentku sme zaradili k vašim psíkom. V prehľade ju uvidíte ako 0/20 a jej platnosť sa počíta na 2 mesiace od prvého použitia. Uhradíte ju pri návšteve škôlky.", "We have assigned a new shared 20-visit pass to your dogs. It appears as 0/20 in Overview, valid for two months from the first visit used. Pay for it during a daycare visit."],
+ ["Platí 5 týždňov od prvého použitia", "Valid for five weeks from the first visit used"],
+ ["5 týždňov od 1. vstupu", "5 weeks from the first visit"],
+ ["Platí 2 mesiace od prvého použitia", "Valid for two months from the first visit used"],
+ ["2 mesiace od 1. vstupu", "2 months from the first visit"],
+ ["Novú 10-vstupovú permanentku sme zaradili k vášmu psíkovi. V prehľade ju uvidíte ako 0/10 a jej platnosť začne prvým použitím. Uhradíte ju pri návšteve škôlky.", "We have assigned a new 10-visit pass to your dog. It appears as 0/10 in Overview, with validity starting at the first visit used. Pay for it during a daycare visit."],
  [
   "Novú 10-vstupovú permanentku sme zaradili k vášmu psíkovi. V prehľade ju uvidíte ako 0/10 a jej platnosť sa počíta na 2 mesiace od prvého naplánovaného vstupu. Uhradíte ju pri návšteve škôlky.",
   "We have assigned a new 10-visit pass to your dog. It appears as 0/10 in Overview, with validity calculated as two months from the first scheduled visit. Pay for it during a daycare visit."

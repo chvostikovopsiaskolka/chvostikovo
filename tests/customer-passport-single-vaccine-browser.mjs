@@ -279,6 +279,7 @@ async function assertL4Pilot(){
       renderAll();
     },{owner,vaccinations:before.vaccination});
     await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
+    await page.locator('.bella-passport-sections button[aria-controls=customerPassportVaccinesV501]').click();
     const card=page.locator('[data-passport-vaccine="lepto_l4"]');
     const dialog=page.locator('#passportVaccineDialogV503');
     assert.doesNotMatch(await page.locator('#passportVaccine-lepto_l4').innerText(),/Bez dátumu/);assert.match(await page.locator('#passportVaccine-lepto_l4').innerText(),/Máte ju zaočkovanú zvlášť\?/);
@@ -858,6 +859,7 @@ try{
     environment.PASSPORT_VET_PILOT_WRITES_ENABLED='false';
     assert.equal((await post('fixture-owner',{action:'save_passport_vet',dog_id:1,name:'Paused',address:'Fiktívna 1',phone:'+421905000000'})).status,403);
     environment.PASSPORT_VET_PILOT_WRITES_ENABLED='true';
+    await page.locator('.bella-passport-sections button[aria-controls=customerPassportVaccinesV501]').click();
     const dialog=page.locator('#passportVaccineDialogV503');
     const card=type=>page.locator('[data-passport-vaccine="'+type+'"]');
     const close=()=>dialog.getByRole('button',{name:'Zavrieť'}).click();
@@ -1203,6 +1205,7 @@ try{
     assert(await page.evaluate(()=>{state.selectedDogId=2;renderAll();return !document.querySelector('#passportVaccineDialogV503,.bellin-proof-viewer');}));
     await page.evaluate(()=>{state.selectedDogId=1;renderAll();});
     await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
+    await page.locator('.bella-passport-sections button[aria-controls=customerPassportVaccinesV501]').click();
     await card('rabies').click();await pendingPhoto.waitFor();
     assert.equal(await dialog.locator('fieldset:visible,progress:visible').count(),0);
     assert.equal(await card('rabies').innerText(),'Doklad uložený');
@@ -1357,6 +1360,7 @@ try{
     // Establish the actual approved revision before sampling the newly opened rail.
     await page.waitForFunction(expected=>state.data?.vaccinations?.some(v=>Number(v.dog_id)===1&&v.vaccination_type==='infectious'&&v.valid_until===expected)&&!state.data?.passport_pending?.infectious,renewal);
     await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
+    await page.locator('.bella-passport-sections button[aria-controls=customerPassportVaccinesV501]').click();
     try{await page.waitForFunction(()=>window.__infectiousReads===1);}catch(error){console.error('Synthetic approved-proof warm diagnostics',await page.evaluate(()=>({reads:window.__infectiousReads,view:document.querySelector('#customerPassportPageV500')?.className,card:document.querySelector('#passportVaccine-infectious')?.dataset.status,approved:state.data?.vaccinations?.find(v=>Number(v.dog_id)===1&&v.vaccination_type==='infectious')?.valid_until,pending:!!state.data?.passport_pending?.infectious})),{heldReads});throw error;}
     await card('infectious').click();
     await dialog.locator('form[data-proof-photo-loading][aria-busy=true]').waitFor();

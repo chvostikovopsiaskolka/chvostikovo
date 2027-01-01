@@ -124,7 +124,7 @@ html[data-bella-redesign] #customerPassportV500>.vet-appointment-card{--vet-appo
 html[data-bella-redesign][data-customer-theme=dark] #customerPassportV500>.vet-appointment-card{--vet-appointment-plum:var(--chv-progress);--vet-appointment-plum-ink:var(--chv-page)}
 
 /* Reuse the native Bellin cutout vector and 25px badge: no floating ring. */
-html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro .vet-appointment-intro-notify[data-bellin-cutout]{isolation:isolate;border:0!important;background:transparent!important;padding:12px 10px 12px 28px;margin:12px auto 10px;min-height:62px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-size:12px;line-height:1.35;text-align:center;text-wrap:balance}
+html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro .vet-appointment-intro-notify[data-bellin-cutout]{isolation:isolate;border:0!important;background:transparent!important;padding:6px 8px 6px 28px;margin:9px auto 8px;min-height:50px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font-size:11px;line-height:1.28;text-align:center;text-wrap:wrap;display:grid;align-items:center}
 html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro .vet-appointment-intro-notify>.bellin-cutout-shape{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;padding:0!important;border:0!important;background:none!important;border-radius:0!important;z-index:-1;pointer-events:none}
 html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro .vet-appointment-intro-notify>.bellin-cutout-shape>path{fill:color-mix(in srgb,var(--vet-appointment-plum) 15%,transparent);stroke:none!important;filter:none!important}
 html[data-bella-redesign] #customerPassportV500>.vet-appointment-card .vet-appointment-intro .vet-appointment-intro-notify>.vet-appointment-bell{position:absolute;inset:0 auto auto 0!important;transform:none!important;box-sizing:border-box;width:25px;height:25px;padding:4px;margin:0;border:0;border-radius:50%;background:var(--vet-appointment-plum)!important;color:var(--vet-appointment-plum-ink)!important}
@@ -144,3 +144,28 @@ html[data-bella-redesign] #customerPassportV500>.vet-appointment-card.vet-appoin
 #vetAppointmentDialog .vet-appointment-primary:not([hidden]){display:grid;place-items:center}
 #vetAppointmentDialog .vet-appointment-primary>:is(.vet-appointment-rest-v621,.vet-appointment-done-v621){grid-area:1/1;min-width:0;white-space:normal;overflow-wrap:anywhere}
 #vetAppointmentDialog .vet-appointment-primary:not([data-saved])>.vet-appointment-done-v621,#vetAppointmentDialog .vet-appointment-primary[data-saved]>.vet-appointment-rest-v621{visibility:hidden}
+
+/* V628 two-step appointment editor: keep the original native controls. */
+#vetAppointmentDialog:not([data-mode=cancel]) header{grid-template-columns:minmax(0,1fr) 44px;gap:2px 6px}
+#vetAppointmentDialog:not([data-mode=cancel]) header h2{grid-column:1;grid-row:1;color:var(--chv-progress,#763654);font-size:clamp(20px,5.6vw,24px)}
+#vetAppointmentDialog:not([data-mode=cancel]) header .vet-appointment-clinic{grid-column:1;grid-row:2;font-weight:500;color:var(--chv-muted,#796c76)}
+#vetAppointmentDialog:not([data-mode=cancel]) header .vet-appointment-close{grid-column:2;grid-row:1}
+#vetAppointmentDialog .vet-appointment-step-label{color:var(--chv-progress,#763654);font-size:12px;font-weight:800;text-transform:uppercase;margin:10px 0 4px}
+#vetAppointmentDialog progress{display:block;width:100%;height:6px;border:0;border-radius:20px;overflow:hidden;accent-color:var(--chv-progress,#763654);margin-bottom:10px}
+#vetAppointmentDialog progress::-webkit-progress-bar{background:var(--chv-edge,#eadce4);border-radius:20px}
+#vetAppointmentDialog progress::-webkit-progress-value{background:var(--chv-progress,#763654);border-radius:20px}
+#vetAppointmentDialog progress::-moz-progress-bar{background:var(--chv-progress,#763654);border-radius:20px}
+#vetAppointmentDialog[data-appointment-step="1"] .vet-appointment-fields:not(.vet-appointment-reason-fields)>label{grid-column:auto}
+#vetAppointmentDialog .vet-appointment-step-summary{color:var(--chv-muted,#796c76);margin:0 0 8px}
+#vetAppointmentDialog .vet-appointment-step-actions{display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.35fr);gap:8px;align-items:center;margin-top:8px}
+#vetAppointmentDialog .vet-appointment-step-actions>.vet-appointment-note{margin:0}
+#vetAppointmentDialog .vet-appointment-step-actions button{margin:0;width:100%;min-width:0;white-space:normal}
+#vetAppointmentDialog .vet-appointment-step-actions .vet-appointment-primary{background:#d85b0c;color:#fff}
+#vetAppointmentDialog .vet-appointment-back{border:1px solid var(--chv-progress,#763654);color:var(--chv-progress,#763654)}
+html[data-bella-redesign] #customerPassportV500 .vet-appointment-heading{grid-template-columns:minmax(0,1fr) 68px;margin:0 0 4px}
+html[data-bella-redesign] #customerPassportV500 .vet-appointment-heading h4{grid-column:1;text-align:left;overflow-wrap:anywhere}
+html[data-bella-redesign] #customerPassportV500 .vet-appointment-heading .vet-appointment-edit{grid-column:2}
+html[data-bella-redesign] #customerPassportV500 .vet-appointment-details{text-align:left}
+html[data-bella-redesign] #customerPassportV500 .vet-appointment-details>strong:first-child{color:var(--chv-progress,#763654);font-size:17px}
+html[data-bella-redesign] #customerPassportV500 .vet-appointment-details>p{color:var(--chv-muted,#796c76);font-weight:500}
+html[data-bella-redesign] #customerPassportV500 .vet-appointment-details>.vet-appointment-purpose-summary{font-size:14px;color:var(--chv-ink,#362534);font-weight:750}

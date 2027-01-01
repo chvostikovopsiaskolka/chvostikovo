@@ -149,18 +149,19 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const dogEditor=passportPage.locator('.passport-identity-preview-form'),pencil=dogEditor.locator('[data-passport-action=details]');
  await page.evaluate(()=>document.fonts.ready);
  assert(await passportPage.locator('h1').evaluate(el=>getComputedStyle(el).fontFamily.includes('Bella Jakarta')&&document.fonts.check('800 16px "Bella Jakarta"')));
- const prevention=passportPage.locator('.passport-prevention-preview');
+ await passportPage.locator('.bella-passport-sections button[aria-controls=customerPassportVaccinesV501]').click();const prevention=passportPage.locator('.passport-prevention-preview');
  assert.equal(await prevention.getByText('Ukážka bez ukladania a upozornení',{exact:true}).isVisible(),true,'the preview explicitly cannot save');
  assert.deepEqual(await prevention.locator('article h5').allTextContents(),['Odčervenie','Ochrana proti kliešťom']);
  assert.equal(await prevention.getByText('Zatiaľ len ukážka',{exact:true}).count(),2);
  assert.deepEqual(await prevention.locator('article button[type=button]:disabled').allTextContents(),['Doplniť údaje','Doplniť údaje']);
  assert.equal(await prevention.locator('button:not(:disabled),button[type=submit],input,a,progress,time').count(),0,'no active actions, saving, sample dates or fictional validity');
- const geom=()=>dogEditor.evaluate(form=>{
+ await passportPage.locator('.bella-passport-sections button[aria-controls=passportDogDetails]').click();const geom=()=>dogEditor.evaluate(form=>{
    const page=form.closest('#customerPassportPageV500');
    return [...form.querySelectorAll('.passport-photo,[data-passport-dog-fields],.passport-preview-data-tile')].map(e=>{
      const r=e.getBoundingClientRect();return [r.x,r.y+page.scrollTop,r.width,r.height].map(Math.round);
    });
  });
+ await passportPage.evaluate(async el=>{el.scrollTop=0;await Promise.all(el.getAnimations({subtree:true}).filter(a=>a.effect?.getTiming().iterations!==Infinity).map(a=>a.finished.catch(()=>{})));await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));});
  const dogBefore=await geom();
  assert(dogBefore[0][1]<dogBefore[dogBefore.length-1][1],'extra details share the card below the photo');
  assert(Math.abs(dogBefore[1][0]-dogBefore[0][0])<=1&&Math.abs(dogBefore[1][2]-dogBefore[0][2])<=1,'information sheet lines up with the portrait');
@@ -236,7 +237,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await passportPage.evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight)<=1),true,'passport extends behind and below dock');
  const contact=passportPage.locator('.passport-contact');
  await passportPage.getByRole('button',{name:'Majiteľ'}).click();
- assert.equal(await contact.evaluate(el=>el===el.parentElement.firstElementChild),true,'owner section moves to the top without remounting');
+ assert(await contact.isVisible(),'owner section is selected');assert.equal(await passportPage.locator('#passportDogDetails').isVisible(),false,'other section remains hidden');
  await contact.locator('[data-passport-action=contact]').click();
  await contact.locator('input[name=full_name]').fill('Synthetic Owner');
  assert.equal(await contact.getByRole('textbox',{name:'Medzinárodná telefónna predvoľba'}).inputValue(),'+421');
@@ -282,7 +283,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   assert.equal(inactive.label,inactive.stroke,'inactive icon and label remain a matching color');
  }
  await page.locator('html').evaluate((el,value)=>value===null?el.removeAttribute('data-customer-theme'):el.setAttribute('data-customer-theme',value),originalTheme);
- await passportPage.locator('[data-passport-vaccine="rabies"]').click();
+ await passportPage.locator('.bella-passport-sections button[aria-controls=customerPassportVaccinesV501]').click();
+  await passportPage.locator('[data-passport-vaccine="rabies"]').click();
  const vaccineDialog=page.locator('#passportVaccineDialogV503');
  assert.equal(await vaccineDialog.locator('h2').textContent(),'Besnota');
  assert.equal(await vaccineDialog.locator('.passport-existing-editor').count(),0,'single vaccine never links to the bundled editor');
@@ -331,7 +333,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    renderAll();
    return customerVaccinationsBookingEligibleV470(selectedDog());
   },date),eligible,scenario+' leaves existing booking eligibility unchanged');
-  await passportTrigger.click();
+  await passportTrigger.click();await passportPage.locator('.bella-passport-sections button[aria-controls=customerPassportVaccinesV501]').click();
   const panel=passportPage.locator('#passportVaccine-infectious');
   const l4=passportPage.locator('#passportVaccine-lepto_l4');
   assert.equal(await panel.getAttribute('data-status'),'valid');

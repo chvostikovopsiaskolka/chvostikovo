@@ -5344,7 +5344,7 @@ html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] :is(#p
  position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
  clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0;
 }
-html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] :is(#passRenewalCloseV38,.pass-interest-disclaimer-v44){
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalCloseV38{
  display:none!important;
 }
 html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .legal-body{
@@ -8541,7 +8541,7 @@ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-p
 
 /* Selected-day list: the sheet is the only outer surface; preserve real card corners and shadow space. */
 html[data-bella-redesign].customer-design #bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498 #bookingPickerTaxiByDayV91{box-sizing:border-box;padding:9px 10px 12px!important;gap:8px!important;overflow-x:hidden!important;scroll-padding-block:9px 12px}
-html[data-bella-redesign].customer-design #bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498 .bella-selected-compact{min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;border-radius:12px!important;box-shadow:0 2px 6px rgba(49,31,43,.13)!important;margin:0!important}
+html[data-bella-redesign].customer-design #bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498 .bella-selected-compact{min-width:0!important;max-width:100%!important;width:100%!important;box-sizing:border-box!important;border:1px solid var(--chv-edge-strong,var(--chv-edge))!important;border-radius:12px!important;box-shadow:0 2px 6px rgba(49,31,43,.13)!important;margin:0!important}
 html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingPickerV37[data-bellin-inline] #bookingSelectionTrayV498 .bella-selected-compact{box-shadow:0 2px 6px rgba(0,0,0,.26)!important}
 
 /* Ordinary pass interest: compact responsive bubble, the original content and close handler remain. */
@@ -8832,3 +8832,168 @@ html[data-bella-redesign].customer-design :is(#bookingPickerV37 #bookingPickerSu
 
 /* Natural veterinarian button width remains stable when showing the saved state. */
 html[data-bella-redesign] #vetAppointmentDialog .vet-appointment-primary:not([hidden]){display:grid!important;place-items:center}
+
+/* Explicit passport sections. Keep stable DOM and async card lifecycle; the existing
+   assigned guide owns its own staged visibility and must not be restricted by tab state. */
+#customerPassportPageV500:not([data-assigned-guide]) #customerPassportV500[data-passport-active-section-v628]:not([data-passport-active-section-v628=passportDogDetails])>:is(#passportDogDetails,.passport-reminders,[data-passport-private-chip-mount]),
+#customerPassportPageV500:not([data-assigned-guide]) #customerPassportV500[data-passport-active-section-v628]:not([data-passport-active-section-v628=passportOwnerDetails])>#passportOwnerDetails,
+#customerPassportPageV500:not([data-assigned-guide]) #customerPassportV500[data-passport-active-section-v628]:not([data-passport-active-section-v628=customerPassportVaccinesV501])>#customerPassportVaccinesV501,
+#customerPassportPageV500:not([data-assigned-guide]) #customerPassportV500[data-passport-active-section-v628]:not([data-passport-active-section-v628=passportVet])>:is(#passportVet,.vet-appointment-card),
+#customerPassportPageV500:not([data-assigned-guide]) #customerPassportV500[data-passport-active-section-v628]:not([data-passport-active-section-v628=passportVisitsV503])>#passportVisitsV503{display:none!important}
+
+/* V628 Aria notice: a single accessible notification card, no speech tail.
+   The same dialog is retained for the acknowledgement after Later. */
+html[data-bella-redesign] body>dialog#bellaAriaDock{
+ --bellin-notice-face:clamp(70px,19vw,84px);
+ width:min(calc(100vw - 28px),420px)!important;
+ padding:18px 0 25px!important;overflow:visible!important;
+ align-items:stretch;gap:0;color:var(--chv-ink);
+}
+html[data-bella-redesign] body>dialog#bellaAriaDock>img{
+ position:absolute;z-index:3;inset:5px 12px auto auto;transform:none;
+ filter:none;pointer-events:none;
+}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble{
+ border:1px solid var(--chv-edge-strong,var(--chv-edge))!important;border-radius:20px!important;
+ background:var(--chv-card,#fff)!important;color:var(--chv-ink)!important;
+ box-shadow:0 12px 26px rgb(34 18 27 / 20%)!important;
+ display:grid;gap:10px;padding:20px 16px 16px!important;margin:0!important;
+ max-height:calc(100dvh - 60px);overflow-y:auto;text-align:left;
+}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble h2{
+ font:800 clamp(18px,5.1vw,22px)/1.21 "Bella Jakarta",system-ui,sans-serif;
+ color:var(--chv-ink);margin:0;padding-inline-end:calc(var(--bellin-notice-face) - 6px);
+ overflow-wrap:anywhere;outline:none;
+}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble[data-reason=appointment]:not([data-later-confirmation]) h2::before{
+ content:"⚠";display:block;color:#a55516;font-size:18px;margin-block-end:6px;
+}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble p{
+ color:var(--chv-ink)!important;font-size:14px;font-weight:500;line-height:1.45;text-align:left;
+ white-space:pre-wrap;
+}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble :is(p,.bella-aria-vaccine-meta,.bella-aria-vet-actions)[hidden]{display:none!important}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-vaccine-meta strong{
+ color:#763654;font-size:15px;display:block;margin-block:4px 8px;overflow-wrap:anywhere;
+}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-vaccine-meta>div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:7px}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-vaccine-meta span{font-size:13px;font-weight:500}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-vaccine-meta b{padding:7px 10px;border-radius:12px;background:#fff0d9;color:#9b4c10;font-size:12px}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-vet-actions{
+ display:grid;grid-template-columns:minmax(0, .85fr) minmax(0,1.4fr);gap:8px;
+ border-top:1px solid var(--chv-edge);padding-top:12px;margin:2px 0 0;
+}
+html[data-bella-redesign] body>dialog#bellaAriaDock :is(.bella-aria-vet-actions button,.bella-aria-vet-actions a,.bella-aria-action){
+ min-height:44px;border-radius:12px;display:grid;place-items:center;white-space:normal;text-align:center;padding:8px 6px;line-height:1.2;font-size:13px;
+}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-vet-actions button:not(.bella-aria-vet-primary){border:1px solid #763654;color:#763654;background:transparent}
+html[data-bella-redesign] body>dialog#bellaAriaDock :is(.bella-aria-vet-primary,.bella-aria-action){background:#763654;color:#fff}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-close{position:relative;inset:auto;justify-self:end;width:44px;height:44px;color:var(--chv-ink);background:transparent}
+html[data-bella-redesign] body>dialog#bellaAriaDock :is(button,a):focus-visible{outline:2px solid var(--chv-ink);outline-offset:2px}
+html[data-bella-redesign] body>dialog#bellaAriaDock [data-later-confirmation] .bella-aria-copy strong{display:block;color:#763654}
+html[data-bella-redesign][data-customer-theme=dark] body>dialog#bellaAriaDock :is(.bella-aria-vaccine-meta strong,[data-later-confirmation] .bella-aria-copy strong,.bella-aria-vet-actions button:not(.bella-aria-vet-primary)){color:#efb6d2}
+html[data-bella-redesign][data-customer-theme=dark] body>dialog#bellaAriaDock .bella-aria-vet-actions button:not(.bella-aria-vet-primary){border-color:#efb6d2}
+/* Existing non-maintenance Aria-marked pass/vaccine notices share the same card silhouette. */
+html[data-bella-redesign] :is(#passRenewalModalV38,#bookingVaccineModalV307)[data-bellin-ordinary-aria] .legal-card{
+ width:min(calc(100vw - 28px),420px)!important;margin-inline-start:0!important;border-radius:20px!important;
+ padding:20px 16px 16px!important;
+}
+html[data-bella-redesign] :is(#passRenewalModalV38,#bookingVaccineModalV307)[data-bellin-ordinary-aria] .legal-card::before{content:none!important}
+html[data-bella-redesign] :is(#passRenewalModalV38,#bookingVaccineModalV307)[data-bellin-ordinary-aria] .legal-card::after{left:auto!important;right:10px!important;top:-18px!important;bottom:auto!important;pointer-events:none}
+html[data-bella-redesign] :is(#passRenewalModalV38,#bookingVaccineModalV307)[data-bellin-ordinary-aria] .legal-card h2{padding-inline-end:76px!important}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble[data-reason=appointment] h2::before{content:none!important}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-category{display:flex;align-items:center;gap:7px;color:#a55516;font-weight:800;font-size:14px}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-category::before{content:"⚠";background:#fff0d9;color:#9b4c10;border-radius:50%;width:26px;height:26px;display:grid;place-items:center}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-category[hidden]{display:none!important}
+html[data-bella-redesign][data-customer-theme=dark] body>dialog#bellaAriaDock .bella-aria-category{color:#ffd69c}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble .bella-aria-copy{padding:0!important}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble :is(button,a)[hidden]{display:none!important}
+
+/* Only the confirmed booking receipt has a success appearance. Other notices
+   retain the existing default (including errors and warnings). */
+#toast[data-booking-success]{
+ display:flex;align-items:center;gap:10px;text-align:left;box-sizing:border-box;
+ background:#fff;color:var(--chv-ink,#202b25);border:1px solid var(--chv-edge,#e1e6e1);
+}
+#toast[data-booking-success]>svg{width:24px;height:24px;flex:0 0 24px;color:#27814a}
+html[data-customer-theme=dark] #toast[data-booking-success]{background:var(--chv-floating,#29262d);color:var(--chv-ink,#fff);border-color:var(--chv-edge-strong,#514d58)}
+html[data-customer-theme=dark] #toast[data-booking-success]>svg{color:#8fdda4}
+#toast[data-booking-success].hidden{display:none!important}
+
+#bellaOverviewVetV589 .overview-care-appointment{border-top:1px solid var(--chv-edge);padding-top:9px;margin:9px 0;color:var(--chv-progress,#763654)}
+#bellaOverviewVetV589 .overview-care-appointment-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px}
+#bellaOverviewVetV589 .overview-care-appointment-row strong:last-child{white-space:nowrap;margin-inline-start:auto}
+#bellaOverviewVetV589 .overview-care-appointment-purpose{display:block;margin-top:5px;color:var(--chv-ink);font-weight:750}
+#bellaOverviewVetV589 .overview-care-actions:has(a:only-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+#bellaOverviewVetV589 .overview-care-actions>a:only-child{grid-column:2}
+
+/* V628 common renewal notice: one white card, genuine corner close, no tail. */
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .legal-card{
+ position:relative;display:block!important;width:min(calc(100vw - 28px),420px)!important;
+ margin-inline:0!important;padding:20px 16px 16px!important;background:var(--chv-card,#fff)!important;
+ border:1px solid var(--chv-edge-strong,var(--chv-edge))!important;border-radius:20px!important;
+ box-shadow:0 12px 26px rgb(34 18 27 / 20%)!important;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .legal-card::before,
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .legal-card::after,
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-bubble::before{content:none!important;display:none!important}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalTitleV38{
+ position:static!important;width:auto!important;height:auto!important;clip:auto!important;clip-path:none!important;
+ overflow:visible!important;margin:0 0 16px!important;padding:0 65px 0 0!important;white-space:nowrap!important;
+ font-size:clamp(15px,4.7vw,21px)!important;line-height:1.2;color:var(--chv-ink)!important;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalCloseV38{
+ display:grid!important;place-items:center;position:absolute;inset:4px 4px auto auto;
+ width:44px!important;height:44px!important;padding:0!important;background:transparent!important;
+ color:var(--chv-ink)!important;border:0!important;box-shadow:none!important;z-index:3;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-message{display:block!important;position:static!important}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-message>img{
+ position:absolute;top:-12px;right:43px;width:62px!important;height:62px!important;
+ object-fit:contain;filter:none;pointer-events:none;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-bubble{
+ border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;font-size:14px;line-height:1.45;color:var(--chv-ink);
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-actions{
+ grid-template-columns:minmax(0,3fr) minmax(0,7fr)!important;gap:8px;
+ border-top:1px solid var(--chv-edge);padding-top:10px;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] :is(#passRenewalLaterV38,#passRenewalRequestV38){
+ min-height:44px!important;font-size:13px!important;white-space:normal!important;margin:0!important;
+}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalLaterV38{border:1px solid #763654!important;color:#763654!important;background:transparent!important}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalRequestV38{background:#763654!important;color:#fff!important}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .pass-interest-disclaimer-v44{display:block!important;margin:8px 0 0!important;font-size:11px!important;color:var(--chv-muted)}
+html[data-bella-redesign][data-customer-theme=dark] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalLaterV38{color:#efb6d2!important;border-color:#efb6d2!important}
+
+/* Classmates' historical name tags, restored only over actual decoded photos.
+   Missing/anonymous photo rows keep their existing honest fallback layout. */
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] .design-roster-row:not([data-anonymous=true]):has(.design-friend-photo.design-photo-ready-v404) strong{
+ align-self:flex-end;position:relative;z-index:2;margin:-12px 3px 0 0!important;transform:rotate(-5deg)!important;
+ border-radius:8px;padding:3px 7px!important;max-width:calc(100% - 8px)!important;
+ white-space:normal!important;overflow-wrap:anywhere;line-height:1.2;
+ background:#fff2f8;color:#582d4d;box-shadow:0 1px 5px #66365720!important;pointer-events:none;
+}
+html[data-bella-redesign][data-customer-theme=dark] #customerDesignModal[data-bella-modal=classmates] .design-roster-row:not([data-anonymous=true]):has(.design-friend-photo.design-photo-ready-v404) strong{
+ background:var(--chv-floating,#382b37);color:var(--chv-ink,#fff);
+}
+
+/* Optional prevention photos, not compulsory vaccination uploads. */
+html[data-bella-redesign] #passportPreventionDialog[data-prevention-v2] .passport-photo-choices:not([hidden]){margin:0!important;gap:8px}
+html[data-bella-redesign] #passportPreventionDialog[data-prevention-v2] .passport-photo-choices :is(label.prevention-v2-picker,button.proof-camera){
+ min-height:52px!important;height:auto!important;flex-direction:row!important;gap:5px!important;
+ padding:6px 4px!important;font-size:12px!important;font-weight:650!important;line-height:1.2;
+}
+html[data-bella-redesign] #passportPreventionDialog[data-prevention-v2] .passport-photo-choices :is(label.prevention-v2-picker,button.proof-camera)>:is(svg,span:first-child){width:18px!important;height:18px!important;flex:none;font-size:18px!important}
+html[data-bella-redesign] #bellaOverviewVetV589>.overview-care-add-vet-empty{display:flex;width:fit-content;max-width:100%;margin-inline-start:auto;margin-inline-end:0;min-height:44px;align-items:center;justify-content:center}
+
+/* Only the prevention treatment wizard Continue action. Leave Save unchanged. */
+html[data-bella-redesign] #passportPreventionDialog[data-prevention-v2] .prevention-v2-next{
+ min-inline-size:min(160px,100%)!important;max-inline-size:100%!important;
+ min-height:44px!important;border:0!important;box-shadow:0 2px 6px rgba(49,31,43,.12)!important;
+}
+html[data-bella-redesign] #passportPreventionDialog[data-prevention-v2] .prevention-v2-next:focus:not(:focus-visible){outline:none!important}
+html[data-bella-redesign] #passportPreventionDialog[data-prevention-v2] .prevention-v2-next:focus-visible{
+ outline:2px solid var(--chv-focus,#763654)!important;outline-offset:3px!important;
+}

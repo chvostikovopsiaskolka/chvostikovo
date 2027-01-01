@@ -49,14 +49,17 @@ const historical=[1,2].map(n=>{const body=`${n}. Synthetic historical terms\n\nP
     assert(await badge.evaluate(e=>getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'&&Math.abs(e.getBoundingClientRect().right-e.parentElement.getBoundingClientRect().right)<2));
     const download=primary.locator('[data-terms-pdf="1"]:not([data-open])');
     assert(await download.isVisible());
-    assert(await download.evaluate(e=>{const r=e.getBoundingClientRect(),scroll=e.closest('.school-rules-scroll-v595'),first=scroll.firstElementChild;
-      return first.contains(e)&&first.nextElementSibling.id==='schoolRulesBodyV55'&&r.height>=44&&r.top>=scroll.getBoundingClientRect().top-1&&r.bottom<=scroll.getBoundingClientRect().bottom+1;}));
+    assert(await download.evaluate(e=>{const r=e.getBoundingClientRect(),pdf=e.closest('.terms-current-pdf'),scroll=pdf.nextElementSibling,meta=pdf.previousElementSibling;
+      return !e.closest('.school-rules-scroll-v595')&&scroll.classList.contains('school-rules-scroll-v595')&&meta.classList.contains('school-rules-meta')&&scroll.firstElementChild.id==='schoolRulesBodyV55'&&r.height>=44&&pdf.getBoundingClientRect().top>=meta.getBoundingClientRect().bottom-1&&pdf.getBoundingClientRect().bottom<=scroll.getBoundingClientRect().top+1;}));
     assert.deepEqual(await modal.locator('.terms-history-meta>strong').allTextContents(),['Verzia '+historical[0].terms_version]);
     assert.equal(await modal.locator('.terms-history-meta small').count(),1);
     assert(await modal.locator('.terms-history-meta small').evaluateAll(nodes=>nodes.every(e=>getComputedStyle(e).backgroundColor!=='rgba(0, 0, 0, 0)'&&e.textContent.includes('Potvrdené dňa'))));
   }
   if(process.env.TERMS_SHOTS){fs.mkdirSync(process.env.TERMS_SHOTS,{recursive:true});await page.screenshot({path:path.join(process.env.TERMS_SHOTS,`${engine.name()}-${width}-top.png`),animations:'disabled'})}
+  const fixedPdfTop=await primary.count()?await primary.evaluate(e=>e.getBoundingClientRect().top):null;
   await scroll.evaluate(e=>e.scrollTop=e.scrollHeight);assert(await modal.locator('.terms-history-row').last().isVisible());
+  if(fixedPdfTop!==null){assert(Math.abs(await primary.evaluate(e=>e.getBoundingClientRect().top)-fixedPdfTop)<=1);assert(await primary.locator('[data-terms-pdf]:not([data-open])').isVisible());}
+
   if(process.env.TERMS_SHOTS)await page.screenshot({path:path.join(process.env.TERMS_SHOTS,`${engine.name()}-${width}-pdf.png`),animations:'disabled'});
   await page.keyboard.press('Shift+Tab');assert.equal(await modal.locator('[data-terms-pdf]:not([data-open])').last().evaluate(e=>document.activeElement===e),true);await page.keyboard.press('Tab');assert.equal(await modal.locator('#schoolRulesCloseV55').evaluate(e=>document.activeElement===e),true);
   await modal.locator('[data-terms-pdf="0"][data-open]').click();await page.waitForFunction(()=>window.__pdfCalls.some(x=>x.kind==='replace'));

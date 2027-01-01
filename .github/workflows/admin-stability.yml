@@ -411,6 +411,16 @@ jobs:
           JSDOM_MODULE="$RUNNER_TEMP/chvo-admin-deps/node_modules/jsdom" node tests/customer-gradebook-ui-candidate.mjs
           node tests/customer-mobile-v393.cjs
           node tests/customer-compact-booking-v437.cjs
+          node tests/customer-pass-validity-v628.cjs
+          node tests/customer-passport-sections-v628.cjs
+          node tests/customer-aria-notice-v628.cjs
+          node tests/customer-resume-cache-v628.cjs
+          node tests/customer-booking-toast-v628.cjs
+          node tests/customer-vet-appointment-steps-v628.cjs
+          node tests/customer-ended-pass-renewal-v628.cjs
+          node tests/customer-approved-roster-v628.cjs
+          node tests/customer-prevention-layout-v628.cjs
+          node tests/customer-final-mobile-v628.cjs
           node tests/customer-design.cjs
           node tests/customer-surface-v361.cjs
           node tests/customer-magnetic-board-v362.cjs
