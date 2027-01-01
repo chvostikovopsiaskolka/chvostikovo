@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v631';
-const APP_VERSION='2.0.304';
+const APP_BUILD='v632';
+const APP_VERSION='2.0.305';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -233,7 +233,7 @@ function box(type,msg){return `<div class="${type}-box">${esc(msg)}</div>`}
 function authMessage(type,msg){$('authMessage').innerHTML=box(type,msg)}
 function currentSession(){for(const s of [localStorage,sessionStorage]){try{const x=JSON.parse(s.getItem(SESSION_KEY)||'null');if(x?.access_token){if(window.__customerMaintenanceOwnerV1&&!window.__customerMaintenanceOwnerV1.permits(x)){window.__customerMaintenanceOwnerV1.lock();return null}state.storage=s;return x}}catch(_){}}return null}
 function saveSession(s,remember=true){if(window.__customerMaintenanceOwnerV1&&!window.__customerMaintenanceOwnerV1.permits(s)){window.__customerMaintenanceOwnerV1.lock();throw Object.assign(new Error('Prihlásenie nie je dostupné.'),{sessionInvalid:true})}if(state.session?.user?.id!==s?.user?.id){window.ChvostikovoTheme?.clearBootArt?.();window.customerUsageReadyIdV1=null;window.customerUsageAdapterV1?.clear();window.clearGradebookPilotV1?.();window.ChvoCustomerOwnMediaV474?.release();window.customerBellaPilotClearV450?.();}state.storage=remember?localStorage:sessionStorage;state.storage.setItem(SESSION_KEY,JSON.stringify(s));(remember?sessionStorage:localStorage).removeItem(SESSION_KEY);state.session=s}
-function clearSession(){window.ChvostikovoTheme?.clearBootArt?.();window.clearGradebookPilotV1?.();window.clearPassportExtrasWarmV594?.();window.ChvoCustomerOwnMediaV474?.release();document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;window.customerUsageReadyIdV1=null;window.customerUsageAdapterV1?.clear();vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false;window.__customerMaintenanceOwnerV1?.lock()}
+function clearSession(){window.discardSupportChatV632?.();window.ChvostikovoTheme?.clearBootArt?.();window.clearGradebookPilotV1?.();window.clearPassportExtrasWarmV594?.();window.ChvoCustomerOwnMediaV474?.release();document.documentElement.classList.remove('customer-liquid-v364');window.customerGuideAbortV358?.();window.customerBulletinAbortV358?.();void clearCustomerAppBadgeV171();localStorage.removeItem(SESSION_KEY);sessionStorage.removeItem(SESSION_KEY);state.session=null;state.data=null;window.customerUsageReadyIdV1=null;window.customerUsageAdapterV1?.clear();vaccineRenewalQueueV470=null;window.customerBellaPilotClearV450?.();state.selectedDogId=0;clearVaccinationProofStageV104();stopCustomerLive();['passInterestConfirmationV44','schoolTermsModal','schoolRulesModalV55','dogDetailsModal','privacyInfoModal','waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','announcementModalV75','betaVersionModal'].forEach(id=>$(id)?.classList.add('hidden'));window.__customerOnboardingCompleteV75=false;window.__customerMaintenanceOwnerV1?.lock()}
 async function authFetch(path,opts={}){if(window.__customerMaintenanceOwnerV1&&(/grant_type=password|\/auth\/v1\/(signup|recover)/.test(path)))throw new Error('Prihlásenie nie je dostupné.');const r=await fetch(SUPABASE_URL+path,{...opts,headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json',...(opts.headers||{})}});const txt=await r.text();let data=null;try{data=txt?JSON.parse(txt):null}catch(_){data=txt}if(!r.ok){const error=new Error(data?.msg||data?.error_description||data?.message||'Požiadavka sa nepodarila.');error.status=r.status;error.code=data?.code||data?.error_code||'';if(error.code==='user_banned'||/user is banned/i.test(error.message))error.message='Prístup k účtu je zablokovaný. Kontaktujte Chvostíkovo.';throw error}return data}
 let sessionRefreshInFlight=null,sessionRefreshOwnerV357=null;
 // A suspended tab must adopt the token another tab rotated before using its copy.
@@ -2431,7 +2431,7 @@ function repairCustomerScrollV60(){
   document.body.style.touchAction='pan-y';
 }
 function switchTabCore(tab){const changed=state.activeTab!==tab;repairCustomerScrollV60();if(tab==='menu'&&state.activeTab!=='menu'){const dog=$('menuDogGroup'),settings=$('menuSettingsGroup');if(dog)dog.open=false;if(settings)settings.open=false}state.activeTab=tab;for(const t of ['booking','messages','dog','menu','staff','gradebook'])$(t+'Tab').classList.toggle('hidden',t!==tab);for(const t of ['Booking','Messages','Staff','Gradebook'])$('nav'+t)?.classList.toggle('active',t.toLowerCase()===tab);$('navDog')?.classList.toggle('active',tab==='menu');if(changed)window.scrollTo({top:0,left:0,behavior:'instant'})}
-function switchTab(tab){const openChat=tab==='messages';if(tab==='dog'||openChat)tab='menu';const out=switchTabCore(tab);runCustomerHooks('afterSwitchTab',tab,out);if(openChat)openCustomerChat();return out}
+function switchTab(tab){const openChat=tab==='messages';if(openChat&&window.customerBellinBookingPreview?.())return openCustomerChat();if(tab==='dog'||openChat)tab='menu';const out=switchTabCore(tab);runCustomerHooks('afterSwitchTab',tab,out);if(openChat)openCustomerChat();return out}
 function openCustomerChat(){if(typeof window.openCustomerSupportChatV176==='function')return window.openCustomerSupportChatV176();$('supportChatBtnV52')?.click()}
 async function sendMessage(e){e.preventDefault();const body=$('messageBody').value.trim();if(!body)return;try{const btn=e.submitter;btn.disabled=true;const result=await api({action:'send_message',message:body,booking_request_id:Number($('messageBooking').value)||null}),row=result?.data||result?.message||{id:-Date.now(),body,sender_role:'customer',created_at:new Date().toISOString()};(state.data.messages||(state.data.messages=[])).push(row);$('messageBody').value='';renderMessages();updateUnread();switchTab('messages');toast('Správa bola odoslaná.');queueCustomerSync('messages',80)}catch(e){toast(e.message)}finally{e.submitter&&(e.submitter.disabled=false)}}
 function handleRecoveryHash(){
@@ -5189,7 +5189,10 @@ async function togglePushDirect(btn){
   }
   window.visualViewport?.addEventListener('resize',updateChatKeyboard);
   let supportPageScrollY=0;
+  let supportOrigin=null;
   function open(){
+    if(!$('supportChatModalV52').classList.contains('hidden'))return;
+    supportOrigin={owner:state.session?.user?.id,inert:$('appView').inert,page:$('customerPassportPageV500'),focus:document.activeElement};
     if(!lateBookingContext)$('supportMessageBodyV52').value='';
     renderSupportThread();
     $('notificationPopup')?.classList.add('hidden');
@@ -5228,20 +5231,30 @@ async function togglePushDirect(btn){
     updateButton();if(document.visibilityState==='visible')requestAnimationFrame(()=>{if(!$('supportChatModalV52').classList.contains('hidden'))void markRead();});
   }
 
-  function close(){
+  function close(discard=false){
+    const origin=supportOrigin;
+    if(!origin)return;
+    supportOrigin=null;
+    const restore=discard!==true&&!!origin.owner&&origin.owner===state.session?.user?.id&&
+      (!origin.page||(origin.page.isConnected&&origin.page.passportCurrent?.()));
     $('supportChatModalV52').classList.add('hidden');updateChatKeyboard();const greeting=$('supportMessageThreadV52').querySelector('[data-bellin-chat-welcome] p');
     if(greeting?.childElementCount)greeting.textContent=greeting.textContent;
     clearTimeout(bellinChatPresenceTimer);
     document.documentElement.classList.remove('support-chat-open-v52');
     document.documentElement.style.removeProperty('--support-chat-lock-top');
     supportLayout?.close();
-    $('appView').inert=false;
+    $('appView').inert=!!(restore&&origin.inert);
     lateBookingContext=null;
     $('supportMessageBodyV52').value='';
-    requestAnimationFrame(()=>window.scrollTo(0,supportPageScrollY));
-    window.customerDesignChatClosed?.();
+    window.customerDesignChatClosed?.(restore);
+    if(restore){
+      if(origin.focus?.isConnected&&!origin.focus.closest('[inert]'))origin.focus.focus({preventScroll:true});
+      const y=supportPageScrollY,tab=state.activeTab;
+      requestAnimationFrame(()=>{if(!supportOrigin&&origin.owner===state.session?.user?.id&&state.activeTab===tab&&(!origin.page||origin.page.isConnected))window.scrollTo(0,y);});
+    }
     updateButton();
   }
+  window.discardSupportChatV632=()=>close(true);
   window.openCustomerSupportChatV176=open;
   window.openCustomerLateBookingMessage=(dogId,date,body,messageOnly=false)=>{
     mount();

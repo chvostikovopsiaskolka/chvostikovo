@@ -236,7 +236,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const home=page.locator('#navBooking');
  assert.equal(await passportPage.evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight)<=1),true,'passport extends behind and below dock');
  const contact=passportPage.locator('.passport-contact');
- await passportPage.getByRole('button',{name:'Majiteľ'}).click();
+ await page.locator('#bookingDockSettingsV485').click();await page.locator('[data-dock-action=passportOwnerDetails]').click();await page.locator('#customerPassportPageV500[data-owner-details]').waitFor();
  assert(await contact.isVisible(),'owner section is selected');assert.equal(await passportPage.locator('#passportDogDetails').isVisible(),false,'other section remains hidden');
  await contact.locator('[data-passport-action=contact]').click();
  await contact.locator('input[name=full_name]').fill('Synthetic Owner');
@@ -246,6 +246,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await contact.locator('button[type=submit]').click();
  await contact.getByText('Synthetic Owner',{exact:true}).waitFor();
  assert.deepEqual(await page.evaluate(()=>window.__passportSaved[1]),{action:'save_profile',full_name:'Synthetic Owner',phone:'+421901123456'});
+ await page.locator('#bookingDockDogV485').click();await page.locator('#customerPassportPageV500:not([data-owner-details])').waitFor();
  assert.equal(await passportPage.locator('.passport-visit-month-v595').count(),12,'restored Passport chart retains all months');
  assert.equal(await passportPage.locator('#passportVisitBarGradientV599Passport').count(),1);
  assert.equal(await page.locator('#bellaOverviewVisitsV610 #passportVisitBarGradientV599Overview').count(),1);

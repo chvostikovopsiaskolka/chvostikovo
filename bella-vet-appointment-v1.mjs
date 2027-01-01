@@ -87,7 +87,7 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
     fields.hidden=value!==1;reasonFields.hidden=stepSummary.hidden=notify.hidden=value!==2;note.hidden=next.hidden=value!==1;save.hidden=back.hidden=value!==2;
     purpose.disabled=value!==2;syncPurpose();
     if(value===2)stepSummary.textContent=format({scheduled_on:date.value,scheduled_time:time.value});
-    if(focus)(value===1?date:purpose.querySelector('input:checked')||purpose.querySelector('input'))?.focus({preventScroll:true});
+    if(focus)(value===1?modalTitle:purpose.querySelector('input:checked')||purpose.querySelector('input'))?.focus({preventScroll:true});
   }
   function validDateTime(){return date.value>=today()&&date.value<=date.max&&/^\d{2}:\d{2}$/.test(time.value)&&date.checkValidity()&&time.checkValidity();}
   function advance(){if(!valid()||busy||recheck||conflict)return;if(!date.reportValidity()||!time.reportValidity()||!validDateTime())return;showStep(2,true);}
@@ -98,7 +98,7 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
   const format=a=>a.scheduled_on.split('-').reverse().map(Number).join('. ')+' '+a.scheduled_time;
   function render(){
     if(!valid())return;card.hidden=dialogOnly||!state||(!contact&&!record());detail.replaceChildren();
-    introNotify.hidden=state?.reminders_enabled!==true;const a=record();if(a){detail.append(el('strong',format(a)),el('p',a.clinic_name),el('strong',a.purpose==='vaccination'?tr('Očkovanie','Vaccination'):tr('Iná návšteva','Other visit'),{'class':'vet-appointment-purpose-summary'}));if(details&&kinds.has(a.vaccination_type)&&a.vaccination_type)detail.lastChild.textContent+=' – '+kinds.get(a.vaccination_type).toLocaleLowerCase(doc.documentElement.lang||'sk');if(a.scheduled_on<today())detail.append(el('small',tr('Predchádzajúci termín','Previous appointment')));}
+    introNotify.hidden=state?.reminders_enabled!==true;const a=record();if(a){detail.append(el('strong',format(a)),el('strong',a.purpose==='vaccination'?tr('Očkovanie','Vaccination'):tr('Iná návšteva','Other visit'),{'class':'vet-appointment-purpose-summary'}));if(details&&kinds.has(a.vaccination_type)&&a.vaccination_type)detail.lastChild.textContent+=' – '+kinds.get(a.vaccination_type).toLocaleLowerCase(doc.documentElement.lang||'sk');if(a.scheduled_on<today())detail.append(el('small',tr('Predchádzajúci termín','Previous appointment')));}
     card.classList.toggle('vet-appointment-empty',!a);heading.hidden=!a;detail.hidden=!a;intro.hidden=!!a||!ready();card.setAttribute('aria-labelledby',a?'vetAppointmentTitle':'vetAppointmentIntroTitle');
     if(!dialogOnly&&root.id==='passportVet'){
       if(intro.hidden&&actions.parentElement!==card)intro.after(actions);
@@ -125,7 +125,10 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
     dialog.dataset.mode='edit';modalTitle.textContent=editing?tr('Upraviť termín','Edit appointment'):tr('Nový termín','New appointment');clinic.textContent=contact.name==='V-Kit · Furča'?'V-Kit Furča':contact.name;
     date.min=today();const limit=new Date(today()+'T00:00:00Z');limit.setUTCDate(limit.getUTCDate()+366);date.max=limit.toISOString().slice(0,10);date.value=a?.scheduled_on??'';time.value=a?.scheduled_time??'';date.syncEmpty();time.syncEmpty();purpose.value=a?.purpose??'vaccination';kind.value=a?.vaccination_type??'';reason.value=a?.other_reason??'';showStep(1);showForm();dialog.showModal();modalTitle.focus({preventScroll:true});}
   function openCancel(){if(!valid()||busy||dialog.open||!canEdit())return;const a=record();viewEpoch++;editId=a.appointment_id;editRevision=a.revision;dialog.dataset.mode='cancel';modalTitle.textContent=tr('Zrušiť termín?','Cancel appointment?');clinic.textContent=tr('Zruší sa iba vaša pripomienka, nie rezervácia v ambulancii.','Only your reminder is cancelled, not the clinic appointment.')+' '+format(a);form.hidden=true;confirm.hidden=false;resetFeedback();render();dialog.showModal();modalTitle.focus({preventScroll:true});}
-  dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+  dialog.addEventListener('cancel',e=>{
+    if(busy){e.preventDefault();return;}
+    if(dialog.dataset.mode==='edit'&&step===2){e.preventDefault();if(!back.disabled)showStep(1,true);}
+  });
   if(dialogOnly)dialog.addEventListener('close',()=>onClose?.(state));
   const error=()=>tr('Termín sa nepodarilo uložiť. Skúste znova.','Could not save your appointment. Try again.');
   async function load(){const n=++op;try{const result=await request({action:action('get'),dog_id:dogId});if(!valid()||n!==op)return;if(typeof result.data?.writes_enabled!=='boolean'||(!result.data.appointment&&result.data.appointment!==null))return;state=result.data;onState?.(state,contact);retry.hidden=true;feedback.textContent='';render();}catch{if(valid()&&n===op){card.hidden=dialogOnly;intro.hidden=true;add.hidden=edit.hidden=cancel.hidden=update.hidden=true;retry.hidden=false;actions.hidden=false;hideMenu();detail.replaceChildren();say(tr('Termín sa nepodarilo načítať.','Could not load appointment.'));}}}

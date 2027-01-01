@@ -275,6 +275,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
   const cards=page.locator('[data-passport-prevention-cards] .care-card');
  assert.deepEqual(await cards.locator('strong').allTextContents(),['Odčervenie','Vonkajšie parazity']);
  assert.equal(await page.locator('#passportPreventionEditorV570').isVisible(),false);
+ // Compare final physical card sizes, outside the 170 ms section translation.
+ await page.locator('#customerPassportVaccinesV501').evaluate(section=>Promise.all(section.getAnimations().map(anim=>anim.finished)));
  const design=await page.evaluate(()=>{
    const root=document.getElementById('customerPassportV500');
    const headings=Array.from(root.querySelectorAll('#passportDetailsHeadingV512,#passportVaccinesTitleV570,#passportVetTitle')).map(h=>{
@@ -284,7 +286,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    });
    const paint=n=>{
      const b=n.querySelector('.passport-vaccine-cta'),s=getComputedStyle(b),r=n.getBoundingClientRect();
-     return {width:r.width,height:r.height,color:s.color,bg:s.backgroundColor,border:s.borderTopColor,edge:!!n.querySelector('svg.bellin-cutout-shape')};
+     return {width:Math.round(r.width*100)/100,height:Math.round(r.height*100)/100,color:s.color,bg:s.backgroundColor,border:s.borderTopColor,edge:!!n.querySelector('svg.bellin-cutout-shape')};
    };
    const vaccine=root.querySelector('#passportVaccine-lepto_l4'),c=root.querySelector('[data-passport-prevention-cards] .care-card');
    return {headings,vaccine:vaccine&&paint(vaccine),prevention:paint(c)};
@@ -377,7 +379,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await fields.getByRole('button',{name:'Upraviť údaje psíka'}).click();await page.evaluate(()=>{window.__temperamentMode='current';window.__profileSaveFail=true;window.__holdProfileSave=true;});await dogSave.tap();await page.waitForFunction(()=>typeof window.__releaseProfileSave==='function');assert(await dogSave.getByText('Ukladám údaje…').isVisible());await page.evaluate(()=>{window.__holdProfileSave=false;window.__releaseProfileSave();delete window.__releaseProfileSave;});await page.waitForFunction(()=>!document.querySelector('#passportDogDetails dialog button[type=submit]').disabled);assert(await dogSave.getByText('Uložiť údaje').isVisible());assert.equal(await dogSave.getAttribute('aria-busy'),null);assert(await fields.locator('dialog').isVisible());await page.evaluate(()=>window.__profileSaveFail=false);await dogSave.tap();await fields.locator('dialog').waitFor({state:'detached'});
  await page.evaluate(()=>{window.__temperamentMode='current';delete window.__freshTemperament;window.__profileCalls=[window.__profileCalls[0]];});
  assert(await fields.locator('[data-passport-note-key=allergies] [data-preview-read]').evaluate(n=>n.scrollHeight<=n.clientHeight+1));
- await page.locator('#customerPassportPageV500 nav').getByRole('button',{name:'Majiteľ'}).tap();
+ await page.locator('#bookingDockSettingsV485').click();await page.locator('[data-dock-action=passportOwnerDetails]').click();await page.locator('#customerPassportPageV500[data-owner-details]').waitFor();
  const owner=page.locator('#passportOwnerDetails');
  await shot('owner-read');
  assert(await owner.locator('dl>div').evaluateAll(rows=>rows.every(row=>{

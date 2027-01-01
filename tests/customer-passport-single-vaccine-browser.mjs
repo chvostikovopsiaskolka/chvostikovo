@@ -16,6 +16,22 @@ const openStaffBrowser=require('./helpers/passport-admin-browser.cjs');
 const owner='00000000-0000-4000-8000-000000000001';
 const other='00000000-0000-4000-8000-000000000002';
 const staff='00000000-0000-4000-8000-000000000003';
+// The V632 pilot deliberately uses the same compact two-action photo presentation as prevention.
+// Keep legacy geometry outside the pilot; verify the actual input association and camera row in both themes.
+async function assertPhotoPickerGeometry(picker,legacyColumn=false){
+  const measurements=await picker.evaluate(label=>{
+    const root=document.documentElement,previous=root.getAttribute('data-customer-theme'),pilot=root.hasAttribute('data-bella-redesign');
+    const read=()=>{const r=label.getBoundingClientRect(),choices=label.closest('.passport-photo-choices'),camera=choices?.querySelector('button.proof-camera'),c=camera?.getBoundingClientRect(),p=choices?.getBoundingClientRect(),s=getComputedStyle(label),cs=camera&&getComputedStyle(camera);return {h:r.height,w:r.width,x:r.left,y:r.top,right:r.right,dir:s.flexDirection,camera:c&&{h:c.height,w:c.width,x:c.left,y:c.top,right:c.right,dir:cs.flexDirection},parent:p&&{x:p.left,right:p.right},associated:label.control?.type==='file',cameraType:camera?.type,overflow:label.scrollWidth>label.clientWidth+1||!!camera&&camera.scrollWidth>camera.clientWidth+1};};
+    if(!pilot)return {pilot,legacy:read()};
+    const themes={};try{for(const theme of ['light','dark']){root.dataset.customerTheme=theme;themes[theme]=read();}}finally{if(previous===null)root.removeAttribute('data-customer-theme');else root.setAttribute('data-customer-theme',previous);}
+    return {pilot,themes};
+  });
+  if(!measurements.pilot){const m=measurements.legacy;assert(m.h>=80&&m.h<=104&&m.associated&&(!legacyColumn||m.dir==='column'),JSON.stringify(measurements));return;}
+  for(const m of Object.values(measurements.themes)){
+    assert(m.associated&&m.cameraType==='button'&&m.camera&&m.parent&&m.h>=52&&m.h<=72&&m.camera.h>=52&&m.camera.h<=72&&m.w>=44&&m.camera.w>=44&&m.dir==='row'&&m.camera.dir==='row'&&Math.abs(m.h-m.camera.h)<=1&&Math.abs(m.w-m.camera.w)<=1&&Math.abs(m.y-m.camera.y)<=1&&m.x>=m.parent.x-1&&m.right<=m.camera.x+1&&m.camera.right<=m.parent.right+1&&!m.overflow,'compact photo choices geometry, real input/camera and accessible hit targets: '+JSON.stringify(measurements));
+  }
+  console.log('PASS compact actual photo choices, both themes',JSON.stringify(measurements));
+}
 const expiry='2098-01-01', renewal='2099-12-31';
 const base='https://synthetic-backend.invalid';
 const bucket='vaccination-proof-photos';
@@ -286,7 +302,7 @@ async function assertL4Pilot(){
     await card.click();
     const upload=dialog.getByRole('button',{name:/Potiahnite pre nahratie/}),picker=dialog.locator('label.vacc-wizard-add-v470');
     await picker.waitFor();assert(await upload.isHidden(),'upload slider hidden until valid image');
-    assert.match(await dialog.innerText(),/Leptospiróza/);assert.doesNotMatch(await dialog.innerText(),/Bez dátumu/);assert.match(await dialog.locator('[data-l4-helper]').textContent(),/Infekčné ochorenia/);assert(await picker.evaluate(e=>e.getBoundingClientRect().height>=80&&e.getBoundingClientRect().height<=104));
+    assert.match(await dialog.innerText(),/Leptospiróza/);assert.doesNotMatch(await dialog.innerText(),/Bez dátumu/);assert.match(await dialog.locator('[data-l4-helper]').textContent(),/Infekčné ochorenia/);await assertPhotoPickerGeometry(picker);
     const file=dialog.locator('input[type=file]');
     const photo=Buffer.from(jpegDataUrl().split(',')[1],'base64');
     await file.setInputFiles({name:'synthetic-l4.jpg',mimeType:'image/jpeg',buffer:photo});
@@ -843,7 +859,7 @@ try{
       await confirm.click();
       await vet.locator('a[href="tel:+442079460958"]').waitFor();
       assert(await vet.locator('.vet-mini-map').isHidden(),'an unmatched manual clinic has no invented pin or mini map');
-      await vet.locator('.vet-opening-hours .vet-hours-unknown-v595').waitFor();assert.match(await vet.locator('.vet-hours-unknown-v595').innerText(),/Nepodarilo sa overiť ordinačné hodiny/);assert.equal(await vet.locator('.vet-map-links-v595').count(),0);
+      await vet.locator('.vet-opening-hours .vet-hours-unknown-v595').waitFor();assert.match(await vet.locator('.vet-hours-unknown-v595').innerText(),/Ordinačné hodiny zatiaľ nemáme overené\./);assert.equal(await vet.locator('.vet-map-links-v595').count(),0);
       assert.equal(await vet.locator('.vet-hours-row').count(),0,'manual contact never inherits another clinic hours');
       assert.equal(await page.evaluate(()=>window.__geoCalls),0,'map search and selected preview never request location');
       const editManual=async()=>{
@@ -972,7 +988,7 @@ try{
       return a.width>=44&&a.height>=44&&Math.abs((a.left+a.right)-(b.left+b.right))<=2&&Math.abs((a.top+a.bottom)-(b.top+b.bottom))<=2;
     }),'close icon centered inside an accessible 44px control');
     assert.match(await dialog.innerText(),/Kotercový kašeľ/);
-    assert(await picker.evaluate(e=>{const r=e.getBoundingClientRect();return r.height>=80&&r.height<=104&&getComputedStyle(e).flexDirection==='column';}),'enlarged empty picker centers plus and label');
+    await assertPhotoPickerGeometry(picker,true);
     assert(await upload.isHidden());
     assert.equal(await dialog.locator('[data-upload-slider]').isDisabled(),true);
     // Replace only the camera and sensor. Use the actual modal, full frame, JPEG and preview.
@@ -1105,7 +1121,7 @@ try{
     });
     assert(proofGeo.pass,'remove control anchored to the image: '+JSON.stringify(proofGeo));
     await dialog.getByRole('button',{name:'Odstrániť fotografiu'}).click();
-    assert.equal(await file.evaluate(e=>e.files.length),0);assert(await upload.isHidden());assert(await picker.evaluate(e=>e.getBoundingClientRect().height>=80&&e.getBoundingClientRect().height<=104));
+    assert.equal(await file.evaluate(e=>e.files.length),0);assert(await upload.isHidden());await assertPhotoPickerGeometry(picker);
     await selectPhoto();await upload.waitFor();
     await page.evaluate(()=>{window.__holdPassportUpload=true});
     await upload.press('Enter');
@@ -1134,7 +1150,7 @@ try{
     const bounds=await dialog.boundingBox();
     assert(bounds.x>=0&&bounds.x+bounds.width<=width&&bounds.y>=0);
     assert(await assertBottomSheet(),'real vaccination editor is a visible bottom sheet');
-    assert(await upload.isHidden());assert(await picker.evaluate(e=>e.getBoundingClientRect().height>=80&&e.getBoundingClientRect().height<=104));
+    assert(await upload.isHidden());await assertPhotoPickerGeometry(picker);
     assert(await dialog.locator('form > img').isHidden());
     assert(await date.isHidden());
     failUpload=true;
