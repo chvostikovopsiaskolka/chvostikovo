@@ -85,13 +85,13 @@ async function test(browser,f,width,height,remember,beforeStart,required=false,p
 async function ownerAccess(browser,scenario){
  const f=fixtures[0], context=await browser.newContext({viewport:{width:390,height:844},userAgent:f.ua,hasTouch:true,isMobile:true,serviceWorkers:'block',reducedMotion:'reduce'});
  const ownerId='synthetic-owner',otherId='synthetic-other',ownerHash=require('node:crypto').createHash('sha256').update(ownerId).digest('hex');
- const calls=[],requests=[],errors=[];let loads=0,refreshCount=0,authCount=0,bootstrapCount=0;
+ const calls=[],requests=[],errors=[];let loads=0,refreshCount=0,authCount=0,bootstrapCount=0,passwordCount=0,logoutCount=0;const fresh=scenario.startsWith('fresh-');
  try{
  await context.addInitScript(({scenario,ownerId,otherId})=>{
    Object.defineProperty(navigator,'maxTouchPoints',{value:5,configurable:true});Object.defineProperty(navigator,'serviceWorker',{value:undefined,configurable:true});
-   if(scenario==='offline')Object.defineProperty(navigator,'onLine',{value:false,configurable:true});
+   if(scenario==='offline'||scenario==='fresh-offline')Object.defineProperty(navigator,'onLine',{value:false,configurable:true});
    Date.now=()=>Date.parse('2026-12-30T12:00:00Z');
-   if(scenario!=='guest'&&!localStorage.getItem('owner-fixture-once')){
+   if(scenario!=='guest'&&!scenario.startsWith('fresh-')&&!localStorage.getItem('owner-fixture-once')){
      localStorage.setItem('owner-fixture-once','1');
      localStorage.setItem('chvostikovo_customer_session',JSON.stringify({access_token:scenario.startsWith('expired')?'expired-token':'owner-token',refresh_token:'synthetic-refresh',expires_at:Math.floor(Date.now()/1000)+(scenario.startsWith('expired')?-100:3600),user:{id:scenario==='other'?otherId:ownerId}}));
    }
@@ -105,15 +105,22 @@ async function ownerAccess(browser,scenario){
      requests.push(u.pathname);const payload=r.request().postDataJSON?.()||{};
      if(u.pathname.endsWith('/customer-portal-api')&&payload.action==='maintenance_access'){
        authCount++;
-       if(scenario==='transport')return r.abort();
-       if(scenario==='timeout'){await new Promise(resolve=>setTimeout(resolve,7500));return respond(r,{data:{allowed:true}}).catch(()=>{});}
+       if(fresh){assert.equal(r.request().headers().authorization,'Bearer fresh-token');assert.equal(calls.slice(calls.lastIndexOf('index.html')).filter(n=>external.includes(n)).length,0,'no private runtime before fresh pilot verification');}
+       if(scenario==='transport'||scenario==='fresh-transport')return r.abort();
+       if(scenario==='timeout'||scenario==='fresh-timeout'){await new Promise(resolve=>setTimeout(resolve,7500));return respond(r,{data:{allowed:true}}).catch(()=>{});}
        if(r.request().headers().authorization==='Bearer expired-token')return respond(r,{error:'expired'},401);
-       return respond(r,{data:{allowed:scenario!=='denied'}});
+       return respond(r,{data:{allowed:!['denied','fresh-denied'].includes(scenario)}});
+     }
+     if(u.pathname==='/auth/v1/token'&&u.searchParams.get('grant_type')==='password'){
+       passwordCount++;
+       assert.equal(payload.email,'synthetic@example.invalid');assert.equal(payload.password,'SyntheticPassword123');
+       if(scenario==='fresh-bad')return respond(r,{code:'invalid_credentials'},400);
+       return respond(r,{access_token:'fresh-token',refresh_token:'fresh-refresh',expires_at:Math.floor(Date.parse('2026-12-30T12:00:00Z')/1000)+3600,user:{id:scenario==='fresh-other'?otherId:ownerId}});
      }
      if(u.pathname==='/auth/v1/token'&&u.searchParams.get('grant_type')==='refresh_token'){
        refreshCount++;return respond(r,{access_token:'fresh-token',refresh_token:'fresh-refresh',expires_at:Math.floor(Date.parse('2026-12-30T12:00:00Z')/1000)+3600,user:{id:scenario==='expired-wrong'?otherId:ownerId}});
      }
-     if(u.pathname==='/auth/v1/logout')return respond(r,{});
+     if(u.pathname==='/auth/v1/logout'){logoutCount++;return respond(r,{});}
      if(u.pathname.endsWith('/customer-portal-api')){bootstrapCount++;return respond(r,{profile:{status:'active',intro_guide_eligible:false,privacy_notice_acknowledged_at:'2099-01-01',push_prompt_answered_at:'2099-01-01'},dogs:[{id:1,name:"Synthetic",sex:"female"}],notifications:[],passes:[],requests:[],reservations:[],messages:[],vaccinations:[],vaccination_proofs:[],availability:{days:[]}});}
      return respond(r,[]);
    }
@@ -123,12 +130,43 @@ async function ownerAccess(browser,scenario){
    return r.fulfill({body:fs.readFileSync(file),contentType:types[path.extname(file)]||'application/octet-stream',headers:rel==='index.html'?{'content-security-policy':csp}:{}});
  });
  const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto('https://test.maintenance/',{waitUntil:'load'});
- const allowed=['owner','expired','logout','switch'].includes(scenario);
+ if(fresh){
+   await p.locator('#customerMaintenanceV1').waitFor();
+   assert.equal(passwordCount,0,'no automatic auth request');assert.equal(authCount,0);assert.equal(bootstrapCount,0);
+   assert.equal(await p.locator('.maintenance-owner-form').isVisible(),false);
+   assert.equal(await p.locator('#authView').isVisible(),false);
+   await p.locator('.maintenance-owner-toggle').click();
+   const form=p.locator('.maintenance-owner-form');
+   await form.locator('input[name=email]').fill('Synthetic@Example.Invalid');
+   await form.locator('input[name=password]').fill('SyntheticPassword123');
+   if(scenario==='fresh-remember')await form.locator('input[name=remember]').check();
+   if(scenario==='fresh-repeat'){
+     await form.evaluate(el=>{el.requestSubmit();el.requestSubmit();});
+   }else await form.locator('button[type=submit]').click();
+ }
+ const allowed=['owner','expired','logout','switch','fresh-owner','fresh-remember','fresh-repeat','fresh-relogin'].includes(scenario);
  if(allowed){
    await p.waitForFunction(()=>document.documentElement.hasAttribute('data-customer-runtime-started')&&!document.documentElement.hasAttribute('data-customer-maintenance')&&document.getElementById('loading')?.classList.contains('hidden')===true,null,{timeout:20000});
    await p.locator('#appView').waitFor({state:'visible',timeout:15000});
    assert.equal(await p.locator('#customerMaintenanceV1').isVisible(),false);assert.equal(authCount,scenario==='expired'?2:1);assert.equal(refreshCount,scenario==='expired'?1:0);assert.equal(bootstrapCount,1);
    assert.deepEqual(calls.filter(n=>external.includes(n)),['telemetry-v345.js','customer-locale-v409.js','app.js','dual-dog-overview-v246.js','back-swipe.js','customer-design.js','customer-polls-pilot-v432.js']);
+   if(fresh){
+     assert.equal(passwordCount,1,'one password grant');assert.equal(logoutCount,0);
+     assert.deepEqual(requests.slice(0,3),['/auth/v1/token','/functions/v1/customer-portal-api','/functions/v1/customer-portal-api']);
+     assert.equal(await p.locator('.maintenance-owner-form input[name=password]').inputValue(),'');
+     const stored=await p.evaluate(()=>({local:JSON.parse(localStorage.getItem('chvostikovo_customer_session')),session:JSON.parse(sessionStorage.getItem('chvostikovo_customer_session'))}));
+     assert.equal(stored[scenario==='fresh-remember'?'local':'session']?.access_token,'fresh-token');
+     assert.equal(stored[scenario==='fresh-remember'?'session':'local'],null);
+   }
+   if(scenario==='fresh-relogin'){
+     await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.locator('#logoutBtn').evaluate(el=>el.click())]);
+     await p.locator('#customerMaintenanceV1').waitFor();assert.equal(loads,2);assert.equal(logoutCount,1);
+     assert.equal(await p.evaluate(()=>localStorage.getItem('chvostikovo_customer_session')||sessionStorage.getItem('chvostikovo_customer_session')),null);
+     await p.locator('.maintenance-owner-toggle').click();const form=p.locator('.maintenance-owner-form');
+     await form.locator('input[name=email]').fill('synthetic@example.invalid');await form.locator('input[name=password]').fill('SyntheticPassword123');await form.locator('button[type=submit]').click();
+     await p.waitForFunction(()=>document.documentElement.hasAttribute('data-customer-runtime-started')&&!document.documentElement.hasAttribute('data-customer-maintenance')&&document.getElementById('loading')?.classList.contains('hidden')===true,null,{timeout:20000});
+     assert.equal(passwordCount,2);assert.equal(authCount,2);assert.equal(bootstrapCount,2);assert.equal(logoutCount,1);
+   }
    if(scenario==='expired')assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo_customer_session')).access_token),'fresh-token');
    if(scenario==='logout'){
      await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.locator('#logoutBtn').evaluate(el=>el.click())]);
@@ -142,12 +180,20 @@ async function ownerAccess(browser,scenario){
    // Wait for the bounded synthetic decision, without expecting auth for
    // anonymous, non-owner or offline cases.
    await p.locator('#customerMaintenanceV1').waitFor();
-   if(scenario==='timeout')await p.waitForTimeout(7300);else await p.waitForTimeout(350);
+   if(fresh){
+     await p.locator('.maintenance-owner-form [role=status]').waitFor({state:'visible',timeout:15000});
+     await p.waitForFunction(()=>document.querySelector('.maintenance-owner-form [role=status]')?.textContent==='Prihlásenie nie je dostupné. Skúste to neskôr.',null,{timeout:15000});
+     assert.equal(passwordCount,scenario==='fresh-offline'?0:1);
+     assert.equal(logoutCount,['fresh-other','fresh-denied','fresh-transport','fresh-timeout'].includes(scenario)?1:0);
+     assert.equal(await p.locator('.maintenance-owner-form input[name=password]').inputValue(),'');
+     assert.equal(await p.evaluate(()=>localStorage.getItem('chvostikovo_customer_session')||sessionStorage.getItem('chvostikovo_customer_session')),null);
+     assert.equal(await p.locator('#authView').isVisible(),false);
+   }else if(scenario==='timeout')await p.waitForTimeout(7300);else await p.waitForTimeout(350);
    assert.equal(await p.locator('#customerMaintenanceV1').isVisible(),true);assert.equal(calls.filter(n=>external.includes(n)).length,0);assert.equal(bootstrapCount,0);
-   assert.equal(authCount,['guest','other','offline'].includes(scenario)?0:1);assert.equal(refreshCount,scenario==='expired-wrong'?1:0);
+   assert.equal(authCount,['guest','other','offline','fresh-offline','fresh-bad','fresh-other'].includes(scenario)?0:1);assert.equal(refreshCount,scenario==='expired-wrong'?1:0);
    if(scenario==='expired-wrong')assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('chvostikovo_customer_session')).access_token),'expired-token');
  }
  assert.deepEqual(errors,[]);console.log('PASS maintenance owner scenario',scenario,'verification',authCount,'refresh',refreshCount,'bootstrap',bootstrapCount);
  }finally{await context.close()}
 }
-(async()=>{for(const t of process.env.V3_ENGINE?[process.env.V3_ENGINE==='webkit'?webkit:chromium]:[chromium,webkit]){const b=await t.launch();try{for(const scenario of ['guest','other','offline','denied','transport','timeout','expired-wrong','owner','expired','logout','switch'])await ownerAccess(b,scenario);if(process.env.MAINTENANCE_OWNER_ONLY)continue;for(const f of fixtures)await test(b,f,390,844,false,false);await test(b,fixtures[0],390,844,false,false,false,true);await test(b,fixtures[0],320,520,true,false);await test(b,fixtures[0],430,844,false,false);await test(b,fixtures[0],844,390,false,false);await test(b,fixtures[1],390,844,true,false);await test(b,fixtures[0],390,844,true,true);await test(b,fixtures[0],320,520,true,true,true);await test(b,fixtures.find(f=>f.name==='android-native'),390,844,false,true,true);}finally{await b.close()}}})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{for(const t of process.env.V3_ENGINE?[process.env.V3_ENGINE==='webkit'?webkit:chromium]:[chromium,webkit]){const b=await t.launch();try{for(const scenario of ['guest','other','offline','denied','transport','timeout','expired-wrong','owner','expired','logout','switch','fresh-owner','fresh-remember','fresh-repeat','fresh-relogin','fresh-bad','fresh-other','fresh-denied','fresh-offline','fresh-transport','fresh-timeout'])await ownerAccess(b,scenario);if(process.env.MAINTENANCE_OWNER_ONLY)continue;for(const f of fixtures)await test(b,f,390,844,false,false);await test(b,fixtures[0],390,844,false,false,false,true);await test(b,fixtures[0],320,520,true,false);await test(b,fixtures[0],430,844,false,false);await test(b,fixtures[0],844,390,false,false);await test(b,fixtures[1],390,844,true,false);await test(b,fixtures[0],390,844,true,true);await test(b,fixtures[0],320,520,true,true,true);await test(b,fixtures.find(f=>f.name==='android-native'),390,844,false,true,true);}finally{await b.close()}}})().catch(e=>{console.error(e);process.exitCode=1});
