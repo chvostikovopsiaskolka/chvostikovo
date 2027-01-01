@@ -843,7 +843,7 @@ try{
       await confirm.click();
       await vet.locator('a[href="tel:+442079460958"]').waitFor();
       assert(await vet.locator('.vet-mini-map').isHidden(),'an unmatched manual clinic has no invented pin or mini map');
-      await vet.locator('.vet-opening-hours .vet-hours-unknown-v595').waitFor();assert.match(await vet.locator('.vet-hours-unknown-v595').innerText(),/Nepodarilo sa overiť ordinačné hodiny/);assert.equal(await vet.locator('.vet-map-links-v595').count(),0);
+      await vet.locator('.vet-opening-hours .vet-hours-unknown-v595').waitFor();assert.match(await vet.locator('.vet-hours-unknown-v595').innerText(),/Ordinačné hodiny zatiaľ nemáme overené\./);assert.equal(await vet.locator('.vet-map-links-v595').count(),0);
       assert.equal(await vet.locator('.vet-hours-row').count(),0,'manual contact never inherits another clinic hours');
       assert.equal(await page.evaluate(()=>window.__geoCalls),0,'map search and selected preview never request location');
       const editManual=async()=>{

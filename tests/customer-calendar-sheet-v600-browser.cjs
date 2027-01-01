@@ -106,6 +106,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const compactWidth=Math.min(72,Math.floor(before.width*.92));
    await waitFor(()=>p.hasAttribute('data-bellin-compact')&&photo.getBoundingClientRect().width===compactWidth,'compact scroll geometry');
    const during=snapshot();
+   const banner=p.querySelector('#bellaOverviewSingleV589');
+   const b=banner.getBoundingClientRect(),r=photo.getBoundingClientRect();
+   if(getComputedStyle(banner).opacity!=='1'||b.left<r.right||Math.abs(b.top-r.top)>1||Math.abs(b.height-r.height)>1||b.right>p.getBoundingClientRect().right)throw Error('Compact offer must stay beside the portrait');
    // Pointer focus precedes click. Its target must stay put until activation.
    photo.dispatchEvent(new FocusEvent('focusin',{bubbles:true}));
    const focused=snapshot();

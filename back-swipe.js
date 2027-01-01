@@ -22,6 +22,11 @@
   function closePilotDialog(dialog){
     if(!dialog.matches(nativePilotSelector))return;
     // A native back/edge gesture must not discard edits or bypass busy guards.
+    if(dialog.matches('#vetAppointmentDialog[data-mode="edit"][data-appointment-step="2"]')){
+      const back=dialog.querySelector('.vet-appointment-back');
+      if(back&&!back.disabled)back.click();
+      return;
+    }
     if(dirty.has(dialog)){
       if(typeof toast==='function')toast(document.documentElement.lang==='en'?'Save or close your changes first.':'Najprv uložte alebo zatvorte rozpracované zmeny.');
       return;
@@ -104,6 +109,8 @@
       const native=pilotDialog();
       if(native&&native.id!=='bookingDockMenuV485'){event.preventDefault();closePilotDialog(native);return;}
     }
+    const chat=document.getElementById('supportChatModalV52');
+    if(pilot()&&visible(chat)){event.preventDefault();document.getElementById('supportChatCloseV52')?.click();return;}
     const passportVaccine=document.getElementById('passportVaccineDialogV503');
     const proof=passportVaccine?.querySelector('.bellin-proof-viewer[open]');
     if(proof){event.preventDefault();proof.close();return;}

@@ -376,7 +376,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
       const section=el('details',null,{class:'prevention-v2-history'});
       section.append(el('summary',l('Staršie a plánované záznamy','Older and planned records')));
       for(const item of history){
-        const record=el('details',null,{class:'prevention-v2-history-record','data-prevention-history-entry':item.entry_id});
+        const record=el('details',null,{class:'prevention-v2-history-record','data-prevention-history-entry':item.entry_id,'data-completed':String(item.status==='done')});
         const label=el('summary');label.append(el('strong',dateLabel(item.treatment_on)),el('span',states[item.status]||''));record.append(label);
         if(item.status==='done'){
           record.append(pair(l('Dátum ošetrenia','Treatment date'),dateLabel(item.treatment_on)),pair(l('Pripomienka','Reminder'),item.next_reminder?dateLabel(item.next_reminder):l('Nenastavená','Not set')));

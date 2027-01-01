@@ -10,7 +10,7 @@ export function renderVetHours(box,clinic,tr,current,{combined=false,append=fals
     const add=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;box.append(e);return e;};
     if(showHeading)add('strong',tr('Ordina\u010dn\u00e9 hodiny','Opening hours'));
     const info=clinic.hours;
-    if(!info?.source||!info.checked){add('small',tr('Ordina\u010dn\u00e9 hodiny nie s\u00fa overen\u00e9. Overte ich telefonicky.','Opening hours are not verified. Confirm by phone.'));return;}
+    if(!info?.source||!info.checked){add('small',tr('Ordinačné hodiny zatiaľ nemáme overené.','Opening hours are not verified yet.'));return;}
     const weekly=add('div','','vet-hours-box-v595'),table=document.createElement('div');table.className='vet-hours-table';weekly.append(table);table.setAttribute('role','table');table.setAttribute('aria-label',tr('Cel\u00fd rozpis ordina\u010dn\u00fdch hod\u00edn','Full opening hours'));
     for(const [sk,en,time,englishTime] of info.rows||[]){
       const row=document.createElement('div'),day=document.createElement('span'),value=document.createElement('span');
@@ -36,7 +36,7 @@ export function renderVetHours(box,clinic,tr,current,{combined=false,append=fals
     add('small',tr('Overen\u00e9 '+info.checked.split('-').reverse().join('.')+'. Sviatky a zmeny overte telefonicky.','Verified '+info.checked+'. Confirm holiday hours and changes by phone.'),'vet-hours-disclaimer-v594');
   }
 
-export function openVet({contact,tr,passportPhoneControl,current,opener,save,onClose,canSuggestHours,onSuggestHours}){
+export function openVet({contact,tr,passportPhoneControl,current,opener,save,onClose}){
   const dialog=document.createElement('dialog');
   dialog.id='bellaVetDialog';
   dialog.setAttribute('role','dialog');
@@ -75,7 +75,6 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
         <section class="vet-choice" hidden>
           <strong id="vetChosen"></strong><span id="vetStreet"></span><span id="vetTel"></span><small id="vetContactVerification" hidden></small><div class="vet-choice-hours-v591" hidden></div>
           <button type="button" class="vet-primary" aria-describedby="vetChosen vetStreet vetTel vetContactVerification">${tr('Pridať ako môjho veterinára','Add as my vet')}</button>
-          <button type="button" class="vet-hours-suggest-v1" data-vet-hours-suggestion hidden>${tr('Doplniť ordinačné hodiny','Suggest opening hours')}</button>
         </section>
       </div>
       <div role="status"></div>
@@ -85,7 +84,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
   const el=sel=>dialog.querySelector(sel);
   const close=el('#bellaVetClose'),search=el('#vetSearch'),manual=el('.vet-manual');
   const results=el('.vet-results'),choice=el('.vet-choice'),browse=el('.vet-browse');
-  const count=el('#vetCount'),suggestHours=el('[data-vet-hours-suggestion]');let closeSuggestion=null;
+  const count=el('#vetCount');
   const status=el('.vet-panel [role=status]'),form=el('form'),address=el('#vetAddress'),number=el('#vetNumber');
   const phone=passportPhoneControl(number,tr),mapBox=el('.vet-map'),panel=el('.vet-panel'),handle=el('.vet-panel-handle');
   // A manually saved contact is never placed by name alone.
@@ -94,7 +93,6 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
   const saved=initial||(contact&&{name:contact.name,address:contact.address,phone:contact.phone});
   let selected,items=clinics,busy=false,map,focusAfter=opener,active=-1;
   const alive=()=>dialog.open&&current();
-  suggestHours.onclick=async()=>{if(!alive()||busy||!selected||selected.hours||!canSuggestHours?.(selected)||!onSuggestHours||closeSuggestion)return;const picked=selected;try{const opened=await onSuggestHours(picked,suggestHours,()=>alive()&&selected===picked,()=>{closeSuggestion=null;});if(opened)closeSuggestion=opened;}catch{if(alive())status.textContent=tr('Návrh sa nepodarilo otvoriť. Skúste znova.','Could not open the suggestion. Try again.');}};
   let dragged=false,dragStart=null,mapWasVisible=true;
   // Search sheet rides above the visual keyboard, not inside the map layout.
   // Read a fresh absolute boundary on each change; never accumulate camera offsets.
@@ -166,7 +164,6 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
     selected=clinic;
     const viewing=!!clinic&&clinic===saved;
     choice.hidden=!clinic;renderWeekly(clinic);
-    suggestHours.hidden=!(clinic&&!clinic.hours&&canSuggestHours?.(clinic)===true);
     manual.hidden=!!clinic;
     el('.vet-query').hidden=viewing;handle.hidden=!!clinic;
     if(viewing)items=initial?[initial]:[];
@@ -332,7 +329,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
   dialog.oncancel=event=>{if(busy)event.preventDefault();};
   dialog.onclose=()=>{
     mapBox.querySelector('.vet-map-links-v595')?.closeChooser?.();cancelAnimationFrame(viewportFrame);viewport?.removeEventListener('resize',syncSearchViewport);viewport?.removeEventListener('scroll',syncSearchViewport);window.removeEventListener('resize',syncSearchViewport);
-    closeSuggestion?.();closeSuggestion=null;stopMap();document.removeEventListener('visibilitychange',visibility);dialog.remove();
+    stopMap();document.removeEventListener('visibilitychange',visibility);dialog.remove();
     if(current()){focusAfter?.focus({preventScroll:true});onClose?.();}
   };
   document.body.append(dialog);
