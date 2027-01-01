@@ -9105,7 +9105,10 @@ html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingPick
  background:var(--chv-warning-bg);border-color:var(--chv-warning)
 }
 html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingPickerV37 #bookingSelectionTrayV498 .bella-taxi-trigger:is([aria-expanded=true],[aria-pressed=true]){color:var(--chv-page)}
-html[data-bella-redesign][data-customer-theme=dark].customer-design #designNearest .design-visit-card[data-bellin-cutout]{--bellin-cutout-fill:var(--chv-raised)}
+html[data-bella-redesign][data-customer-theme=dark].customer-design #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-bellin-cutout]>.bellin-cutout-shape>path:first-child{
+ fill:var(--chv-floating);stroke:var(--chv-edge-strong)
+}
+html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingTab #bellaOverviewScrollV454 #bookingPickerV37[data-bellin-inline]{border-radius:18px!important}
 html[data-bella-redesign][data-customer-theme=dark].customer-design #bellaOverviewVetV589 .vet-hours-box-v595,
 html[data-bella-redesign][data-customer-theme=dark].customer-design #customerPassportPageV500 #customerPassportV500[data-passport-editors] #passportVet[data-vet-catalogue-card] .vet-opening-hours:not([hidden]){
  background:color-mix(in srgb,var(--chv-plum) 20%,var(--chv-floating))!important;color:var(--chv-ink)!important
