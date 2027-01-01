@@ -115,7 +115,7 @@ jobs:
           PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '45000'
         run: |
           npm install --prefix /tmp/web-runtime --no-package-lock --no-audit --no-fund playwright@1.56.1
-          /tmp/web-runtime/node_modules/.bin/playwright install --with-deps chromium webkit
+          node scripts/install-public-web-browsers.cjs chromium webkit
       - name: Build candidate for pull requests
         if: github.event_name == 'pull_request'
         run: |
@@ -255,7 +255,7 @@ jobs:
           npm install --prefix /tmp/web-runtime --no-package-lock --no-audit --no-fund playwright@1.56.1
           browsers=("$ENGINE")
           if [ "$PAIRED_PROOF" = true ]; then browsers+=(chromium); fi
-          /tmp/web-runtime/node_modules/.bin/playwright install --with-deps "${browsers[@]}"
+          node scripts/install-public-web-browsers.cjs "${browsers[@]}"
       - name: Run and require the complete assigned phase
         shell: bash
         env:
