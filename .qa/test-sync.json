@@ -1,31 +1,27 @@
 {
   "version": 2,
-  "base": "40a630e2b51cd73ba481ceee336c77e87042023d",
-  "fingerprint": "c1d9586b7e980013d66168ffba709f0219bd34f1fbd1cb3cea69497815f61d94",
+  "base": "c536e5450b2266d6c1f84fc26a7a9202ab326ab4",
+  "fingerprint": "55751a8c0a89593aabb8b4b6de224bc5d17ba2c109f068d48bf8c2852c178969",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Actual exact initial product tree dbf279e… passed agent build/type/SEO30 routes, shared 70/70, WebKit targeted 11 route/width geometry and 9 first-visit SK/EN/paid journeys with mocked FormData. On laptop exact initial product tree built, local Chromium contact preflight passed. Chromium full local run passed paw motion all tested routes, conversion responsive SK/EN and paid, actual two videos and HOME Aria; stopped at legal footer hover after 320→1440 modal journey. Diagnostic showed widths within viewport, all 44px controls and one hovered underline; original user requested no underline. Changed only footer-editorial CSS hover color and no underline. Rebuilt 29 prerender pages, isolated original bilingual legal footer fixture passed Chromium and WebKit including real legal links and PDF (process exit0, no assertion weakened). Actual source font license Windows CRLF localized: only normalized working/source+compiled license copies after matching exact provenance SHA256+size; no changed staged font/license bytes. Final candidate fonts PASS 30 Pages routes, no Google origin, exact WOFF2/all notices, mobile dock structural guard PASS; 20/21 unit checks passed first run, last PR894 historical test unavailable in sandbox Git identity, confirmed local commits and actual separate required PR894 assertion PASS under authorized user. This is assertion review and actual scoped local evidence, NOT complete full browser suite after fix, no physical acceptance. Mixed 20-file graph full/unknown; mandatory hosted full browser WebKit/Chromium and form regression preserved; no change to CI or selector. No production submissions; mocked external requests only. Hosted exact PR966 head56da... form validation and prepare PASS, WebKit prefix PASS; Chromium prefix failed one real responsive rail constraint at1024×900 (scroll652/client649, CTA47.1875px), WebKit body failed two cases (fresh and blocked-storage) only ordered=false, all other HOME predicates true. Root verified source intended footer#kontakt is now after FAQ due approved removal of duplicate contact teaser; updated exact order and strengthened to require unique actual editorial footer with real tel link. Sidebar fix scoped desktop max-height940: top padding 28→22, keeps user-approved row spacing and CTA >=44. First 8 real local diagnostics (4 desktop widths×2 engines) showed client space +6px, no scroll/overlap. Final build PASS; local rebuilt actual Chromium+WebKit 12 real route/width assertions (320,390,1024,1280,1440,1920 each) all ordered=true, desktop scroll client658/658, CTA44 and footer bottom891/900. Additional simulated measured hosted CTA height47.1875 at1024 for both engines produced client655 and overflow0. Stress not actual hosted Chrome version. Previous Chromium-body run still pending at time of this receipt. Do not claim hosted all green; exact new candidate must pass all required CI. Hosted exact PR966 second head5976586: both body workers PASS, form and prepare PASS; both prefix failed pinned logo offset because compact 22px contradicted established 27-30px test. Root restored 28px normal desktop logo offset (24px on <=820px) and reduced outer flex gap5 to3px up to 940px height, preserving menu row spacing. Fresh actual build PASS; both engines 12/12 fresh width and contact order assertions, plus two 1024 stress tests simulating measured hosted CTA 47.1875px: scroll/client655/655, CTA before footer, padding28, footer891/900. Original full scoped ordered navigation Chromium passed SK and EN fixed sidebar four widths each then failed active EN locator evaluation after waitFor visible. Actual freshly isolated EN seven-link sequence reproduced transient active state (WebKit Facilities at 0ms then Prices from 150ms). Fixture now uses existing centerFixtureControl stable passive section scroll and one atomic correct visible aria-current location/color/geometry observation; same hover/full row checks and stronger viewport bounds. Second original ordered journey passed SK four widths but timed out at history return waiting an unrelated DOMContentLoaded; updated only existing hub history loop to invoke actual native history.back and wait exact restored URL commit and hydrated visible sidebar. Actual final focused ordered same-context navigation tests (local Chromium + WebKit) passed 34/34 logged assertions: eight real hub/facilities return links per engine, SK/EN active full-row hover, seven EN real navigation links per engine; initial SK four anchor checks also passed. No forced direct activation, no removed product assertion, no new production requests. Local full scoped suite not asserted PASS; latest mandatory hosted full remains required. Node syntax PASS.",
+  "scopeEvidence": "Actual exact #966 runtime prior setup measured 95.45s installing OS deps vs9.1s browser downloads in prepare; one shared build and parser cache already existed. Existing workflow exact patch changes only two install invocations; no product asset, business flow, scope selector, pinned npm version, runtime/report/aggregate or protected checkout change. Candidate new/updated helper tests passed locally individually and isolated agent Linux in original batch. Do not claim real hosted speedup or skip mandatory CI: existing exact full fallback remains. Measured baseline vs candidate on same hosted runner required before merge. No production modification or external write.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "c2d980222d397f3eca2eb0c5c3e35398b3d1b688",
-    "route": "CHV-FORM-UI",
+    "snapshotSha": "e4d54ba356d4014d9ff420634b59e552c02e1098",
+    "route": "QA-CI",
     "applied": [
       {
         "reference": "QA-SCOPE-01",
-        "decision": "Shared nav, added CSS and SVG, mixed graph unknown=>full mandatory browser and form coverage. No blanket skip."
+        "decision": "Exact source and affected tests; infrastructure improvement must preserve full or unknown fallback and required coverage, compare actual measured setup, not assume cache savings."
       },
       {
-        "reference": "01-Chvostikovo/04-Web-stranky-a-UX",
-        "decision": "User approved existing image/icon and header/footer editorial changes, preserve routes and localized lead paths."
+        "reference": "Web release form and integrations",
+        "decision": "No changed customer form, backend, consent or route; required form validation and both browser gates remain."
       },
       {
-        "reference": "WEB-FONTS",
-        "decision": "Local font provenance and desktop conditional preloads, exact license SHA bytes; no Google fonts or mobile unnecessary downloads."
-      },
-      {
-        "reference": "01-Chvostikovo/05-Web-formulare-a-CRM",
-        "decision": "Keep existing handlers and payload; no live form submissions in browser test."
+        "reference": "Measured #966",
+        "decision": "Stop unconditional OS installation only when real positively verified launch proves dependency presence; official installer and failure handling retained."
       }
     ]
   },
@@ -33,80 +29,43 @@
     {
       "path": "scripts/check-web-runtime.cjs",
       "digest": "97ea8f8490b577c06748d1335406f92c1178edf1156e41337b597e917e14944b",
-      "status": "updated",
-      "approvedContract": "Marek explicitly requested visuals and content on main, V com sme ini, spaces, shared footer, localization/paid consistency; existing form and consent behavior preserved; 44px controls and no legal underline.",
-      "securityPreserved": true,
-      "evidence": "Actual exact initial product tree dbf279e… passed agent build/type/SEO30 routes, shared 70/70, WebKit targeted 11 route/width geometry and 9 first-visit SK/EN/paid journeys with mocked FormData. On laptop exact initial product tree built, local Chromium contact preflight passed. Chromium full local run passed paw motion all tested routes, conversion responsive SK/EN and paid, actual two videos and HOME Aria; stopped at legal footer hover after 320→1440 modal journey. Diagnostic showed widths within viewport, all 44px controls and one hovered underline; original user requested no underline. Changed only footer-editorial CSS hover color and no underline. Rebuilt 29 prerender pages, isolated original bilingual legal footer fixture passed Chromium and WebKit including real legal links and PDF (process exit0, no assertion weakened). Actual source font license Windows CRLF localized: only normalized working/source+compiled license copies after matching exact provenance SHA256+size; no changed staged font/license bytes. Final candidate fonts PASS 30 Pages routes, no Google origin, exact WOFF2/all notices, mobile dock structural guard PASS; 20/21 unit checks passed first run, last PR894 historical test unavailable in sandbox Git identity, confirmed local commits and actual separate required PR894 assertion PASS under authorized user. This is assertion review and actual scoped local evidence, NOT complete full browser suite after fix, no physical acceptance. Mixed 20-file graph full/unknown; mandatory hosted full browser WebKit/Chromium and form regression preserved; no change to CI or selector. No production submissions; mocked external requests only. Hosted exact PR966 head56da... form validation and prepare PASS, WebKit prefix PASS; Chromium prefix failed one real responsive rail constraint at1024×900 (scroll652/client649, CTA47.1875px), WebKit body failed two cases (fresh and blocked-storage) only ordered=false, all other HOME predicates true. Root verified source intended footer#kontakt is now after FAQ due approved removal of duplicate contact teaser; updated exact order and strengthened to require unique actual editorial footer with real tel link. Sidebar fix scoped desktop max-height940: top padding 28→22, keeps user-approved row spacing and CTA >=44. First 8 real local diagnostics (4 desktop widths×2 engines) showed client space +6px, no scroll/overlap. Final build PASS; local rebuilt actual Chromium+WebKit 12 real route/width assertions (320,390,1024,1280,1440,1920 each) all ordered=true, desktop scroll client658/658, CTA44 and footer bottom891/900. Additional simulated measured hosted CTA height47.1875 at1024 for both engines produced client655 and overflow0. Stress not actual hosted Chrome version. Previous Chromium-body run still pending at time of this receipt. Do not claim hosted all green; exact new candidate must pass all required CI. Hosted exact PR966 second head5976586: both body workers PASS, form and prepare PASS; both prefix failed pinned logo offset because compact 22px contradicted established 27-30px test. Root restored 28px normal desktop logo offset (24px on <=820px) and reduced outer flex gap5 to3px up to 940px height, preserving menu row spacing. Fresh actual build PASS; both engines 12/12 fresh width and contact order assertions, plus two 1024 stress tests simulating measured hosted CTA 47.1875px: scroll/client655/655, CTA before footer, padding28, footer891/900. Original full scoped ordered navigation Chromium passed SK and EN fixed sidebar four widths each then failed active EN locator evaluation after waitFor visible. Actual freshly isolated EN seven-link sequence reproduced transient active state (WebKit Facilities at 0ms then Prices from 150ms). Fixture now uses existing centerFixtureControl stable passive section scroll and one atomic correct visible aria-current location/color/geometry observation; same hover/full row checks and stronger viewport bounds. Second original ordered journey passed SK four widths but timed out at history return waiting an unrelated DOMContentLoaded; updated only existing hub history loop to invoke actual native history.back and wait exact restored URL commit and hydrated visible sidebar. Actual final focused ordered same-context navigation tests (local Chromium + WebKit) passed 34/34 logged assertions: eight real hub/facilities return links per engine, SK/EN active full-row hover, seven EN real navigation links per engine; initial SK four anchor checks also passed. No forced direct activation, no removed product assertion, no new production requests. Local full scoped suite not asserted PASS; latest mandatory hosted full remains required. Node syntax PASS.",
-      "assertions": [
-        {
-          "scenario": "Signup contact and application",
-          "before": "Two adjacent CTAs plus third map CTA and duplicate closing visit banner.",
-          "after": "Plain tappable phone and separate plum no-arrow application; redundant map CTA removed but actual footer anchor and localized application journey remain."
-        },
-        {
-          "scenario": "SK/EN legal footer and nav",
-          "before": "Two legal columns; old desktop sidebar CTA below contact footer.",
-          "after": "Editorial legal rows centered and stacked without underline, 44px controls; CTA before language/contact footer, genuine logo-first and existing localized links; actual policy PDF/modal retained."
-        },
-        {
-          "scenario": "Hub certificate, benefits and directions",
-          "before": "Certificate heading without cross, prior illustration and cards; prior facilities gallery only.",
-          "after": "Approved cross and stronger certificate copy, dog head and same running dog shape with motion lines, updated benefits/team background, route directions with map link, all prior essential sections retained."
-        },
-        {
-          "scenario": "Home video and typography",
-          "before": "Previous card width and headline alignment, same playback.",
-          "after": "White card terminates at actual video edge; responsive headings and font weight; explicit desktop preload; actual playback and reduced-motion behavior preserved."
-        },
-        {
-          "scenario": "Actual hosted sidebar rail and canonical contact order",
-          "before": "Older duplicate contact block before FAQ; final editorial contact moved to footer. Hosted Chromium at1024: visible CTA 47.1875px leaves 649px for 652px sidebar content.",
-          "after": "FAQ precedes unique real editorial footer with tel link; no stale duplicate target. Only compact desktop top padding reduced by 6px, keeping spacing and existing thresholds; measured stress fit with same CTA height."
-        },
-        {
-          "scenario": "Actual logo rail fit, history restoration and active sidebar state",
-          "before": "Second CI prefix failed exact logo offset despite fit; later scoped local EN active state transient and history traversal did not emit expected DOMContentLoaded.",
-          "after": "Restore established logo offset; recover six pixels from outer gaps, retain menu row spacing; actual history back waits restored URL and hydrated sidebar; stable passive scrolling and atomic correct active row geometry, same required color/width/hover."
-        }
-      ],
-      "retained": [
-        "Bilingual consent and real legal PDF; existing mocked form data and application URLs, paid inquiry and Aria; review carousel and actual video playback; mobile dock locations and hit targets; external operations remain mocked.",
-        "All other 49 HOME layout predicates, exact SK order, existing contact anchor and phone, sidebar CTA 44px geometry and non-overlap; existing full required CI.",
-        "All pinned sidebar SK/EN contract thresholds, actual hrefs/target headings, exact prior URL and hydrated visible sidebar, proper active row and hover color, full required hosted runtime and form CI."
-      ],
-      "isolation": {
-        "strategy": "after-existing",
-        "evidence": "Existing ordered journey retained. Legal footer reproduces failure after original 320 modal and 1440 transition in same context; targeted original fixture rerun both browsers after one CSS rule fix. Full hosted browser gate stays required."
-      }
+      "status": "current",
+      "evidence": "Exact unchanged existing assertion source compared to checked LIVE base #966. Base mandatory runtime and form CI passed; no assertion removed or narrowed. New candidate retains full required hosted runtime tests; no new preflight result claimed."
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "64a36bc31afd6865e697ef17f5405abc48db75eccca8ff6e46103c51f675ac2b",
-      "status": "updated",
-      "approvedContract": "Approved CTA moved above language/contact/footer; contact anchor now owned by Contact. Existing direct lead, standalone forms and localized navigation unchanged.",
-      "securityPreserved": true,
-      "evidence": "Actual source-diff review: two exact assertions updated (Contact now owns phone link and anchor, CTA precedes sidebar footer); final static mobile dock guard PASS.",
-      "assertions": [
-        {
-          "scenario": "SK phone and Contact anchor",
-          "before": "Root route itself contained tel href.",
-          "after": "Root route points to Contact canonical kontakt anchor and actual ContactRow Phone; retained inquiry and EN app paths."
-        },
-        {
-          "scenario": "Sidebar order",
-          "before": "CTA follows footer.",
-          "after": "CTA precedes footer; logo/link and all previous canonical nav unchanged."
-        }
-      ],
-      "retained": [
-        "Standalone application and direct inquiry structure, canonical hubs and destinations, mobile navigation, paid lead and form guards."
-      ]
+      "status": "current",
+      "evidence": "Exact unchanged existing assertion source compared to checked LIVE base #966. Base mandatory runtime and form CI passed; no assertion removed or narrowed. New candidate retains full required hosted runtime tests; no new preflight result claimed."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
       "status": "current",
-      "evidence": "Unchanged impact-selector assertions reviewed. Actual tests 19/20 pass; remaining PR894 exact historical diff passed individually under authorized Git user. Full fallback retained by actual mixed scope; no attempt to modify assertions or classifier."
+      "evidence": "Exact unchanged existing assertion source compared to checked LIVE base #966. Base mandatory runtime and form CI passed; no assertion removed or narrowed. New candidate retains full required hosted runtime tests; no new preflight result claimed."
+    },
+    {
+      "path": "scripts/run-public-web-browsers.test.cjs",
+      "digest": "62838cc8dd582ae5c042eba97e8556df54a0f959b575eb041a08d6d45cc85e61",
+      "status": "updated",
+      "approvedContract": "Marek explicitly approved measured QA preparation optimization only; retain both exact required browsers, candidate identity and every protected runtime partition, fail closed for absent/failed browser or unknown errors.",
+      "securityPreserved": true,
+      "evidence": "Agent exact Linux isolated source 13/13 Node regression PASS; YAML parse + entire tree equality after restoring exactly two run values, apply --check and syntax PASS. Root exact live-base staged patch hash verified. Local Windows first encountered WSL bash E_ACCESSDENIED/CRLF static parse differences, switched only process PATH to installed Git for Windows Bash and materialized exact staged bytes of workflow/launcher. 12/13 then passed (first cold Bash setup timeout at original 5s); single formerly failed fixture rerun unchanged after Bash warm-up PASS 432ms. All 13 actual local assertions now individually passed, no timeout increase or test skip. Node syntax PASS. Real hosted performance remains unmeasured.",
+      "assertions": [
+        {
+          "scenario": "Pinned official browser setup",
+          "before": "Both prepare and partition run installer with unconditional system package preparation.",
+          "after": "Same exact engine request and pinned official binaries; run a real browser launch and DOM probe before engine-specific install-deps only for verified missing-library errors."
+        },
+        {
+          "scenario": "Missing libraries and unknown failures",
+          "before": "Unconditional install step; no separate launch/fallback accounting.",
+          "after": "Synthetic healthy, missing lib, install failure, unrelated error, missing engine and repeated failure tests verify bounded fallback and fail closed."
+        }
+      ],
+      "retained": [
+        "Original separate Chromium and WebKit launcher exit statuses; contact preflight; exact candidate archive digest and all 4 phases; aggregate fails on missing, wrong mode or failed/cancelled prerequisite; form tracking gate and browser/consent regressions unchanged."
+      ]
     }
   ]
 }
