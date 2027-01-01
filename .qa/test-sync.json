@@ -1,76 +1,144 @@
 {
   "version": 2,
-  "base": "bf9e1f6670dbb6a42964c4ab503a8096a5bee628",
-  "fingerprint": "523510f601406b32afc0172bf66d4c7310c1a695c53ef0cbd616d6307d223d7e",
+  "base": "648aa04698dac9a81b101b112cfe52d30b11ed20",
+  "fingerprint": "0a1b01986f885da932bbdc785df5149f5dba87690f6427fee2ca405e67dcbf32",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact user-approved QA diagnostic only. Both amended blobs independently verified against current LIVE main and reviewed patch; no product files, browser/form gate, unknown full fallback or required inventory change. Existing test assertions retained and five additional advisory synthetic regression cases reviewed. Actual five focused checks passed; 22 of 25 broader isolated tests passed, three require full project adapter/historical Git objects and are not represented as passing. Required hosted complete QA remains decisive; no claim of actual browser parity or scope reduction.",
+  "scopeEvidence": "Exact candidate, full shadow selection for policy/route/multi-surface/form changes; mandatory existing full browser and form CI remains required. Local build 31 prerendered pages, exact font and SEO PASS, typecheck PASS, critical forms full PASS, Mini 4 contract + React DOM PASS, Chromium 1.62.1 focused Mini care 4/4 SK/EN 390/1440 PASS; 25/27 selector suite passed on local shallow Windows, Monty subsequent focused LF-normalized case PASS, historical PR894 exact SHAs unavailable in shallow clone and remains mandatory full-history hosted. Full Chromium/WebKit not claimed local. Checked merge and live readback are still pending.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "add7d264bcbcbec67674504a6fdfc1b5bdaa20e7",
-    "route": "QA-CI",
+    "snapshotSha": "6bf36de297ff97ba585379f84026baa140af4891",
+    "route": "CHV-WEB-SURFACE",
     "applied": [
       {
         "reference": "QA-SCOPE-01",
-        "decision": "Scope is actual behavioral impact; preserve full fallback for unknown/shared/form/route/consent/security changes. Neutral proof remains advisory."
+        "decision": "Use exact diff, full fallback for structural and shared form changes, preserve all mandatory CI and historical regressions."
       },
       {
-        "reference": "Measured #967",
-        "decision": "Preserve the measured and verified exact browser setup, original engine lanes, candidate digest and all aggregate checks."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX",
+        "decision": "Reuse existing Falco/Goro components, sidebar and dock, localized paths, actual existing FAQ and review sources."
       },
       {
-        "reference": "Shared #1046 neutral scope",
-        "decision": "Use actual current source and exclusive consumer proof; negative controls; no active test suppression before measured paired coverage."
+        "reference": "Existing form contract",
+        "decision": "Two dog application retains independent fields and validation; removed usage represented as exact blank with production compatibility already separately verified; Mini isolated and disabled without configured service."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "97ea8f8490b577c06748d1335406f92c1178edf1156e41337b597e917e14944b",
-      "status": "current",
-      "evidence": "Exact unchanged source blob compared with current checked merged #967; mandatory CI previously passed. No assertions removed or narrowed, required current hosted checks retained."
-    },
-    {
-      "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "64a36bc31afd6865e697ef17f5405abc48db75eccca8ff6e46103c51f675ac2b",
-      "status": "current",
-      "evidence": "Exact unchanged source blob compared with current checked merged #967; mandatory CI previously passed. No assertions removed or narrowed, required current hosted checks retained."
-    },
-    {
-      "path": "scripts/public-web-impact.test.cjs",
-      "digest": "154f2e1bff835ddc44917f002486a33ec737df702701da7404e9b3991b7efe86",
+      "digest": "8d9f5ad5452d748730bd349240b8d286e4c351cd0a04343a0ad3381b18e8b23e",
       "status": "updated",
-      "approvedContract": "Marek explicitly approved impact-aware QA including real functional changes; additions only prove advisory neutral presentation and fail closed for active/unknown cases.",
+      "approvedContract": "Marek approved public website visual, localized route, FAQ, navigation and full application changes; Mini is preview-only.",
       "securityPreserved": true,
-      "evidence": "Agent exact current-source five additional focused Node/TS5.8.3 tests PASS (5.228s); 22/25 broader isolated tests PASS, three blocked by missing project adapter/historical Git objects. Root verified patch SHA, exact Git blob identity, application and node syntax. Prior existing tests unchanged; hosted actual full form and browser required. No activation or exclusion.",
+      "evidence": "Reviewed changed existing browser assertions against actual public components and routes; actual Mini care Chromium 4/4 verified; existing full hosted browsers still required.",
       "assertions": [
         {
-          "scenario": "Same-parent CTA/footer reorder",
-          "before": "Unknown newly introduced asset or edit falls back conservatively.",
-          "after": "Advisory proof recognizes the exact same-parent neutral reorder only when original refs/handlers and exclusive consumers preserved."
+          "scenario": "Home/EN structural localization",
+          "before": "EN expanded content and inline puppy checker, old mobile navigation",
+          "after": "localized detail hub/facilities, dedicated puppy route and shared seven-item menu, preserve actual existing paid form navigation"
         },
         {
-          "scenario": "Static CSS/SVG and forbidden effects",
-          "before": "Added files conservatively force full regression without a diagnostic reason.",
-          "after": "Advisory accepts only statically imported local inert CSS/SVG; negative form, route, consent, analytics, shared and unknown controls remain FULL."
+          "scenario": "FAQ location and archive",
+          "before": "FAQ answer 12 immediate home accordion and partial mobile reviews",
+          "after": "real facilities link + legacy hash, text and bold, bus/parking/map; full curated localized archive on mobile"
         },
         {
-          "scenario": "Hosted output",
-          "before": "Active workflow reads FULL decision from selector.",
-          "after": "Added diagnostic emits advisory proof on stderr; exact existing FULL stdout remains unchanged."
+          "scenario": "Full application and Mini",
+          "before": "usage selection in full application and no Mini care section",
+          "after": "two exact full application steps without frequency; preview-only separate Mini and actual disabled-care layout"
         }
       ],
       "retained": [
-        "All existing assertion bodies, original form and runtime checks, fallback on unknown and critical source, exact pending mandatory CI."
+        "All existing lead, campaign Monty, owner/dog payload, consent, attribution, recovery, legal links, pricing, review identities and accessibility checks remain active."
+      ],
+      "isolation": {
+        "strategy": "fresh-context",
+        "evidence": "New Mini care browser fixture creates fresh per-route/per-width browser contexts, blocks all non-loopback and non-GET traffic, waits for actual image and fonts, checks disabled form/CTA and closes context; facilities redirect uses separate page and closes it."
+      }
+    },
+    {
+      "path": "scripts/mobile-dock-contract.cjs",
+      "digest": "c884b2d5c87a16f569597f5a4e66d3a04339c5e9364f9d74c2a344d955399d5d",
+      "status": "updated",
+      "approvedContract": "Marek approved public website visual, localized route, FAQ, navigation and full application changes; Mini is preview-only.",
+      "securityPreserved": true,
+      "evidence": "Actual static dock regression suite PASS on candidate; reviewed shared desktop/mobile and legacy campaign navigation.",
+      "assertions": [
+        {
+          "scenario": "Approved navigation and homepage",
+          "before": "five-item standalone dock and EN inline checker/archive",
+          "after": "seven ordered standalone items, localized puppy route and full archive on corresponding English hub; keep old mode and original attribution"
+        },
+        {
+          "scenario": "Standalone application",
+          "before": "collapsed first form step",
+          "after": "default expanded standalone step retaining expiring local draft and single-submit behavior"
+        }
+      ],
+      "retained": [
+        "Existing 44px touch targets, consent/analytics hooks, cookie clearance, standard sidebar, old marketing and EN entry routes remain guarded."
       ]
     },
     {
-      "path": "scripts/run-public-web-browsers.test.cjs",
-      "digest": "62838cc8dd582ae5c042eba97e8556df54a0f959b575eb041a08d6d45cc85e61",
-      "status": "current",
-      "evidence": "Exact unchanged source blob compared with current checked merged #967; mandatory CI previously passed. No assertions removed or narrowed, required current hosted checks retained."
+      "path": "scripts/public-web-impact.test.cjs",
+      "digest": "bb4a872dda68e136fde06e55ed33fb7a0c1e01ef4f5e98bd6f8bb8adda5a99eb",
+      "status": "updated",
+      "approvedContract": "Marek approved public website visual, localized route, FAQ, navigation and full application changes; Mini is preview-only.",
+      "securityPreserved": true,
+      "evidence": "25/27 full tests initially PASS; old Monty CRLF-only issue then targeted PASS; old and new exact FAQ guard positives/negatives 2/2 PASS; historical PR894 absent in shallow local clone, hosted full-history unchanged.",
+      "assertions": [
+        {
+          "scenario": "FAQ H3 historical contract",
+          "before": "actual runtime source assumed location row still on homepage",
+          "after": "exact historical fixture retained and new actual relocation fixture requires legacy hash plus full visible facts/map/bold; negative removals fail"
+        },
+        {
+          "scenario": "Monty historical fixture",
+          "before": "raw CRLF source fails LF exact mutation on Windows",
+          "after": "normalize newline only, preserve every exact assertion and original negative cases"
+        }
+      ],
+      "retained": [
+        "Full selector fallback remains active; historical PR894 exact Git comparison unchanged; all prior policy and false scope controls retained."
+      ]
+    },
+    {
+      "path": "scripts/mini-intake-contract.test.mjs",
+      "digest": "49a902593ce1224639f161533414b24fa717a453908232437851671b66e913da",
+      "status": "updated",
+      "approvedContract": "Marek approved public website visual, localized route, FAQ, navigation and full application changes; Mini is preview-only.",
+      "securityPreserved": true,
+      "evidence": "New actual isolated 4/4 tests PASS; no production requests.",
+      "assertions": [
+        {
+          "scenario": "Separate Mini contract",
+          "before": "no dedicated Mini intake contract tests",
+          "after": "exact one-contact, valid UUID, idempotency, invalid proof and truthful success covered"
+        }
+      ],
+      "retained": [
+        "No production service enabled, no secret or live submission, application and lead contracts unaffected."
+      ]
+    },
+    {
+      "path": "scripts/mini-intake-ui.test.tsx",
+      "digest": "7d24ecfa5a58225a342bbeb1321d58f45b2bf3188115e056054c234c3e4f605f",
+      "status": "updated",
+      "approvedContract": "Marek approved public website visual, localized route, FAQ, navigation and full application changes; Mini is preview-only.",
+      "securityPreserved": true,
+      "evidence": "Actual SK/EN React DOM with injected fake verification/transport PASS; no physical/browser claim.",
+      "assertions": [
+        {
+          "scenario": "Mini two-step UI",
+          "before": "no Mini React DOM fixture",
+          "after": "required breed, optional name, one contact, consent, missing/expired proof, retry and genuine mock success verified"
+        }
+      ],
+      "retained": [
+        "Production flag false, no public widget key, no provider call, duplicate submit blocked."
+      ]
     }
   ]
 }
