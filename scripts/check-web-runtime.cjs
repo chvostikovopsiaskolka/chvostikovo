@@ -248,7 +248,7 @@ async function assertSkHomeApplicationNavigation(page, selector, verifyLayout=fa
   if(campaign&&await page.evaluate(()=>JSON.parse(sessionStorage.getItem('chvostikovo_traffic_attribution')||'{}').campaign)!==campaign)throw Error('Standalone application lost prior landing attribution');
   const surface=page.locator('[data-application-form]');
   if(await surface.count()!==1||!await surface.locator('input[name="pes"]').isVisible()||await surface.locator('input[name="meno"]').isVisible())throw Error('Standalone application opens dog step first');
-  if(verifyLayout&&brandPreviewCandidate){if(await page.evaluate(()=>innerWidth>=1024))await assertStandaloneNavGroups(page.locator('[data-home-sidebar]'),en);else{const navMenu=await openCompactMenu(page,en);await page.keyboard.press('Escape');await navMenu.waitFor({state:'hidden'});}const fields=surface.locator('[data-application-expanded-fields]');if(!await fields.isVisible())await surface.getByRole('button',{name:en?'Show full application':'Zobraziť celú prihlášku',exact:true}).click();await assertApplicationDogLayout(page.locator('section[aria-labelledby="application-heading"]'),engineSelection,'standalone application');}
+  if(verifyLayout&&brandPreviewCandidate){if(await page.evaluate(()=>innerWidth>=1024))await assertStandaloneNavGroups(page.locator('[data-home-sidebar]'),en);else{const navMenu=await openCompactMenu(page,en);await page.keyboard.press('Escape');await navMenu.waitFor({state:'hidden'});}const fields=surface.locator('[data-application-expanded-fields]');if(!await fields.isVisible()||await surface.getByRole('button',{name:en?'Show full application':'Zobraziť celú prihlášku',exact:true}).isVisible())throw Error('Standalone application must be expanded without an extra CTA');await assertApplicationDogLayout(page.locator('section[aria-labelledby="application-heading"]'),engineSelection,'standalone application');}
   await page.goBack({waitUntil:'domcontentloaded'});
   await page.waitForURL(previousUrl);
   await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
@@ -513,7 +513,7 @@ async function assertSlimCookieFirstVisit(browser,engine) {
               await testPage.setViewportSize({width,height:844});
               await testPage.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
               await testPage.locator('[data-cookie-panel]').waitFor({state:'visible'});
-              const entry=testPage.locator('#top [data-home-hero-interest-cta]');await centerFixtureControl(entry);await entry.click();await testPage.waitForURL(/\/prihlaska-do-skolky\/$/);const action=testPage.locator('[data-application-form]').getByRole('button',{name:'Zobraziť celú prihlášku',exact:true});
+              const entry=testPage.locator('#top [data-home-hero-interest-cta]');await centerFixtureControl(entry);await entry.click();await testPage.waitForURL(/\/prihlaska-do-skolky\/$/);const application=testPage.locator('[data-application-form]'),action=application.getByRole('button',{name:'Pokračovať',exact:true});
               // The standalone route has its own new document and cookie/dock
               // measurement. Wait for its actual hydrated notice and fonts, not the
               // outgoing Home notice or an intermediate position during hydration.
@@ -523,6 +523,7 @@ async function assertSlimCookieFirstVisit(browser,engine) {
               await waitForFixtureFonts(destinationNotice,'h2, p, button, a');
               await waitForFixtureFonts(testPage.locator('[data-application-form]'),'button, input, label');
               await testPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+              if(!await application.locator('[data-application-expanded-fields]').isVisible()||await application.locator('[name=meno]').isVisible())throw Error('First-visit application must start visibly expanded even before consent');
               await centerFixtureControl(action);
               const reach=await action.evaluate(el=>{
                 const r=el.getBoundingClientRect(), hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2),cookie=document.querySelector('[data-cookie-panel]').getBoundingClientRect();
@@ -531,6 +532,7 @@ async function assertSlimCookieFirstVisit(browser,engine) {
               if(!reach.ready)throw new Error('First-visit Hero form cannot be reached with visible consent notice '+width+' '+JSON.stringify(reach));
               await activateFixtureControl(action);
               await testPage.locator('[data-application-expanded-fields]').waitFor({state:'visible'});
+              if(await application.getAttribute('data-application-step')!=='1'||await application.locator('[name=meno]').isVisible())throw Error('Incomplete application must not advance before consent');
               if(!await destinationNotice.isVisible()||await testPage.evaluate(()=>localStorage.getItem('chvostikovo-cookies')!==null))throw Error('First-visit application cannot require or create consent');
             }finally{await testPage.close();}
           }
@@ -3561,17 +3563,26 @@ async function assertApplicationPreview(page,en) {
   const form=page.locator('[data-application-form]');
   const toggle=form.getByRole('button',{name:en?'Show full application':'Zobraziť celú prihlášku',exact:true});
   const name=form.locator('[name="pes"]'),breed=form.locator('[name="plemeno"]');
-  await name.waitFor({state:'visible'});await toggle.waitFor({state:'visible'});
-  if(!await name.isVisible()||!await breed.isVisible()||await form.locator('[name="vek"]').isVisible()||await form.locator('[name="meno"]').isVisible()||await toggle.getAttribute('aria-expanded')!=='false')throw new Error('Application preview is not partial');
-  await name.fill('Fixture');
-  await breed.fill('Labrador');
-  await form.evaluate(el=>el.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
-  if(await form.getAttribute('data-application-step')!=='1')throw new Error('Collapsed form advanced or submitted');
-  await activateFixtureControl(toggle);
-  await form.locator('[name="vek"]').waitFor({state:'visible'});
-  if(await name.inputValue()!=='Fixture'||await breed.inputValue()!=='Labrador'||await form.locator('[name="pes"]').count()!==1)throw new Error('Expanding lost preview data or duplicated fields');
-  if(await toggle.isVisible()||!await form.locator('[name="vek"]').isVisible()||!await name.isVisible()||await name.inputValue()!=='Fixture'||await form.locator('[name="meno"]').isVisible())throw new Error('Expanded application must stay open without a collapse CTA and preserve preview data');
-  await name.fill('');await breed.fill('');
+  // The actual dedicated route now renders the complete first dog step by default.
+  // The previous collapsed hero preview remains independently covered by
+  // assertSkDesktopApplicationHandoff; this route must not add another toggle.
+  await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+  await name.waitFor({state:'visible'});
+  const age=form.locator('[name="vek"]'),weight=form.locator('[name="vaha"]'),owner=form.locator('[name="meno"]');
+  const next=form.getByRole('button',{name:en?'Continue':'Pokračovať',exact:true});
+  const heading=form.locator('h3[tabindex="-1"]');
+  if(await form.count()!==1||await toggle.isVisible()||!await form.locator('[data-application-expanded-fields]').isVisible()||!await age.isVisible()||!await weight.isVisible()||!await name.isVisible()||!await breed.isVisible()||await owner.isVisible()||await form.locator('[name="duvod"],[name="duvod2"]').count()||await form.getAttribute('data-application-step')!=='1')throw Error('Dedicated application must open the fully expanded dog-only step without a second toggle or frequency question');
+  await name.fill('Fixture');await breed.fill('Labrador');
+  await next.press('Enter');
+  if(await form.getAttribute('data-application-step')!=='1'||await owner.isVisible()||await name.inputValue()!=='Fixture'||await breed.inputValue()!=='Labrador')throw Error('Incomplete dedicated application advanced or lost entered dog data');
+  await age.fill('2 roky');await weight.fill('25 kg');await form.locator('[name="povaha"]').fill('Fixture only');
+  for(const field of ['pohlavie','kastrovana'])await form.locator('label:has(input[name="'+field+'"])').first().click();
+  await next.press('Enter');await owner.waitFor({state:'visible'});await heading.evaluate(el=>new Promise((resolve,reject)=>{const start=performance.now();const tick=()=>document.activeElement===el?resolve():performance.now()-start>3000?reject(Error('Application owner step did not receive keyboard focus')):requestAnimationFrame(tick);tick();}));
+  const retained=await form.evaluate(el=>Object.fromEntries(new FormData(el)));
+  if(retained.pes!=='Fixture'||retained.plemeno!=='Labrador'||retained.vek!=='2 roky'||retained.vaha!=='25 kg'||Object.hasOwn(retained,'duvod')||await name.isVisible()||await form.getAttribute('data-application-step')!=='2')throw Error('Dedicated application lost dog FormData or exposed both steps');
+  const consent=form.locator('[data-application-owner-step] input[type="checkbox"][required]');if(await consent.count()!==1||await consent.isChecked())throw Error('Dedicated application consent must remain required and unchecked');
+  await form.getByRole('button',{name:en?'Back':'Späť',exact:true}).press('Enter');await name.waitFor({state:'visible'});await heading.evaluate(el=>new Promise((resolve,reject)=>{const start=performance.now();const tick=()=>document.activeElement===el?resolve():performance.now()-start>3000?reject(Error('Application dog step did not receive keyboard focus')):requestAnimationFrame(tick);tick();}));
+  if(await toggle.isVisible()||await owner.isVisible()||await name.inputValue()!=='Fixture'||await breed.inputValue()!=='Labrador'||await form.locator('[name="pes"]').count()!==1)throw Error('Dedicated application back must preserve entered dog data and expanded dog-only step');
   await page.goBack({waitUntil:'domcontentloaded'});const prior=new URL(previous);await page.waitForURL(url=>url.origin===prior.origin&&url.pathname.replace(/\/$/,'')===prior.pathname.replace(/\/$/,'')&&url.search===prior.search&&url.hash===prior.hash);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});await page.waitForFunction(locale=>document.documentElement.lang===locale,en?'en':'sk');
   console.log('PASS application preview '+(en?'EN':'SK'));
 }
@@ -4124,7 +4135,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       window.__bilingualDocument=String(Math.random());
       window.__bilingualPixel=[];window.fbq=(...args)=>window.__bilingualPixel.push(args);
       window.__bilingualGa=[];window.gtag=(...args)=>window.__bilingualGa.push(args);
-      localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false}));
+      if(!localStorage.getItem('chvostikovo-cookies'))localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false}));
     });
     await context.route('**/*',async route=>{
       const req=route.request(),u=new URL(req.url());
@@ -4212,7 +4223,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.waitForFunction(()=>document.documentElement.lang==='en');
     if(await page.evaluate(()=>window.__bilingualDocument)!==doc)throw new Error('Language switch reloaded document');
     if(!navigationOnly){await assertApplicationPreview(page,true);doc=await page.evaluate(()=>window.__bilingualDocument);await page.evaluate(()=>document.addEventListener('click',e=>{if(e.target.closest?.('[data-home-dock-phone]'))e.preventDefault();},true));}
-    if(captured.some(r=>r.path.endsWith('/web-form-submit')))throw new Error('Collapsed application posted to receiver');
+    if(captured.some(r=>r.path.endsWith('/web-form-submit')))throw new Error('Unsubmitted application posted to receiver');
     if(await page.evaluate(()=>window.__bilingualPixel.some(a=>a[0]==='track')))throw new Error('Pixel fired without consent');
     for(const width of [320,375,390,430,1440]){
       await page.setViewportSize({width,height:width===1440?900:844});
@@ -4261,6 +4272,9 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.waitForURL(u=>u.pathname==='/en/daycare-facilities/');await page.locator('[data-spaces-page-heading]').waitFor({state:'visible'});
     await page.goBack({waitUntil:'domcontentloaded'});await page.waitForURL(enHomeBeforeHub);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});doc=await page.evaluate(()=>window.__bilingualDocument);
     await page.setViewportSize({width:1440,height:900});
+    if(!await page.evaluate(()=>{const consent=JSON.parse(localStorage.getItem('chvostikovo-cookies')||'{}');return consent.marketing===true&&consent.analytics===true;}))throw Error('Granted consent must survive the actual English hub/facilities navigation');
+    // A real restored document may initialize its consent-dependent Pixel after route hydration.
+    await page.waitForFunction(()=>window.__bilingualPixel.some(a=>a[0]==='track'&&a[1]==='PageView'));
     const pv=await page.evaluate(()=>window.__bilingualPixel.filter(a=>a[0]==='track'&&a[1]==='PageView').length);
     await (await openLanguageDropdown(page,'en',false)).click();
     await page.waitForURL(u=>u.pathname==='/');
