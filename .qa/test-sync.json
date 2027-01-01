@@ -1,96 +1,100 @@
 {
   "version": 2,
-  "base": "2b93712f708425bd80fc16f08ff8f8d1e5818f6b",
-  "fingerprint": "47dca4adb9e61365a204df11aaabe25cb86437d19f315ffd118a173858777e16",
+  "base": "40a630e2b51cd73ba481ceee336c77e87042023d",
+  "fingerprint": "b38ff799bb400090ec0250c85a8fc0dfd27dbc10c5ba58bcdd99d05c19079008",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Approved after verified #961 LIVE, exact current base 2b93712f708425bd80fc16f08ff8f8d1e5818f6b. Actual new localized sidebar semantic order/logo link main first, application CTA bottom after contact footer, same application href or existing route-local dialog, exactly two daycare plus seven canonical SK hub anchors, four top-level destinations plus contact sheet; EN retains real localized main anchors (no nonexistent translated hub). Legacy subpage redundant Main website row removed and shared destinations canonical; preserved local sections, puppy, small breed, products, existing mobile dock. Actual hub original photo 1080x1440 CSS aspect ratio and object-position produce source y208..1388 at 1024/1280/1440, preserving both dogs heads/paws, gentle brightness1.035/saturation1.07, no changed asset bytes. Initial actual diagnostic proved global 35.84–36px heading rule won specificity and wrapped; narrow hub-only selector fixed. Actual WebKit complete existing hub/facilities fixture 320/390/1280 including original reviews, care, Monty and five-width opening image/headings (all three one line 1024/1280/1440, mobile retains natural 2 lines where needed). Actual canonical bilingual navigation/sidebar at 320/375/390/430 and 1024/1280/1440/1920, localized SK+EN, contact+consent+PageView, exact standalone application handoff and original full FormData at 320/375/390/430/1440 PASS; actual dog-sitting responsive navigation and Aria PASS, localized puppy SK+EN desktop shared nav and actual clickable logo home PASS. Last narrow analytics identity preservation to avoid splitting historic nav_click from main when explicit #nas-pristup added; rebuilt exact final artifact and actual 390/1440 both real menu/sidebar -> hub anchor with old mobile_dock_main_v-com-je-chvostikovo-ine and desktop_nav_main_v-com-je-chvostikovo-ine mock events PASS. Final build, TypeScript, full existing SEO and static 21/21 PASS; no actual submission, external mock only. Shared source affects multiple surfaces and required full hosted CI. Local Chromium unavailable; no physical browser acceptance or release claimed. Modern Web Guidance retrieved responsive-design, css-layout, navbar and scrollspy; use intrinsic aspect ratio, bounded rem-clamp typography, real DOM order instead of CSS order, actual matches fragment IDs, retain existing navigation and aria-current compatibility rather than rewrite with new APIs. Exact hosted #963 head7c27126 WebKit prefix PASS and Chromium prefix actually completed bilingual navigation/FormData, Aria, all media/paw and hub320/390/1280 crop then context destroyed on added active-page resize awaiting fonts; WebKit body fresh+blocked SK failed only duplicate old CTA-first mainMenuOrder expectation while all other HOME visual predicates passed. Repaired duplicate exact old order to assert new visible genuine home logo first, CTA after existing footer, both 44px and retained link/contact/order; new 1024/1440 viewport crop checks are fresh actual route pages inside same isolated context, no live journey resize, original 1280 full journey preserved. No product bytes changed. Actual current local selected full existing SK body fresh and blocked-storage routes PASS both including all original HOME checks, full FormData, 49 layout predicates; exact canonical hub+facilities PASS 320/390/1280 and both fresh-width actual 1024/1440 crops, all three desktop titles one line, mobile wrapping preserved. Static21/21 PASS; current full mandatory hosted still required. Exact old hosted Chromium body confirmed same duplicate old CTA-first SK fresh/blocked and single EN fresh responsive hidden carousel nth(1) timeout after changing active viewport; all other routes/products passed, EN blocked passed. Actual EN rendered inventory at 390/1440/390: five exact tracks (mobile/desktop HOME review pair, shared photo, mobile/desktop archive); both responsive deck identities and actual sizes switch correctly. Test-only repair isolates only hidden responsive carousel in fresh independent initial viewport + consent fixture, exact same route, count and semantic track identity; no state reset of actual ordered original journey. Retains actual Chromium wheel direction and minimum 15px scroll, WebKit scrollability, actual touch-action and geometry for each track; no assertions removed or product bytes changed. Full intact local canonical WebKit body PASS 19/19 results including all twelve fresh+blocked route checks, 2 product inquiry/redirect widths, 5 Aria widths, nine first-visit cases, actual direct HOME enquiry 390/1440 and eight review first-paint/hydration fixtures. Earlier actual corrected hub isolated desktop pages PASS. Static21/21 PASS. Fresh mandatory hosted full and form still required; no physical-device claim.",
+  "scopeEvidence": "Actual exact initial product tree dbf279e… passed agent build/type/SEO30 routes, shared 70/70, WebKit targeted 11 route/width geometry and 9 first-visit SK/EN/paid journeys with mocked FormData. On laptop exact initial product tree built, local Chromium contact preflight passed. Chromium full local run passed paw motion all tested routes, conversion responsive SK/EN and paid, actual two videos and HOME Aria; stopped at legal footer hover after 320→1440 modal journey. Diagnostic showed widths within viewport, all 44px controls and one hovered underline; original user requested no underline. Changed only footer-editorial CSS hover color and no underline. Rebuilt 29 prerender pages, isolated original bilingual legal footer fixture passed Chromium and WebKit including real legal links and PDF (process exit0, no assertion weakened). Actual source font license Windows CRLF localized: only normalized working/source+compiled license copies after matching exact provenance SHA256+size; no changed staged font/license bytes. Final candidate fonts PASS 30 Pages routes, no Google origin, exact WOFF2/all notices, mobile dock structural guard PASS; 20/21 unit checks passed first run, last PR894 historical test unavailable in sandbox Git identity, confirmed local commits and actual separate required PR894 assertion PASS under authorized user. This is assertion review and actual scoped local evidence, NOT complete full browser suite after fix, no physical acceptance. Mixed 20-file graph full/unknown; mandatory hosted full browser WebKit/Chromium and form regression preserved; no change to CI or selector. No production submissions; mocked external requests only.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "ba56963a21eb45e19ff1ffc0afd6b7700d34d2fa",
-    "route": "CHV-WEB-SURFACE",
+    "snapshotSha": "c2d980222d397f3eca2eb0c5c3e35398b3d1b688",
+    "route": "CHV-FORM-UI",
     "applied": [
       {
-        "reference": "01-Chvostikovo/04-Web-stranky-a-UX",
-        "decision": "Exact #961 LIVE base; preserve authentic photos, existing navigation; same localized CTA/form paths, no campaign/app update. Canonical route MCP, actual relevant doc read directly from authorized GitHub when MCP document unavailable."
+        "reference": "QA-SCOPE-01",
+        "decision": "Shared nav, added CSS and SVG, mixed graph unknown=>full mandatory browser and form coverage. No blanket skip."
       },
       {
-        "reference": "QA-SCOPE-01",
-        "decision": "Shared MobileDock and responsive CSS affect multiple routes; review exact affected assertions, reuse actual ordered journeys; retain FULL mandatory CI."
+        "reference": "01-Chvostikovo/04-Web-stranky-a-UX",
+        "decision": "User approved existing image/icon and header/footer editorial changes, preserve routes and localized lead paths."
+      },
+      {
+        "reference": "WEB-FONTS",
+        "decision": "Local font provenance and desktop conditional preloads, exact license SHA bytes; no Google fonts or mobile unnecessary downloads."
+      },
+      {
+        "reference": "01-Chvostikovo/05-Web-formulare-a-CRM",
+        "decision": "Keep existing handlers and payload; no live form submissions in browser test."
       }
     ]
   },
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "4bf7081270e8326d8061f112606c56da5ea2493673cc8c3fd2e4cd40e29cb3d6",
+      "digest": "25d597cdfeef14bdd4833c3f9ec539ad638208c1c6f719d1237a949f52b038c6",
       "status": "updated",
-      "approvedContract": "Marek explicitly approved separate visual/navigation follow-up after exact #961 LIVE: preserve every existing route, application/lead behavior, contact/consent, main/hub SK direct anchor and EN valid localized equivalents, price/requirements/campaign unchanged. No new untranslated hub.",
+      "approvedContract": "Marek explicitly requested visuals and content on main, V com sme ini, spaces, shared footer, localization/paid consistency; existing form and consent behavior preserved; 44px controls and no legal underline.",
       "securityPreserved": true,
-      "evidence": "Approved after verified #961 LIVE, exact current base 2b93712f708425bd80fc16f08ff8f8d1e5818f6b. Actual new localized sidebar semantic order/logo link main first, application CTA bottom after contact footer, same application href or existing route-local dialog, exactly two daycare plus seven canonical SK hub anchors, four top-level destinations plus contact sheet; EN retains real localized main anchors (no nonexistent translated hub). Legacy subpage redundant Main website row removed and shared destinations canonical; preserved local sections, puppy, small breed, products, existing mobile dock. Actual hub original photo 1080x1440 CSS aspect ratio and object-position produce source y208..1388 at 1024/1280/1440, preserving both dogs heads/paws, gentle brightness1.035/saturation1.07, no changed asset bytes. Initial actual diagnostic proved global 35.84–36px heading rule won specificity and wrapped; narrow hub-only selector fixed. Actual WebKit complete existing hub/facilities fixture 320/390/1280 including original reviews, care, Monty and five-width opening image/headings (all three one line 1024/1280/1440, mobile retains natural 2 lines where needed). Actual canonical bilingual navigation/sidebar at 320/375/390/430 and 1024/1280/1440/1920, localized SK+EN, contact+consent+PageView, exact standalone application handoff and original full FormData at 320/375/390/430/1440 PASS; actual dog-sitting responsive navigation and Aria PASS, localized puppy SK+EN desktop shared nav and actual clickable logo home PASS. Last narrow analytics identity preservation to avoid splitting historic nav_click from main when explicit #nas-pristup added; rebuilt exact final artifact and actual 390/1440 both real menu/sidebar -> hub anchor with old mobile_dock_main_v-com-je-chvostikovo-ine and desktop_nav_main_v-com-je-chvostikovo-ine mock events PASS. Final build, TypeScript, full existing SEO and static 21/21 PASS; no actual submission, external mock only. Shared source affects multiple surfaces and required full hosted CI. Local Chromium unavailable; no physical browser acceptance or release claimed. Modern Web Guidance retrieved responsive-design, css-layout, navbar and scrollspy; use intrinsic aspect ratio, bounded rem-clamp typography, real DOM order instead of CSS order, actual matches fragment IDs, retain existing navigation and aria-current compatibility rather than rewrite with new APIs. Exact hosted #963 head7c27126 WebKit prefix PASS and Chromium prefix actually completed bilingual navigation/FormData, Aria, all media/paw and hub320/390/1280 crop then context destroyed on added active-page resize awaiting fonts; WebKit body fresh+blocked SK failed only duplicate old CTA-first mainMenuOrder expectation while all other HOME visual predicates passed. Repaired duplicate exact old order to assert new visible genuine home logo first, CTA after existing footer, both 44px and retained link/contact/order; new 1024/1440 viewport crop checks are fresh actual route pages inside same isolated context, no live journey resize, original 1280 full journey preserved. No product bytes changed. Actual current local selected full existing SK body fresh and blocked-storage routes PASS both including all original HOME checks, full FormData, 49 layout predicates; exact canonical hub+facilities PASS 320/390/1280 and both fresh-width actual 1024/1440 crops, all three desktop titles one line, mobile wrapping preserved. Static21/21 PASS; current full mandatory hosted still required. Exact old hosted Chromium body confirmed same duplicate old CTA-first SK fresh/blocked and single EN fresh responsive hidden carousel nth(1) timeout after changing active viewport; all other routes/products passed, EN blocked passed. Actual EN rendered inventory at 390/1440/390: five exact tracks (mobile/desktop HOME review pair, shared photo, mobile/desktop archive); both responsive deck identities and actual sizes switch correctly. Test-only repair isolates only hidden responsive carousel in fresh independent initial viewport + consent fixture, exact same route, count and semantic track identity; no state reset of actual ordered original journey. Retains actual Chromium wheel direction and minimum 15px scroll, WebKit scrollability, actual touch-action and geometry for each track; no assertions removed or product bytes changed. Full intact local canonical WebKit body PASS 19/19 results including all twelve fresh+blocked route checks, 2 product inquiry/redirect widths, 5 Aria widths, nine first-visit cases, actual direct HOME enquiry 390/1440 and eight review first-paint/hydration fixtures. Earlier actual corrected hub isolated desktop pages PASS. Static21/21 PASS. Fresh mandatory hosted full and form still required; no physical-device claim.",
+      "evidence": "Actual exact initial product tree dbf279e… passed agent build/type/SEO30 routes, shared 70/70, WebKit targeted 11 route/width geometry and 9 first-visit SK/EN/paid journeys with mocked FormData. On laptop exact initial product tree built, local Chromium contact preflight passed. Chromium full local run passed paw motion all tested routes, conversion responsive SK/EN and paid, actual two videos and HOME Aria; stopped at legal footer hover after 320→1440 modal journey. Diagnostic showed widths within viewport, all 44px controls and one hovered underline; original user requested no underline. Changed only footer-editorial CSS hover color and no underline. Rebuilt 29 prerender pages, isolated original bilingual legal footer fixture passed Chromium and WebKit including real legal links and PDF (process exit0, no assertion weakened). Actual source font license Windows CRLF localized: only normalized working/source+compiled license copies after matching exact provenance SHA256+size; no changed staged font/license bytes. Final candidate fonts PASS 30 Pages routes, no Google origin, exact WOFF2/all notices, mobile dock structural guard PASS; 20/21 unit checks passed first run, last PR894 historical test unavailable in sandbox Git identity, confirmed local commits and actual separate required PR894 assertion PASS under authorized user. This is assertion review and actual scoped local evidence, NOT complete full browser suite after fix, no physical acceptance. Mixed 20-file graph full/unknown; mandatory hosted full browser WebKit/Chromium and form regression preserved; no change to CI or selector. No production submissions; mocked external requests only.",
       "assertions": [
         {
-          "scenario": "Desktop semantic order and user-facing navigation",
-          "before": "Application CTA first, logo in footer; About group old label, first hub link had no explicit fragment. Legacy subpage mixed home fold with duplicate Main website row.",
-          "after": "Actual logo first returns localized main, CTA after footer remains reachable and retains existing destination/dialog; named seven SK hub fragments and exact EN localized main counterparts, two daycare and four direct main items plus existing contact. Legacy local sections retained plus separated canonical groups without redundant row."
+          "scenario": "Signup contact and application",
+          "before": "Two adjacent CTAs plus third map CTA and duplicate closing visit banner.",
+          "after": "Plain tappable phone and separate plum no-arrow application; redundant map CTA removed but actual footer anchor and localized application journey remain."
         },
         {
-          "scenario": "Hub opening crop and readable text",
-          "before": "Existing portrait was tall with excess top beige wall and third heading wrapped because global 36px marketing style.",
-          "after": "Exact existing 1080x1440 authentic photo cropped non-destructively y208..1388, slightly narrower, gentle display-only brightness/saturation; all three headings one line at 1024/1280/1440, mobile original photo pair and natural wrapping; no clipping/overflow."
+          "scenario": "SK/EN legal footer and nav",
+          "before": "Two legal columns; old desktop sidebar CTA below contact footer.",
+          "after": "Editorial legal rows centered and stacked without underline, 44px controls; CTA before language/contact footer, genuine logo-first and existing localized links; actual policy PDF/modal retained."
         },
         {
-          "scenario": "Fragment navigation and historical attribution",
-          "before": "Opening hub link no hash and return-to-top fixture expected scrollY<5; old main nav_click named route slug.",
-          "after": "Explicit #nas-pristup reaches actual section with native scroll offset and preserves prior mobile/desktop event source, exact mock-only verification; all other hub anchors, active row, same-origin locale and back/consent/hydration retained."
+          "scenario": "Hub certificate, benefits and directions",
+          "before": "Certificate heading without cross, prior illustration and cards; prior facilities gallery only.",
+          "after": "Approved cross and stronger certificate copy, dog head and same running dog shape with motion lines, updated benefits/team background, route directions with map link, all prior essential sections retained."
         },
         {
-          "scenario": "Duplicate HOME brand/order and independent initial responsive hub measurements",
-          "before": "Older duplicate body branch still expected CTA DOM first, added desktop width test resized already hydrated active hub document with Chromium execution-context interruption.",
-          "after": "Same exact HOME body checks now verify requested visible logo DOM first, 44px targets, pinned footer CTA order and existing links; added desktop initial-width actual route pages preserve original hub journey, same crop/title assertions with actual hydrate/fonts and no change to product bytes."
-        },
-        {
-          "scenario": "Actual responsive hidden carousel navigation and wheel/touch preservation",
-          "before": "Nth track selected after resizing active stateful EN document; hosted Chromium timed out at desktop HOME hidden track although rendered inventory switches correctly.",
-          "after": "Hidden responsive decks tested at their initial supported viewport in independent actual route and necessary-only fresh context; immutable semantic inventory type/wrapper/page-size/section/depth and count matched, all original touch-action, Chromium real wheel and WebKit scrollability/geometry checks retained. No mutation to original route consent/form/scroll state. Intact local full WebKit body 19/19 PASS."
+          "scenario": "Home video and typography",
+          "before": "Previous card width and headline alignment, same playback.",
+          "after": "White card terminates at actual video edge; responsive headings and font weight; explicit desktop preload; actual playback and reduced-motion behavior preserved."
         }
       ],
       "retained": [
-        "Actual canonical bilingual navigation, real application CTA and original full 1–2 dog FormData/consent, existing Aria and campaign navigation/lead contracts.",
-        "Existing hub review counts 20/14, authentic photo, five care rows, certificate/CTA/Monty form, facility navigation and galleries, no change to pricing/conditions.",
-        "Full mandatory runtime and tracked form workflow, no scope narrowing or bypass."
+        "Bilingual consent and real legal PDF; existing mocked form data and application URLs, paid inquiry and Aria; review carousel and actual video playback; mobile dock locations and hit targets; external operations remain mocked."
       ],
       "isolation": {
-        "strategy": "fresh-context",
-        "evidence": "Existing actual fresh responsive contexts with same-origin GET and mocked interaction backend only, no real submissions; observed real navigation/Back/hydration/consent before next interaction. Exact final mock analytics and source selection isolated by width and locale. New desktop width checks use fresh pages at initial width within the actual isolated context, original navigation document not resized; targeted existing HOME body fixture replayed in both storage states. Responsive hidden decks in independent fresh initial-width context with existing necessary-only and same-origin GET guards, no original state mutation; complete intact canonical WebKit body executed."
+        "strategy": "after-existing",
+        "evidence": "Existing ordered journey retained. Legal footer reproduces failure after original 320 modal and 1440 transition in same context; targeted original fixture rerun both browsers after one CSS rule fix. Full hosted browser gate stays required."
       }
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
-      "digest": "81ff4e2dc04cd3614af42068bc2091c36216bda05bcbcb197eb0e0f3309018a1",
+      "digest": "64a36bc31afd6865e697ef17f5405abc48db75eccca8ff6e46103c51f675ac2b",
       "status": "updated",
-      "approvedContract": "Marek explicitly approved separate visual/navigation follow-up after exact #961 LIVE: preserve every existing route, application/lead behavior, contact/consent, main/hub SK direct anchor and EN valid localized equivalents, price/requirements/campaign unchanged. No new untranslated hub.",
+      "approvedContract": "Approved CTA moved above language/contact/footer; contact anchor now owned by Contact. Existing direct lead, standalone forms and localized navigation unchanged.",
       "securityPreserved": true,
-      "evidence": "Static structural guard and relevant impact tests 21/21 PASS after final build; exact canonical group order/anchor, DOM brand versus CTA order and obsolete row removed. Existing payment/form and CTA source guards retained.",
+      "evidence": "Actual source-diff review: two exact assertions updated (Contact now owns phone link and anchor, CTA precedes sidebar footer); final static mobile dock guard PASS.",
       "assertions": [
         {
-          "scenario": "Desktop semantic order and user-facing navigation",
-          "before": "Application CTA first, logo in footer; About group old label, first hub link had no explicit fragment. Legacy subpage mixed home fold with duplicate Main website row.",
-          "after": "Actual logo first returns localized main, CTA after footer remains reachable and retains existing destination/dialog; named seven SK hub fragments and exact EN localized main counterparts, two daycare and four direct main items plus existing contact. Legacy local sections retained plus separated canonical groups without redundant row."
+          "scenario": "SK phone and Contact anchor",
+          "before": "Root route itself contained tel href.",
+          "after": "Root route points to Contact canonical kontakt anchor and actual ContactRow Phone; retained inquiry and EN app paths."
+        },
+        {
+          "scenario": "Sidebar order",
+          "before": "CTA follows footer.",
+          "after": "CTA precedes footer; logo/link and all previous canonical nav unchanged."
         }
       ],
       "retained": [
-        "Actual canonical bilingual navigation, real application CTA and original full 1–2 dog FormData/consent, existing Aria and campaign navigation/lead contracts.",
-        "Existing hub review counts 20/14, authentic photo, five care rows, certificate/CTA/Monty form, facility navigation and galleries, no change to pricing/conditions.",
-        "Full mandatory runtime and tracked form workflow, no scope narrowing or bypass."
+        "Standalone application and direct inquiry structure, canonical hubs and destinations, mobile navigation, paid lead and form guards."
       ]
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
       "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
       "status": "current",
-      "evidence": "21/21 final static run including unknown/shared route and form full-fallback guarantees; no selector/CI policy changes."
+      "evidence": "Unchanged impact-selector assertions reviewed. Actual tests 19/20 pass; remaining PR894 exact historical diff passed individually under authorized Git user. Full fallback retained by actual mixed scope; no attempt to modify assertions or classifier."
     }
   ]
 }
