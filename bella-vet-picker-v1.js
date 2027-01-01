@@ -306,7 +306,15 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
       showError(field,invalidMessage(field));
       if(!field.validity.valid)first??=field;
     }
-    if(first){first.focus();return;}
+    if(first){
+      // WebKit can leave the top of a focused input behind the sheet header.
+      first.focus({preventScroll:true});
+      const field=first.getBoundingClientRect(),pane=body.getBoundingClientRect();
+      if(field.top<pane.top+32||field.bottom+32>pane.bottom){
+        body.scrollTop+=field.top-pane.top-(pane.height-field.height)/2;
+      }
+      return;
+    }
     void submit({name:search.value.trim(),address:address.value.trim(),phone:phone.number()});
   };
   manual.onclick=()=>{

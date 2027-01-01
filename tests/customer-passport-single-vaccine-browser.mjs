@@ -796,7 +796,23 @@ try{
       const savedTheme=await page.evaluate(()=>document.documentElement.dataset.customerTheme);
       await page.evaluate(()=>document.documentElement.dataset.customerTheme='dark');
       await search.fill('');
-      await picker.locator('form [type=submit]').click();
+      await picker.locator('#vetNumber').focus();
+      await page.evaluate(()=>{
+        Object.defineProperty(visualViewport,'height',{configurable:true,get:()=>340});
+        visualViewport.dispatchEvent(new Event('resize'));
+      });
+      try{
+        await page.waitForFunction(()=>document.querySelector('#bellaVetDialog').getBoundingClientRect().bottom<=341);
+        await picker.locator('form [type=submit]').click();
+        assert(await search.evaluate(e=>{
+          const rect=sel=>document.querySelector(sel).getBoundingClientRect();
+          return document.activeElement===e&&e.getBoundingClientRect().top>=rect('#bellaVetClose').bottom&&
+            rect('#vetSearchError').bottom<=visualViewport.height+1;
+        }),'first invalid clinic field and message are visible below the header with the keyboard open');
+      }finally{
+        await page.evaluate(()=>{delete visualViewport.height;visualViewport.dispatchEvent(new Event('resize'));});
+      }
+      await page.waitForFunction(()=>document.querySelector('#bellaVetDialog').getBoundingClientRect().bottom>341);
       assert.equal(await picker.locator('[aria-invalid=true]').count(),3);
       assert(await search.evaluate(e=>document.activeElement===e));
       for(const field of ['vetSearch','vetAddress','vetNumber']){
