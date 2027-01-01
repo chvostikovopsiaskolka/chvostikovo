@@ -50,6 +50,12 @@
     #customerMaintenanceTitleV1{margin:0 0 11px;font-size:clamp(17px,4.7vw,21px);font-family:"Bella Jakarta",system-ui,sans-serif;font-weight:800!important;line-height:1.28;letter-spacing:-.3px;color:#54263f!important}
     #customerMaintenanceMessageV1{margin:0;font-size:clamp(14px,3.8vw,16px);font-weight:600;line-height:1.5;color:#63364f}
     #customerMaintenanceV1 .maintenance-thanks{display:block;margin-top:12px;font-family:"Bella Jakarta",system-ui,sans-serif;font-weight:800!important;color:#54263f!important}
+    #customerMaintenanceV1 .maintenance-owner-toggle,#customerMaintenanceV1 .maintenance-owner-form button{border:1px solid #fff;border-radius:20px;padding:10px 20px;background:#fff;color:#653450;font:inherit;font-weight:700;cursor:pointer}
+    #customerMaintenanceV1 .maintenance-owner-form{display:grid;gap:12px;width:min(100%,360px);text-align:left;color:#fff}
+    #customerMaintenanceV1 .maintenance-owner-form[hidden]{display:none}
+    #customerMaintenanceV1 .maintenance-owner-form label{display:grid;gap:4px}
+    #customerMaintenanceV1 .maintenance-owner-form input:not([type=checkbox]){width:100%;box-sizing:border-box;border:0;border-radius:14px;padding:12px;font:inherit;color:#54263f}
+    #customerMaintenanceV1 .maintenance-owner-form .maintenance-owner-remember{display:flex;align-items:center;gap:8px}
     @media(max-width:340px){#customerMaintenanceV1 .maintenance-inner{padding-inline:13px;gap:16px}#customerMaintenanceV1 .maintenance-bubble{padding:21px 17px}}
     @media(max-height:520px){#customerMaintenanceV1 .maintenance-inner{gap:9px;padding-block:calc(env(safe-area-inset-top,0px) + 10px) calc(env(safe-area-inset-bottom,0px) + 10px)}#customerMaintenanceV1 .maintenance-conversation{padding-top:25px}#customerMaintenanceV1 .maintenance-aria{width:100px}#customerMaintenanceV1 .maintenance-logo{width:95px}#customerMaintenanceV1 .maintenance-bubble{padding:14px 18px}}
 
@@ -120,6 +126,9 @@
       approved=entry.storage===localStorage&&navigator.locks?.request?await navigator.locks.request(sessionKey+':refresh',{signal:abort.signal},check):await check();
     }finally{clearTimeout(timer);}
     if(!approved||abort.signal.aborted||readStored()?.session.access_token!==approved.access_token)return;
+    return openOwner(approved);
+  }
+  async function openOwner(approved){
     const account=approved.user.id;
     let closed=false,resolveReady;
     const ready=new Promise(resolve=>{resolveReady=resolve;});
@@ -159,8 +168,73 @@
       if(failed||!permits(readStored()?.session))return lock();
       document.documentElement.setAttribute('data-customer-runtime-started','');
       dialog.close();document.documentElement.removeAttribute('data-customer-maintenance');
-      resolveReady();
+      resolveReady();return true;
     }catch(_){lock();}finally{window.removeEventListener('error',onError);}
+  }
+  // A deliberately requested pilot login uses real Auth and the same server
+  // authorization as remembered sessions. No customer scripts run on denial.
+  const emptySession=()=>{try{return localStorage.getItem(sessionKey)===null&&sessionStorage.getItem(sessionKey)===null;}catch(_){return false;}};
+  const canFreshLogin=()=>navigator.onLine!==false&&!location.hash&&!new URLSearchParams(location.search).has('email_confirmed')&&emptySession()&&!window.__customerMaintenanceOwnerV1&&document.visibilityState==='visible';
+  const revokeFresh=async session=>{
+    if(typeof session?.access_token!=='string'||!session.access_token)return;
+    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),3000);
+    try{await request('/auth/v1/logout?scope=local',{},session.access_token,abort.signal);}catch(_){}finally{clearTimeout(timer);}
+  };
+  async function freshOwner(email,password,remember){
+    if(!canFreshLogin())return false;
+    const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),7000);
+    let issued=null,committed=null,success=false,changed=false;
+    const onStorage=event=>{if(event.key===sessionKey||event.key===null){changed=true;abort.abort();}};
+    const onVisibility=()=>{if(document.visibilityState!=='visible'){changed=true;abort.abort();}};
+    window.addEventListener('storage',onStorage);
+    document.addEventListener('visibilitychange',onVisibility);
+    try{
+      const response=await request('/auth/v1/token?grant_type=password',{email,password},null,abort.signal);
+      if(!response.ok)return false;
+      issued=await response.json();
+      if(typeof issued?.access_token!=='string'||!issued.access_token||typeof issued?.refresh_token!=='string'||!issued.refresh_token||await digest(issued.user?.id)!==ownerDigest||abort.signal.aborted||changed||!canFreshLogin())return false;
+      const verified=await request('/functions/v1/customer-portal-api',{action:'maintenance_access'},issued.access_token,abort.signal);
+      if(!verified.ok||(await verified.json())?.data?.allowed!==true||abort.signal.aborted||changed||!canFreshLogin())return false;
+      const save=()=>{
+        if(abort.signal.aborted||changed||!canFreshLogin())return false;
+        const storage=remember?localStorage:sessionStorage,raw=JSON.stringify(issued);
+        committed={storage,raw};
+        storage.setItem(sessionKey,raw);
+        return readStored()?.storage===storage&&readStored()?.raw===raw;
+      };
+      const saved=remember&&navigator.locks?.request?await navigator.locks.request(sessionKey+':refresh',{signal:abort.signal},save):save();
+      if(!saved||abort.signal.aborted||changed||document.visibilityState!=='visible')return false;
+      clearTimeout(timer);
+      success=await openOwner(issued)===true;
+      return success;
+    }catch(_){return false;}finally{
+      clearTimeout(timer);window.removeEventListener('storage',onStorage);document.removeEventListener('visibilitychange',onVisibility);
+      if(!success){
+        if(committed)try{if(committed.storage.getItem(sessionKey)===committed.raw)committed.storage.removeItem(sessionKey);}catch(_){}
+        await revokeFresh(issued);
+      }
+    }
+  }
+  if(emptySession()&&!location.hash&&!new URLSearchParams(location.search).has('email_confirmed')){
+    const entryButton=document.createElement('button');
+    entryButton.type='button';entryButton.textContent=en?'Pilot sign-in':'Testovacie prihlásenie';entryButton.className='maintenance-owner-toggle';
+    const form=document.createElement('form');form.hidden=true;form.className='maintenance-owner-form';
+    form.innerHTML=`<label>${en?'Email':'E-mail'}<input name="email" type="email" autocomplete="username" required></label>
+      <label>${en?'Password':'Heslo'}<input name="password" type="password" autocomplete="current-password" required></label>
+      <label class="maintenance-owner-remember"><input name="remember" type="checkbox">${en?'Remember sign-in':'Zapamätať prihlásenie'}</label>
+      <button type="submit">${en?'Sign in':'Prihlásiť sa'}</button><p role="status" aria-live="polite"></p>`;
+    dialog.querySelector('.maintenance-inner').append(entryButton,form);
+    entryButton.addEventListener('click',()=>{form.hidden=false;entryButton.hidden=true;form.elements.email.focus();});
+    let submitting=false;
+    form.addEventListener('submit',async event=>{
+      event.preventDefault();if(submitting||!form.reportValidity())return;
+      submitting=true;const button=form.querySelector('button'),status=form.querySelector('[role=status]');button.disabled=true;status.textContent='';
+      try{
+        const pending=freshOwner(form.elements.email.value.trim().toLowerCase(),form.elements.password.value,form.elements.remember.checked);
+        form.elements.password.value='';
+        if(!await pending)status.textContent=en?'Sign-in unavailable. Please try again later.':'Prihlásenie nie je dostupné. Skúste to neskôr.';
+      }finally{form.elements.password.value='';submitting=false;button.disabled=false;}
+    });
   }
   void tryOwner().catch(()=>{});
 })();
