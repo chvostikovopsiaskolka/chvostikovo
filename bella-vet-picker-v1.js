@@ -105,6 +105,10 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
     viewportFrame=requestAnimationFrame(()=>{
       if(!alive())return;
       const browseMode=form.hidden&&choice.hidden;
+      if(!form.hidden&&viewport){
+        dialog.style.setProperty('--vet-height',Math.floor(viewport.height)+'px');
+        dialog.style.setProperty('--vet-bottom',Math.max(0,innerHeight-viewport.height-viewport.offsetTop)+'px');
+      }
       const bottom=browseMode&&viewport?Math.max(0,body.getBoundingClientRect().bottom-(viewport.offsetTop+viewport.height)):0;
       // Do not resize or pan the map; only move its independent overlay.
       panel.style.setProperty('--vet-keyboard-bottom',Math.round(bottom)+'px');
@@ -217,7 +221,7 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
     for(const [key,value] of Object.entries(attrs)){
       if(edit)search.removeAttribute(key);else search.setAttribute(key,value);
     }
-    search.setCustomValidity('');address.setCustomValidity('');
+    for(const field of fields)showError(field,'');
     search.required=edit;
     status.textContent='';
     if(edit){
@@ -268,22 +272,42 @@ export function openVet({contact,tr,passportPhoneControl,current,opener,save,onC
       if(match&&!event.repeat)choose(match,true);
     }
   };
-  address.oninput=()=>address.setCustomValidity('');
   const invalidMessage=field=>field===number?!/^\+[1-9]\d{7,14}$/.test(phone.number())?tr('Zadajte platné telefónne číslo.','Enter a valid phone number.'):'':!field.value.trim()?tr('Vyplňte toto pole.','Please fill in this field.'):'';
-  for(const field of [search,address,number]){
-    let shown='';
-    field.addEventListener('blur',()=>{if(form.hidden)return;const error=invalidMessage(field);if(error){shown=error;status.textContent=error;}else if(shown&&status.textContent===shown)status.textContent='';});
-    field.addEventListener('input',()=>{if(shown&&status.textContent===shown)status.textContent='';});
+  const fields=[search,address,number];
+  form.noValidate=true;
+  function showError(field,message){
+    const error=el('#'+field.id+'Error');
+    field.setCustomValidity(message);
+    error.hidden=!message;
+    error.textContent=message;
+    if(message){
+      field.setAttribute('aria-invalid','true');
+      field.setAttribute('aria-describedby',error.id);
+    }else{
+      field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby');
+    }
   }
+  for(const field of fields){
+    const error=document.createElement('small');
+    error.className='vet-field-error';
+    error.id=field.id+'Error';
+    error.setAttribute('role','alert');
+    (field.closest('.vet-query,.passport-phone-control')||field).after(error);
+    field.addEventListener('input',()=>{if(!form.hidden)showError(field,'');});
+  }
+  number.closest('.passport-phone-control').addEventListener('input',event=>{
+    if(event.target!==number)showError(number,'');
+  });
   form.onsubmit=event=>{
     event.preventDefault();
-    const tel=phone.number();
-    for(const field of [search,address]){
-      field.setCustomValidity(field.value.trim()?'':tr('Vyplňte toto pole.','Please fill in this field.'));
-      if(!field.reportValidity())return;
+    let first;
+    for(const field of fields){
+      showError(field,invalidMessage(field));
+      if(!field.validity.valid)first??=field;
     }
-    number.setCustomValidity(/^\+[1-9]\d{7,14}$/.test(tel)?'':tr('Zadajte platné telefónne číslo.','Enter a valid phone number.'));
-    if(form.reportValidity())void submit({name:search.value.trim(),address:address.value.trim(),phone:tel});
+    if(first){first.focus();return;}
+    void submit({name:search.value.trim(),address:address.value.trim(),phone:phone.number()});
   };
   manual.onclick=()=>{
     mode(form.hidden);

@@ -793,14 +793,33 @@ try{
       assert.equal(await search.getAttribute('aria-controls'),null);
       assert(await picker.locator('.vet-query svg').isHidden());
       assert.equal(await picker.locator('#vetNumber').inputValue(),'','a new clinic must not inherit the previous reception number');
+      const savedTheme=await page.evaluate(()=>document.documentElement.dataset.customerTheme);
+      await page.evaluate(()=>document.documentElement.dataset.customerTheme='dark');
+      await search.fill('');
+      await picker.locator('form [type=submit]').click();
+      assert.equal(await picker.locator('[aria-invalid=true]').count(),3);
+      assert(await search.evaluate(e=>document.activeElement===e));
+      for(const field of ['vetSearch','vetAddress','vetNumber']){
+        assert.equal(await picker.locator('#'+field).getAttribute('aria-describedby'),field+'Error');
+        assert(await picker.locator('#'+field+'Error').isVisible());
+      }
+      for(const field of ['vetSearch','vetAddress','vetNumber']){
+        const colors=await picker.locator('#'+field).evaluate(e=>[getComputedStyle(e).color,getComputedStyle(e.closest('.passport-phone-control')||e).backgroundColor]);
+        assert.deepEqual(colors,['rgb(246, 244, 247)','rgb(34, 33, 38)']);
+      }
+      await shot('manual-dark-validation');
+      await page.evaluate(t=>t?document.documentElement.dataset.customerTheme=t:document.documentElement.removeAttribute('data-customer-theme'),savedTheme);
       await search.fill('Izolovaná skúšobná ambulancia');
       await picker.locator('#vetAddress').fill('Fiktívna 1');
       const number=picker.locator('#vetNumber'),confirm=picker.getByRole('button',{name:'Uložiť'});
       const back=picker.getByRole('button',{name:'Späť na vyhľadávanie'});
-      assert(Math.abs((await back.boundingBox()).y-(await confirm.boundingBox()).y)<12);
+      const b=await back.boundingBox(),c=await confirm.boundingBox(),sheet=await picker.boundingBox();
+      assert(b.y+b.height<=c.y&&c.width>sheet.width*.6&&Math.abs(c.x+c.width/2-sheet.x-sheet.width/2)<2);
+      assert(sheet.y>0&&Math.abs(sheet.y+sheet.height-page.viewportSize().height)<2);
       await number.fill('123');
       await confirm.click();
-      assert(await number.evaluate(el=>!el.validity.valid));
+      assert(await number.evaluate(el=>!el.validity.valid&&document.activeElement===el));
+      assert.equal(await picker.locator('[aria-invalid=true]').count(),1);
       await picker.getByLabel('Krajina predvoľby').selectOption('+44');
       await number.fill('20 7946 0958');
       assert(await number.evaluate(n=>n.offsetHeight>=44&&n.getBoundingClientRect().top===n.parentNode.firstChild.getBoundingClientRect().top));
