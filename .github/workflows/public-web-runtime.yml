@@ -93,12 +93,15 @@ jobs:
           fi
       - uses: oven-sh/setup-bun@v2
       - name: Verify impact selection and browser launch guards
+        env:
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
         run: |
           bash -n scripts/run-public-web-browsers.sh
           node --test scripts/public-web-impact.test.cjs scripts/run-public-web-browsers.test.cjs
       - name: Select affected candidate routes from exact merge commit
         if: github.event_name == 'pull_request'
         env:
+          QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
           IMPACT_BASE: ${{ github.event.pull_request.base.sha }}
           IMPACT_HEAD: ${{ github.sha }}
         run: |

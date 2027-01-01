@@ -329,6 +329,146 @@ function proofDisplayOnly(files,evidence){
     return normalize(pair.before)===normalize(pair.after);
   });
 }
+// Advisory only. A successful result is a candidate for a future form-only
+// scope, not an active exemption; all existing CI and browser gates stay intact.
+// Reuse the canonical pinned parser to establish same-parent JSX identity.
+const sidebarMovePath='src/components/site/MobileDock.tsx';
+function sidebarSiblingMoveOnly(before,after,ts) {
+  if(typeof before!=='string'||typeof after!=='string'||before===after)return false;
+  try {
+    ts=ts||require('./qa-assertions.cjs').loadParser();
+    const sf=ts.createSourceFile(sidebarMovePath,before,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+    if(sf.parseDiagnostics.length)return false;
+    const attr=(node,name,value)=>node.attributes.properties.some(a=>ts.isJsxAttribute(a)&&a.name.getText(sf)===name&&(value===undefined||a.initializer&&ts.isStringLiteral(a.initializer)&&a.initializer.text===value));
+    const parents=[];
+    function walk(node){
+      if(ts.isJsxElement(node)&&node.openingElement.tagName.getText(sf)==='nav'&&attr(node.openingElement,'data-home-sidebar'))parents.push(node);
+      ts.forEachChild(node,walk);
+    }
+    walk(sf);if(parents.length!==1)return false;
+    const children=parents[0].children.filter(n=>!ts.isJsxText(n)||n.getText(sf).trim());
+    const footer=children.filter(n=>ts.isJsxElement(n)&&n.openingElement.tagName.getText(sf)==='div'&&attr(n.openingElement,'className','chv-sidebar-footer'));
+    // Existing four mutually exclusive CTA branches; reject different or
+    // ambiguous owner/sibling shapes rather than infer identity from labels.
+    const actionCount=node=>{let count=0;function visit(n){if((ts.isJsxOpeningElement(n)||ts.isJsxSelfClosingElement(n))&&attr(n,'data-sidebar-visit'))count++;ts.forEachChild(n,visit);}visit(node);return count;};
+    const ctas=children.filter(n=>ts.isJsxExpression(n)&&actionCount(n)===4);
+    if(footer.length!==1||ctas.length!==1||Math.abs(children.indexOf(footer[0])-children.indexOf(ctas[0]))!==1)return false;
+    const [left,right]=[footer[0],ctas[0]].sort((a,b)=>a.getStart(sf)-b.getStart(sf));
+    const start=left.getStart(sf),end=right.end,between=before.slice(left.end,right.getStart(sf));
+    if(!/^\s+$/.test(between))return false;
+    const expected=before.slice(0,start)+before.slice(right.getStart(sf),right.end)+between+before.slice(start,left.end)+before.slice(end);
+    if(expected!==after)return false;
+    const parsed=ts.createSourceFile(sidebarMovePath,after,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+    return parsed.parseDiagnostics.length===0;
+  }catch{return false;}
+}
+
+// Deliberately small grammar: no global/multiple selectors, URL, variables,
+// at-rule, negative spacing, visibility or action/state properties. Browser
+// checks still have to prove actual hit/focus targets at relevant widths.
+function inertSidebarStyle(source) {
+  if(typeof source!=='string'||source.length>4096||!source.trim())return false;
+  const selectors=new Set(['[data-home-sidebar] .chv-sidebar-visit','[data-home-sidebar] .chv-sidebar-footer','[data-home-sidebar] .chv-sidebar-logo']);
+  let rest=source.trim(),count=0;
+  while(rest){
+    const rule=/^([^{}]+)\{([^{}]+)\}\s*/.exec(rest);
+    if(!rule||!selectors.has(rule[1].trim()))return false;
+    const declarations=rule[2].trim().split(';').map(d=>d.trim()).filter(Boolean);
+    if(!declarations.length)return false;
+    for(const d of declarations){
+      const m=/^([a-z-]+)\s*:\s*([^:;]+)$/.exec(d);if(!m)return false;
+      const [_,name,value]=m;
+      const paint=['color','background-color','border-color'].includes(name)&&/^(?:#[0-9a-f]{3,8}|transparent|white|black|inherit)$/i.test(value);
+      const spacing=['gap','row-gap','column-gap','margin-block-start','margin-block-end','padding-block','padding-inline'].includes(name)&&/^(?:0|(?:[1-9]|1\d|2[0-4])px)$/.test(value);
+      if(!paint&&!spacing)return false;
+    }
+    count++;rest=rest.slice(rule[0].length);
+  }
+  return count>0;
+}
+
+// A raw SVG is a presentational dependency only in a tightly bounded static
+// IMG consumer. Reject animation, scripts, links, CSS, URLs, external resources,
+// entities, namespaces other than SVG, and unknown elements/attributes.
+function inertSimpleSvg(source) {
+  if(typeof source!=='string'||source.length>16384)return false;
+  const data=source.trim(),root=/^<svg\s+xmlns="http:\/\/www.w3.org\/2000\/svg"\s+viewBox="[-0-9. ]+"\s*>([\s\S]*)<\/svg>$/.exec(data);
+  if(!root)return false;
+  let rest=root[1].trim(),count=0;
+  while(rest){
+    const path=/^<path\s+([^<>]+?)\s*\/>\s*/.exec(rest);if(!path)return false;
+    let attrs=path[1].trim(),names=new Set();
+    while(attrs){
+      const a=/^([a-zA-Z-]+)="([^"]*)"\s*/.exec(attrs);if(!a||names.has(a[1]))return false;
+      const [_,name,value]=a;
+      const ok=name==='d'&&/^[MmLlHhVvCcSsQqTtAaZz0-9., +\-]+$/.test(value)&&value.trim().length>0||
+        ['fill','stroke'].includes(name)&&/^(?:none|currentColor|#[0-9a-f]{3,8}|black|white)$/i.test(value)||
+        name==='stroke-width'&&/^(?:[0-9]|[0-9]\.[0-9]{1,2})$/.test(value)||
+        name==='stroke-linecap'&&/^(?:round|butt|square)$/.test(value)||
+        name==='stroke-linejoin'&&/^(?:round|miter|bevel)$/.test(value);
+      if(!ok)return false;names.add(name);attrs=attrs.slice(a[0].length);
+    }
+    if(!names.has('d'))return false;rest=rest.slice(path[0].length);count++;
+  }
+  return count>0;
+}
+
+function staticSidebarImportProof(source,specifier,kind,ts) {
+  try {
+    ts=ts||require('./qa-assertions.cjs').loadParser();
+    const sf=ts.createSourceFile(sidebarMovePath,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
+    if(sf.parseDiagnostics.length)return false;
+    const imports=sf.statements.filter(n=>ts.isImportDeclaration(n)&&ts.isStringLiteral(n.moduleSpecifier)&&n.moduleSpecifier.text===specifier);
+    if(imports.length!==1)return false;
+    const imported=imports[0];
+    if(kind==='css')return !imported.importClause&&!imported.attributes;
+    if(imported.importClause?.name?.text!=='sidebarLogo'||imported.importClause?.namedBindings||imported.attributes)return false;
+    let refs=0,images=0;
+    function walk(node){
+      if(ts.isIdentifier(node)&&node.text==='sidebarLogo'){
+        refs++;
+        const expr=node.parent,attr=expr?.parent,opening=attr?.parent?.parent;
+        if(ts.isJsxExpression(expr)&&ts.isJsxAttribute(attr)&&attr.name.getText(sf)==='src'&&
+            (ts.isJsxOpeningElement(opening)||ts.isJsxSelfClosingElement(opening))&&opening.tagName.getText(sf)==='img')images++;
+      }
+      ts.forEachChild(node,walk);
+    }
+    walk(sf);
+    return refs===3&&images===2;
+  }catch{return false;}
+}
+function formPresentationShadow(changes,evidence={}) {
+  const full=reason=>({classification:'full',reason,advisoryOnly:true});
+  if(!Array.isArray(changes)||!changes.length||new Set(changes.map(c=>c.path)).size!==changes.length)return full('missing or ambiguous exact changed paths');
+  const product=changes.filter(c=>c.path!=='.qa/test-sync.json');
+  if(product.length<1||product.length>2||!product.some(c=>c.path===sidebarMovePath&&c.status==='M'))return full('outside isolated sidebar presentation proof');
+  const extra=product.filter(c=>c.path!==sidebarMovePath);
+  const old=evidence.dockBefore,raw=evidence.dockAfter;
+  if(typeof old!=='string'||typeof raw!=='string'||old===raw)return full('missing exact sidebar source pair');
+  let next=raw;const features=[];
+  if(extra.length){
+    const add=extra[0];if(add.status!=='A'||evidence.addedPath!==add.path||evidence.addedConsumers?.join('|')!==sidebarMovePath)return full('new dependency not proved as exclusively static sidebar consumer');
+    if(/^src\/components\/site\/[a-z][a-z0-9-]*\.css$/.test(add.path)){
+      const spec='import "./'+add.path.split('/').pop()+'";\n';
+      if(old.includes(spec)||raw.split(spec).length!==2||!staticSidebarImportProof(raw,'./'+add.path.split('/').pop(),'css',evidence.ts)||!inertSidebarStyle(evidence.addedSource))return full('unproved static scoped CSS dependency');
+      next=raw.replace(spec,'');features.push('static-sidebar-css');
+    }else if(/^src\/assets\/[a-z][a-z0-9-]*\.svg$/.test(add.path)){
+      const oldImport='import sidebarLogo from "@/assets/logo-home-sidebar.svg";';
+      const newImport='import sidebarLogo from "@/assets/'+add.path.split('/').pop()+'";';
+      const use='src={sidebarLogo}';
+      if(old.split(oldImport).length!==2||raw.split(newImport).length!==2||old.split(use).length!==3||
+          !staticSidebarImportProof(raw,'@/assets/'+add.path.split('/').pop(),'svg',evidence.ts)||!inertSimpleSvg(evidence.addedSource))return full('unproved static SVG IMG dependency');
+      next=raw.replace(newImport,oldImport);features.push('static-sidebar-svg');
+    }else return full('unknown added dependency');
+  }
+  if(next!==old){
+    if(!sidebarSiblingMoveOnly(old,next,evidence.ts))return full('changed action, identity, parent, handler, or other source');
+    features.push('same-parent-byte-identical-cta-footer-reorder');
+  }
+  if(!features.length)return full('no presentation proof');
+  return {classification:'presentation-candidate',features,reason:'exact bounded proof; active form/browser gates unchanged pending observed assertion coverage',advisoryOnly:true};
+}
+
 // The form gate normally uses the same proven source scope as browser CI. A shared
 // stylesheet, missing before/after evidence, or CI change is not visual-only.
 function formChecksRequired(files, css={}) {
@@ -339,7 +479,7 @@ function formChecksRequired(files, css={}) {
   if(scope==='aria'&&files.every(file=>file==='src/assets/aria-assistant-head-lead.webp'))return false;
   return true;
 }
-module.exports={modalScope,modalBase,modalBlobs,acceptanceScope,acceptanceBase,acceptanceBlobs,selectScope,scopedLeadCss,introCopyOnly,formChecksRequired,ARIA_ROUTES,navigationCssOnly,homeDockOnly,ariaReturnOnly};
+module.exports={formPresentationShadow,sidebarSiblingMoveOnly,inertSidebarStyle,inertSimpleSvg,modalScope,modalBase,modalBlobs,acceptanceScope,acceptanceBase,acceptanceBlobs,selectScope,scopedLeadCss,introCopyOnly,formChecksRequired,ARIA_ROUTES,navigationCssOnly,homeDockOnly,ariaReturnOnly};
 if(require.main===module){
   const [base,head]=process.argv.slice(2);
   try{
@@ -347,6 +487,27 @@ if(require.main===module){
     for(const sha of [base,head])execFileSync('git',['cat-file','-e',sha+'^{commit}'],{stdio:'ignore'});
     const raw=execFileSync('git',['diff','--name-status','-z','--no-renames',base,head,'--'],{encoding:'utf8',maxBuffer:4*1024*1024});
     const fields=raw.split('\0');if(fields.pop()!==''||fields.length%2)throw Error('Incomplete changed path list');
+    // This diagnostic is deliberately separate from the existing active selector.
+    // The hosted form workflow invokes this same CLI; only its stderr gains
+    // evidence, not WEB_RUNTIME_SCOPE or FORM_CHECKS_REQUIRED output.
+    const changedPairs=[];for(let i=0;i<fields.length;i+=2)changedPairs.push({status:fields[i],path:fields[i+1]});
+    let shadow=formPresentationShadow(changedPairs);
+    const productPairs=changedPairs.filter(c=>c.path!=='.qa/test-sync.json');
+    if(productPairs.length<=2&&productPairs.some(c=>c.path===sidebarMovePath&&c.status==='M')){
+      try{
+        const readSource=(ref,file)=>execFileSync('git',['show',ref+':'+file],{encoding:'utf8',maxBuffer:8*1024*1024});
+        const proof={dockBefore:readSource(base,sidebarMovePath),dockAfter:readSource(head,sidebarMovePath)};
+        const added=productPairs.find(c=>c.path!==sidebarMovePath&&c.status==='A');
+        if(added&&/^src\/(?:components\/site\/[a-z][a-z0-9-]*\.css|assets\/[a-z][a-z0-9-]*\.svg)$/.test(added.path)){
+          proof.addedPath=added.path;proof.addedSource=readSource(head,added.path);
+          // Search all source/public consumers by literal basename; missing or
+          // extra references fail closed. No code executed from the dependency.
+          proof.addedConsumers=execFileSync('git',['grep','--fixed-strings','--name-only','-e',added.path.split('/').pop(),head,'--','src','public','vite.config.ts','vite.config.pages.ts','package.json'],{encoding:'utf8',maxBuffer:1024*1024}).trim().split('\n').filter(Boolean).map(line=>line.slice(head.length+1)).sort();
+        }
+        shadow=formPresentationShadow(changedPairs,proof);
+      }catch{shadow={classification:'full',reason:'exact source/consumer proof unavailable',advisoryOnly:true};}
+    }
+    console.error('QA-FORM-PRESENTATION-SHADOW '+JSON.stringify(shadow));
     const files=[];for(let i=0;i<fields.length;i+=2){
       if(fields[i]!=='M')throw Error('Added/deleted/renamed/type-changed path needs full scope');
       files.push(fields[i+1]);

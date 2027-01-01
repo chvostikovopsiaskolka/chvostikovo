@@ -1,27 +1,27 @@
 {
   "version": 2,
-  "base": "c536e5450b2266d6c1f84fc26a7a9202ab326ab4",
-  "fingerprint": "55751a8c0a89593aabb8b4b6de224bc5d17ba2c109f068d48bf8c2852c178969",
+  "base": "bf9e1f6670dbb6a42964c4ab503a8096a5bee628",
+  "fingerprint": "523510f601406b32afc0172bf66d4c7310c1a695c53ef0cbd616d6307d223d7e",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Actual exact #966 runtime prior setup measured 95.45s installing OS deps vs9.1s browser downloads in prepare; one shared build and parser cache already existed. Existing workflow exact patch changes only two install invocations; no product asset, business flow, scope selector, pinned npm version, runtime/report/aggregate or protected checkout change. Candidate new/updated helper tests passed locally individually and isolated agent Linux in original batch. Do not claim real hosted speedup or skip mandatory CI: existing exact full fallback remains. Measured baseline vs candidate on same hosted runner required before merge. No production modification or external write.",
+  "scopeEvidence": "Exact user-approved QA diagnostic only. Both amended blobs independently verified against current LIVE main and reviewed patch; no product files, browser/form gate, unknown full fallback or required inventory change. Existing test assertions retained and five additional advisory synthetic regression cases reviewed. Actual five focused checks passed; 22 of 25 broader isolated tests passed, three require full project adapter/historical Git objects and are not represented as passing. Required hosted complete QA remains decisive; no claim of actual browser parity or scope reduction.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "e4d54ba356d4014d9ff420634b59e552c02e1098",
+    "snapshotSha": "add7d264bcbcbec67674504a6fdfc1b5bdaa20e7",
     "route": "QA-CI",
     "applied": [
       {
         "reference": "QA-SCOPE-01",
-        "decision": "Exact source and affected tests; infrastructure improvement must preserve full or unknown fallback and required coverage, compare actual measured setup, not assume cache savings."
+        "decision": "Scope is actual behavioral impact; preserve full fallback for unknown/shared/form/route/consent/security changes. Neutral proof remains advisory."
       },
       {
-        "reference": "Web release form and integrations",
-        "decision": "No changed customer form, backend, consent or route; required form validation and both browser gates remain."
+        "reference": "Measured #967",
+        "decision": "Preserve the measured and verified exact browser setup, original engine lanes, candidate digest and all aggregate checks."
       },
       {
-        "reference": "Measured #966",
-        "decision": "Stop unconditional OS installation only when real positively verified launch proves dependency presence; official installer and failure handling retained."
+        "reference": "Shared #1046 neutral scope",
+        "decision": "Use actual current source and exclusive consumer proof; negative controls; no active test suppression before measured paired coverage."
       }
     ]
   },
@@ -30,42 +30,47 @@
       "path": "scripts/check-web-runtime.cjs",
       "digest": "97ea8f8490b577c06748d1335406f92c1178edf1156e41337b597e917e14944b",
       "status": "current",
-      "evidence": "Exact unchanged existing assertion source compared to checked LIVE base #966. Base mandatory runtime and form CI passed; no assertion removed or narrowed. New candidate retains full required hosted runtime tests; no new preflight result claimed."
+      "evidence": "Exact unchanged source blob compared with current checked merged #967; mandatory CI previously passed. No assertions removed or narrowed, required current hosted checks retained."
     },
     {
       "path": "scripts/mobile-dock-contract.cjs",
       "digest": "64a36bc31afd6865e697ef17f5405abc48db75eccca8ff6e46103c51f675ac2b",
       "status": "current",
-      "evidence": "Exact unchanged existing assertion source compared to checked LIVE base #966. Base mandatory runtime and form CI passed; no assertion removed or narrowed. New candidate retains full required hosted runtime tests; no new preflight result claimed."
+      "evidence": "Exact unchanged source blob compared with current checked merged #967; mandatory CI previously passed. No assertions removed or narrowed, required current hosted checks retained."
     },
     {
       "path": "scripts/public-web-impact.test.cjs",
-      "digest": "ee80aff6c6be9534d2451126da2c408dd2ec6e87006c00b85992281ada622e66",
-      "status": "current",
-      "evidence": "Exact unchanged existing assertion source compared to checked LIVE base #966. Base mandatory runtime and form CI passed; no assertion removed or narrowed. New candidate retains full required hosted runtime tests; no new preflight result claimed."
+      "digest": "154f2e1bff835ddc44917f002486a33ec737df702701da7404e9b3991b7efe86",
+      "status": "updated",
+      "approvedContract": "Marek explicitly approved impact-aware QA including real functional changes; additions only prove advisory neutral presentation and fail closed for active/unknown cases.",
+      "securityPreserved": true,
+      "evidence": "Agent exact current-source five additional focused Node/TS5.8.3 tests PASS (5.228s); 22/25 broader isolated tests PASS, three blocked by missing project adapter/historical Git objects. Root verified patch SHA, exact Git blob identity, application and node syntax. Prior existing tests unchanged; hosted actual full form and browser required. No activation or exclusion.",
+      "assertions": [
+        {
+          "scenario": "Same-parent CTA/footer reorder",
+          "before": "Unknown newly introduced asset or edit falls back conservatively.",
+          "after": "Advisory proof recognizes the exact same-parent neutral reorder only when original refs/handlers and exclusive consumers preserved."
+        },
+        {
+          "scenario": "Static CSS/SVG and forbidden effects",
+          "before": "Added files conservatively force full regression without a diagnostic reason.",
+          "after": "Advisory accepts only statically imported local inert CSS/SVG; negative form, route, consent, analytics, shared and unknown controls remain FULL."
+        },
+        {
+          "scenario": "Hosted output",
+          "before": "Active workflow reads FULL decision from selector.",
+          "after": "Added diagnostic emits advisory proof on stderr; exact existing FULL stdout remains unchanged."
+        }
+      ],
+      "retained": [
+        "All existing assertion bodies, original form and runtime checks, fallback on unknown and critical source, exact pending mandatory CI."
+      ]
     },
     {
       "path": "scripts/run-public-web-browsers.test.cjs",
       "digest": "62838cc8dd582ae5c042eba97e8556df54a0f959b575eb041a08d6d45cc85e61",
-      "status": "updated",
-      "approvedContract": "Marek explicitly approved measured QA preparation optimization only; retain both exact required browsers, candidate identity and every protected runtime partition, fail closed for absent/failed browser or unknown errors.",
-      "securityPreserved": true,
-      "evidence": "Agent exact Linux isolated source 13/13 Node regression PASS; YAML parse + entire tree equality after restoring exactly two run values, apply --check and syntax PASS. Root exact live-base staged patch hash verified. Local Windows first encountered WSL bash E_ACCESSDENIED/CRLF static parse differences, switched only process PATH to installed Git for Windows Bash and materialized exact staged bytes of workflow/launcher. 12/13 then passed (first cold Bash setup timeout at original 5s); single formerly failed fixture rerun unchanged after Bash warm-up PASS 432ms. All 13 actual local assertions now individually passed, no timeout increase or test skip. Node syntax PASS. Real hosted performance remains unmeasured.",
-      "assertions": [
-        {
-          "scenario": "Pinned official browser setup",
-          "before": "Both prepare and partition run installer with unconditional system package preparation.",
-          "after": "Same exact engine request and pinned official binaries; run a real browser launch and DOM probe before engine-specific install-deps only for verified missing-library errors."
-        },
-        {
-          "scenario": "Missing libraries and unknown failures",
-          "before": "Unconditional install step; no separate launch/fallback accounting.",
-          "after": "Synthetic healthy, missing lib, install failure, unrelated error, missing engine and repeated failure tests verify bounded fallback and fail closed."
-        }
-      ],
-      "retained": [
-        "Original separate Chromium and WebKit launcher exit statuses; contact preflight; exact candidate archive digest and all 4 phases; aggregate fails on missing, wrong mode or failed/cancelled prerequisite; form tracking gate and browser/consent regressions unchanged."
-      ]
+      "status": "current",
+      "evidence": "Exact unchanged source blob compared with current checked merged #967; mandatory CI previously passed. No assertions removed or narrowed, required current hosted checks retained."
     }
   ]
 }
