@@ -1,23 +1,23 @@
 {
   "version": 2,
-  "base": "27634453b94ed24cc214a5f6ec00590d0b365362",
-  "fingerprint": "04a67be0cd5eda5195d645f59fbc3253d048192ad0302414a77f32aa57e32ef0",
+  "base": "c62b68c8b41646d75dbcb7644cd8768ca9bf060d",
+  "fingerprint": "ebc1bd966a80157c31db16cb5437c32b120e3e77b9715ca6c0d7f8a4705918cb",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact verified V626 base, V627 scoped disclosure and hard-off manually gated vet-hours draft. Existing full CI retained for shared release/cache and backend authorization. Local 32 synthetic DB checks and release contract pass; browser CI and actual cron separately unverified. No production activation or data writes.",
+  "scopeEvidence": "V628 exact customer production base, existing pilot-only scope and approved UI/pass projection. Local actual focused synthetic tests and browser journeys per test; remaining unchanged lanes must pass mandatory CI. No production data writes, no global activation, no V629. Review confirms exact assertions and candidate bytes, not a substitute for CI.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "0e7ff8ea2f4f516cdbfc533eb1eab204ee2974c7",
-    "route": "QA-CI",
+    "snapshotSha": "98bc65c85c040b6c7a94fa32a239175a481c2b86",
+    "route": "CHV-PWA",
     "applied": [
       {
-        "reference": "01-Chvostikovo/16-Backend-data-Auth-RLS-a-API §25.12",
-        "decision": "Reuse existing private vet-hours scope, owner verification, staff accepted not published, hard-off and 90-day purge; separate approval of activation."
+        "reference": "CHV-PWA / CHV-VACCINES",
+        "decision": "Use exact customer production base; retain assigned guide, authorized owner/dog/pilot scope, existing API/operation and private data access patterns."
       },
       {
-        "reference": "03-Spolocne-znalosti/01-Standard-vyvoja#QA-SCOPE-01",
-        "decision": "Exact-current source, reuse old reviewed assertion inventory, add precise scoped and disclosure tests, preserve full mandatory CI and no production writes."
+        "reference": "APP-01 / QA-SCOPE-01",
+        "decision": "Use actual scoped test journeys plus complete mandatory CI, exact review fingerprints, stable previous assertion inventory, no hidden-panel clicks or unverified production claims."
       }
     ]
   },
@@ -26,819 +26,1163 @@
       "path": "tests/admin-access-v336.cjs",
       "digest": "194d988197e324c4505e02291ed257c6a3c6b2e9e1ef93b92fc276729fabdbb7",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-attendance-v283.cjs",
       "digest": "ce71951da5fd5c212b3140e1d2c7418de7b3c91b72a196902f0ca74813bfd7c7",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-batch-approval-v284.cjs",
       "digest": "ac4ee32c1313cbac5207be05834aea134fad44376982b2434399b53bcfd0a5d4",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-capacity-db-v322.mjs",
       "digest": "18ff37b66fe686bcb0d202942ab6cf9d3fe9f3ebb736c7d77ad0b5c5c8d84cc8",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-capacity-ui-v322.cjs",
       "digest": "fdbf4026f6b5e03d82516ab18490c3757b4c7fae8a0e77456456e5fac7977316",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-chat-v325.cjs",
       "digest": "e9345f3e0cf62399610d33a608ac953f122b6003a09a745d8133ec6bc07ebd78",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-existing-v275.cjs",
       "digest": "5eae6469c8c13312da6c3c863ec34fd929502ddbc00941eef1b586111f7231ec",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-loader-auth-v323.cjs",
       "digest": "361440a74dd71c7c60b5105995f8235225a6e75ccb6bb73483430b2f80925e96",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-mobile-v287.cjs",
       "digest": "378c9b23743fc32ca593bc6de5ad9e758ea1b2bf955fb06d26a705a82f1e3013",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-nav-v275.cjs",
       "digest": "2d25e4065a2d99699dcb99e81287c00bb51e77a6b424e7817a1c927a7bc66486",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-owner-review-v334.cjs",
       "digest": "9d00cf06d11869ddbadade463e6ca7a1bd269d4c63b1a718c3a991fd81d30d29",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-proofs-api-v321.mjs",
       "digest": "5f1fcdef00b4b6807307e5cb3a09b29d0d7a885b3d5707f1da33fb60ac9311f8",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-proofs-v321.cjs",
       "digest": "11c3e359520634651d9fbfdce52b6b04568c6e947afcd48b4fbbc8f34ac7a7ae",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-push-v275.cjs",
       "digest": "ed8ed3717a0e3498d062b21cf36e8d280e090ee1df831ff10ba74b6bd163770b",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-runtime-v275.cjs",
       "digest": "c2ebcae043a347ac7aca63ae0575778c00b588fa10895cafcadcfd53b8821d93",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/admin-taxi-v329.cjs",
       "digest": "bc8d5fbcee148ce5ec9bee2114d824ca5882f873f851b3d302da5024b5154897",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/booking-deadline-v331.mjs",
       "digest": "3fb8347273463aec00f437c39f84117954d9b5c6fac2fa329610253e567582d0",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-android-dock-v389-browser.cjs",
       "digest": "d82571f6ebd61c43ede07ac570f97fa84b62674e86d98920edb3e4c4cf362787",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
-      "path": "tests/customer-app-usage-browser.cjs",
-      "digest": "9e258a0140e06b10ebf99781e4eb5ff8ae481dd28ccb8465650c9bdfcb3a5b40",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "path": "tests/customer-approved-roster-v628.cjs",
+      "digest": "cc057cd405858c4505537471a76c6a67612c7501fc374cf7e7404f1eee88eae4",
+      "status": "updated",
+      "approvedContract": "Authorized roster same-scope reuse",
+      "securityPreserved": true,
+      "evidence": "Actual local synthetic source-backed focused roster scope and presentation fixture PASS.",
+      "assertions": [
+        {
+          "scenario": "Authorized roster same-scope reuse",
+          "before": "No focused prior presentation-remount retention fixture",
+          "after": "Preserve decoded nodes only same approved scope and roster version; null/version/different scope removes"
+        }
+      ],
+      "retained": [
+        "Existing photo consent and no persistence/no extra requests"
+      ]
+    },
+    {
+      "path": "tests/customer-aria-notice-v628.cjs",
+      "digest": "14a21a382664e1fa992047d898f188d53fa7bbcf3d7811b9260385c94ee12193",
+      "status": "updated",
+      "approvedContract": "Aria vaccine notice",
+      "securityPreserved": true,
+      "evidence": "Actual local source-backed focused notice state and scope fixture PASS.",
+      "assertions": [
+        {
+          "scenario": "Aria vaccine notice",
+          "before": "No focused compact Aria notice regression",
+          "after": "Tail-free semantic alert, actual dog/type/date, call/after-return/Later and stage-specific reminder"
+        }
+      ],
+      "retained": [
+        "No new writes, original scope and acknowledgement routes retained"
+      ]
     },
     {
       "path": "tests/customer-auth-glass-v386-browser.cjs",
       "digest": "df491da06df22d08953b0275e70ed301a48703473d7563e6fff1d85d99c66c6d",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-auth-recovery-v418.cjs",
       "digest": "fad15c3239017263695c8f842ae81ee723b083ceb0b4349eca11d3df8f254605",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-auth-v418-browser.cjs",
       "digest": "879e4dae58c845c6f25ea0ebe4da7d0f3bd0776b4c59a9c16615bac6f5878726",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "e0fe1225cf16f908af85d8ed91941a83d6d0cab34e5ee2c0c07b9b1633e4ae8e",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "5e7a32fa0e94b4c6b3f3813673078229acb5991001deb6b6ad89262886e0ec89",
+      "status": "updated",
+      "approvedContract": "Passport navigation and vaccine warnings / renewal",
+      "securityPreserved": true,
+      "evidence": "Actual Chromium complete 320px and 390px journey including scope, D30 controls, dialogs and real trial proof. Other widths/engines remain mandatory CI.",
+      "assertions": [
+        {
+          "scenario": "Passport navigation and vaccine warnings / renewal",
+          "before": "All panels initially visible and D15 only could update",
+          "after": "Select one panel, compare stable DOM order/focus; D31 valid, D30/D29 update; trial explicitly opens vaccinations; renewal modal shows truthful disclaimer"
+        }
+      ],
+      "retained": [
+        "Original pilot eligibility, form, navigation, proof and scope checks retained"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
+      }
     },
     {
       "path": "tests/customer-bella-desktop-browser.cjs",
-      "digest": "76cbc10c0e0b344aff28f0a738f70bc8a96ed2e4e1f8638efd448302895f9a21",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "69932ae6284d08f298b87d5680165d977450e9add351812a5eef206cfec5b64c",
+      "status": "updated",
+      "approvedContract": "Desktop passport scroll and selected panels",
+      "securityPreserved": true,
+      "evidence": "Actual Chromium both 320px and 1280px full geometry, scrollport, photo/pass, modal and separate ordinary gate PASS.",
+      "assertions": [
+        {
+          "scenario": "Desktop passport scroll and selected panels",
+          "before": "All adjacent panels together cause scroll",
+          "after": "Select Očkovania; verify width and scroll only if content exceeds viewport"
+        }
+      ],
+      "retained": [
+        "Desktop 1280/320 original pass, photo, modal and ordinary-account checks retained"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
+      }
     },
     {
       "path": "tests/customer-bella-pilot-v450-browser.cjs",
-      "digest": "9b2a18318e253ac27b1f8b54de9da1ddd1ea251caa55d5c1ef15d153cb3a369a",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "1b048707977f268f7d3920c670995b59abab1f1d719895535005450b46a01475",
+      "status": "updated",
+      "approvedContract": "Pilot passport tabs and edit geometry",
+      "securityPreserved": true,
+      "evidence": "Actual isolated Bella Chromium 1 dog/320 complete occupancy, passport, ordinary identity, switch/logout PASS; other contexts continue, all mandatory CI retained.",
+      "assertions": [
+        {
+          "scenario": "Pilot passport tabs and edit geometry",
+          "before": "Owner moves to first DOM position; prevention assumed visible",
+          "after": "Select vaccine/dog/owner explicitly; owner visible dog hidden, settle scroll before before/after geometry"
+        }
+      ],
+      "retained": [
+        "Existing no-write preview, original editing geometry, L4 eligibility tests retained"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
+      }
+    },
+    {
+      "path": "tests/customer-booking-toast-v628.cjs",
+      "digest": "afcc6e65a7cddaa028c36298af6af7cbbe3fe4a331bc48dfbd7b1a015cd67660",
+      "status": "updated",
+      "approvedContract": "Confirmed toast",
+      "securityPreserved": true,
+      "evidence": "Actual local source-backed focused booking toast fixture PASS.",
+      "assertions": [
+        {
+          "scenario": "Confirmed toast",
+          "before": "No success-specific semantic styling fixture",
+          "after": "Confirmed booking white/green icon, default error and warning unchanged"
+        }
+      ],
+      "retained": [
+        "No false success or altered timing"
+      ]
     },
     {
       "path": "tests/customer-calendar-sheet-v600-browser.cjs",
-      "digest": "2605e717e3b07f22b2cbe9573874facd7997f893dbd94233fca289e34f17d958",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "6b7a0037889635e4d15b109f88433436dd4e11bf2fb8dc6ed3e4f46d20bbb051",
+      "status": "updated",
+      "approvedContract": "Selection tray and postbooking renewal",
+      "securityPreserved": true,
+      "evidence": "Actual Chromium 320/360/390/430 full calendar, 10/20 pass, both themes and real selected-tray/renewal interactions PASS.",
+      "assertions": [
+        {
+          "scenario": "Selection tray and postbooking renewal",
+          "before": "Old rail, last entry suppressed for pilot",
+          "after": "Visible 1px card edge both themes; actual projected final prompt and truthful ended reasons"
+        }
+      ],
+      "retained": [
+        "Previous 10/20 pass geometry, held swipe, removal, calendar and submit paths retained"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
+      }
     },
     {
       "path": "tests/customer-compact-booking-v437.cjs",
       "digest": "adea2678bf05a4f370b3aa811ffc8cafdb79488955184f86a0c9b83edd9106d7",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-confirmed-terms-browser.cjs",
-      "digest": "af4a45472fa0bda426ed245f146d88a783b309bdad0be167ebb45fafb409f23b",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "5db9a5262ed961795cf886d5a1ff260658c3dd1216ce0f462c9886d2aec22c5e",
+      "status": "updated",
+      "approvedContract": "Signed conditions PDF visibility",
+      "securityPreserved": true,
+      "evidence": "Actual Chromium and WebKit 320/390/1280 fixture passed: fixed PDF, scrolling, signature and history, keyboard and gate.",
+      "assertions": [
+        {
+          "scenario": "Signed conditions PDF visibility",
+          "before": "PDF row in scrolling content",
+          "after": "Fixed PDF row after version metadata, articles only scroll"
+        }
+      ],
+      "retained": [
+        "Original signed history, download, gate, keyboard and accessibility retained"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
+      }
     },
     {
       "path": "tests/customer-design.cjs",
       "digest": "5021736f356863e9d9f6edb99890ac2f03603effe47469adcffbe6f37e26d6fd",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-en-nav-bulletins-v422-browser.cjs",
       "digest": "c425d1bea0bce87076a0f18a4fabb55be4ed3ed9fdd8aef4915f9ab36fbb5c7f",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-en-ui-v420-browser.cjs",
       "digest": "da06fbb7d8e47d3f270d68a36d244d7b8d9353e05627cee5ea197f902b59938b",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
+    },
+    {
+      "path": "tests/customer-ended-pass-renewal-v628.cjs",
+      "digest": "98adae4745995ba71a83f6776d5f1823a895a04c87a15f8c99a2ade59cad147e",
+      "status": "updated",
+      "approvedContract": "Renewal classifications",
+      "securityPreserved": true,
+      "evidence": "Actual local source-backed focused ended/last renewal fixture PASS.",
+      "assertions": [
+        {
+          "scenario": "Renewal classifications",
+          "before": "No focused pilot history classifier",
+          "after": "Never history, ended expired/exhausted, queued/active, projected final shared and single tests"
+        }
+      ],
+      "retained": [
+        "No auto purchase, no changed coverage or duplicate interests"
+      ]
+    },
+    {
+      "path": "tests/customer-final-mobile-v628.cjs",
+      "digest": "1ec187d61b0e3e8095c183f7cf99f458eb7943fcc0639c47389f33fe8f0dc049",
+      "status": "updated",
+      "approvedContract": "Final mobile review",
+      "securityPreserved": true,
+      "evidence": "Actual local source-backed focused final mobile fixture PASS.",
+      "assertions": [
+        {
+          "scenario": "Final mobile review",
+          "before": "No focused grouping of final requested checks",
+          "after": "Signed PDF outside article scroller, unique four-day hint, prevention history and catalog labels"
+        }
+      ],
+      "retained": [
+        "No consent, reservations, data or global flag changes"
+      ]
     },
     {
       "path": "tests/customer-followup-v376-browser.cjs",
       "digest": "c7356417c90302e803ac16a947d3e17280f727d8cab80e84abf0d740c6ce9016",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-gradebook-browser-candidate.cjs",
       "digest": "9972cafde31bd86c60951df5fb0313ce452d3e6feb675551240ee40ef3c08c3e",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-gradebook-catalog-correction-db-candidate.mjs",
       "digest": "2c75a6edad6d5e2fdfc9aede2f9894949db542d096e198e06ac32593b498c1c5",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-gradebook-db-candidate.mjs",
       "digest": "9dcf5a3864072b8daf8e902438b8cb9ed49654d9bb274cf7c010bebd34a6ed86",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-gradebook-edge-candidate.mjs",
       "digest": "a272113189f1bb80b1fa00562f3bb079cd9ed905ec3a7421b0dcab68401bef21",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-gradebook-push-candidate.cjs",
       "digest": "40fab890431c41c139eb9649374ed56b8f3df4377eb975b69c8d87f87d17a02d",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-gradebook-ui-candidate.mjs",
-      "digest": "baffd20cb34d3b44cd99f81a7a4a952814ac2b5cce278c1cb15a6e060ef04ccc",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "d78abe1852328f03fc5e40dcba2901f3015557f3648147be1e1e8890cd4aa2a7",
+      "status": "updated",
+      "approvedContract": "Fallback gradebook catalog",
+      "securityPreserved": true,
+      "evidence": "Actual existing synthetic gradebook UI candidate unit fixture PASS with new stable rest vocab.",
+      "assertions": [
+        {
+          "scenario": "Fallback gradebook catalog",
+          "before": "Existing rest title silently retained",
+          "after": "Assert stable rest key and new bilingual text, existing grade mark unchanged"
+        }
+      ],
+      "retained": [
+        "Original validation, XSS-safe rendering and grade logic retained"
+      ]
     },
     {
       "path": "tests/customer-guide-browser-v358.cjs",
       "digest": "b6a997b9807aeb541501779d44229194a47daeca1b5e117ed45a5561991f059a",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-guide-db-v358.cjs",
       "digest": "01bd67a3e9cbae8ef4d90e580804ac6818c3543af3325ee1b893b7d3d629a3fb",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-guide-v358.cjs",
       "digest": "ebd9bd655a8d71e86ef3087d0f73b4373f7bc791fe19a9bd760a861b18d3aae8",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-image-network-v404.cjs",
       "digest": "d31a3045a08ce561aaa38537fc87c665c143eb3e871653bb3561b92c963fd735",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-inbox-browser-v363.cjs",
       "digest": "afcc2b025c98e3ca614cd92602d4839eee66c617fbaf2d0399f50769ef95e88e",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-inbox-v363.cjs",
       "digest": "76ca7de30466595bba79eb7a02c1b17b685fbca670a179f04737e7470332af50",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-ios-menu-v426-browser.cjs",
       "digest": "29174e37e228298eb74a1898f3e36df87c22645c30e32cba42500afbc5d3e60a",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-legal-v411.cjs",
       "digest": "17a509afaac47a9b6d098ce3e55effe764034695d87b2e838f0c246339d38129",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-liquid-browser-v364.cjs",
       "digest": "d8ea15269f36f119e7cd3b04c75c8e4df31871d50f889d703e6adf18e283bd1b",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-liquid-v3-browser.cjs",
       "digest": "2d99f3ff66d52de100912bce6b071cca30d27d8e524d181d84f371e81639924e",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-liquid-v3.cjs",
       "digest": "4e848ec7acfc88ddae8fdc414d3d6d4e9c3ca466ef27705a1c11b9748e6043e3",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-liquid-v364.cjs",
       "digest": "e383ba676d39ce859b2a8120db9409afc6be0b3702a5a8d0c8e0631993c07fcb",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-locale-v409-browser.cjs",
       "digest": "698a1db7e07ab0380223cb5cc48f1a8840ea1feca885de40aff7851c91b21d84",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-locale-v409.cjs",
       "digest": "afca364d2439e11c3d09d018dd27e913290f48d85b00047018c26d1433242cf5",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-login-cutout-preview.cjs",
       "digest": "9f6fb90f7485dd61250140df8079dfa944f4ed29f7be9fcdd1fa198e5b2acf9b",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-magnetic-board-v362.cjs",
       "digest": "120185d706be887cbdac83c138f3eb9d14186e6cc3692608f4b49444344a55b7",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-maintenance-browser.cjs",
       "digest": "8b87758a48f3a1ee5eae2b6427e4235786ff8d59f69d157727006c3d90ef0c79",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-mobile-v393-browser.cjs",
       "digest": "1fc1b20e2cae8383776c74ed9c380ccca2923022e41610e02bf04283c6378c61",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-mobile-v393.cjs",
       "digest": "76b42a33591fafd728e43cafb5a7894be27395450085015770669db98c24d845",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-native-photo-input-v302.cjs",
       "digest": "18e109a818a85df93326f65e20ad9fff86c561a9f1cc59e014e125b07e914867",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-native-push-v426-browser.cjs",
       "digest": "4cd99cd97305c4d0b28c6f7a5364a859bc72fe943dd6fa4c435a7a13e7dc3ae9",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-notice-pdf-v258.cjs",
-      "digest": "758cff3ef224f00a71fdccfbf599c04290d1789dc1eb4bb4eab38199661bf237",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "21d0e8d7b166b9a9fcebd66e9b0834601b2cd5384f53ebe8a6c4d8384fc50df5",
+      "status": "updated",
+      "approvedContract": "Signed PDF structure",
+      "securityPreserved": true,
+      "evidence": "Actual prior PDF synthetic fixture PASS with fixed structure, existing PDF font and actions.",
+      "assertions": [
+        {
+          "scenario": "Signed PDF structure",
+          "before": "PDF followed directly by schoolRulesBody",
+          "after": "PDF after metadata and before article scroll wrapper"
+        }
+      ],
+      "retained": [
+        "Exact existing font, PDF open/download and legal acceptance assertions retained"
+      ]
     },
     {
       "path": "tests/customer-notices-v626-db.mjs",
       "digest": "0c82abe0a3b5c27315d6dc9ee21ed9e29f47a1d742a292a9685c627c7f9ea7ef",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-onboarding-v413.cjs",
       "digest": "1fc60044d56c90d9304a40ea867be05ab80b90ae466df5f3ca2d2c1f5731577c",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "2dfc3d492c2f3011d6b4d32cb6e72d3a24e7675ef1188ad524e104a190316101",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "1a3cba0787d23a634014aeecc7ed56b35b7b5fa908545b3a6133b4bd59a8fab5",
+      "status": "updated",
+      "approvedContract": "Overview warm care and reservation hint",
+      "securityPreserved": true,
+      "evidence": "Actual Chromium 390 full reserved/empty/selected/ordinary and recent-only journey, care and warm requests PASS.",
+      "assertions": [
+        {
+          "scenario": "Overview warm care and reservation hint",
+          "before": "Legacy simultaneous passport and old appointments; generic hint",
+          "after": "Selected vet, two-step workflow; four distinct days threshold and current warm care"
+        }
+      ],
+      "retained": [
+        "Original owner/ordinary scope, map, date trigger and grade eligibility retained"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
+      }
+    },
+    {
+      "path": "tests/customer-pass-validity-v628.cjs",
+      "digest": "1c4c8c94401fc30978c176ab22b17002ec9441b25c2452bc3aaca260abbf05f4",
+      "status": "updated",
+      "approvedContract": "Pass duration contract",
+      "securityPreserved": true,
+      "evidence": "Actual local source-backed pass validity date/transition fixture PASS.",
+      "assertions": [
+        {
+          "scenario": "Pass duration contract",
+          "before": "Old fixed two-month projection",
+          "after": "Jan1 new 10 35 days, 20/old/unknown/recorded expiry retained"
+        }
+      ],
+      "retained": [
+        "No retroactive data mutation or extra charging; DB separate already approved"
+      ]
     },
     {
       "path": "tests/customer-passport-chip-scanner-browser.cjs",
-      "digest": "aacbe5c54e760ab60a43f97afc4d8106d08bbff4aea46d32c9d3719a2884cc84",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "45052ddc51c443d5eab7fe01bfc671789d91aa644f470b21c46230765526894f",
+      "status": "updated",
+      "approvedContract": "Scanner action row",
+      "securityPreserved": true,
+      "evidence": "Actual Chromium and WebKit complete camera, scanner, OCR, empty photo, no upload, explicit save PASS; action geometry checked.",
+      "assertions": [
+        {
+          "scenario": "Scanner action row",
+          "before": "Manual below centered capture",
+          "after": "Manual left outline, capture right primary, same line at 320/390, 44px"
+        }
+      ],
+      "retained": [
+        "Original camera, OCR, empty photo, no upload, explicit save checks retained"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
+      }
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "ac9e18b589688877503d1b6077d32abfb79c0abb072738d8385d9c6baffcfe58",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "67976d836308b7d377b9d8bc26f4c7a8016fbd0ece182f9030f102c8ce940267",
+      "status": "updated",
+      "approvedContract": "Exclusive tabs, profile geometry and warm chip",
+      "securityPreserved": true,
+      "evidence": "Actual full WebKit 320 journey passed including private photo, profile, selection, proof, authorized scope; remaining contexts still running / mandatory CI.",
+      "assertions": [
+        {
+          "scenario": "Exclusive tabs, profile geometry and warm chip",
+          "before": "All panels rendered together, old extra read timing",
+          "after": "Compare selected panels sequentially; retain warm confirmed chip; archive and proof select vaccine"
+        }
+      ],
+      "retained": [
+        "Original profile editing, private photos, scope change, no unauthorized writes retained"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
+      }
     },
     {
-      "path": "tests/customer-passport-scope-v623-db.mjs",
-      "digest": "f11cf05702ebf02fc4ae3d57b2d4d4fe62837f18405bdce47e944863cb711e95",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "path": "tests/customer-passport-sections-v628.cjs",
+      "digest": "ff4f3bf037321e0ae74a0f4d3aad7ca967d96d54ae62399165dba1c80dc014a6",
+      "status": "updated",
+      "approvedContract": "Selected passport sections",
+      "securityPreserved": true,
+      "evidence": "Actual local source-backed exclusive section and vaccine boundary fixture PASS.",
+      "assertions": [
+        {
+          "scenario": "Selected passport sections",
+          "before": "No focused exclusive tab helper regression",
+          "after": "Only selected authorized panel, guide exception, DOM order, focus and D30 warning"
+        }
+      ],
+      "retained": [
+        "Original scope and gate behavior"
+      ]
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "314a89b1f550a2a9d15358dc945bfec18126570355a322942f9eb7c5311d70ea",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "4e04b383dcff8dd7b2ba890367c0efd938639ab944696814107ea38ed9cd9956",
+      "status": "updated",
+      "approvedContract": "Vaccination navigation",
+      "securityPreserved": true,
+      "evidence": "Actual Chromium isolated L4 pilot and full private proof→queue→staff fixture→only selected value refresh PASS.",
+      "assertions": [
+        {
+          "scenario": "Vaccination navigation",
+          "before": "Direct click after any passport open",
+          "after": "Explicitly select vaccinations after ordinary opening (guide unchanged)"
+        }
+      ],
+      "retained": [
+        "Original isolated L4 approval, proof, pending, sharing, rollback retained"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
+      }
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
       "digest": "dac38c61383669103f807d9daa0be6a617a172399c2687e3a38301e31adebb73",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-passport-visits-browser.cjs",
-      "digest": "492400a6d9eed0ad6384e4127a089b118c3c6b1494f631a07414ab0fb131a73a",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "85af7f63aeb34d1f6f7ee48596c31bb12993e5d5947fd6a58513586c0d617fce",
+      "status": "updated",
+      "approvedContract": "History tabs",
+      "securityPreserved": true,
+      "evidence": "Actual WebKit 320/390/430/1280 full visit history/year/archive/date/missing/no billing/scope and geometry PASS.",
+      "assertions": [
+        {
+          "scenario": "History tabs",
+          "before": "All panels visible and selected visit moved",
+          "after": "Selected Visit exclusive, stable DOM and archive boundaries"
+        }
+      ],
+      "retained": [
+        "Original year, date, archive, missing data, other dog/no billing, widths retained"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
+      }
     },
     {
       "path": "tests/customer-photo-lifecycle-v610-browser.cjs",
       "digest": "41d75fb0aa60ca2008e0cbee57855d21fd7d900c3aeb2bfe456ab3d75fb11f73",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-polish-v396-browser.cjs",
       "digest": "93d88cc916c5af8fee3b84d0bd8b04c7ddc95e3ef2a1237ec49a3fea6787e549",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-polls-pilot-v432-browser.cjs",
       "digest": "99e9485b988d29f466388611ef1f44b6a346f3b7fab281864da20b436dd0e0d8",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
+    },
+    {
+      "path": "tests/customer-prevention-layout-v628.cjs",
+      "digest": "8424287ea52792a60a3091625e33703f386733a94a20594d2514a747f5154fc7",
+      "status": "updated",
+      "approvedContract": "Native prevention dimensions and history",
+      "securityPreserved": true,
+      "evidence": "Actual local source-backed prevention layout and history fixture PASS.",
+      "assertions": [
+        {
+          "scenario": "Native prevention dimensions and history",
+          "before": "No focused mobile summary utility regression",
+          "after": "Scoped date/photo/actions/CTA, truthful record and independent reminder"
+        }
+      ],
+      "retained": [
+        "Original optional upload and existing save semantics"
+      ]
     },
     {
       "path": "tests/customer-prevention-v2-browser.cjs",
-      "digest": "4d81244f7d59c3df499a8b77fce3814ac3cfec5ade1bc050e6c4aa3d6c8db306",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "a7c7948d35bd334b23726b1cf4486c20d657f2b89ecd899f2d7e000d04e9e4a9",
+      "status": "updated",
+      "approvedContract": "Prevention sheet geometry and actual photo",
+      "securityPreserved": true,
+      "evidence": "Actual Chromium and WebKit 320/360/390/430 light and dark PASS; photo-present geometry separately verified final WebKit all widths; no-photo, date native markup and scope/retry retained.",
+      "assertions": [
+        {
+          "scenario": "Prevention sheet geometry and actual photo",
+          "before": "Old native date and optional photo controls; oversized history",
+          "after": "Measure input markup/date geometry, orange title, optional picture first text, wider CTA, present/absent aligned actions"
+        }
+      ],
+      "retained": [
+        "Original two-step, retry same operation, PNG->JPEG, private photo, legacy planned data, auth rotation retained"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
+      }
     },
     {
       "path": "tests/customer-prevention-v2-db.mjs",
       "digest": "8ff349ad27dba520c5a730dd84027459e6c876c8d550bb020d7c87e68b1b9d61",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-prevention-v2-edge.mjs",
       "digest": "635658688765d18a1c16c9c731374ebb50164d8a8a6f5f7e292893910aa673d9",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-prevention-v2-push.cjs",
       "digest": "fee874c1d1a56c82d838cfe82678ee577fd6577def6a0af0da703d6d3368d350",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-proof-delete-db-v392.cjs",
       "digest": "3e7d8efeeb6a1ab7142a0219bcdbddf94debacea85d26adcd150d9a5b83060d7",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-proof-delete-db-v427.cjs",
       "digest": "01466c79bd8c2997490d642b436281f1e661333a18848f1d6836c298c67e66f4",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-proof-delete-v392-browser.cjs",
       "digest": "bfecae9ce163146f723e64bcb518c85d626733636da4eaab310e542754ed2b9a",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-proof-delete-v392.cjs",
       "digest": "31341c27dbe14551d98297a1eae4666a1af76a4c2681f29c0bd3db41c8250292",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-proof-delete-v392.mjs",
       "digest": "a16ff3fe60ad26ea0d36c58aed37a83f975c8ce0bdff3f86c4c5d00706dbd0f0",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-push-onboarding-v398-browser.cjs",
       "digest": "85856dd3b740b9f22203844973902b9a91d6dbfcb1ccd18b9524c21adfa9dd3b",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-push-routing-v363.cjs",
       "digest": "fce9083fadcf6ff642c67cc8aec149c4fedc1fbf6a51b9fe779e574c69a73272",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-read-recovery-v367.cjs",
       "digest": "9259e8b2cf5d41b22d46765648f2c0bd0e453dc3b97550a7257166eb4cc44a1a",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-reels-v385-browser.cjs",
       "digest": "c21ebb8cfb394a17714d8dae565b817bfa4b3afdad8ce7380a357ba066e57bd7",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-release-contract.cjs",
       "digest": "897aeda41acd0878992e475288c816c42ec148ce51e211a856ac95d0498f9132",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
+    },
+    {
+      "path": "tests/customer-renewal-v261.cjs",
+      "digest": "0600249220c27937364166548b06aa238c73db95ea81d35a714e85829f35387b",
+      "status": "updated",
+      "approvedContract": "Pilot ended/final renewal interactions",
+      "securityPreserved": true,
+      "evidence": "Actual existing synthetic renewal regression including shared and pilot ended/projected last PASS.",
+      "assertions": [
+        {
+          "scenario": "Pilot ended/final renewal interactions",
+          "before": "No separate expired/exhausted/final pilot assertion",
+          "after": "Actual expired 9/10 vs exhausted 10/10, no prior suppression, final future tense/Later preserves old pass"
+        }
+      ],
+      "retained": [
+        "Original individual/shared, no early prompt, idempotency, pending/account guard retained"
+      ]
     },
     {
       "path": "tests/customer-replan-auto-v327.mjs",
       "digest": "47f51abcf4cb8f3e325abdcfc8dd039a478ba5eed420f1606894e194b68536ad",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
+    },
+    {
+      "path": "tests/customer-resume-cache-v628.cjs",
+      "digest": "ab386b0bfe29da43be0c2b65452f97f37c64ed36acecd0a486ddddfbb842cdcc",
+      "status": "updated",
+      "approvedContract": "Warm gradebook and chip",
+      "securityPreserved": true,
+      "evidence": "Actual local source-backed resume/cache fixture PASS.",
+      "assertions": [
+        {
+          "scenario": "Warm gradebook and chip",
+          "before": "No targeted same-scope retention fixture",
+          "after": "Same scope bounded read warm; urgent gradebook next; account/dog changes clear"
+        }
+      ],
+      "retained": [
+        "No private persistence or cross-identity reuse"
+      ]
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
       "digest": "4a7b635545dbfbad20340c20d3d4107bf8e94264044d0aca83f713ab5f21282c",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
-    },
-    {
-      "path": "tests/customer-scope-v623-bootstrap.mjs",
-      "digest": "d05eb4080892855d9ab785d7f59233088b952ddb53a3e9f7c435e83a3200ff3e",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-scroll-optics-v389-browser.cjs",
       "digest": "a2fa6b1b3e3589a8d330895fea75b3143afdf923753f9da9349dfea31a9ccdfe",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-session-rotation-browser.cjs",
       "digest": "6dfdad1e451fff99453f30f90b28db28b84d42412dae264882fc09bb75ff807c",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-session-rotation.cjs",
       "digest": "036e4f27d5d1533114dab23ec40ea7224f394344d7baeb433741a7a61cd51b52",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-session-startup-v357.cjs",
       "digest": "1cdbea7162285a9510ed0db1a5ef843c2927df54bde6e8b9418dc0ebfcf52473",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-settings-heading-v427.cjs",
       "digest": "e0efb93ee8ca265a8a41c285654697610495608d5b16f5625843bfc57e7c52af",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-shop-v414.cjs",
       "digest": "e0a9213448addf866d62fcdddf55abd0f58a94be66dfcece02d5432a8759b414",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-stable-vaccine-photos-v259.cjs",
       "digest": "72072fa773bc00b03a98af982bd7ad2ea9aa5f256ffab60527ea1a467850357a",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-surface-v361.cjs",
       "digest": "117966ad733bdaaa5139d25ca395c95f426530d2676589ab02c0cab028c307d5",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-taxi-cancel-v326.mjs",
       "digest": "2c99234ffb09c56bc5c8905e183bbdd9e06be34c743cc583bbad1096a3bc0077",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-transient-reads-v391.cjs",
       "digest": "5d4975d298168edb19250a487c6ad7ddb2635617863a60e22f37b269aae9e70f",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-upload-image-guard-v574.mjs",
       "digest": "a1f3e8e6fc05e03ee8076b3756be4f5919bbdd17817e94302d0e25ea5d8469b4",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-vaccination-actions-v416-browser.cjs",
       "digest": "b559930e3b7201e458959912c3f03db3f02477553931b1f5f4ad18a0d0a6968c",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-vaccine-date-proof-v470.cjs",
       "digest": "1d2f8c8cff9232b4003f9aaf6fc3f7d85a0e7b2a9cd7ccfabb2239340bf05a72",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-vaccine-photo-picker-v573.cjs",
       "digest": "0c02094cccde9d896a55738a4f667a0285ab30c790c310daaaeb5e85f0b60366",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-vaccine-v287.cjs",
       "digest": "5e142733a7b342276e29d6f34b72f15f204b0d213714341c530cc9a67998f971",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-vaccine-wizard-v470-browser.cjs",
       "digest": "18daf17110375b174760678ed4faa0b2ec1a1ee7b5cc92df5e7ea5bda4ee5103",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-vet-appointment-browser.cjs",
-      "digest": "b23e6ca5949cb7c27cc900e9419aee186dbbc9e2fb97852c8290bfa1b1cf70f7",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "digest": "9eeb6e92210ec134b7dacdea6e6868b371b5bf95e2401db7fc6b4a25db33b336",
+      "status": "updated",
+      "approvedContract": "Veterinary appointment two-step",
+      "securityPreserved": true,
+      "evidence": "Actual Chromium and WebKit 320/390 full two-step appointment, validation, edit, retry same operation, cancel, account/map PASS.",
+      "assertions": [
+        {
+          "scenario": "Veterinary appointment two-step",
+          "before": "All fields on one screen; old copy",
+          "after": "Date/time step then reason, back retains draft, 16:00; select Vet; map viewport assertion when actually visible"
+        }
+      ],
+      "retained": [
+        "Existing validation/revision/operation retry/owner guard/map lifecycle retained"
+      ],
+      "isolation": {
+        "strategy": "after-existing",
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
+      }
     },
     {
       "path": "tests/customer-vet-appointment-db.mjs",
       "digest": "03c4489c03df2382917071581f3f90782210c501d293ed73182187c95b52a94b",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-vet-appointment-edge.mjs",
       "digest": "399770de0efe84606342cacbd16016ffbcf8117cbf27598d11352b8350f834bb",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
+    },
+    {
+      "path": "tests/customer-vet-appointment-steps-v628.cjs",
+      "digest": "d70fc6dbc31a10cfc12fe1dbcb7fe458957bd02421cd895731fdfee903ae87e9",
+      "status": "updated",
+      "approvedContract": "Vet two-step form",
+      "securityPreserved": true,
+      "evidence": "Actual local source-backed step and scheduling copy fixture PASS.",
+      "assertions": [
+        {
+          "scenario": "Vet two-step form",
+          "before": "No focused step semantics fixture",
+          "after": "Native date/time, then reason, draft and back, 16:00 copy"
+        }
+      ],
+      "retained": [
+        "Existing save, revision, owner safeguards preserved"
+      ]
     },
     {
       "path": "tests/customer-vet-hours-scope-v627-db.mjs",
       "digest": "20c43406271b470b56aae3f6009dad52e2a7c413327a2224bc6cd08f0ba3aaa5",
-      "status": "updated",
-      "approvedContract": "Marek-approved temporary Bella-only vet-hours preparation, hard-off until separately approved; retain all existing authorization and review safeguards.",
-      "securityPreserved": true,
-      "evidence": "32/32 isolated PGlite 0.5.10 checks passed; exact retained live RPC fixture, scoped draft definitions, scheduler command static, no actual cron or production access.",
-      "assertions": [
-        {
-          "scenario": "Scoped pilot capability and writes",
-          "before": "Global flag and generic owner eligibility",
-          "after": "Exact existing binding pair with both write flags and global flag; same-owner other dog, outsider and blocked denied"
-        },
-        {
-          "scenario": "Own access after disable and retention",
-          "before": "No feature-specific regression",
-          "after": "Own read/withdraw after global or binding flag disable, staff accepted unchanged catalogue, purge only older resolved rows, ACL unchanged"
-        }
-      ],
-      "retained": [
-        "existing live RPC validation",
-        "duplicate/replay",
-        "staff private review",
-        "known hours protection",
-        "no global activation"
-      ]
+      "status": "current",
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-vet-hours-suggestion-browser.cjs",
-      "digest": "6638330cc9de674593693783fc90237f16bb2c4723666168126dfee42ac1fcde",
+      "digest": "71516d5c4e1a38e66bb08e4aac47a0acac7838112bbd903970b39aaec0310d40",
       "status": "updated",
-      "approvedContract": "Marek-approved temporary Bella-only vet-hours preparation, hard-off until separately approved; retain all existing authorization and review safeguards.",
+      "approvedContract": "Veterinary opening hours hard-off",
       "securityPreserved": true,
-      "evidence": "Existing actual assembled browser fixture extended with two retention/privacy disclosure assertions; existing disabled, retry, pending, withdrawal, known hours, account lifecycle and geometry unchanged. Syntax checked; mandatory browser CI pending.",
+      "evidence": "Actual Chromium 390 hard-off/pending retry/withdraw and picker scope PASS.",
       "assertions": [
         {
-          "scenario": "Authorized unknown-hours form",
-          "before": "No retention copy asserted",
-          "after": "90-day daily cleanup disclosure and no patient/private data instruction both asserted before input"
+          "scenario": "Veterinary opening hours hard-off",
+          "before": "Directly expects vet on opening passport",
+          "after": "Select Veterinár before existing fixture checks"
         }
       ],
       "retained": [
-        "hard-off no action",
-        "duplicate operation retry",
-        "no false success",
-        "staff review state and withdrawal",
-        "known hours excludes action",
-        "account change disposes dialog",
-        "mobile geometry"
+        "No rollout; hard-off/pending retry/withdraw and picker scope retained"
       ],
       "isolation": {
         "strategy": "after-existing",
-        "evidence": "Disclosure assertion uses the same mounted authorized form after initial hard-off scenario and before any form data or synthetic mutation; no new state transition."
+        "evidence": "Existing isolated synthetic browser context and account fixture retained; explicit selected-section interactions, waits or existing state reset restore prior state; no connection to production."
       }
     },
     {
       "path": "tests/customer-vet-overview-call-v1.mjs",
       "digest": "a00a320f2aac80ccf3ec490036e127522c0c3be1483de15c017e8419da08882a",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-vet-prompt-policy.mjs",
       "digest": "f8e49c8bdafadbdff4c53fb62881171dd57d280abd06b616ef0b5eef977fb35e",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-weight-v415-browser.cjs",
       "digest": "20f4876e9178c61727d5cb0fe4edb561165f6594f470586592d6297da553d99c",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/customer-welcome-v403-browser.cjs",
       "digest": "8d577bdf5b01e9ba9fd652bb92f179e073911f37feb041a27d2f476660126bd9",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
-    },
-    {
-      "path": "tests/fixtures/vet-hours-v626-live-rpcs.sql",
-      "digest": "c13fbfa3a7affaca87866f6c9d2f33e5f7b0a604b8fdcc410fe804a26b9fd8d7",
-      "status": "updated",
-      "approvedContract": "Marek-approved temporary Bella-only vet-hours preparation, hard-off until separately approved; retain all existing authorization and review safeguards.",
-      "securityPreserved": true,
-      "evidence": "Exact read-only inspected LIVE function definitions for synthetic test reference, no personal identifiers or data; used by passed PGlite fixture.",
-      "assertions": [
-        {
-          "scenario": "Baseline fixture",
-          "before": "No V626 vet-hours function fixture in repository",
-          "after": "Exact current LIVE functions used to exercise candidate replacements in isolated synthetic DB"
-        }
-      ],
-      "retained": [
-        "legacy owner and staff safeguards",
-        "retention helper and existing state transitions"
-      ]
-    },
-    {
-      "path": "tests/liquid-v3-fixture.cjs",
-      "digest": "0495896cc7257b0554ce0c88bcf8729440e8742436d9ef35b53334e6e8bc58c9",
-      "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/loading-motion-v317.cjs",
       "digest": "09b3d5ad76d9a2ca7420c5cfcd794a18fb0475544cff2642130bd7a8c61483c5",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/reservation-taxi-v327.mjs",
       "digest": "39b13ad7307adee88e7a9cf7064440c66ca7b975c12f7572b1cf164f9acaec0b",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/security-access-v336.mjs",
       "digest": "b869f9a4db3e64e2bb19861cf2b2481b852caa9fdbfa483d26cb05da27ea82ef",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/security-handlers-v336.mjs",
       "digest": "a04909047fc8f38b43216094c12d7fc75b7ba5eb4ee68a87f453d0f46cd35dfa",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/taxi-directions-v329.mjs",
       "digest": "d39802d375651b1e0a33527d95cfaa60841124ab363912c0cc9dffff1f0f613d",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/taxi-notification-v326.cjs",
       "digest": "eadd48a16aab0713acc8f405b8a171115521c7956b1b81c6dc2c3f1a4e322bf8",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/taxi-notification-v329.cjs",
       "digest": "739a8462d9842c62766705eea5eceb05a14cd9762eb4c28f07c29308a1679de8",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/telemetry-browser-v345.cjs",
       "digest": "6b336c820dc7a2fd0ebebd4c8a9c8d2d84fd14266575a6439cd23bf65cfdf5fb",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/telemetry-db-v345.cjs",
       "digest": "462f14de8afa7b29cb406af3056d5fb8779b359db864019dcd273b21e6d58069",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/vaccination-first-review-l4-v420.cjs",
       "digest": "94ac4b21ee17f63cb71ccfe1eb6655096694f87c0d41bc4944e3386ba79af6d1",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     },
     {
       "path": "tests/vaccine-push-batch-v343.cjs",
       "digest": "1d61002abe85f16d8eab97aae72564ecf3883ec8ba30ad0393a7ed83641b78a3",
       "status": "current",
-      "evidence": "Exact unchanged test bytes inherited from the checked V626 release. V627 diff is scoped to cache labels, vet-hours disclosure, submit manage-care authorization and manually gated SQL; existing assertions retained in mandatory full inventory. No claim of new run."
+      "evidence": "Exact unchanged checked V627 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
     }
   ]
 }
