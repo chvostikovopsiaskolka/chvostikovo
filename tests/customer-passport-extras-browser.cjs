@@ -286,7 +286,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    });
    const paint=n=>{
      const b=n.querySelector('.passport-vaccine-cta'),s=getComputedStyle(b),r=n.getBoundingClientRect();
-     return {width:r.width,height:r.height,color:s.color,bg:s.backgroundColor,border:s.borderTopColor,edge:!!n.querySelector('svg.bellin-cutout-shape')};
+     return {width:Math.round(r.width*100)/100,height:Math.round(r.height*100)/100,color:s.color,bg:s.backgroundColor,border:s.borderTopColor,edge:!!n.querySelector('svg.bellin-cutout-shape')};
    };
    const vaccine=root.querySelector('#passportVaccine-lepto_l4'),c=root.querySelector('[data-passport-prevention-cards] .care-card');
    return {headings,vaccine:vaccine&&paint(vaccine),prevention:paint(c)};
