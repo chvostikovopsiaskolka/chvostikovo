@@ -1,6 +1,6 @@
 /* Common account screens, not part of Bellin pilot. */
 /* Plus Jakarta Sans variable 2.071, locally hosted. OFL: /bella-passport-jakarta-OFL.txt */
-@font-face{font-family:ChvoAuthJakarta;src:url('/portal-auth-plus-jakarta.woff2?v=v628') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:ChvoAuthJakarta;src:url('/portal-auth-plus-jakarta.woff2?v=v629') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
 :root{--auth-plum-v554:#763654;--auth-ink-v554:#48253d;--auth-milk-v554:#fffdf9;--auth-orange-v554:#f97316;--auth-bg-v554:radial-gradient(ellipse at 86% 30%,#f7d8e74d,transparent 58%),linear-gradient(180deg,#e1c9e6 0%,#ebd4eb 24%,#f4e0eb 47%,#fce8df 69%,#f9d1b3 100%);--auth-paw-v554:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36' fill='none' stroke='%23763654' stroke-width='1.25'%3E%3Cellipse cx='5' cy='15' rx='3.6' ry='5' transform='rotate(-24 5 15)'/%3E%3Cellipse cx='12' cy='7' rx='3.7' ry='5.2' transform='rotate(-8 12 7)'/%3E%3Cellipse cx='21' cy='7' rx='3.7' ry='5.2' transform='rotate(8 21 7)'/%3E%3Cellipse cx='28' cy='15' rx='3.6' ry='5' transform='rotate(24 28 15)'/%3E%3Cpath d='M8 25C9 21 12 17 16 17S23 21 25 25C28 32 23 35 19 32Q16 30 13 32C8 35 4 31 8 25Z'/%3E%3C/svg%3E");--auth-paw-orange-v554:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36' fill='none' stroke='%23ca590c' stroke-width='1.25'%3E%3Cellipse cx='5' cy='15' rx='3.6' ry='5' transform='rotate(-24 5 15)'/%3E%3Cellipse cx='12' cy='7' rx='3.7' ry='5.2' transform='rotate(-8 12 7)'/%3E%3Cellipse cx='21' cy='7' rx='3.7' ry='5.2' transform='rotate(8 21 7)'/%3E%3Cellipse cx='28' cy='15' rx='3.6' ry='5' transform='rotate(24 28 15)'/%3E%3Cpath d='M8 25C9 21 12 17 16 17S23 21 25 25C28 32 23 35 19 32Q16 30 13 32C8 35 4 31 8 25Z'/%3E%3C/svg%3E")}
 html #authView.auth-shell:not(.hidden){box-sizing:border-box;position:relative;isolation:isolate;width:100%;margin:0;justify-content:flex-start;min-height:100svh!important;padding:calc(16px + env(safe-area-inset-top)) 20px calc(17px + env(safe-area-inset-bottom))!important;background:var(--auth-bg-v554)!important;color:var(--auth-ink-v554);font-family:ChvoAuthJakarta,system-ui,sans-serif}
 html #authView.auth-shell::before,.email-confirmation-page::before,.auth-stage-v554::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.27;background:var(--auth-paw-v554) 5% 13%/44px 49px,var(--auth-paw-orange-v554) 93% 22%/35px 39px,var(--auth-paw-orange-v554) 9% 62%/40px 45px,var(--auth-paw-v554) 96% 76%/44px 49px,var(--auth-paw-v554) 15% 92%/31px 35px;background-repeat:no-repeat}
@@ -75,16 +75,11 @@ html #authView[data-auth-mode=login] #loginForm>#forgotPasswordBtn{min-height:44
 .auth-aria-v554 .auth-bubble-v554{margin-inline-start:-6px!important}
 .waiting-dog-modal-v75.auth-stage-v554::after{content:'';position:absolute;inset:10% max(14px,calc((100vw - 460px)/2));z-index:-1;pointer-events:none;filter:blur(7px);opacity:.4;background:linear-gradient(#fff9,#fff9) center 3%/90% 21%,linear-gradient(#fff9,#fff9) center 55%/90% 21%,linear-gradient(#fff9,#fff9) center 97%/90% 21%;background-repeat:no-repeat;border-radius:20px}
 .photo-crop-error-v554{text-align:center;color:#8f172a;background:#fff0f2;border-radius:8px;margin:8px 0;padding:7px;font-size:13px;font-weight:700}
-/* Signed-in theme stays untouched; the approved common account screens stay light and consistent. */
 html[data-customer-theme=dark] #authView[data-auth-mode=login] #authAccountSwitchV403{display:block!important}
 html[data-customer-theme=dark] #authView #customerLocaleSwitchV408{background:#fff9!important;border-color:#fff9!important}
 html[data-customer-theme=dark] #authView #customerLocaleSwitchV408 button{color:var(--auth-plum-v554)!important}
 html[data-customer-theme=dark] #authView #customerLocaleSwitchV408 button[aria-pressed=true]{background:#f1e2ee!important;color:#57283f!important}
-html[data-customer-theme=dark] #authView #privacyInfoBtn{color:#66344e!important}
-html[data-customer-theme=dark] #authView #showLogin,html[data-customer-theme=dark] #authView #showSignup{color:var(--auth-plum-v554)!important;text-decoration:none}
-html[data-customer-theme=dark] #authView #showLogin.active,html[data-customer-theme=dark] #authView #showSignup.active{color:#fff!important}
-html[data-customer-theme=dark] :is(#authView,.auth-stage-v554,.email-confirmation-page){color-scheme:light;--theme-panel:#fffdfb;--theme-border:#dcd0da;--theme-ink:#48253d;--theme-raised:#f7edf4;--theme-input:#fff;--theme-muted:#59384d;--theme-accent:#7c3d53}
-html[data-customer-theme=dark].customer-design #authView>.auth-card,html[data-customer-theme=dark].customer-design .auth-stage-v554>.legal-card{background:#fffdfbee!important;color:var(--auth-ink-v554)!important;border-color:#fff!important;box-shadow:0 12px 24px #60264215!important}
+
 
 /* Approved compact account controls. Visual track is shorter than its hit area. */
 html #authView[data-auth-mode] > #customerLocaleSwitchV408{
@@ -130,8 +125,7 @@ html #authView.auth-shell::before{content:none}
 .auth-paws-v558 i:nth-child(8){bottom:2%;right:12%;--size:26px;--angle:17deg}
 html #authView[data-auth-mode]>#customerLocaleSwitchV408{align-self:flex-end;margin-inline-end:max(0px,calc((100% - 420px)/2))}
 html #authView[data-auth-mode] > #customerLocaleSwitchV408::before{background:#ffffff55;border-color:#ffffff72}
-html #authView[data-auth-mode=login]>.auth-card,
-html[data-customer-theme=dark].customer-design #authView[data-auth-mode=login]>.auth-card{
+html #authView[data-auth-mode=login]>.auth-card{
  background:linear-gradient(145deg,#fffdfaeb,#fff6f7a8 74%,#fffdfa88)!important;
  border-color:#fffc!important;
  -webkit-backdrop-filter:blur(14px) saturate(135%);
@@ -139,8 +133,7 @@ html[data-customer-theme=dark].customer-design #authView[data-auth-mode=login]>.
  box-shadow:inset 0 1px 2px #fff,inset 0 -2px 6px #fff8,0 13px 28px #60264220!important;
 }
 @media(prefers-reduced-transparency:reduce),(prefers-contrast:more){
- html #authView[data-auth-mode=login]>.auth-card,
- html[data-customer-theme=dark].customer-design #authView[data-auth-mode=login]>.auth-card{
+ html #authView[data-auth-mode=login]>.auth-card{
   background:#fffdf9!important;-webkit-backdrop-filter:none;backdrop-filter:none;
  }
 }
@@ -200,3 +193,29 @@ html #authView[data-auth-mode=confirm]>#customerLocaleSwitchV408{display:none!im
 #customerRequiredUpdateV621 .required-update-action-v621{background:#fff;color:#763654;border:0;border-radius:15px;min-height:44px;padding:12px 24px;font:700 15px ChvoAuthJakarta,system-ui,sans-serif;cursor:pointer}
 #customerRequiredUpdateV621 .required-update-action-v621:focus-visible{outline:2px solid white;outline-offset:3px}
 @media(max-height:520px){#customerRequiredUpdateV621 .required-update-inner-v621{gap:9px;padding-block:12px}#customerRequiredUpdateV621 .required-update-aria-v621{width:100px}#customerRequiredUpdateV621 .required-update-logo-v621{width:95px}#customerRequiredUpdateV621 .required-update-bubble-v621{padding:16px}}
+
+/* Keep the launch artwork and language pill. Form surfaces follow customer-theme before sign-in. */
+html[data-customer-theme=dark] :is(#authView,.auth-stage-v554){
+ color-scheme:dark;--theme-ink:var(--chv-ink);--theme-input:var(--chv-card);--theme-border:var(--chv-control);
+ --theme-muted:var(--chv-muted);--theme-panel:var(--chv-raised)
+}
+html[data-customer-theme=dark].customer-design #authView[data-auth-mode]>.auth-card,
+html[data-customer-theme=dark] .auth-stage-v554>.legal-card{
+ background:var(--chv-raised)!important;color:var(--chv-ink)!important;border-color:var(--chv-edge-strong)!important;
+ box-shadow:0 8px 26px #20131e42!important
+}
+html[data-customer-theme=dark] #authView .auth-card :is(.input,.signup-phone-field){
+ background:var(--chv-card)!important;color:var(--chv-ink)!important;border-color:var(--chv-control)!important
+}
+html[data-customer-theme=dark] #authView .input::placeholder{color:var(--chv-muted)!important;opacity:1}
+html[data-customer-theme=dark] #authView .auth-card :is(label,.remember-row,.hint,.text-btn,.auth-confirm-v554,h1),
+html[data-customer-theme=dark] #authView #signupConfirmV554 p.auth-confirm-help-v554,
+html[data-customer-theme=dark] .auth-stage-v554 .legal-card :is(h2,.legal-body){color:var(--chv-ink)!important}
+html[data-customer-theme=dark] #authView #signupConfirmAddressV554{background:var(--chv-card)}
+html[data-customer-theme=dark] #authView .auth-card :is(#privacyInfoBtn,#forgotPasswordBtn,#signupResendV554,#signupBackV554){color:var(--chv-secondary-text)!important}
+html[data-customer-theme=dark] #authView .auth-card :is(button,input,select):focus-visible{outline-color:var(--chv-focus)!important}
+
+html[data-customer-theme=dark] #authView[data-auth-mode] .auth-slogan-v554 :is(h1,p,li),
+html[data-customer-theme=dark] #authView[data-auth-mode] :is(#showLogin,#showSignup):not(.active){color:var(--auth-ink-v554)!important}
+html[data-customer-theme=dark] #authView[data-auth-mode] :is(#showLogin,#showSignup).active{color:white!important}
+html[data-customer-theme=dark] #authView .auth-card .password-eye-btn{color:var(--chv-muted)!important}

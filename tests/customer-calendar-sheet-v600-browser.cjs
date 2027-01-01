@@ -72,6 +72,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const set=async (two,statuses)=>{await page.evaluate(([two,statuses])=>{if(!window.__v621SavedBooking){window.__v621SavedBooking={dogs:state.data.dogs,requests:state.data.requests,reservations:state.data.reservations};}const first=window.__v621SavedBooking.dogs[0];state.data.dogs=two?[first,{...first,id:2,name:'Iris',photo_url:null}]:[first];state.data.requests=statuses.map((status,i)=>({id:900+i,dog_id:i+1,status,reservation_date:'2026-12-29',entry_type:'single',can_manage:true}));state.data.reservations=[];renderAll();},[two,statuses]);await page.waitForFunction(()=>document.querySelector('#bookingPickerV37[data-bellin-inline]'));await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));};
    const collapsed=()=>page.locator('#bookingPickerV37').evaluate(e=>e.hasAttribute('data-calendar-collapsed-v621'));
    await set(false,['pending']);assert.equal(await collapsed(),false);assert.equal(await page.locator('#bellinOverviewBook').count(),0);
+   // Measure the painted SVG face. The surrounding panel and CSS variable can be correct while the path is still dark.
+   const painted=await page.locator('#designNearest .design-visit-card[data-status=pending]>.bellin-cutout-shape>path:first-child').first().evaluate(path=>{
+     const root=document.documentElement,previous=root.getAttribute('data-customer-theme');
+     try{root.dataset.customerTheme='dark';return getComputedStyle(path).fill;}
+     finally{if(previous===null)root.removeAttribute('data-customer-theme');else root.dataset.customerTheme=previous;}
+   });
+   assert.equal(painted,'rgb(57, 54, 63)');
    await set(false,['approved']);await page.waitForFunction(()=>document.querySelector('#bookingPickerV37').hasAttribute('data-calendar-collapsed-v621'));assert.equal(await collapsed(),true);
    await page.locator('#bookingOverviewActionV485').click();await page.locator('#bookingPickerV37[data-bellin-inline]').waitFor();assert.equal(await collapsed(),false);
    await set(true,[]);await page.locator('#bellinOverviewBook button').waitFor();assert.match(await page.locator('#bellinOverviewBook button').innerText(),/Bellku a Iris/);
