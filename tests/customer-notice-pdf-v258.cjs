@@ -64,7 +64,7 @@ const run=s=>vm.runInContext(s,ctx),tick=()=>new Promise(r=>setTimeout(r,0));
  new vm.Script(fs.readFileSync('terms-pdf-font.js','utf8')).runInContext(ctx);
  fontScripts()[0].dispatchEvent(new w.Event('load'));await tick();
  assert(w.CHV_TERMS_FONT&&fontScripts().length===0,'successfully loaded the exact existing PDF font');
- assert.equal(currentPdf().nextElementSibling.id,'schoolRulesBodyV55');
+ assert.equal(currentPdf().nextElementSibling.className,'school-rules-scroll-v595');assert.equal(currentPdf().previousElementSibling.classList.contains('school-rules-meta'),true);assert.equal(currentPdf().nextElementSibling.firstElementChild.id,'schoolRulesBodyV55');
  assert.equal(currentPdf().querySelector('[data-terms-pdf]:not([data-open])').dataset.termsPdf,'1');
  assert.equal(typeof currentPdf().querySelector('[data-open]').onclick,'function');
  assert.equal(w.document.querySelectorAll('[data-terms-pdf]').length,4);

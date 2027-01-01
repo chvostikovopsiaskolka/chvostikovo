@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v627';
-const APP_VERSION='2.0.300';
+const APP_BUILD='v628';
+const APP_VERSION='2.0.301';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -227,7 +227,7 @@ const skTime=v=>{try{return new Intl.DateTimeFormat('sk-SK',{day:'numeric',month
 function bratislavaToday(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Bratislava',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()),map=Object.fromEntries(parts.map(x=>[x.type,x.value]));return map.year+'-'+map.month+'-'+map.day}
 function dogAgeParts(birthDate,today=bratislavaToday()){if(!birthDate)return null;const b=String(birthDate).slice(0,10).split('-').map(Number),t=String(today).slice(0,10).split('-').map(Number);if(b.length!==3||t.length!==3||b.some(Number.isNaN)||t.some(Number.isNaN))return null;let months=(t[0]-b[0])*12+t[1]-b[1]-(t[2]<b[2]?1:0);if(months<0)return null;return{months,years:Math.floor(months/12)}}
 function dogAgeText(birthDate,today){const age=dogAgeParts(birthDate,today);if(!age)return'';if(age.months<12){if(age.months===0)return'menej ako mesiac';if(age.months===1)return'1 mesiac';if(age.months>=2&&age.months<=4)return age.months+' mesiace';return age.months+' mesiacov'}if(age.years===1)return'1 rok';if(age.years>=2&&age.years<=4)return age.years+' roky';return age.years+' rokov'}
-function toast(msg,duration=3300){const el=$('toast');el.textContent=msg;el.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hidden'),duration)}
+function toast(msg,duration=3300,tone=''){const el=$('toast');el.textContent=msg;el.toggleAttribute('data-booking-success',tone==='booking-success');if(tone==='booking-success'){const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.setAttribute('focusable','false');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','m5 12 4 4L19 6');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','2.5');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');icon.append(path);el.prepend(icon);}el.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hidden'),duration)}
 function loading(on,finishColdBootstrap=false,skipBellinHold=false){const el=$('loading');if(!el)return;if(!on&&finishColdBootstrap&&!skipBellinHold&&window.deferBellinBootHide?.(()=>loading(false,true,true)))return;const inApp=!!on&&!$('appView')?.classList.contains('hidden');el.classList.toggle('in-app',inApp);el.classList.toggle('hidden',!on);if(!on){window.endBellinFirstPaint?.();window.finishBellinBoot?.(finishColdBootstrap);el.classList.remove('in-app');scheduleCustomerUpdateApply()}}
 function box(type,msg){return `<div class="${type}-box">${esc(msg)}</div>`}
 function authMessage(type,msg){$('authMessage').innerHTML=box(type,msg)}
@@ -907,6 +907,27 @@ function renewalAlreadyPreparedV299(dogId,currentPassId=0){
       &&(p.status==='queued'
         ||(currentPassId>0&&Number(p.id)!==Number(currentPassId)&&p.status==='active')));
 }
+// Actual historical status, never inferred from a projected last reservation.
+function bellinEndedPassRenewalV628(dogId){
+  if(renewalAlreadyPreparedV299(dogId))return null;
+  const today=bratislavaToday(),passes=(state.data?.passes||[]).filter(p=>passAllowsDogV244(p,dogId));
+  if(passes.some(p=>p.status==='queued'||p.status==='active'&&Number(p.used_entries)<Number(p.total_entries)&&(p.no_expiry||!p.valid_until||p.valid_until>=today)))return null;
+  const prior=passes.slice().sort((a,b)=>Number(b.id)-Number(a.id))[0];
+  if(!prior||!Number.isSafeInteger(Number(prior.id))||![10,20].includes(Number(prior.total_entries)))return null;
+  const used=Number(prior.used_entries),total=Number(prior.total_entries);
+  if(prior.status==='used_up'||Number.isInteger(used)&&used>=total)return {kind:'exhausted',passId:Number(prior.id),total};
+  if(!prior.no_expiry&&(prior.status==='expired'||prior.status==='active'&&/^\d{4}-\d{2}-\d{2}$/.test(prior.valid_until||'')&&prior.valid_until<today))return {kind:'expired',passId:Number(prior.id),total};
+  return null;
+}
+function bellinProjectedFinalV628(dogId,date,passId=0,quoteTotal=0){
+  const pass=(state.data?.passes||[]).find(p=>Number(p.id)===Number(passId)&&passAllowsDogV244(p,dogId))
+    ||(!passId?(state.data?.passes||[]).find(p=>passAllowsDogV244(p,dogId)&&p.status==='active'&&Number(p.used_entries)<Number(p.total_entries)&&(!p.valid_from||p.valid_from<=date)&&(p.no_expiry||!p.valid_until||p.valid_until>=date)):null);
+  if(!pass||pass.status!=='active'||Number(pass.used_entries)>=Number(pass.total_entries)||![10,20].includes(Number(pass.total_entries))||pass.valid_from&&pass.valid_from>date||!pass.no_expiry&&pass.valid_until&&pass.valid_until<date||renewalAlreadyPreparedV299(dogId,Number(pass.id)))return null;
+  const total=Number(pass.total_entries);
+  if(quoteTotal!==total&&!futureItems().some(r=>Number(r.dog_id)===Number(dogId)&&r.reservation_date===date&&['pending','approved'].includes(r.status)&&!r.planned_pass_request_id&&(!r.pass_id||Number(r.pass_id)===Number(pass.id))&&Number(r.projected_pass_total||r.planned_pass_total)===total&&Number(r.projected_entry_number||r.planned_entry_number)===total))return null;
+  return {passId:Number(pass.id),total};
+}
+function bellinFutureExpiryV628(dog,date){const pass=bellinDraftPassForDay(dog,date).expired;return pass?.valid_until>=bratislavaToday()?pass:null;}
 // Read-only draft indication; booking submission still uses the authoritative quote.
 function bellinDraftPassForDay(dog,date,allocatedPassId=0){
   if(dog.default_entry_type==='free')return {single:false};
@@ -920,17 +941,26 @@ function bellinDraftPassForDay(dog,date,allocatedPassId=0){
     .sort((a,b)=>b.valid_until.localeCompare(a.valid_until))[0];
   return {single:true,expired};
 }
+// The purchase date selects the contract, not the first scheduled visit.
+function passFiveWeeksV628(total,purchasedOn){return Number(total)===10&&typeof purchasedOn==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(purchasedOn)&&purchasedOn>='2027-01-01'}
+function passProjectedExpiryV628(start,total,purchasedOn){
+  if(!start)return null;
+  const [year,month,day]=start.split('-').map(Number);
+  if(passFiveWeeksV628(total,purchasedOn))return new Date(Date.UTC(year,month-1,day+35)).toISOString().slice(0,10);
+  const endMonth=new Date(Date.UTC(year,month-1+2,1)),lastDay=new Date(Date.UTC(endMonth.getUTCFullYear(),endMonth.getUTCMonth()+1,0)).getUTCDate();
+  endMonth.setUTCDate(Math.min(day,lastDay));return endMonth.toISOString().slice(0,10);
+}
 function plannedPassSummaryV162(dogId){
   const interest=(state.data?.pass_requests||[]).find(p=>passAllowsDogV244(p,dogId)&&p.status==='pending');
   if(!interest)return null;
-  const total=Number(interest.total_entries)||10,today=bratislavaToday();
-  const dates=[...(state.data?.reservations||[]).filter(r=>passAllowsDogV244(r,dogId)&&r.status==='booked'&&!r.pass_id&&Number(r.planned_entry_number)>0&&Number(r.planned_pass_total)===total),
-    ...(state.data?.requests||[]).filter(r=>Number(r.dog_id)===Number(dogId)&&['pending','approved'].includes(r.status)&&Number(r.planned_pass_request_id)===Number(interest.id))]
+  const total=Number(interest.total_entries)||10,today=bratislavaToday(),fiveWeeks=passFiveWeeksV628(total,today);
+  const sameInterestDog=r=>fiveWeeks?passAllowsDogV244(interest,r.dog_id):Number(r.dog_id)===Number(dogId);
+  const dates=[...(state.data?.reservations||[]).filter(r=>sameInterestDog(r)&&r.status==='booked'&&!r.pass_id&&Number(r.planned_entry_number)>0&&Number(r.planned_pass_total)===total),
+    ...(state.data?.requests||[]).filter(r=>sameInterestDog(r)&&['pending','approved'].includes(r.status)&&Number(r.planned_pass_request_id)===Number(interest.id))]
     .map(r=>String(r.reservation_date)).filter(date=>date>=today).sort();
   const start=dates[0]||null;
-  let until=null;
-  if(start){const [year,month,day]=start.split('-').map(Number),endMonth=new Date(Date.UTC(year,month-1+2,1)),lastDay=new Date(Date.UTC(endMonth.getUTCFullYear(),endMonth.getUTCMonth()+1,0)).getUTCDate();endMonth.setUTCDate(Math.min(day,lastDay));until=endMonth.toISOString().slice(0,10)}
-  return {total,start,until};
+  const until=passProjectedExpiryV628(start,total,today);
+  return {total,start,until,fiveWeeks};
 }
 function renderPassSummaryCore(){
   const source=$('passSummary');
@@ -941,14 +971,14 @@ function renderPassSummaryCore(){
   if(p){
     // Use only the actual dates of the same active pass rendered below; never infer a private progress period.
     if(p.status==='active'&&!p.no_expiry&&p.valid_from&&p.valid_until){source.dataset.validityStartV452=p.valid_from;source.dataset.validityEndV452=p.valid_until;}
-    const firstBooked=Number(p.used_entries)===0?(state.data?.reservations||[]).filter(r=>Number(r.dog_id)===Number(d.id)&&Number(r.pass_id)===Number(p.id)&&r.status==='booked'&&r.reservation_date>=today).map(r=>r.reservation_date).sort()[0]:null;
+    const firstBooked=Number(p.used_entries)===0?(state.data?.reservations||[]).filter(r=>(Number(r.dog_id)===Number(d.id)||(passFiveWeeksV628(p.total_entries,p.purchased_on)&&passAllowsDogV244(p,r.dog_id)))&&Number(r.pass_id)===Number(p.id)&&r.status==='booked'&&r.reservation_date>=today).map(r=>r.reservation_date).sort()[0]:null;
     let start=p.valid_from||firstBooked,until=p.valid_until;
-    if(start&&!until&&!p.no_expiry){const [year,month,day]=start.split('-').map(Number),endMonth=new Date(Date.UTC(year,month-1+2,1)),lastDay=new Date(Date.UTC(endMonth.getUTCFullYear(),endMonth.getUTCMonth()+1,0)).getUTCDate();endMonth.setUTCDate(Math.min(day,lastDay));until=endMonth.toISOString().slice(0,10)}
+    if(start&&!until&&!p.no_expiry)until=passProjectedExpiryV628(start,p.total_entries,p.purchased_on);
     const validity=(p.status==='queued'&&p.no_expiry===true)?'':p.no_expiry===true?'<small>Platnosť bez obmedzenia</small>':Number(p.used_entries)===0&&start?`<small>Platnosť od ${skDate(start)}${until?` do ${skDate(until)}`:''}</small>`:until?`<small>Platí do ${skDate(until)}</small>`:'';
     $('passSummary').innerHTML=`<span>Permanentka</span><small>Použité vstupy</small><strong>${Number(p.used_entries)||0} z ${Number(p.total_entries)||0}</strong>${validity}`;
     return;
   }
-  if(planned){$('passSummary').innerHTML=`<span>Permanentka</span><small>Použité vstupy</small><strong>0 z ${planned.total}</strong>${planned.start?`<small>Platnosť od ${skDate(planned.start)} do ${skDate(planned.until)}</small>`:'<small class="pass-validity-pending" title="Platí 2 mesiace od prvého rezervovaného vstupu">2 mesiace od 1. vstupu</small>'}`;return}
+  if(planned){$('passSummary').innerHTML=`<span>Permanentka</span><small>Použité vstupy</small><strong>0 z ${planned.total}</strong>${planned.start?`<small>Platnosť od ${skDate(planned.start)} do ${skDate(planned.until)}</small>`:(planned.fiveWeeks?'<small class="pass-validity-pending" title="Platí 5 týždňov od prvého použitia">5 týždňov od 1. vstupu</small>':'<small class="pass-validity-pending" title="Platí 2 mesiace od prvého použitia">2 mesiace od 1. vstupu</small>')}`;return}
   if(d?.default_entry_type==='free'){
     $('passSummary').innerHTML='<span>Vstup</span><strong class="free-entry-label-v96">Bezplatne</strong>';
     return;
@@ -1718,16 +1748,15 @@ async function saveDog(e){
 }
 function ensurePassInterestConfirmation(){
   if($('passInterestConfirmationV44'))return;
-  document.body.insertAdjacentHTML('beforeend','<div id="passInterestConfirmationV44" class="legal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="passInterestConfirmationTitleV44"><div class="legal-card"><div class="legal-kicker">Chvostíkovo</div><h2 id="passInterestConfirmationTitleV44">Permanentka je pripravená</h2><div class="legal-body"><p>Novú 10-vstupovú permanentku sme zaradili k vášmu psíkovi. V prehľade ju uvidíte ako 0/10 a jej platnosť sa počíta na 2 mesiace od prvého naplánovaného vstupu. Uhradíte ju pri návšteve škôlky.</p></div><button id="passInterestConfirmationCloseV44" class="btn full" type="button">Ďakujem</button></div></div>');
+  document.body.insertAdjacentHTML('beforeend','<div id="passInterestConfirmationV44" class="legal-modal hidden" role="dialog" aria-modal="true" aria-labelledby="passInterestConfirmationTitleV44"><div class="legal-card"><div class="legal-kicker">Chvostíkovo</div><h2 id="passInterestConfirmationTitleV44">Permanentka je pripravená</h2><div class="legal-body"><p>Novú 10-vstupovú permanentku sme zaradili k vášmu psíkovi. V prehľade ju uvidíte ako 0/10 a jej platnosť začne prvým použitím. Uhradíte ju pri návšteve škôlky.</p></div><button id="passInterestConfirmationCloseV44" class="btn full" type="button">Ďakujem</button></div></div>');
   $('passInterestConfirmationCloseV44').onclick=()=>$('passInterestConfirmationV44').classList.add('hidden');
 }
 function showPassInterestConfirmation(sharedDogIds=[],totalEntries=10){
   $('passInterestConfirmationV44')?.remove();ensurePassInterestConfirmation();
-  if(sharedDogIds.length===2)$('passInterestConfirmationV44').querySelector('.legal-body').textContent='Novú spoločnú 10-vstupovú permanentku sme zaradili k vašim psíkom. V prehľade ju uvidíte ako 0/10 a jej platnosť sa počíta na 2 mesiace od prvého naplánovaného vstupu. Uhradíte ju pri návšteve škôlky.';
-  if(Number(totalEntries)===20){
-    const body=$('passInterestConfirmationV44').querySelector('.legal-body');
-    body.textContent=body.textContent.replaceAll('10-vstupovú','20-vstupovú').replaceAll('0/10','0/20');
-  }
+  const total=Number(totalEntries)===20?20:10;
+  const isShared=sharedDogIds.length===2;
+  const validity=passFiveWeeksV628(total,bratislavaToday())?'5 týždňov':'2 mesiace';
+  $('passInterestConfirmationV44').querySelector('.legal-body').textContent='Novú '+(isShared?'spoločnú ':'')+total+'-vstupovú permanentku sme zaradili k '+(isShared?'vašim psíkom':'vášmu psíkovi')+'. V prehľade ju uvidíte ako 0/'+total+' a jej platnosť sa počíta na '+validity+' od prvého použitia. Uhradíte ju pri návšteve škôlky.';
   const modal=$('passInterestConfirmationV44');
   modal.toggleAttribute('data-bellin-ordinary-aria',window.customerBellinBookingPreview?.()===true);
   modal.classList.remove('hidden');
@@ -3441,7 +3470,7 @@ function customerLegalDateTime(value){
       let number=used,uncertain=false;
       const first=timeline[0]?.date;
       let estimatedUntil='';
-      if(!p.no_expiry&&!p.valid_until&&first){const [y,m,d]=first.split('-').map(Number),end=new Date(Date.UTC(y,m-1+2,1));end.setUTCDate(Math.min(d,new Date(Date.UTC(end.getUTCFullYear(),end.getUTCMonth()+1,0)).getUTCDate()));estimatedUntil=end.toISOString().slice(0,10);}
+      if(!p.no_expiry&&!p.valid_until&&first)estimatedUntil=passProjectedExpiryV628(passFiveWeeksV628(p.total_entries,p.purchased_on)?p.valid_from||first:first,p.total_entries,p.purchased_on);
       for(const item of timeline){
         if(!item.selected){if(!item.known)uncertain=true;else number=Math.max(number+1,item.n);continue;}
         if(estimatedUntil&&item.date>estimatedUntil||number>=total){
@@ -3536,15 +3565,17 @@ function customerLegalDateTime(value){
       const id=Number(q.dog_id),total=Number(q.total)||0,number=Number(q.entry_number)||0;
       const reason=q.mode==='pass'&&total>0&&number===total?'last':q.mode==='single'?'single':null;
       if(!reason||!Number.isSafeInteger(id)||id<=0)continue;
-      // In the pilot the last covered day is still paid by the pass.
-      // Keep that row available above for a shared split on the same day.
-      if(pilot&&reason==='last')continue;
+      // A committed quote's final planned entry is an invitation to renew, not consumption.
+      const final=pilot&&reason==='last'?bellinProjectedFinalV628(id,String(q.date),Number(q.pass_id)||0,total):null;
+      if(pilot&&reason==='last'&&!final)continue;
       if(reason==='last'&&lastSharedCoveredBySingle.has(id+'|'+String(q.date)))continue;
       if(renewalAlreadyPreparedV299(id,reason==='last'?Number(q.pass_id)||0:0))continue;
       const shared=reason==='single'?sharedRenewalBySingle.get(id+'|'+String(q.date)):null;
+      const ended=pilot&&reason==='single'&&!shared?bellinEndedPassRenewalV628(id):null;
+      if(pilot&&reason==='single'&&!shared&&!ended)continue;
       if(shared&&(state.data?.pass_requests||[]).some(p=>p.status==='pending'&&shared.sharedDogIds.some(dogId=>passAllowsDogV244(p,dogId))))continue;
       const existing=byDog.get(id);
-      if(!existing||pilot&&!existing.sharedDogIds&&String(q.date)<existing.date||reason==='last'&&existing.reason!=='last'||shared&&!existing.sharedDogIds)byDog.set(id,{dogId:id,date:String(q.date),reason,total:reason==='last'&&Number(q.total)===20?20:legacyPassRenewalTotalV299(id),passId:Number(q.pass_id)||0,...shared});
+      if(!existing||pilot&&!existing.sharedDogIds&&String(q.date)<existing.date||reason==='last'&&existing.reason!=='last'||shared&&!existing.sharedDogIds)byDog.set(id,{dogId:id,date:String(q.date),reason,total:reason==='last'&&Number(q.total)===20?20:legacyPassRenewalTotalV299(id),passId:Number(q.pass_id)||0,...shared,...(ended?{passId:ended.passId,total:ended.total,endedKind:ended.kind}:{}),...(final?{...final,confirmedFinal:true}:{})});
     }
     return [...byDog.values()].sort((a,b)=>a.reason===b.reason?a.dogId-b.dogId:a.reason==='last'?-1:1);
   }
@@ -4102,7 +4133,7 @@ function customerLegalDateTime(value){
       let live=$('bellinBookingSuccessStatus');
       if(!live){live=document.createElement('span');live.id='bellinBookingSuccessStatus';live.setAttribute('role','status');live.setAttribute('aria-live','polite');live.setAttribute('aria-atomic','true');$('bookingTab')?.append(live);}
       live.textContent='';requestAnimationFrame(()=>{if(live.isConnected)live.textContent=message});
-      toast(message);
+      toast(message,3300,'booking-success');
     }
     return true;
   }
@@ -4329,14 +4360,14 @@ function customerLegalDateTime(value){
       // redraws. The existing modal handles consent and never purchases a pass.
       if(revealNewest&&!bellinDraftRenewalDog&&!submittingV37){
         const date=selectedDates[0];
-        const dog=pickerDogsV254().find(d=>date&&bellinDraftPassForDay(d,date).expired);
+        const dog=pickerDogsV254().find(d=>date&&bellinFutureExpiryV628(d,date));
         if(dog){
           const epoch=pickerEpochV157,account=state.session?.user?.id;
           requestAnimationFrame(async()=>{
             if(epoch!==pickerEpochV157||account!==state.session?.user?.id||!bellinBookingPreview()
               ||bellinDraftRenewalDog||submittingV37||!selectedDatesV37.has(date)
               ||!pickerDogsV254().some(d=>Number(d.id)===Number(dog.id))
-              ||!bellinDraftPassForDay(dog,date).expired||document.querySelector('#passRenewalModalV38:not(.hidden)'))return;
+              ||!bellinFutureExpiryV628(dog,date)||document.querySelector('#passRenewalModalV38:not(.hidden)'))return;
             bellinDraftRenewalDog=Number(dog.id);
             await window.showPostBookingPassChoicesV281?.([{dogId:dog.id,date,reason:'expiry',total:legacyPassRenewalTotalV299(dog.id)}]);
             if(pickerEpochV157===epoch&&state.session?.user?.id===account&&bellinBookingPreview()){
@@ -4464,7 +4495,8 @@ function customerLegalDateTime(value){
       const taxiMode=selectedTaxiByDateV91.get(date)||'none';
       if(window.customerBellinBookingPreview?.()===true){
         // A missing projection is not a quote. Only consume confirmed rows.
-        if(!renewalDate&&row&&!row.planned_pass_request_id&&!row.pass_id&&!row.planned_entry_number&&
+        if(!renewalDate&&row&&!row.planned_pass_request_id&&Number(row.projected_pass_total)>0&&Number(row.projected_entry_number)===Number(row.projected_pass_total))renewalDate=date;
+        else if(!renewalDate&&row&&!row.planned_pass_request_id&&!row.pass_id&&!row.planned_entry_number&&
            (row.mode==='single'||row.entry_type==='single'||Object.hasOwn(row,'projected_entry_number')&&row.projected_entry_number===null)&&
            Number(dog.id)!==bellinDraftRenewalDog)renewalDate=date;
       }else if(row&&!row.planned_pass_request_id&&Number(row.projected_pass_total)>0&&Number(row.projected_entry_number)===Number(row.projected_pass_total))renewalDate=date;
@@ -4625,14 +4657,12 @@ function customerLegalDateTime(value){
   }
   function showPromptV38(dogId,reservationDate){
     if(window.customerBellinBookingPreview?.()===true){
-      if(!reservationDate||!dogId||renewalAlreadyPreparedV299(dogId)||!lastEntryReservedV38(dogId))return;
-      const rows=futureItems(),pass=currentActivePassV38(dogId);
-      const single=rows.find(r=>Number(r.dog_id)===dogId&&r.reservation_date===reservationDate);
-      if(!single||single.planned_pass_request_id||single.pass_id||single.planned_entry_number||single.projected_entry_number)return;
-      if(!rows.some(r=>r.reservation_date<reservationDate&&passAllowsDogV244(pass,Number(r.dog_id))&&
-        Number(r.projected_pass_total||r.planned_pass_total)===Number(pass.total_entries)&&
-        Number(r.projected_entry_number||r.planned_entry_number)===Number(pass.total_entries)))return;
-      return window.showPostBookingPassChoicesV281([{dogId,date:reservationDate,reason:'single',total:legacyPassRenewalTotalV299(dogId),passId:pass.id}]);
+      if(!reservationDate||!dogId)return;
+      const final=bellinProjectedFinalV628(dogId,reservationDate);
+      if(final)return window.showPostBookingPassChoicesV281([{dogId,date:reservationDate,reason:'last',...final,confirmedFinal:true}]);
+      const ended=bellinEndedPassRenewalV628(dogId),single=futureItems().find(r=>Number(r.dog_id)===dogId&&r.reservation_date===reservationDate);
+      if(!ended||!single||single.planned_pass_request_id||single.pass_id||single.planned_entry_number||single.projected_entry_number||!(single.mode==='single'||single.entry_type==='single'||Object.hasOwn(single,'projected_entry_number')&&single.projected_entry_number===null))return;
+      return window.showPostBookingPassChoicesV281([{dogId,date:reservationDate,reason:'single',total:ended.total,passId:ended.passId,endedKind:ended.kind}]);
     }
     if(!dogId||!lastEntryReservedV38(dogId)||renewalAlreadyPreparedV299(dogId,Number(currentActivePassV38(dogId)?.id)||0))return;
     const pass=currentActivePassV38(dogId),account=state.session?.user?.id;
@@ -4676,16 +4706,20 @@ function customerLegalDateTime(value){
       if(state.session?.user?.id!==account)break;
       const dogId=Number(item.dogId);
       const dog=(state.data?.dogs||[]).find(d=>Number(d.id)===dogId);
-      if(item.reason==='last'&&window.customerBellinBookingPreview?.()===true)continue;
+
       const wantsShared=Array.isArray(item.sharedDogIds)&&item.sharedDogIds.length===2&&item.reason==='single';
       const sharedDogs=wantsShared?item.sharedDogIds.map(id=>(state.data?.dogs||[]).find(d=>Number(d.id)===Number(id))).filter(Boolean):[];
-      const expiry=item.reason==='expiry';
-      const prepared=expiry?window.customerBellinBookingPreview?.()!==true||!dog||!bellinDraftPassForDay(dog,item.date).expired:
+      const expiry=item.reason==='expiry',pilotOffer=window.customerBellinBookingPreview?.()===true;
+      const final=pilotOffer&&item.reason==='last'?bellinProjectedFinalV628(dogId,item.date,Number(item.passId)||0,item.confirmedFinal===true?Number(item.total):0):null;
+      if(pilotOffer&&item.reason==='last'&&!final)continue;
+      const ended=pilotOffer&&item.reason==='single'&&!wantsShared?bellinEndedPassRenewalV628(dogId):null;
+      if(pilotOffer&&item.reason==='single'&&!wantsShared&&!ended)continue;
+      const prepared=expiry?!pilotOffer||!dog||!bellinFutureExpiryV628(dog,item.date):
         renewalAlreadyPreparedV299(dogId,Number(item.passId)||0);
       if(!dog||!['last','single','expiry'].includes(item.reason)||wantsShared&&sharedDogs.length!==2||
          prepared||wantsShared&&sharedDogs.some(d=>renewalAlreadyPreparedV299(d.id,Number(item.passId)||0)))continue;
       const isShared=wantsShared&&sharedDogs.length===2;
-      const renewalTotal=Number(item.total)===20?20:10;
+      const renewalTotal=Number(final?.total??ended?.total??item.total)===20?20:10;
       const lastDog=isShared?sharedDogs.find(d=>Number(d.id)===Number(item.lastDogId)):null;
       if(isShared&&!lastDog)continue;
       const sharedNames=sharedDogs.map(d=>d.name).join(' a ');
@@ -4702,10 +4736,9 @@ function customerLegalDateTime(value){
           description:description?.textContent,hint:hint?.textContent,yes:yes.textContent,later:later.textContent,disclaimer:disclaimer?.textContent};
         const isLast=item.reason==='last';
         const pilot=window.customerBellinBookingPreview?.()===true;
-        const expiredPass=pilot&&item.reason==='single'&&!isShared?bellinDraftPassForDay(dog,item.date).expired:null;
-        const postExpired=!!expiredPass&&expiredPass.valid_until<bratislavaToday();
+        const postExpired=ended?.kind==='expired',postExhausted=ended?.kind==='exhausted';
         const afterLast=pilot&&!isShared&&item.reason==='single'&&lastEntryReservedV38(dogId);
-        const ariaStyled=expiry||pilot&&(isLast||postExpired||afterLast);
+        const ariaStyled=expiry||pilot&&(isLast||postExpired||postExhausted||afterLast||isShared);
         modal.toggleAttribute('data-bellin-ordinary-aria',pilot&&!ariaStyled);
         const opener=document.activeElement;
         const dogRecipient=pilot?(/^bella$/i.test(dog.name)?'Bellu':'psíka „'+dog.name+'“'):dog.name;
@@ -4780,6 +4813,23 @@ function customerLegalDateTime(value){
           yes.textContent='I’m interested in a pass';
           later.textContent='Later';
         }
+        if(pilot){
+          const en=document.documentElement.lang==='en';
+          title.textContent=en?'Pass renewal':'Obnova permanentky';
+          if(final){
+            const date=en?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(item.date+'T12:00:00Z')):skDate(item.date);
+            day.textContent=en?'Your booking on '+date+' will use the last visit on your pass.':'Rezerváciou na '+date+' využijete posledný vstup z permanentky.';
+            if(description)description.textContent=en?'Would you like to renew it?':'Máte záujem o jej obnovu?';
+            if(hint)hint.textContent=en?'This visit remains covered by the current pass.':'Táto návšteva zostáva pokrytá aktuálnou permanentkou.';
+          }
+          if(postExpired||postExhausted){
+            day.textContent=postExpired?(en?'Your previous pass expired.':'Platnosť predchádzajúcej permanentky sa skončila.'):(en?'You used all visits on your previous pass.':'Všetky vstupy z predchádzajúcej permanentky ste využili.');
+            if(description)description.textContent=en?'Are you interested in another '+renewalTotal+'-visit pass?':'Máte záujem o ďalšiu '+renewalTotal+'-vstupovú permanentku?';
+            if(hint)hint.textContent=en?'This booking remains a single visit.':'Táto rezervácia zostáva jednorazová.';
+          }
+          if(disclaimer)disclaimer.textContent=en?'Interest is non-binding, without automatic purchase or payment.':'Záujem je nezáväzný, bez automatického nákupu či platby.';
+          yes.textContent=en?'I’m interested':'Mám záujem';later.textContent=en?'Later':'Neskôr';
+        }
         let done=false,busy=false;
         const operationId=crypto.randomUUID();
         const onBackdrop=e=>{if(e.target===modal)finish()};
@@ -4787,7 +4837,7 @@ function customerLegalDateTime(value){
           if(e.key==='Escape'){e.preventDefault();finish();return}
           if(e.key!=='Tab')return;
           if(busy){e.preventDefault();return}
-          const first=later,last=yes;
+          const first=close,last=yes;
           if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
           if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
         };
@@ -4816,7 +4866,7 @@ function customerLegalDateTime(value){
         later.onclick=close.onclick=finish;
         modal.addEventListener('click',onBackdrop);
         yes.onclick=async()=>{
-          if(busy||state.session?.user?.id!==account||expiry&&(window.customerBellinBookingPreview?.()!==true||!bellinDraftPassForDay(dog,item.date).expired)){finish();return}
+          if(busy||state.session?.user?.id!==account||expiry&&(window.customerBellinBookingPreview?.()!==true||!bellinFutureExpiryV628(dog,item.date))||ended&&(!window.customerBellinBookingPreview?.()||bellinEndedPassRenewalV628(dogId)?.passId!==ended.passId)||final&&(!window.customerBellinBookingPreview?.()||bellinProjectedFinalV628(dogId,item.date,final.passId,item.confirmedFinal===true?final.total:0)?.passId!==final.passId)){finish();return}
           busy=true;yes.disabled=later.disabled=close.disabled=true;if(pilot)yes.setAttribute('aria-busy','true');
           try{
             const row=isLast
@@ -5322,7 +5372,7 @@ async function togglePushDirect(btn){
               if(index===currentIndex){
                 heading.remove();confirmation.remove();
                 const currentPdf=document.createElement('div');currentPdf.className='terms-history-compact terms-current-pdf';
-                currentPdf.append(item);body.before(currentPdf);
+                currentPdf.append(item);modal.querySelector('.school-rules-scroll-v595').before(currentPdf);
                 continue;
               }
               const meta=document.createElement('div');meta.className='terms-history-meta';

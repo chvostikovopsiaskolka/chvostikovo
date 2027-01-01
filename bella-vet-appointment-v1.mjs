@@ -7,8 +7,8 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
   let alive=true,contact=null,state=null,busy=false,op=0,editId=null,editRevision=0,recheck=null,viewEpoch=0,clinicIdentity=null;
   const valid=()=>alive&&root.isConnected&&current();
   const card=el('section',null,{'class':'vet-appointment-card','aria-labelledby':'vetAppointmentTitle'});card.hidden=true;
-  const title=el('h4',tr('Termín u veterinára','Vet appointment'),{id:'vetAppointmentTitle'});
-  const intro=el('div',null,{'class':'vet-appointment-intro'}),introText=el('p',tr('Zapíšte si dátum, čas a dôvod návštevy.','Save the date, time and reason for your visit.'));const introNotify=el('p',null,{'class':'vet-appointment-intro-notify',hidden:''}),bell=doc.createElementNS('http://www.w3.org/2000/svg','svg'),bellUse=doc.createElementNS('http://www.w3.org/2000/svg','use'),introNotifyText=el('span',tr('Pripomenieme sa deň vopred, pri očkovaní aj v deň návštevy.','We’ll remind you a day ahead and on the day for vaccinations.'));bell.setAttribute('class','vet-appointment-bell');bell.setAttribute('viewBox','0 0 24 24');bell.setAttribute('aria-hidden','true');bellUse.setAttribute('href','#ci-bell');bell.append(bellUse);introNotify.append(bell,introNotifyText);intro.append(el('h4',tr('Chystáte sa na veterinu?','Planning a vet visit?'),{id:'vetAppointmentIntroTitle'}),introText,introNotify);intro.hidden=true;
+  const title=el('h4',tr('Najbližší termín u veterinára','Next vet appointment'),{id:'vetAppointmentTitle'});
+  const intro=el('div',null,{'class':'vet-appointment-intro'}),introText=el('p',tr('Zapíšte si dátum, čas a dôvod návštevy.','Save the date, time and reason for your visit.'));const introNotify=el('p',null,{'class':'vet-appointment-intro-notify',hidden:''}),bell=doc.createElementNS('http://www.w3.org/2000/svg','svg'),bellUse=doc.createElementNS('http://www.w3.org/2000/svg','use'),introNotifyText=el('span',tr('Termín vám pripomenieme deň vopred o 16:00.','We will remind you the day before at 16:00.'));bell.setAttribute('class','vet-appointment-bell');bell.setAttribute('viewBox','0 0 24 24');bell.setAttribute('aria-hidden','true');bellUse.setAttribute('href','#ci-bell');bell.append(bellUse);introNotify.append(bell,introNotifyText);intro.append(el('h4',tr('Chystáte sa na veterinu?','Planning a vet visit?'),{id:'vetAppointmentIntroTitle'}),introText,introNotify);intro.hidden=true;
   const detail=el('div',null,{'class':'vet-appointment-details'}),feedback=el('p',null,{role:'status','aria-live':'polite'});
   const add=button(tr('Pridať termín','Add appointment'),()=>open(false),{'class':'vet-appointment-primary'});
   const edit=button(tr('Upraviť','Edit'),e=>toggleMenu(e.detail===0),{'class':'vet-appointment-edit','aria-expanded':'false','aria-controls':'vetAppointmentOptions'});
@@ -49,26 +49,27 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
     input.syncEmpty=()=>control.toggleAttribute('data-empty',!input.value);
     input.addEventListener('input',input.syncEmpty);input.addEventListener('change',input.syncEmpty);input.syncEmpty();return label;
   };
-  const fields=el('div',null,{'class':'vet-appointment-fields'});fields.append(field(tr('Dátum','Date'),date,tr('Vyberte dátum','Choose date')),field(tr('Čas','Time'),time,tr('Vyberte čas','Choose time')),purpose);
+  const fields=el('div',null,{'class':'vet-appointment-fields'}),reasonFields=el('div',null,{'class':'vet-appointment-fields vet-appointment-reason-fields'});fields.append(field(tr('Dátum','Date'),date,tr('Vyberte dátum','Choose date')),field(tr('Čas','Time'),time,tr('Vyberte čas','Choose time')));reasonFields.append(purpose);
   const reason=el('input',null,{id:'vetAppointmentReason',type:'text',maxlength:'200',autocomplete:'off',spellcheck:'false'});
   const kinds=new Map([['',tr('Vyberte druh','Select a vaccine')],['rabies',tr('Besnota','Rabies')],['infectious',tr('Infekčné ochorenia','Infectious diseases')],['kennel_cough',tr('Kotercový kašeľ','Kennel cough')]]);
   const kind=choices('vetAppointmentKind',tr('Druh o\u010dkovania','Vaccine'),[...kinds].filter(([value])=>value));
   const vaccineField=kind;
   const reasonField=field(tr('Súkromný dôvod (voliteľné, max. 200 znakov)','Private reason (optional, max 200 characters)'),reason);
   if(details){
-    fields.append(vaccineField,reasonField);
+    reasonFields.append(vaccineField,reasonField);
   }
   function syncPurpose(){
     const vaccination=purpose.value==='vaccination';
-    vaccineField.hidden=kind.disabled=!vaccination;
+    vaccineField.hidden=!vaccination;kind.disabled=!vaccination||step!==2;
     kind.required=details&&vaccination;
-    reasonField.hidden=reason.disabled=vaccination;
+    reasonField.hidden=vaccination;reason.disabled=vaccination||step!==2;
     copyNotify();
   }
   const note=el('p',tr('Termín si dohodnite s ambulanciou.','Please arrange the appointment with the clinic.'),{'class':'vet-appointment-note'});
   note.append(doc.createTextNode(' '+tr('Pripomienka je iba pre vás.','This reminder is just for you.')));
   const notify=el('p','',{'class':'vet-appointment-note vet-appointment-notify'});
   const status=el('p',null,{role:'status','aria-live':'polite'});
+  let step=1;const stepLabel=el('p',null,{'class':'vet-appointment-step-label','aria-live':'polite'}),progress=el('progress',null,{max:'2',value:'1','aria-label':tr('Krok formulára','Form step')}),stepSummary=el('p',null,{'class':'vet-appointment-step-summary'});
   const saveLabel=tr('Uložiť termín','Save appointment'),cancelLabel=tr('Zrušiť termín','Cancel appointment');
   const save=el('button',saveLabel,{type:'submit','class':'vet-appointment-primary'});
   const confirm=button(cancelLabel,()=>void cancelAppointment(),{'class':'vet-appointment-primary'});confirm.hidden=true;
@@ -78,15 +79,26 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
     control.replaceChildren(el('span',rest,{'class':'vet-appointment-rest-v621'}),el('span',done,{'class':'vet-appointment-done-v621','aria-hidden':'true'}));
   }
   function showResultLabel(control,saved){const rest=control.querySelector('.vet-appointment-rest-v621'),done=control.querySelector('.vet-appointment-done-v621');rest.setAttribute('aria-hidden',String(saved));done.setAttribute('aria-hidden',String(!saved));if(saved)control.dataset.saved='';else delete control.dataset.saved;}
-  form.append(note,fields,notify,save);dialog.append(head,form,confirm,status);doc.body.append(dialog);
+  const next=button(tr('Pokračovať','Continue'),()=>advance(),{'class':'vet-appointment-primary vet-appointment-next'}),back=button(tr('Späť','Back'),()=>showStep(1,true),{'class':'vet-appointment-back'});
+  const stepActions=el('div',null,{'class':'vet-appointment-step-actions'});stepActions.append(note,next,back,save);
+  form.append(stepLabel,progress,fields,stepSummary,reasonFields,notify,stepActions);dialog.append(head,form,confirm,status);doc.body.append(dialog);
+  function showStep(value,focus=false){
+    step=value;dialog.dataset.appointmentStep=String(value);stepLabel.textContent=tr('Krok '+value+' z 2','Step '+value+' of 2');progress.value=value;
+    fields.hidden=value!==1;reasonFields.hidden=stepSummary.hidden=notify.hidden=value!==2;note.hidden=next.hidden=value!==1;save.hidden=back.hidden=value!==2;
+    purpose.disabled=value!==2;syncPurpose();
+    if(value===2)stepSummary.textContent=format({scheduled_on:date.value,scheduled_time:time.value});
+    if(focus)(value===1?date:purpose.querySelector('input:checked')||purpose.querySelector('input'))?.focus({preventScroll:true});
+  }
+  function validDateTime(){return date.value>=today()&&date.value<=date.max&&/^\d{2}:\d{2}$/.test(time.value)&&date.checkValidity()&&time.checkValidity();}
+  function advance(){if(!valid()||busy||recheck||conflict)return;if(!date.reportValidity()||!time.reportValidity()||!validDateTime())return;showStep(2,true);}
   const say=s=>{feedback.textContent=s;status.textContent=s;};
   const ready=()=>state?.writes_enabled===true&&!!contact;
   const record=()=>state?.appointment?.status==='planned'?state.appointment:null;
   const canEdit=()=>!!record()&&record().scheduled_on>=today();
-  const format=a=>a.scheduled_on.split('-').reverse().map(Number).join('. ')+'. · '+a.scheduled_time;
+  const format=a=>a.scheduled_on.split('-').reverse().map(Number).join('. ')+' '+a.scheduled_time;
   function render(){
     if(!valid())return;card.hidden=dialogOnly||!state||(!contact&&!record());detail.replaceChildren();
-    introNotify.hidden=state?.reminders_enabled!==true;const a=record();if(a){detail.append(el('strong',format(a)),el('p',a.clinic_name),el('small',a.purpose==='vaccination'?tr('Očkovanie','Vaccination'):tr('Iná návšteva','Other visit')));if(details&&kinds.has(a.vaccination_type)&&a.vaccination_type)detail.lastChild.textContent+=' · '+kinds.get(a.vaccination_type);if(a.scheduled_on<today())detail.append(el('small',tr('Predchádzajúci termín','Previous appointment')));}
+    introNotify.hidden=state?.reminders_enabled!==true;const a=record();if(a){detail.append(el('strong',format(a)),el('p',a.clinic_name),el('strong',a.purpose==='vaccination'?tr('Očkovanie','Vaccination'):tr('Iná návšteva','Other visit'),{'class':'vet-appointment-purpose-summary'}));if(details&&kinds.has(a.vaccination_type)&&a.vaccination_type)detail.lastChild.textContent+=' – '+kinds.get(a.vaccination_type).toLocaleLowerCase(doc.documentElement.lang||'sk');if(a.scheduled_on<today())detail.append(el('small',tr('Predchádzajúci termín','Previous appointment')));}
     card.classList.toggle('vet-appointment-empty',!a);heading.hidden=!a;detail.hidden=!a;intro.hidden=!!a||!ready();card.setAttribute('aria-labelledby',a?'vetAppointmentTitle':'vetAppointmentIntroTitle');
     if(!dialogOnly&&root.id==='passportVet'){
       if(intro.hidden&&actions.parentElement!==card)intro.after(actions);
@@ -96,12 +108,12 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
     add.hidden=!ready()||canEdit();edit.hidden=!ready()||!canEdit();cancel.hidden=!state?.writes_enabled||!canEdit();if(edit.hidden)hideMenu();
     update.hidden=!(a?.purpose==='vaccination'&&a.scheduled_on===today());actions.hidden=add.hidden&&update.hidden&&retry.hidden;
     if(a?.scheduled_on===today()&&a.purpose==='vaccination')detail.append(el('small',tr('Po návšteve nezabudnite doplniť nové údaje o očkovaní.','After the visit, remember to update vaccination details.')));
-    for(const b of [add,edit,change,cancel,save,confirm,close,retry])b.disabled=busy;
-    if(recheck||conflict)save.disabled=confirm.disabled=true;
+    for(const b of [add,edit,change,cancel,save,confirm,close,retry,next,back])b.disabled=busy;
+    if(recheck||conflict)save.disabled=confirm.disabled=next.disabled=true;
     for(const b of [save,confirm])b.setAttribute('aria-busy',String(busy&&!b.hasAttribute('data-saved')));
   }
   function setContact(value,verified=value){contact=value;clinicIdentity=verified;render();}
-  function copyNotify(){if(state?.reminders_enabled!==true){notify.textContent=tr('Pripomienky zatiaľ nie sú zapnuté.','Reminders are not enabled yet.');return;}notify.textContent=purpose.value==='vaccination'?tr('Pripomenieme vám návštevu deň vopred a v deň termínu aj aktualizáciu očkovania.','We will remind you the day before, and on the appointment day to update vaccination details.'):tr('Pripomenieme vám návštevu deň vopred.','We will remind you the day before.');}
+  function copyNotify(){if(state?.reminders_enabled!==true){notify.textContent=tr('Pripomienky zatiaľ nie sú zapnuté.','Reminders are not enabled yet.');return;}notify.textContent=tr('Termín vám pripomenieme deň vopred o 16:00.','We will remind you the day before at 16:00.')+(purpose.value==='vaccination'?' '+tr('Po očkovaní vám pripomenieme zápis do preukazu psíka.','After vaccination we will remind you to update the dog record.'):'');}
   purpose.onchange=syncPurpose;
   let conflict=false;
   dialog.addEventListener('close',()=>{viewEpoch++;reason.value='';kind.value='';if(conflict&&!dialogOnly)void load();});
@@ -111,7 +123,7 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
   function open(editing){if(!valid()||busy||dialog.open||!ready())return;const a=editing?record():null;
     viewEpoch++;editId=a?.appointment_id??crypto.randomUUID();editRevision=state?.appointment?.revision??0;
     dialog.dataset.mode='edit';modalTitle.textContent=editing?tr('Upraviť termín','Edit appointment'):tr('Nový termín','New appointment');clinic.textContent=contact.name==='V-Kit · Furča'?'V-Kit Furča':contact.name;
-    date.min=today();const limit=new Date(today()+'T00:00:00Z');limit.setUTCDate(limit.getUTCDate()+366);date.max=limit.toISOString().slice(0,10);date.value=a?.scheduled_on??'';time.value=a?.scheduled_time??'';date.syncEmpty();time.syncEmpty();purpose.value=a?.purpose??'vaccination';kind.value=a?.vaccination_type??'';reason.value=a?.other_reason??'';syncPurpose();showForm();dialog.showModal();modalTitle.focus({preventScroll:true});}
+    date.min=today();const limit=new Date(today()+'T00:00:00Z');limit.setUTCDate(limit.getUTCDate()+366);date.max=limit.toISOString().slice(0,10);date.value=a?.scheduled_on??'';time.value=a?.scheduled_time??'';date.syncEmpty();time.syncEmpty();purpose.value=a?.purpose??'vaccination';kind.value=a?.vaccination_type??'';reason.value=a?.other_reason??'';showStep(1);showForm();dialog.showModal();modalTitle.focus({preventScroll:true});}
   function openCancel(){if(!valid()||busy||dialog.open||!canEdit())return;const a=record();viewEpoch++;editId=a.appointment_id;editRevision=a.revision;dialog.dataset.mode='cancel';modalTitle.textContent=tr('Zrušiť termín?','Cancel appointment?');clinic.textContent=tr('Zruší sa iba vaša pripomienka, nie rezervácia v ambulancii.','Only your reminder is cancelled, not the clinic appointment.')+' '+format(a);form.hidden=true;confirm.hidden=false;resetFeedback();render();dialog.showModal();modalTitle.focus({preventScroll:true});}
   dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
   if(dialogOnly)dialog.addEventListener('close',()=>onClose?.(state));
@@ -130,7 +142,7 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
         if(valid())say(conflict?changed():error());
       }
     }finally{busy=false;if(valid()&&n===op){if(ok)resetFeedback();render();if(conflict)save.disabled=confirm.disabled=true;if(ok&&!dialogOnly)(record()?edit:add).focus({preventScroll:true});}}}
-  form.onsubmit=e=>{e.preventDefault();if(!form.reportValidity()||date.value<today()||date.value>date.max||!/^\d{2}:\d{2}$/.test(time.value))return;void mutate({action:action('save'),appointment_id:editId,expected_revision:editRevision,scheduled_on:date.value,scheduled_time:time.value,purpose:purpose.value,...(details?(purpose.value==='vaccination'?{vaccination_type:kind.value}:{other_reason:reason.value.trim()}):{})});};
+  form.onsubmit=e=>{e.preventDefault();if(step===1){advance();return;}if(!validDateTime()){showStep(1,true);date.reportValidity();return;}if(!form.reportValidity())return;void mutate({action:action('save'),appointment_id:editId,expected_revision:editRevision,scheduled_on:date.value,scheduled_time:time.value,purpose:purpose.value,...(details?(purpose.value==='vaccination'?{vaccination_type:kind.value}:{other_reason:reason.value.trim()}):{})});};
   // A body-owned dialog cannot lose its native top layer when Overview moves its cards.
   // Recheck the authorized clinic and expected revision before enabling save after resume.
   const clinicKey=c=>c?JSON.stringify([String(c.name||'').replace(/\s*\u2022\s*/g,' ').trim(),String(c.address||'').trim(),String(c.phone||'').replace(/\s/g,'')]):null;
@@ -139,7 +151,7 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
     if(!valid()){dialog.close();return Promise.resolve(false);}
     if(busy)return Promise.resolve(false);
     if(recheck)return recheck;
-    const expected=clinicKey(clinicIdentity),revision=editRevision,epoch=viewEpoch;save.disabled=confirm.disabled=true;
+    const expected=clinicKey(clinicIdentity),revision=editRevision,epoch=viewEpoch;save.disabled=confirm.disabled=next.disabled=true;
     const revoke=()=>{state={writes_enabled:false,appointment:null};contact=clinicIdentity=null;onState?.(state,contact);dialog.close();render();};
     recheck=Promise.all([request({action:'get_passport_vet',dog_id:dogId}),request({action:action('get'),dog_id:dogId})]).then(([c,a])=>{
       if(!valid()||!dialog.open||viewEpoch!==epoch)return false;
