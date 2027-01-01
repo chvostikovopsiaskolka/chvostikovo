@@ -4285,18 +4285,28 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
       const link=sidebar.locator('a[href="/#'+id+'"]');await link.click();await page.waitForFunction(id=>location.hash==='#'+id&&document.getElementById(id).getBoundingClientRect().top<240,id);
     }
     for(const [href,heading] of [['/v-com-je-chvostikovo-ine/#nas-pristup','#nas-pristup'],['/v-com-je-chvostikovo-ine/#recenzie','#recenzie'],['/v-com-je-chvostikovo-ine/#o-nas','#o-nas'],['/v-com-je-chvostikovo-ine/#starostlivost','#starostlivost'],['/v-com-je-chvostikovo-ine/#vyhody-skolky','#vyhody-skolky'],['/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy','#priebeh-uvodnej-navstevy'],['/v-com-je-chvostikovo-ine/#den-v-psej-skolke','#den-v-psej-skolke'],['/priestory-skolky/','#priestory']]){
-      const previous=page.url(),link=sidebar.locator('a[href="'+href+'"]');await link.click();await page.waitForURL(url=>url.pathname===new URL(href,base).pathname&&url.hash===new URL(href,base).hash);await page.locator(heading).waitFor({state:'visible'});await page.goBack({waitUntil:'domcontentloaded'});await page.waitForURL(previous);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+      const previous=page.url(),link=sidebar.locator('a[href="'+href+'"]');await link.click();await page.waitForURL(url=>url.pathname===new URL(href,base).pathname&&url.hash===new URL(href,base).hash);await page.locator(heading).waitFor({state:'visible'});
+      // Native history traversal may reuse the document without a new DOMContentLoaded event.
+      // Assert the actual restored URL and hydrated sidebar rather than an unrelated load event.
+      await page.evaluate(()=>history.back());await page.waitForURL(previous,{waitUntil:'commit'});await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});await sidebar.waitFor({state:'visible'});
     }
     if(!captured.some(r=>r.body?.event_name==='nav_click'&&r.body?.event_source==='desktop_nav_main_v-com-je-chvostikovo-ine'))throw Error('Explicit hub opening fragment must retain the existing navigation event identity');
     const checkSidebarHighlight=async nav=>{
       // Back from a cross-document link may restore a section which has no sidebar item.
       // Exercise passive scroll on a known linked section, not any arbitrary restored location.
       const sectionId=(await nav.getAttribute('data-home-sidebar'))==='en'?'pricing':'cennik';
-      await page.evaluate(id=>{const box=document.getElementById(id).getBoundingClientRect();window.scrollTo({top:scrollY+box.top-12,behavior:'instant'});},sectionId);
-      const afterScroll=nav.locator('[data-sidebar-top-level] a[aria-current=location][href$="#'+sectionId+'"]');
+      // Stabilize the real section after deferred layout changes before observing passive scroll state.
+      // Capture the active row and its geometry in the same browser observation.
+      await centerFixtureControl(page.locator('#'+sectionId));
       await page.mouse.move(900,90);
-      await afterScroll.waitFor({state:'visible'});
-      const active=await afterScroll.evaluate(a=>({color:getComputedStyle(a).backgroundColor,width:a.getBoundingClientRect().width,container:a.parentElement.getBoundingClientRect().width}));
+      const activeHandle=await page.waitForFunction(({language,id})=>{
+        const a=document.querySelector('[data-home-sidebar="'+language+'"] [data-sidebar-top-level] a[aria-current=location][href$="#'+id+'"]');
+        if(!a)return false;
+        const r=a.getBoundingClientRect();
+        if(r.width<=0||r.height<=0||r.top<0||r.bottom>innerHeight)return false;
+        return {color:getComputedStyle(a).backgroundColor,width:r.width,container:a.parentElement.getBoundingClientRect().width};
+      },{language:await nav.getAttribute('data-home-sidebar'),id:sectionId});
+      const active=await activeHandle.jsonValue();
       const sibling=nav.locator('[data-sidebar-top-level] a:not([aria-current])').first();
       await sibling.hover();
       if(active.color!=='rgba(244, 137, 47, 0.22)'||Math.abs(active.width-active.container)>1||active.color!==await sibling.evaluate(a=>getComputedStyle(a).backgroundColor))throw Error('Desktop scroll-active and mouse hover must use the same full-row top-level highlight');
