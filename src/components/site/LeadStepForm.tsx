@@ -68,6 +68,9 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
   const draft = sharedVisit && shared ? shared : local;
   const {state,update,busy,started,continued} = draft;
   const progress = useFormProgress(trackingSource, language);
+  // SSR must never expose an enabled native submit before React is ready.
+  const [ready,setReady]=useState(false);
+  useEffect(()=>setReady(true),[]);
   const en = language==="en";
   const t=(sk:string,english:string)=>en?english:sk;
   const id = useId();
@@ -131,7 +134,7 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
   }
 
   async function onSubmit(e:FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+    e.preventDefault();if(!ready)return;
     if(busy.current || state.phase==="sent")return;
     const form=e.currentTarget, values=new FormData(form);
     const dog=String(values.get("pes") ?? state.dog).trim();
@@ -220,7 +223,7 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
   return <div ref={shell} data-visit-form-surface={surface}>
   {state.receipt ? <VisitReceipt receipt={state.receipt} onUpdate={receipt=>update({receipt})} busy={busy}
     headingRef={stepHeading} surface={surface} placement={trackingSource} language={language} compact={chatReceipt} /> :
-    <form data-lead-step-form data-lead-step={step} data-lead-contact-only={fixedContact||undefined} onSubmit={onSubmit} noValidate onInputCapture={progress.onInputCapture}
+    <form data-lead-step-form data-lead-ready={ready ? "true" : "false"} aria-busy={!ready} method="post" data-lead-step={step} data-lead-contact-only={fixedContact||undefined} onSubmit={onSubmit} noValidate onInputCapture={progress.onInputCapture}
       onChangeCapture={e=>{trackStart();progress.onChangeCapture(e);}}
       onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture}
       className={(compact?"space-y-3":"space-y-4")+" text-left"}>
@@ -233,13 +236,13 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
           <div className={`h-full rounded-full bg-coral ${step===1?"w-1/2":"w-full"}`} />
         </div>
       </div>
-      {step===1 && <fieldset data-lead-dog-step className="min-w-0 space-y-3 border-0 p-0">
+      {step===1 && <fieldset data-lead-dog-step disabled={!ready} className="min-w-0 space-y-3 border-0 p-0">
         {dogFields}
         <button type="submit" data-visit-continue className="visit-submit min-h-12 w-full">
           {t("Pokračovať","Continue")}<ArrowRight size={20} aria-hidden="true" />
         </button>
       </fieldset>}
-      {step===2 && <fieldset data-lead-contact-step className="min-w-0 space-y-3 border-0 p-0">
+      {step===2 && <fieldset data-lead-contact-step disabled={!ready} className="min-w-0 space-y-3 border-0 p-0">
         <h3 ref={stepHeading} tabIndex={-1} className="font-display text-lg font-bold text-forest">
           {t("Ako vás môžeme kontaktovať?","How can we contact you?")}
         </h3>

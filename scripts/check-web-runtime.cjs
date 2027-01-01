@@ -8,12 +8,12 @@ const bellaris = process.env.WEB_SITE === 'bellaris';
 const { ARIA_ROUTES } = require('./public-web-impact.cjs');
 const {readPublicContent}=require('./public-content-impact.cjs');
 const runtimeScope = process.env.WEB_RUNTIME_SCOPE || 'full';
-if(!['full','aria','aria-visual','navigation','home-sidebar','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight','paw-motion','mini-care-preview'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
+if(!['full','aria','aria-visual','navigation','home-sidebar','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight','paw-motion','mini-care-preview','jan1-structural-preflight'].includes(runtimeScope)||bellaris&&runtimeScope!=='full')throw new Error('Invalid public web runtime scope');
 const base = process.env.WEB_BASE_URL || (bellaris ? 'https://bellaris.sk' : 'https://chvostikovo.sk');
 const fullRoutes = bellaris ? ['/', '/cennik/', '/postup/'] : ['/', '/psia-skolka-kosice/', '/psia-skolka-pre-steniatka/', '/strazenie-psov-kosice/', '/en/dog-daycare-kosice/', '/test-aria/'];
 const urls = (runtimeScope === 'aria-visual' ? ['/psia-skolka-kosice/'] : runtimeScope === 'aria' ? ARIA_ROUTES : fullRoutes).map(route => new URL(route, base));
 const brandPreviewCandidate = new URL(base).hostname === '127.0.0.1';
-if(['aria-visual','navigation','home-sidebar','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight','paw-motion','mini-care-preview'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
+if(['aria-visual','navigation','home-sidebar','content','reviews','lead-acceptance','lead-interest-modal','contact-preflight','conversion-preflight','paw-motion','mini-care-preview','jan1-structural-preflight'].includes(runtimeScope)&&!brandPreviewCandidate)throw new Error('Visual assertions require a freshly built local candidate');
 const out = process.env.RUNTIME_REPORT_DIR || 'runtime-report';
 fs.mkdirSync(out, { recursive: true });
 const results = [];
@@ -1364,7 +1364,7 @@ async function assertPublicPricingDesign(page,route,width) {
     };
   });
   const home=route==='/'||route.startsWith('/en/');
-  if(!markers.pricing||(route==='/psia-skolka-kosice/')!==markers.campaignIntro||markers.conciseIntro!==home||markers.care!==route.startsWith('/en/')||markers.careTeaser!==(route==='/')||markers.outside)throw Error('Round checks and concise introduction must match the route '+route+' @'+width+': '+JSON.stringify(markers));
+  if(!markers.pricing||(route==='/psia-skolka-kosice/')!==markers.campaignIntro||markers.conciseIntro!==home||markers.care!==false||markers.careTeaser!==home||markers.outside)throw Error('Round checks and concise introduction must match the route '+route+' @'+width+': '+JSON.stringify(markers));
   const actual=await section.evaluate(el=>{
     const pass=el.querySelector('.daycare-price-card[data-plan="pass"]'),single=el.querySelector('.daycare-price-card[data-plan="single"]');
     const card=getComputedStyle(pass),amount=getComputedStyle(pass.querySelector('.daycare-price-amount')),ribbon=pass.querySelector('.daycare-price-total > span');
@@ -1397,29 +1397,87 @@ async function assertPublicPricingDesign(page,route,width) {
 
 // A fresh context per route keeps this contact journey out of the existing
 // auth, pricing, review, consent and synthetic-submit sequences.
+async function assertPuppyProductLinks(page){
+  const productList=page.locator('[data-puppy-landing] [data-home-sidebar] ul[aria-label="Produkty"], [data-puppy-landing] [data-home-sidebar] details:has(>summary:text-is("Produkty")) > ul');
+  if(await productList.count()!==1)throw Error('Puppy desktop Products must identify only their actual link group');
+  const productLinks=productList.locator('a');
+  if((await productLinks.evaluateAll(links=>links.map(a=>a.getAttribute('href')))).join('|')!=='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov')throw new Error('Puppy desktop Products must retain stands and targets without a catalog row');
+}
+
+async function assertPublicMobileRhythm(page,url){
+  const afterHero={
+    '/':['#recenzie-dalsie','#co-je-psia-skolka','#ako-prihlasit-psika','#prva-navsteva','#vyhody-skolky'],
+    '/en/dog-daycare-kosice/':['#more-reviews','#en-what-is-daycare','#en-benefits','#en-first-visit','#en-first-visit-teaser','#en-regular-benefits'],
+    '/psia-skolka-kosice/':['#lead-pricing','#recenzie-dalsie','[data-paid-single-visit]'],
+    '/psia-skolka-pre-steniatka/':['#puppy-perspective','#puppy-benefits','#puppy-gallery','#puppy-faq','#puppy-bottom-contact'],
+    '/strazenie-psov-kosice/':['#recenzie','#dog-sitting-why','#dog-sitting-pricing'],
+  }[url.pathname];
+  if(afterHero){
+    const rhythm=await page.evaluate(selectors=>{
+      const main=document.querySelector('[data-marketing-section-rhythm]');
+      const edge=el=>el?parseFloat(getComputedStyle(el).borderBlockStartWidth):-1;
+      return {hero:edge(main?.querySelector(':scope > .hero-safe-top')),
+        dock:Math.max(...[...document.querySelectorAll('main > nav.mobile-dock')].map(edge),0),
+        blocks:selectors.map(sel=>edge(main?.querySelector(':scope > '+sel)))};
+    },afterHero);
+    const edge = url.pathname === '/strazenie-psov-kosice/' ? 8 : 12;
+    if(rhythm.hero!==0||rhythm.dock>=8||rhythm.blocks.some(width=>width!==edge))
+      throw Error('Mobile spacing applies only below Hero '+url.pathname+' '+JSON.stringify(rhythm));
+  }
+}
+
+async function assertHomeTabletRows(page){
+  const tablet=await page.evaluate(async () => {
+    await document.fonts.ready;
+    const box=el=>el.getBoundingClientRect();
+    const align=values=>Math.max(...values)-Math.min(...values)<2;
+    const steps=[...document.querySelectorAll('#ako-prihlasit-psika [data-home-signup-step]')];
+    const rows=selector=>steps.flatMap(step=>[...step.querySelectorAll(selector)].map(el=>box(el).top));
+    const cta=document.querySelector('#top [data-home-hero-interest-cta]');
+    const range=document.createRange(); range.selectNodeContents(cta);
+    const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
+    const ctaBounds=box(cta);
+    const requirement=document.querySelector('#podmienky [data-requirements-first-visit]');
+    const taxi=document.querySelector('#cennik [data-home-taxi]');
+    const car=box(taxi.querySelector('img')),card=box(taxi);
+    const intro=document.querySelector('[data-daycare-intro="home"]');
+    const dog=box(intro.querySelector('img')),heading=box(intro.querySelector('h2')),copy=box(intro.querySelector('[data-home-daycare-explanation]')),section=box(intro);
+    return {intro:innerWidth>=1024?dog.right<=heading.left+2&&dog.right<=copy.left+2:heading.bottom<=copy.top+1&&copy.bottom<=dog.top+1&&Math.abs((dog.left+dog.right-section.left-section.right)/2)<2,
+      hero:rects.length>0&&align(rects.map(r=>r.top))&&rects.every(r=>r.left>=ctaBounds.left&&r.right<=ctaBounds.right-20),
+      rows:steps.length===3&&rows('[data-first-visit-number]').length===0&&rows('h3').length===3&&align(rows('h3'))&&
+        align(rows('h3 + p'))&&rows('h3 + p').length===2&&
+        steps[0].querySelectorAll('p').length===0&&steps[0].querySelector('h3')?.textContent==='Zavolajte nám alebo vyplňte prihlášku.'&&
+        steps.slice(1).every(step=>step.querySelectorAll('h3 + p').length===1),
+      requirement:Math.abs(box(requirement).width-box(requirement.parentElement).width)<2,
+      taxi:card.width>=440&&car.width>=card.width*.47&&car.right<=card.right,
+      viewport:document.documentElement.scrollWidth<=innerWidth+2};
+  });
+  if(Object.values(tablet).some(value=>!value))throw new Error('Home tablet layout at 820px: '+JSON.stringify(tablet));
+}
+
 async function assertHomeEnrollmentDetails(page){
   const en=new URL(page.url()).pathname.startsWith('/en/');
   const enrollment=page.locator('[data-home-signup-step]');
   const teaser=page.locator(en?'#en-first-visit-teaser':'#prva-navsteva');
   const content=await enrollment.evaluateAll(items=>items.map(el=>{const img=el.querySelector('[data-first-visit-cutout]'),h=el.querySelector('h3'),r=img?.getBoundingClientRect(),hr=h?.getBoundingClientRect();return {heading:h?.textContent.trim(),body:el.querySelector('p')?.textContent||'',image:!!img?.alt&&getComputedStyle(img).objectFit==='contain'&&parseFloat(getComputedStyle(img).borderTopLeftRadius)===0&&r.height>0&&r.bottom<=hr.top+1,emphasis:[...el.querySelectorAll('strong')].map(e=>e.textContent),centered:getComputedStyle(h).textAlign==='center',bottom:hr.top>=r.bottom-2};}));
-  if(content.length!==3||content.some(x=>!x.image||!x.centered||!x.bottom)||content[0].heading!==(en?'Call us or fill in the form.':'Zavolajte nám alebo vyplňte formulár.')||content[0].body||!content[1].emphasis.includes(en?'The introductory visit is free.':'Úvodná návšteva je bezplatná.')||!content[1].body.includes(en?'less pleasant situations':'„nepekné“ situácie')||content[2].heading!==(en?'Come and meet us with your dog':'Prídete k nám aj so psíkom'))throw Error('Approved introductory enrollment copy and cutouts '+JSON.stringify(content));
+  if(content.length!==3||content.some(x=>!x.image||!x.centered||!x.bottom)||content[0].heading!==(en?'Call us or fill in the application.':'Zavolajte nám alebo vyplňte prihlášku.')||content[0].body||!content[1].emphasis.includes(en?'The introductory visit is free.':'Úvodná návšteva je bezplatná.')||!(en?content[1].body.includes('less pleasant situations'):/[„"]nepekné[“"] situácie/.test(content[1].body))||content[2].heading!==(en?'Come and meet us with your dog':'Prídete k nám aj so psíkom'))throw Error('Approved introductory enrollment copy and cutouts '+JSON.stringify(content));
   const signup=enrollment.first().locator('[data-home-signup-actions]'),call=signup.locator('[data-signup-call]'),apply=signup.locator('[data-signup-apply]'),loc=enrollment.last().locator('[data-signup-location]');
   if(await call.getAttribute('href')!=='tel:+421951069395'||await apply.getAttribute('href')!==(en?'/en/daycare-application/':'/prihlaska-do-skolky/')||await loc.count()!==0||!(await page.locator('#footer-map [data-daycare-arrival-map]').count()))throw Error('Signup must expose canonical phone, localized application, no redundant third CTA, and real footer-map anchor');
-  if(!await signup.evaluate(el=>{const [phone,apply]=[...el.querySelectorAll('a')],a=phone.getBoundingClientRect(),b=apply.getBoundingClientRect(),css=getComputedStyle(apply),arrow=getComputedStyle(apply,'::after');return phone.textContent.trim()==='+421 951 069 395'&&a.width>=44&&a.height>=44&&b.height>=44&&a.bottom<=b.top+1&&css.backgroundColor==='rgb(118, 54, 84)'&&css.color==='rgb(255, 255, 255)'&&arrow.display==='none'&&getComputedStyle(phone).backgroundColor==='rgba(0, 0, 0, 0)';}))throw Error('Signup plain phone and plum no-arrow application targets must fit approved layout');
+  if(!await signup.evaluate(el=>{const [phone,apply]=[...el.querySelectorAll('a')],a=phone.getBoundingClientRect(),b=apply.getBoundingClientRect(),css=getComputedStyle(apply),arrow=getComputedStyle(apply,'::after');return phone.textContent.trim()==='+421 951 069 395'&&a.width>=44&&a.height>=44&&b.width>=44&&b.height>=44&&a.right<=b.left+1&&Math.abs((a.top+a.bottom-b.top-b.bottom)/2)<=2&&Math.abs(a.width/(a.width+b.width)-.3)<=.06&&b.left>=0&&b.right<=innerWidth+1&&css.backgroundColor==='rgb(118, 54, 84)'&&css.color==='rgb(255, 255, 255)'&&arrow.display==='none'&&getComputedStyle(phone).backgroundColor==='rgba(0, 0, 0, 0)';}))throw Error('Signup plain phone and plum no-arrow application targets must fit approved layout');
   const mapAnchor=page.locator('footer #footer-map');
   if(await mapAnchor.count()!==1)throw Error('Footer-map anchor lost');
   await mapAnchor.scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>{const r=document.querySelector('#footer-map')?.getBoundingClientRect();return r&&r.top<innerHeight&&r.bottom>0;});
   await assertSkHomeApplicationNavigation(page,'[data-signup-apply]');
-  const link=teaser.locator('a');if(await link.count()!==1||await link.getAttribute('href')!==(en?'#en-introductory-visit':'/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy')||await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.height<44||el.scrollWidth>el.clientWidth+1||r.left<0||r.right>innerWidth+1;}))throw Error('First visit teaser must reach detailed visit, not an enquiry');
-  const previous=page.url();await centerFixtureControl(link);await link.click();await page.waitForURL(/#(?:en-introductory-visit|priebeh-uvodnej-navstevy)$/);
+  const link=teaser.locator('a');if(await link.count()!==1||await link.getAttribute('href')!==(en?'/en/what-makes-chvostikovo-different/#en-introductory-visit':'/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy')||await link.evaluate(el=>{const r=el.getBoundingClientRect();return r.height<44||el.scrollWidth>el.clientWidth+1||r.left<0||r.right>innerWidth+1;}))throw Error('First visit teaser must reach detailed visit, not an enquiry');
+  const previous=page.url();await centerFixtureControl(link);await link.click();await page.waitForURL(/#(?:en-introductory-visit|priebeh-uvodnej-navstevy)$/);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});await page.evaluate(()=>document.fonts.ready);
   const details=page.locator('[data-home-visit-details]'),stages=details.locator('[data-home-visit-stage]'),safety=details.locator('[data-home-visit-safety]');
   const expected=en?'If your dog shows signs of aggression during the introductory visit, we cannot admit them to the daycare group, for the safety of the dogs and our carers.':'Ak psík počas úvodnej návštevy prejaví známky agresie, pre bezpečnosť psíkov a opatrovateľov ho nemôžeme prijať medzi škôlkarov.';
   if(await stages.count()!==3||await safety.locator('p').textContent()!==expected||await stages.nth(2).locator('h3').textContent()!==(en?'03The first days at daycare':'Prvé dni v škôlke')||!(await stages.nth(0).textContent()).includes(en?'an hour':'hodinu až hodinu a pol')||!(await stages.nth(1).textContent()).includes(en?'with or without you':'s vami alebo bez vás')||!(await stages.nth(2).textContent()).includes(en?'customer app':'zákaznícku aplikáciu'))throw Error('Detailed actual visit stages and safety copy');
-  const layout=await details.evaluate((el,en)=>{const rows=[...el.querySelectorAll('[data-home-visit-stage]')],note=el.querySelector('[data-home-visit-safety]'),para=note.querySelector('p'),icon=note.querySelector('[data-home-visit-warning-icon]'),a=icon.getBoundingClientRect(),b=para.getBoundingClientRect(),n=note.getBoundingClientRect(),r=rows.map(x=>x.getBoundingClientRect());return {sequence:rows[2].nextElementSibling===note,styles:rows.every(x=>!!x.querySelector('p strong')&&getComputedStyle(x).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(x.querySelector('h3')).borderBottomWidth==='1px'),alignment:innerWidth<768?r[0].top<r[1].top&&r[1].top<r[2].top:Math.max(...r.map(x=>x.top))-Math.min(...r.map(x=>x.top))<2,safety:icon.getAttribute('aria-hidden')==='true'&&getComputedStyle(icon).color==='rgb(255, 255, 255)'&&a.right<b.left&&getComputedStyle(para).textAlign==='center'&&Math.abs((b.left+b.right-n.left-n.right)/2)<2&&!para.querySelector('strong'),heading:en||getComputedStyle(el.querySelector('[data-home-visit-accent]')).color==='rgb(255, 198, 108)',overflow:document.documentElement.scrollWidth<=innerWidth+2};},en);
+  const layout=await details.evaluate((el,en)=>{const rows=[...el.querySelectorAll('[data-home-visit-stage]')],note=el.querySelector('[data-home-visit-safety]'),para=note.querySelector('p'),icon=note.querySelector('[data-home-visit-warning-icon]'),a=icon.getBoundingClientRect(),b=para.getBoundingClientRect(),n=note.getBoundingClientRect(),r=rows.map(x=>x.getBoundingClientRect());return {sequence:rows[2].nextElementSibling===note,styles:rows.every(x=>!!x.querySelector('p strong')&&getComputedStyle(x).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(x.querySelector('h3')).borderBottomWidth==='1px'),alignment:r[0].bottom<=r[1].top+1&&r[1].bottom<=r[2].top+1&&r.every(x=>Math.abs(x.left-r[0].left)<=2&&Math.abs(x.right-r[0].right)<=2),safety:icon.getAttribute('aria-hidden')==='true'&&getComputedStyle(icon).color==='rgb(255, 255, 255)'&&a.right<b.left&&getComputedStyle(para).textAlign==='center'&&Math.abs((b.left+b.right-n.left-n.right)/2)<2&&!para.querySelector('strong'),heading:en||getComputedStyle(el.querySelector('[data-home-visit-accent]')).color==='rgb(255, 198, 108)',overflow:document.documentElement.scrollWidth<=innerWidth+2};},en);
   if(Object.values(layout).some(value=>!value))throw Error('Detailed visit safety geometry '+JSON.stringify(layout));
-  if(!en){const care=page.locator('[data-home-care-points]'),rest=care.locator('[data-home-care-rest]'),photo=care.locator('[data-home-care-rest-photo]');if(await care.locator('[data-home-care-photo]').count()!==4||await care.locator('li[data-hub-rest-row] h3[data-rest-heading]').textContent()!=='Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.'||!await rest.isVisible()||!(await rest.textContent()).includes('v pokoji dopiť kávu')||await care.locator('li h3 .daycare-check').count()!==0)throw Error('Full care and fifth rest row retained on hub without checkmarks');await photo.scrollIntoViewIfNeeded();await photo.locator('img').evaluate(img=>img.decode());const restShape=await photo.evaluate(el=>{const img=el.querySelector('img'),r=el.getBoundingClientRect(),p=el.nextElementSibling?.getBoundingClientRect();return el.parentElement?.hasAttribute('data-hub-rest-row')&&!!el.nextElementSibling?.querySelector('h3[data-rest-heading]+p[data-home-care-rest]')&&r.width>100&&r.height>50&&r.left>=0&&r.right<=innerWidth+1&&(innerWidth>=768?r.right<=p.left+1:r.bottom<=p.top+1)&&img.naturalWidth===1000&&img.naturalHeight===500&&img.currentSrc.includes('home-care-rest-derived-')&&img.loading==='lazy'&&getComputedStyle(img).objectFit==='contain';});if(!restShape)throw Error('Authentic hub rest photo and bounded geometry');const hub=details.locator('[data-hub-introductory-enquiry]');if(await hub.locator('[data-monty-contact]').count()!==1||await hub.locator('[data-lead-step-form]').count()!==1||await details.locator('.home-section-cta').count())throw Error('Hub must expose one real Monty enquiry instead of duplicated main CTA');const form=hub.locator('[data-lead-step-form]');await form.locator('[name=pes]').fill('Fixture dog');await advanceLeadContact(form,'Fixture dog');await form.locator('[name=telefon]').waitFor({state:'visible'});await form.getByRole('button',{name:'Späť',exact:true}).click();if(await form.locator('[name=pes]').inputValue()!=='Fixture dog')throw Error('Hub real short enquiry lost dog step on back');await page.goto(previous,{waitUntil:'domcontentloaded'});}
-  else{await assertSkHomeApplicationNavigation(page,'[data-home-visit-details] a[href="/en/daycare-application/"]');await page.goto(previous,{waitUntil:'domcontentloaded'});const prior=new URL(previous);await page.waitForURL(u=>u.origin===prior.origin&&u.pathname.replace(/\/$/,'')===prior.pathname.replace(/\/$/,'')&&u.search===prior.search&&u.hash===prior.hash);await page.locator('[data-one-row-dock][data-hydrated="true"]').waitFor({state:'attached'});await page.waitForFunction(()=>document.documentElement.lang==='en');await page.evaluate(()=>document.fonts.ready);}
+  {const care=page.locator('[data-home-care-points]'),rest=care.locator('[data-home-care-rest]'),photo=care.locator('[data-home-care-rest-photo]');if(await care.locator('[data-home-care-photo]').count()!==4||await care.locator('li[data-hub-rest-row] h3[data-rest-heading]').textContent()!==(en?'Learning to settle is just as important as learning to play.':'Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať.')||!await rest.isVisible()||!(await rest.textContent()).includes(en?'finish your coffee':'v pokoji dopiť kávu')||await care.locator('li h3 .daycare-check').count()!==0)throw Error('Full care and fifth rest row retained on hub without checkmarks');await photo.scrollIntoViewIfNeeded();await photo.locator('img').evaluate(img=>img.decode());const restShape=await photo.evaluate(el=>{const img=el.querySelector('img'),r=el.getBoundingClientRect(),p=el.nextElementSibling?.getBoundingClientRect();return el.parentElement?.hasAttribute('data-hub-rest-row')&&!!el.nextElementSibling?.querySelector('h3[data-rest-heading]+p[data-home-care-rest]')&&r.width>100&&r.height>50&&r.left>=0&&r.right<=innerWidth+1&&(innerWidth>=768?r.right<=p.left+1:r.bottom<=p.top+1)&&img.naturalWidth===1000&&img.naturalHeight===500&&img.currentSrc.includes('home-care-rest-derived-')&&img.loading==='lazy'&&getComputedStyle(img).objectFit==='contain';});if(!restShape)throw Error('Authentic hub rest photo and bounded geometry');const hub=details.locator('[data-hub-introductory-enquiry]');if(await hub.locator('[data-monty-contact]').count()!==1||await hub.locator('[data-lead-step-form]').count()!==1||await details.locator('.home-section-cta').count())throw Error('Hub must expose one real Monty enquiry instead of duplicated main CTA');const form=hub.locator('[data-lead-step-form]');await form.waitFor({state:'visible'});await form.locator('[name=pes]').waitFor({state:'visible'});await page.waitForFunction(()=>document.querySelector('[data-hub-introductory-enquiry] [data-lead-step-form][data-lead-ready="true"]'));await form.locator('[name=pes]').fill('Fixture dog');const formUrl=page.url();await advanceLeadContact(form,'Fixture dog');if(page.url()!==formUrl)throw Error('Hub form must advance without a native navigation');await form.locator('[name=telefon]').waitFor({state:'visible'});await form.getByRole('button',{name:en?'Back':'Späť',exact:true}).click();if(await form.locator('[name=pes]').inputValue()!=='Fixture dog')throw Error('Hub real short enquiry lost dog step on back');await page.goto(previous,{waitUntil:'domcontentloaded'});}
+  if(en){const prior=new URL(previous);await page.waitForURL(u=>u.origin===prior.origin&&u.pathname.replace(/\/$/,'')===prior.pathname.replace(/\/$/,'')&&u.search===prior.search&&u.hash===prior.hash);await page.locator('[data-one-row-dock][data-hydrated="true"]').waitFor({state:'attached'});await page.waitForFunction(()=>document.documentElement.lang==='en');await page.evaluate(()=>document.fonts.ready);}
 }
 async function assertVisitVisualGeometry(page,{paid=false,home=false,en=false}={}) {
   const result=await page.evaluate(({paid,home,en})=>{
@@ -4143,7 +4201,7 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await contact.waitFor({state:'visible'});
     await page.keyboard.press('Escape');
     await contact.waitFor({state:'hidden'});
-    await page.waitForFunction(()=>document.activeElement?.textContent?.trim()==='Menu');
+    await page.waitForFunction(()=>document.activeElement?.matches('[data-dock-contact-trigger]'));
 
     await (await openLanguageDropdown(page,'sk',true,true)).click();
     await page.waitForURL(/\/en\/dog-daycare-kosice\/?$/);
@@ -4190,10 +4248,14 @@ async function assertBilingualNavigation(browser,engine,{navigationOnly=false}={
     await page.waitForFunction(()=>window.__bilingualPixel.filter(a=>a[0]==='track'&&a[1]==='Contact'&&a[2]?.source==='en_mobile_dock_phone').length===1);
     if(await page.evaluate(()=>window.__bilingualGa.filter(a=>a[0]==='event'&&a[1]==='phone_click'&&a[2]?.cta_source==='en_mobile_dock_phone').length)!==1)throw new Error('EN phone GA4 must emit once');
     if(!captured.some(r=>r.body?.event_name==='phone_click'&&r.body?.event_source==='home_mobile_dock_phone')||!captured.some(r=>r.body?.event_name==='phone_click'&&r.body?.event_source==='en_mobile_dock_phone'))throw new Error('Cookieless phone sources missing');
-    await page.locator('[data-true-home-dock] a[href$="#about"]:visible').click();
-    await page.waitForFunction(()=>location.hash==='#about'&&Math.abs(document.getElementById('about').getBoundingClientRect().top-8)<16);
+    const enHomeBeforeHub=page.url();
+    const whyLink=page.locator('[data-seven-item-dock] a[href="/en/what-makes-chvostikovo-different/#en-benefits"]:visible');
+    await whyLink.click();await page.waitForURL(u=>u.pathname==='/en/what-makes-chvostikovo-different/'&&u.hash==='#en-benefits');
+    await page.locator('#en-benefits').waitFor({state:'visible'});await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+    await page.goBack({waitUntil:'domcontentloaded'});await page.waitForURL(enHomeBeforeHub);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
     await (await openCompactMenu(page,true)).getByRole('link',{name:'Facilities',exact:true}).click();
-    await page.waitForFunction(()=>location.hash==='#spaces');
+    await page.waitForURL(u=>u.pathname==='/en/daycare-facilities/');await page.locator('[data-spaces-page-heading]').waitFor({state:'visible'});
+    await page.goBack({waitUntil:'domcontentloaded'});await page.waitForURL(enHomeBeforeHub);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});doc=await page.evaluate(()=>window.__bilingualDocument);
     await page.setViewportSize({width:1440,height:900});
     const pv=await page.evaluate(()=>window.__bilingualPixel.filter(a=>a[0]==='track'&&a[1]==='PageView').length);
     await (await openLanguageDropdown(page,'en',false)).click();
@@ -5723,10 +5785,72 @@ async function assertMiniCarePreview(browser, engine) {
 }
 
 
+async function assertLeadPrehydrationProtection(browser,engine){
+  for(const route of ['/v-com-je-chvostikovo-ine/','/en/what-makes-chvostikovo-different/','/psia-skolka-kosice/']){
+    const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
+    try{
+      const page=await context.newPage();const unsafe=[];
+      await context.route('**/*',r=>{const req=r.request(),url=new URL(req.url());if(req.method()!=='GET'&&req.method()!=='HEAD'||['pes','meno','telefon','plemeno'].some(k=>url.searchParams.has(k))){unsafe.push(req.method()+' '+url.pathname);return r.abort();}return url.origin===new URL(base).origin&&req.resourceType()!=='script'&&req.resourceType()!=='media'?r.continue():r.abort();});
+      await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});
+      const form=page.locator('[data-lead-step-form]').first();await form.waitFor({state:'visible'});
+      const safe=await form.evaluate(el=>({method:el.method,ready:el.dataset.leadReady,busy:el.getAttribute('aria-busy'),controls:[...el.querySelectorAll('input,select,textarea,button')].map(e=>e.matches(':disabled'))}));
+      if(safe.method!=='post'||safe.ready!=='false'||safe.busy!=='true'||!safe.controls.length||safe.controls.some(x=>!x))throw Error('Unhydrated lead form exposes native input/submit '+route+' '+JSON.stringify(safe));
+      const submit=form.locator('button[type="submit"]');await submit.scrollIntoViewIfNeeded();const box=await submit.boundingBox(),before=page.url();if(!box)throw Error('SSR disabled submit is not laid out');await page.mouse.click(box.x+box.width/2,box.y+box.height/2);await page.keyboard.press('Enter');await page.waitForTimeout(100);
+      if(page.url()!==before||unsafe.length)throw Error('SSR lead submit attempted navigation or data transport '+route+' '+JSON.stringify(unsafe));
+      console.log('PASS '+engine+' SSR lead native GET disabled '+route);
+    }finally{await context.close();}
+  }
+}
+
+async function assertJan1LocalizedDestinations(browser,engine){
+  for(const [route,width] of [['/',390],['/en/dog-daycare-kosice/',390],['/en/dog-daycare-kosice/',1440]]){
+    const context=await browser.newContext({viewport:{width,height:844},isMobile:width<768,hasTouch:width<768,reducedMotion:'reduce'});
+    try{
+      await context.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
+      await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin&&r.request().resourceType()!=='media'?r.continue():r.abort());
+      const page=await context.newPage();await page.goto(new URL(route,base).href);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+      if(route==='/'){await openDockContact(page);const c=page.locator('[data-dock-contact]');await c.waitFor({state:'visible'});await page.keyboard.press('Escape');await c.waitFor({state:'hidden'});await page.waitForFunction(()=>document.activeElement?.matches('[data-dock-contact-trigger]'));}
+      else{
+        const home=page.url();const target=(id)=>id==='spaces'?'/en/daycare-facilities/':'/en/what-makes-chvostikovo-different/#'+id;
+        if(width>=1024)await assertStandaloneNavGroups(page.locator('[data-home-sidebar="en"]'),true);
+        for(const id of width<1024?['en-benefits','spaces']:['en-review-archive','en-introductory-visit','care','en-day-at-daycare','spaces']){
+          const href=target(id),dest=new URL(href,base);
+          const link=width>=1024?page.locator('[data-home-sidebar="en"] a[href="'+href+'"]'):id==='spaces'?(await openCompactMenu(page,true)).getByRole('link',{name:'Facilities',exact:true}):page.locator('[data-seven-item-dock] a[href="'+href+'"]:visible');
+          await centerFixtureControl(link);await link.click();await page.waitForURL(u=>u.pathname===dest.pathname&&u.hash===dest.hash);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+          const destination=page.locator(id==='spaces'?'[data-spaces-page-heading]':'#'+id);await destination.waitFor({state:'visible'});
+          if(width>=1024){const current=page.locator('[data-home-sidebar="en"] a[href="'+href+'"]');await current.hover();await page.waitForFunction(href=>[...document.querySelectorAll('[data-home-sidebar="en"] a[aria-current="location"]')].some(a=>a.getAttribute('href')===href),href);}
+          await page.goBack({waitUntil:'domcontentloaded'});await page.waitForURL(home);await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});
+        }
+      }
+      console.log('PASS '+engine+' Jan1 contact and localized routes '+route+' '+width);
+    }finally{await context.close();}
+  }
+}
+
+async function assertJan1StructuralPreflight(browser,engine){
+  if(process.env.JAN1_NAV_ONLY){await assertJan1LocalizedDestinations(browser,engine);return;}
+  await assertLeadPrehydrationProtection(browser,engine);
+  const cases=[['/',820,'tablet'],['/',820,'tablet-blocked'],['/en/dog-daycare-kosice/',320,'en-layout'],['/psia-skolka-pre-steniatka/',1280,'puppy'],['/',320,'enrollment'],['/',390,'enrollment'],['/',1440,'enrollment'],['/en/dog-daycare-kosice/',320,'enrollment'],['/en/dog-daycare-kosice/',390,'enrollment'],['/en/dog-daycare-kosice/',1440,'enrollment']];
+  const errors=[];
+  for(const [route,width,phase] of cases.filter(c=>!process.env.JAN1_ONLY_NARROW||c[2]==='tablet-blocked'||c[2]==='enrollment'&&c[1]===320)){const context=await browser.newContext({viewport:{width,height:844},isMobile:width<768,hasTouch:width<768,reducedMotion:'reduce'});try{
+    if(phase==='tablet-blocked')await context.addInitScript(()=>Object.defineProperty(window,'localStorage',{configurable:true,get(){throw new DOMException('Storage blocked','SecurityError')}}));
+    else await context.addInitScript(()=>localStorage.setItem('chvostikovo-cookies',JSON.stringify({version:'2026-10-03-v2',savedAt:new Date().toISOString(),necessary:true,functional:false,analytics:false,marketing:false})));
+    await context.route('**/*',r=>['GET','HEAD'].includes(r.request().method())&&new URL(r.request().url()).origin===new URL(base).origin&&r.request().resourceType()!=='media'?r.continue():r.abort());
+    const page=await context.newPage();await page.goto(new URL(route,base).href,{waitUntil:'domcontentloaded'});await page.locator('.mobile-dock[data-hydrated="true"]').waitFor({state:'attached'});await page.evaluate(()=>document.fonts.ready);
+    if(phase==='tablet'||phase==='tablet-blocked')await assertHomeTabletRows(page);
+    else if(phase==='en-layout'){await assertPublicMobileRhythm(page,new URL(route,base));await assertPublicPricingDesign(page,route,width);}
+    else if(phase==='puppy')await assertPuppyProductLinks(page);
+    else await assertHomeEnrollmentDetails(page);
+    console.log('PASS '+engine+' Jan1 structural '+route+' '+width+' '+phase);
+  }catch(error){errors.push(route+' '+width+' '+phase+': '+error.message);console.error('FAIL '+engine+' Jan1 structural '+route+' '+width+' '+phase+' '+error.stack);}finally{await context.close();}}
+  if(errors.length)throw Error(errors.join('\n'));
+}
+
 (async () => {
   for (const [engine, browserType] of selectedEngines) {
     const browser = await browserType.launch();
     try {
+    if(runtimeScope==='jan1-structural-preflight'){await assertJan1StructuralPreflight(browser,engine);results.push({engine,scope:'jan1-structural-preflight',status:'PASS'});continue;}
     if(runtimeScope==='mini-care-preview'){await assertMiniCarePreview(browser,engine);results.push({engine,scope:'mini-care-preview',status:'PASS'});continue;}
     if(runtimeScope==='paw-motion'){
       await assertPawTrailFirstPaint(browser,engine);
@@ -5778,6 +5902,7 @@ async function assertMiniCarePreview(browser, engine) {
       continue;
     }
     if (browserPart !== 'body' && !bellaris && brandPreviewCandidate && runtimeScope==='full') {
+      await assertLeadPrehydrationProtection(browser,engine);
       await assertMiniCarePreview(browser,engine);
       await assertPawTrailFirstPaint(browser,engine);
       await assertConversionPreflight(browser,engine);
@@ -5871,25 +5996,7 @@ async function assertMiniCarePreview(browser, engine) {
               throw new Error('Paid Aria must have a complete stable outline on first paint');
           }
           if(brandPreviewCandidate&&!bellaris&&!restricted&&runtimeScope==='full'){
-            const afterHero={
-              '/':['#recenzie-dalsie','#co-je-psia-skolka','#ako-prihlasit-psika','#prva-navsteva','#vyhody-skolky'],
-              '/en/dog-daycare-kosice/':['#more-reviews','#en-what-is-daycare','#en-benefits','#en-first-visit','#en-review-archive'],
-              '/psia-skolka-kosice/':['#lead-pricing','#recenzie-dalsie','[data-paid-single-visit]'],
-              '/psia-skolka-pre-steniatka/':['#puppy-perspective','#puppy-benefits','#puppy-gallery','#puppy-faq','#puppy-bottom-contact'],
-              '/strazenie-psov-kosice/':['#recenzie','#dog-sitting-why','#dog-sitting-pricing'],
-            }[url.pathname];
-            if(afterHero){
-              const rhythm=await page.evaluate(selectors=>{
-                const main=document.querySelector('[data-marketing-section-rhythm]');
-                const edge=el=>el?parseFloat(getComputedStyle(el).borderBlockStartWidth):-1;
-                return {hero:edge(main?.querySelector(':scope > .hero-safe-top')),
-                  dock:Math.max(...[...document.querySelectorAll('main > nav.mobile-dock')].map(edge),0),
-                  blocks:selectors.map(sel=>edge(main?.querySelector(':scope > '+sel)))};
-              },afterHero);
-              const edge = url.pathname === '/strazenie-psov-kosice/' ? 8 : 12;
-              if(rhythm.hero!==0||rhythm.dock>=8||rhythm.blocks.some(width=>width!==edge))
-                throw Error('Mobile spacing applies only below Hero '+url.pathname+' '+JSON.stringify(rhythm));
-            }
+            await assertPublicMobileRhythm(page,url);
           }
           // The server HTML is visible before effects run; wait for client hydration.
           await page.waitForTimeout(3000);
@@ -7853,8 +7960,7 @@ async function assertMiniCarePreview(browser, engine) {
             await page.evaluate(()=>window.scrollTo(0,0));
             if(await page.locator('[data-puppy-landing] > header:visible').count() || !await page.locator('[data-puppy-landing] [data-home-sidebar] [data-subpage-sections]').isVisible())throw new Error('Puppy must use the shared desktop sidebar, not the old header');
             await assertSidebarHeadingType(page);
-            const productLinks=page.locator('[data-puppy-landing] [data-home-sidebar] .chv-sidebar-fold:last-child a');
-            if((await productLinks.evaluateAll(links=>links.map(a=>a.getAttribute('href')))).join('|')!=='/stojan-na-misky-pre-psa|/target-na-cvicenie-pre-psov')throw new Error('Puppy desktop Products must retain stands and targets without a catalog row');
+            await assertPuppyProductLinks(page);
             await assertPuppyHeroFlow(page);
             await page.setViewportSize({ width: 320, height: 640 });
             const shortButton=page.locator('#aria-puppy-check [data-aria-puppy-step="age"] button').first();
@@ -7987,32 +8093,7 @@ async function assertMiniCarePreview(browser, engine) {
               };
             if (url.pathname === '/') {
               await page.setViewportSize({width:820,height:900});
-              const tablet=await page.evaluate(async () => {
-                await document.fonts.ready;
-                const box=el=>el.getBoundingClientRect();
-                const align=values=>Math.max(...values)-Math.min(...values)<2;
-                const steps=[...document.querySelectorAll('#ako-prihlasit-psika [data-home-signup-step]')];
-                const rows=selector=>steps.flatMap(step=>[...step.querySelectorAll(selector)].map(el=>box(el).top));
-                const cta=document.querySelector('#top [data-home-hero-interest-cta]');
-                const range=document.createRange(); range.selectNodeContents(cta);
-                const rects=[...range.getClientRects()].filter(r=>r.width>0&&r.height>0);
-                const ctaBounds=box(cta);
-                const requirement=document.querySelector('#podmienky [data-requirements-first-visit]');
-                const taxi=document.querySelector('#cennik [data-home-taxi]');
-                const car=box(taxi.querySelector('img')),card=box(taxi);
-                const intro=document.querySelector('[data-daycare-intro="home"]');
-                const dog=box(intro.querySelector('img')),heading=box(intro.querySelector('h2')),copy=box(intro.querySelector('[data-home-daycare-explanation]')),section=box(intro);
-                return {intro:innerWidth>=1024?dog.right<=heading.left+2&&dog.right<=copy.left+2:heading.bottom<=copy.top+1&&copy.bottom<=dog.top+1&&Math.abs((dog.left+dog.right-section.left-section.right)/2)<2,
-                  hero:rects.length>0&&align(rects.map(r=>r.top))&&rects.every(r=>r.left>=ctaBounds.left&&r.right<=ctaBounds.right-20),
-                  rows:steps.length===3&&rows('[data-first-visit-number]').length===0&&rows('h3').length===3&&align(rows('h3'))&&
-                    align(rows('h3 + p'))&&rows('h3 + p').length===2&&
-                    steps[0].querySelectorAll('p').length===0&&steps[0].querySelector('h3')?.textContent==='Zavolajte nám alebo vyplňte formulár.'&&
-                    steps.slice(1).every(step=>step.querySelectorAll('h3 + p').length===1),
-                  requirement:Math.abs(box(requirement).width-box(requirement.parentElement).width)<2,
-                  taxi:card.width>=440&&car.width>=card.width*.47&&car.right<=card.right,
-                  viewport:document.documentElement.scrollWidth<=innerWidth+2};
-              });
-              if(Object.values(tablet).some(value=>!value))throw new Error('Home tablet layout at 820px: '+JSON.stringify(tablet));
+              await assertHomeTabletRows(page);
               await verifyReviewAndTaxiSpacing();
             }
             for (const width of [320, 375, 390, 1440]) {
