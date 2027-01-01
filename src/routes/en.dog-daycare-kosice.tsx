@@ -1,4 +1,4 @@
-import { criticalMarketingFontLinks } from "@/lib/critical-marketing-fonts";
+import { criticalMarketingFontLinks, desktopSidebarFontLinks } from "@/lib/critical-marketing-fonts";
 import { HomeAria } from "@/components/site/HomeAria";
 import { DaycareIntro } from "@/components/site/DaycareIntro";
 import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay, HomeSignupSteps } from "@/components/site/HomeDaycareSections";
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/en/dog-daycare-kosice")({
       { name: "twitter:image", content: OG_IMAGE },
     ],
     links: [
-      ...criticalMarketingFontLinks,
+      ...criticalMarketingFontLinks, ...desktopSidebarFontLinks,
       { rel: "canonical", href: PAGE_URL },
       { rel: "alternate", hrefLang: "en", href: PAGE_URL },
       { rel: "alternate", hrefLang: "sk", href: SK_PAGE_URL },

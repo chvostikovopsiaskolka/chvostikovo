@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BookOpen, Check } from "lucide-react";
+import { BookOpen, Check, Plus } from "lucide-react";
 import { FormDialog } from "./FormDialog";
 import { Collapse } from "./Collapse";
 import { ContextFaq } from "./ContextFaq";
@@ -326,9 +326,9 @@ export function About({ language = "sk", homeLayout = false, approachHub = false
         </div>
   );
 
-  if(teaser)return <section id="o-nas" className="relative scroll-mt-24 overflow-hidden px-4 py-10 sm:py-14"><SectionAmbientPaws/><div className="relative z-10 mx-auto max-w-5xl grid items-center gap-6 md:grid-cols-2"><img src={teamPhoto} alt="Majitelia psej škôlky Chvostíkovo so svojimi psíkmi" loading="lazy" decoding="async" className="w-full rounded-4xl shadow-card"/><div><h2 className="section-title text-3xl sm:text-4xl">Kto sa postará o vášho psíka?</h2><p className="mt-4 leading-relaxed text-forest/85"><strong>Sme Adriana a Marek.</strong> Chvostíkovo vzniklo z našej lásky k psom a skúseností s nimi. Chceme, aby sa u nás každý psík cítil bezpečne a dobre.</p></div></div></section>;
+  if(teaser)return <section id="o-nas" className="relative scroll-mt-24 overflow-hidden bg-[#ffe8cf] px-4 py-10 sm:py-14"><SectionAmbientPaws/><div className="relative z-10 mx-auto max-w-5xl grid items-center gap-6 md:grid-cols-2"><img src={teamPhoto} alt="Majitelia psej škôlky Chvostíkovo so svojimi psíkmi" loading="lazy" decoding="async" className="w-full rounded-4xl shadow-card"/><div><h2 className="section-title text-3xl sm:text-4xl">Kto sa postará o vášho psíka?</h2><p className="mt-4 leading-relaxed text-forest/85"><strong>Sme Adriana a Marek.</strong> Chvostíkovo vzniklo z našej lásky k psom a skúseností s nimi. Chceme, aby sa u nás každý psík cítil bezpečne a dobre.</p></div></div></section>;
   return (
-    <section id={isEnglish ? "about" : "o-nas"} className="relative scroll-mt-24 overflow-hidden py-12 sm:py-16">
+    <section id={isEnglish ? "about" : "o-nas"} className={"relative scroll-mt-24 overflow-hidden py-12 sm:py-16"+(isEnglish&&homeLayout?" bg-[#ffe8cf]":"") }>
       <SectionAmbientPaws />
       {homeLayout && (
         <h2 className="section-title relative z-10 mx-auto mb-7 px-2 text-center text-[clamp(13px,4vw,32px)] leading-tight tracking-[-0.04em] whitespace-nowrap">
@@ -427,14 +427,12 @@ export function SafetyCertificates({ language = "sk", homeLayout = false, approa
       <div data-safety-certificates data-home-safety-layout={homeLayout || undefined} className={"relative z-10 mx-auto mt-8 w-full max-w-[760px] " + (homeLayout ? "px-4" : "px-0")}>
         <div className={"grid items-center gap-6 px-4 py-7 sm:gap-8 sm:p-9 " + (approachHub?"text-center":"rounded-4xl bg-secondary ") + (homeLayout ? " grid-cols-1 text-center" : " md:text-center lg:grid-cols-[1fr_auto] lg:text-left")}>
           <div className={homeLayout ? "flex w-full flex-col items-center" : "md:flex md:flex-col md:items-center lg:items-start"}>
-            {approachHub?<h3 data-safety-heading className="section-title text-center text-2xl sm:text-3xl"><span data-safety-heading-copy>{isEnglish?"Your dog’s health comes first":"Zdravie vášho psíka je pre nás prvoradé"}</span></h3>:<p data-safety-heading className={"flex w-full items-center gap-2.5 rounded-full bg-card px-3 py-3 font-display font-semibold leading-[1.3] text-forest shadow-card sm:gap-3 sm:px-5 sm:text-base " + (homeLayout ? "text-[13px] min-[390px]:text-[14px]" : "text-[12px] min-[390px]:text-[13px]")}>
+            {approachHub?<h3 data-safety-heading className="section-title text-center text-2xl sm:text-3xl"><span data-safety-heading-copy className="inline-flex items-center gap-2"><Plus className="size-7 shrink-0" aria-hidden="true"/>{isEnglish?"Your dog’s health comes first":"Zdravie vášho psíka je pre nás prvoradé"}</span></h3>:<p data-safety-heading className={"flex w-full items-center gap-2.5 rounded-full bg-card px-3 py-3 font-display font-semibold leading-[1.3] text-forest shadow-card sm:gap-3 sm:px-5 sm:text-base " + (homeLayout ? "text-[13px] min-[390px]:text-[14px]" : "text-[12px] min-[390px]:text-[13px]")}>
               <Check className="size-7 shrink-0 text-[#2d764b] sm:size-8" aria-hidden="true" />
               {homeLayout ? <span data-safety-heading-copy className="min-w-0 flex-1">{heading}</span> : heading}
             </p>}
             <p data-safety-copy className={"mt-4 max-w-lg text-forest/80 " + (homeLayout ? "mx-auto" : "md:mx-auto lg:mx-0")}>
-              {isEnglish
-                ? "We have both completed a canine first-aid workshop, so if needed we know how to respond quickly and appropriately."
-                : "Obaja sme absolvovali workshop prvej pomoci pre psov, takže v prípade potreby vieme zareagovať rýchlo a správne."}
+              {approachHub?<strong>{isEnglish?"We have both completed a canine first-aid workshop, so if needed we know how to respond quickly and appropriately.":"Obaja sme absolvovali workshop prvej pomoci pre psov, takže v prípade potreby vieme zareagovať rýchlo a správne."}</strong>:isEnglish?"We have both completed a canine first-aid workshop, so if needed we know how to respond quickly and appropriately.":"Obaja sme absolvovali workshop prvej pomoci pre psov, takže v prípade potreby vieme zareagovať rýchlo a správne."}
             </p>
           </div>
 
@@ -460,7 +458,7 @@ export function SafetyCertificates({ language = "sk", homeLayout = false, approa
                 width={c.width}
                 height={c.height}
                 loading="lazy"
-                className="w-full max-w-36 rounded-2xl object-contain shadow-card sm:max-w-44"
+                className={`w-full rounded-2xl object-contain shadow-card ${approachHub?"max-w-48 sm:max-w-56":"max-w-36 sm:max-w-44"}`}
               />
             ))}
           </div>

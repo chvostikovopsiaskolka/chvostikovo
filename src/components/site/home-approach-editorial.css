@@ -22,3 +22,11 @@
   [data-home-approach-editorial] .home-approach-action a { transition:transform 150ms ease,box-shadow 150ms ease; }
   [data-home-approach-editorial] .home-approach-action a:hover { transform:scale(1.025); }
 }
+
+@media (min-width:1024px) {
+  [data-home-approach-editorial] .home-approach-editorial { grid-template-columns:minmax(0,310px) minmax(0,1fr); padding-inline-start:0; gap:24px; }
+  [data-home-approach-editorial] .home-approach-video { justify-self:stretch; }
+  [data-home-approach-editorial] [data-daycare-video-frame] { margin-inline-start:0; }
+  [data-home-approach-editorial] .home-approach-point h3 { font-size:clamp(15px,1.6vw,19px); }
+  [data-home-approach-editorial] .home-approach-action { margin-top:35px; }
+}

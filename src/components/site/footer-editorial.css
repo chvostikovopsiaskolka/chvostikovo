@@ -1,0 +1,17 @@
+/* Scoped to public editorial footer; keep the campaign's existing treatment. */
+[data-footer-editorial] { background:#ffe8cf; color:#26322b; }
+[data-footer-editorial] [data-footer-contact-card] { background:transparent; border-radius:0; padding:0; }
+[data-footer-editorial] [data-footer-contact-grid] { align-items:start; }
+[data-footer-editorial] [data-footer-contact-row] p:last-child { font-size:clamp(15px,1.3vw,17px); }
+[data-footer-editorial] [data-social-links="footer"] { gap:8px; max-width:295px; margin-inline:auto; }
+[data-footer-editorial] [data-social-links="footer"] a { font-size:12px; min-height:44px; padding:7px 10px; }
+[data-footer-editorial] [data-footer-legal] { grid-template-columns: minmax(0,1fr); gap:8px; }
+[data-footer-editorial] [data-footer-legal] > div { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:0 16px; }
+[data-footer-editorial] [data-footer-legal] h3 { flex-basis:100%; text-align:center; }
+[data-footer-editorial] [data-footer-legal] :is(a,button) { text-decoration:none; font-weight:600; }
+[data-footer-editorial] [data-footer-legal] :is(a,button):hover { color:#7e305f; text-decoration:none; }
+@media (min-width:1024px) {
+  [data-footer-editorial] [data-footer-contact-card] > div:first-child { display:none; }
+  [data-footer-editorial] [data-footer-contact-details] { align-self:start; }
+  [data-footer-editorial] [data-social-links="footer"] { margin-inline:0; }
+}

@@ -277,7 +277,8 @@ export function GroupedSpacesGallery() {
       </div>
       <section data-spaces-arrival aria-labelledby="spaces-arrival-title" className="mx-auto max-w-3xl text-center">
         <h3 id="spaces-arrival-title" className="section-title text-2xl sm:text-3xl">Ako sa k nám dostanete</h3>
-        <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-forest/85">Sme na <strong>Poľskej 6 v Košiciach</strong>. Priamo pri škôlke je <strong>bezplatné parkovisko</strong>. Ak prídete MHD, najbližšia je autobusová zastávka <strong>Poľská</strong>.</p>
+        <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-forest/85">Sme na <strong>Poľskej 6 v Košiciach</strong>. Priamo pred budovou je <strong>bezplatné parkovisko</strong>. Ak prídete MHD, najbližšia je autobusová zastávka <strong>Poľská</strong> (autobusy č. 12 a 54).</p>
+        <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-forest/85">Ak prichádzate autom od Starej nemocnice, pokračujte po Rastislavovej ulici. Pri autoumyvárni odbočte na Poľskú ulicu, prejdite až na jej koniec a odbočte doľava do areálu. Nájdete nás v budove za Telekomom.</p>
         <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="btn-coral mt-5 inline-flex min-h-11 items-center justify-center gap-2"><MapPin aria-hidden="true" className="size-5"/>Pozrite si nás v Mapách</a>
       </section>
     </div>
