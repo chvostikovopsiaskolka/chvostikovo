@@ -386,3 +386,135 @@ test('PR894 proof copy/paint skips only form gate; shared browser route scope re
  assert.equal(decide(files,{...proofDisplay,sources:{...proofDisplay.sources,[reviews]:{before:'',after:proofDisplay.sources[reviews].after}}}),true);
  assert.equal(decide(['scripts/check-web-runtime.cjs','.qa/test-sync.json']),true);
 });
+
+test('advisory exact CTA/footer sibling reorder proves identity without relaxing active form/browser checks',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const {formPresentationShadow}=require('./public-web-impact.cjs');
+ const dock='src/components/site/MobileDock.tsx';
+ const moved=fs.readFileSync(path.join(__dirname,'..',dock),'utf8').replace(/\r\n/g,'\n');
+ const start=moved.indexOf('        {subpage && !standaloneHome ? <button');
+ const mid=moved.indexOf('        <div className="chv-sidebar-footer">',start);
+ const end=moved.indexOf('        <div data-sidebar-paws',mid);
+ assert.ok(start>=0&&mid>start&&end>mid);
+ const old=moved.slice(0,start)+moved.slice(mid,end)+moved.slice(start,mid)+moved.slice(end);
+ const changes=[{path:dock,status:'M'}],proof={dockBefore:old,dockAfter:moved};
+ const actual=formPresentationShadow(changes,proof);
+ assert.equal(actual.classification,'presentation-candidate');
+ assert.deepEqual(actual.features,['same-parent-byte-identical-cta-footer-reorder']);
+ assert.equal(actual.advisoryOnly,true);
+ assert.equal(selectScope([dock],{dockBefore:old,dockAfter:moved}),'full');
+ assert.equal(formChecksRequired([dock],{dockBefore:old,dockAfter:moved}),true);
+ for(const altered of [
+   moved.replace('href={applicationHref}','href="/unexpected-route"'),
+   moved.replace('go(event,applicationHref)','go(event,"/other")'),
+   moved.replace('data-sidebar-visit aria-haspopup','data-other-identity aria-haspopup'),
+   moved.replace('"home_sidebar_visit"','"other_analytics_source"'),
+   moved.replace('onInterestOpen?.();','onInterestOpen?.(); setVisitOpen(false);'),
+   moved.replace('aria-expanded={visitOpen}','aria-expanded={false}'),
+   moved.replace('<div className="chv-sidebar-footer">','<div><div className="chv-sidebar-footer">').replace('</div>\n        <div data-sidebar-paws','</div></div>\n        <div data-sidebar-paws'),
+ ]){
+   assert.notEqual(altered,moved);
+   assert.equal(formPresentationShadow(changes,{...proof,dockAfter:altered}).classification,'full');
+ }
+ for(const path of ['src/components/site/LeadStepForm.tsx','src/components/site/CookieBanner.tsx','src/lib/tracking.ts','src/routes/index.tsx','unknown.ts'])
+   assert.equal(formPresentationShadow([...changes,{path,status:'M'}],proof).classification,'full');
+});
+test('advisory new statically imported scoped CSS only, rejects dynamic or unproved selectors and form impact',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const {formPresentationShadow}=require('./public-web-impact.cjs');
+ const dock='src/components/site/MobileDock.tsx',asset='src/components/site/sidebar-extra.css';
+ const old=fs.readFileSync(path.join(__dirname,'..',dock),'utf8').replace(/\r\n/g,'\n');
+ const next='import "./sidebar-extra.css";\n'+old;
+ const changed=[{path:dock,status:'M'},{path:asset,status:'A'}];
+ const proof={dockBefore:old,dockAfter:next,addedPath:asset,addedSource:'[data-home-sidebar] .chv-sidebar-visit { color:#763654; margin-block-end:4px; }',addedConsumers:[dock]};
+ assert.equal(formPresentationShadow(changed,proof).classification,'presentation-candidate');
+ assert.equal(formChecksRequired(changed.map(x=>x.path)),true);
+ for(const css of ['body { color:black; }','[data-home-sidebar] .chv-sidebar-visit,form { color:black; }','[data-home-sidebar] .chv-sidebar-visit { display:none; }','[data-home-sidebar] .chv-sidebar-visit { pointer-events:none; }','[data-home-sidebar] .chv-sidebar-visit { margin-block-end:-40px; }','@import "global.css";','[data-home-sidebar] .chv-sidebar-visit { background-color:url(https://example.invalid/x); }'])
+   assert.equal(formPresentationShadow(changed,{...proof,addedSource:css}).classification,'full');
+ assert.equal(formPresentationShadow(changed,{...proof,addedConsumers:[dock,'src/routes/test-aria.tsx']}).classification,'full');
+ assert.equal(formPresentationShadow(changed,{...proof,dockAfter:'/*\n'+next.split('\n')[0]+'\n*/\n'+old}).classification,'full');
+ assert.equal(formPresentationShadow(changed,{...proof,dockAfter:old+'\nimport("./sidebar-extra.css");'}).classification,'full');
+ assert.equal(formPresentationShadow(changed,{...proof,addedPath:'src/components/site/unrelated.css'}).classification,'full');
+ assert.equal(formPresentationShadow(changed,{...proof,dockAfter:next.replace('href={applicationHref}','href="/other"')}).classification,'full');
+});
+test('advisory static local SVG existing IMG consumer, rejects active markup and unknown consumers',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const {formPresentationShadow}=require('./public-web-impact.cjs');
+ const dock='src/components/site/MobileDock.tsx',asset='src/assets/sidebar-test-icon.svg';
+ const old=fs.readFileSync(path.join(__dirname,'..',dock),'utf8').replace(/\r\n/g,'\n');
+ const next=old.replace('import sidebarLogo from "@/assets/logo-home-sidebar.svg";','import sidebarLogo from "@/assets/sidebar-test-icon.svg";');
+ const changed=[{path:dock,status:'M'},{path:asset,status:'A'}];
+ const source='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 3 L8 9" stroke="#763654" stroke-width="2" fill="none"/></svg>';
+ const proof={dockBefore:old,dockAfter:next,addedPath:asset,addedSource:source,addedConsumers:[dock]};
+ assert.equal(formPresentationShadow(changed,proof).classification,'presentation-candidate');
+ assert.equal(formChecksRequired(changed.map(x=>x.path)),true);
+ for(const svg of [source.replace('</svg>','<script>alert(1)</script></svg>'),source.replace('fill="none"','onload="wrong"'),source.replace('stroke="#763654"','stroke="url(https://example.invalid/x)"'),source.replace('</svg>','<image href="https://example.invalid/image"/></svg>'),source.replace('viewBox="0 0 24 24"','viewBox="0 0 24 24" style="display:none"')])
+   assert.equal(formPresentationShadow(changed,{...proof,addedSource:svg}).classification,'full');
+ assert.equal(formPresentationShadow(changed,{...proof,addedConsumers:['src/routes/index.tsx',dock]}).classification,'full');
+ assert.equal(formPresentationShadow(changed,{...proof,dockAfter:next.replace('href={applicationHref}','href="/wrong"')}).classification,'full');
+ assert.equal(formPresentationShadow(changed,{...proof,dockAfter:next.replace('src={sidebarLogo}','src={otherLogo}')}).classification,'full');
+});
+test('advisory refuses actual mixed Jan website file status inventory; active fallback remains full',()=>{
+ const {formPresentationShadow}=require('./public-web-impact.cjs');
+ const changes=[
+   {path:'scripts/check-public-font-assets.cjs',status:'M'},
+   {path:'scripts/check-web-runtime.cjs',status:'M'},
+   {path:'scripts/mobile-dock-contract.cjs',status:'M'},
+   {path:'src/components/site/Contact.tsx',status:'M'},
+   {path:'src/components/site/DogHeadIcon.tsx',status:'A'},
+   {path:'src/components/site/Gallery.tsx',status:'M'},
+   {path:'src/components/site/HomeApproach.tsx',status:'M'},
+   {path:'src/components/site/HomeDaycareSections.tsx',status:'M'},
+   {path:'src/components/site/MobileDock.tsx',status:'M'},
+   {path:'src/components/site/Story.tsx',status:'M'},
+   {path:'src/components/site/daycare-intro.css',status:'M'},
+   {path:'src/components/site/footer-editorial.css',status:'A'},
+   {path:'src/components/site/home-approach-editorial.css',status:'M'},
+   {path:'src/components/site/home-daycare-sections.css',status:'M'},
+   {path:'src/components/site/home-desktop-sidebar.css',status:'M'},
+   {path:'src/lib/critical-marketing-fonts.ts',status:'M'},
+   {path:'src/routes/en.dog-daycare-kosice.tsx',status:'M'},
+   {path:'src/routes/index.tsx',status:'M'},
+   {path:'src/routes/test-aria.tsx',status:'M'},
+   {path:'src/routes/v-com-je-chvostikovo-ine.tsx',status:'M'},
+ ];
+ assert.equal(formPresentationShadow(changes).classification,'full');
+ assert.equal(selectScope(changes.map(x=>x.path)),'full');
+ assert.equal(formChecksRequired(changes.map(x=>x.path)),true);
+});
+test('same CLI used by hosted form workflow emits advisory proof on stderr, keeps exact full stdout even with added CSS',()=>{
+ const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
+ const {execFileSync,spawnSync}=require('node:child_process');
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'qa-sidebar-shadow-'));
+ const dock='src/components/site/MobileDock.tsx';
+ const moved=fs.readFileSync(path.join(__dirname,'..',dock),'utf8').replace(/\r\n/g,'\n');
+ const start=moved.indexOf('        {subpage && !standaloneHome ? <button');
+ const mid=moved.indexOf('        <div className="chv-sidebar-footer">',start);
+ const end=moved.indexOf('        <div data-sidebar-paws',mid);
+ assert.ok(start>=0&&mid>start&&end>mid);
+ const old=moved.slice(0,start)+moved.slice(mid,end)+moved.slice(start,mid)+moved.slice(end);
+ const git=args=>execFileSync('git',args,{cwd:tmp,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+ const write=(file,source)=>{const target=path.join(tmp,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,source);};
+ const commit=message=>{git(['add','.']);git(['-c','user.name=QA fixture','-c','user.email=qa@invalid.example','-c','commit.gpgsign=false','commit','-qm',message]);return git(['rev-parse','HEAD']);};
+ try{
+   git(['init','-q']);write(dock,old);const base=commit('baseline');
+   write(dock,moved);const reorder=commit('reorder');
+   write(dock,'import "./sidebar-extra.css";\n'+moved);
+   write('src/components/site/sidebar-extra.css','[data-home-sidebar] .chv-sidebar-visit { color:#763654; margin-block-end:4px; }');
+   const addition=commit('addition');
+   for(const [head,feature] of [[reorder,'same-parent-byte-identical-cta-footer-reorder'],[addition,'static-sidebar-css']]){
+     const cli=spawnSync(process.execPath,[path.join(__dirname,'public-web-impact.cjs'),base,head],{cwd:tmp,encoding:'utf8'});
+     assert.equal(cli.status,0,cli.stderr);
+     assert.equal(cli.stdout.trim(),'WEB_RUNTIME_SCOPE=full\nFORM_CHECKS_REQUIRED=true');
+     const line=cli.stderr.split(/\r?\n/).find(x=>x.startsWith('QA-FORM-PRESENTATION-SHADOW '));
+     const proof=JSON.parse(line.slice('QA-FORM-PRESENTATION-SHADOW '.length));
+     assert.equal(proof.classification,'presentation-candidate');assert.ok(proof.features.includes(feature));assert.equal(proof.advisoryOnly,true);
+   }
+   write(dock,'import "./sidebar-extra.css";\n'+moved.replace('href={applicationHref}','href="/unexpected-route"'));
+   const unsafe=commit('route mutation');
+   const cli=spawnSync(process.execPath,[path.join(__dirname,'public-web-impact.cjs'),base,unsafe],{cwd:tmp,encoding:'utf8'});
+   assert.equal(cli.status,0,cli.stderr);
+   assert.equal(cli.stdout.trim(),'WEB_RUNTIME_SCOPE=full\nFORM_CHECKS_REQUIRED=true');
+   assert.match(cli.stderr,/QA-FORM-PRESENTATION-SHADOW .*"classification":"full"/);
+ }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+});
