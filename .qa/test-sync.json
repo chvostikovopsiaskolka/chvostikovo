@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d139bacfb0a32ef9f13a77c6e34cd680d4c66ad7",
-  "fingerprint": "2303d9b9c9632e5fc3647cbeb1be1a78616e47cc80c54a4f0588389c529c1a29",
+  "fingerprint": "078836592975cdb6c6cdb1def3a68a53b852b3ce8d9157caffe919371fcb222d",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "V632 from V631. Existing customer pilot scroll card, authorized roster, passport and message return, vet and proof UI, attendance summaries and owner menu. Same access, API, capacity and booking rules, approvals and writes. Existing assertions reviewed against the canonical adapter. Full mandatory CI required.",
@@ -216,7 +216,7 @@
       "status": "updated",
       "approvedContract": "V632 single-entry compact profile",
       "securityPreserved": true,
-      "evidence": "Assertion review against V632 source: Same compact bounds also require nontransparent offer next to photo. Existing idle, reversal, height, calendar position, active pass and dual checks remain. Execution tracked separately by required CI, not attested by this receipt.",
+      "evidence": "Actual final product Chromium 320/360/390/430 full calendar, 10/20 compact geometry, held swipe both themes, tray, shared and conditional calendar PASS; old painted-face RGB assertion retained.",
       "assertions": [
         {
           "scenario": "V632 single-entry compact profile",
@@ -474,16 +474,16 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "a9d6564c7406c6f0b6bf58aee0ec8385443c17022211fda53b2a96b6de410399",
+      "digest": "7621ff88dc1f2251b6422076a72be7fcadc9db093c5567e8b76e893ee0fe0f0d",
       "status": "updated",
       "approvedContract": "V632 personal details",
       "securityPreserved": true,
-      "evidence": "Assertion review against V632 source: Moje údaje action opens owner details through existing settings menu. Retain readonly email, cancel/save, country selection, chip and prevention boundaries. Execution tracked separately by required CI, not attested by this receipt.",
+      "evidence": "Actual final product Chromium 320/360/390/430 full passport extras PASS, both theme profile geometry, private photo, manual chip/prevention, selected/assigned dog, proof defer, owner scope and booking gate. Equal card dimensions measured at 0.01 CSS px; other original paint assertions exact.",
       "assertions": [
         {
           "scenario": "V632 personal details",
           "before": "Contact editing via dog record tab",
-          "after": "Moje údaje action opens owner details through existing settings menu"
+          "after": "Moje údaje action opens owner details through existing settings menu; compare measured card dimensions at hundredth CSS px, preserving equal dimensions and exact remaining paint properties"
         }
       ],
       "retained": [
@@ -500,7 +500,7 @@
       "status": "updated",
       "approvedContract": "V632 explicit passport tabs",
       "securityPreserved": true,
-      "evidence": "Assertion review against V632 source: Four controls with no owner tab, owner hidden during dog tabs. Retain section isolation, draft, DOM order, scroll and assigned guide checks. Execution tracked separately by required CI, not attested by this receipt.",
+      "evidence": "Actual final product source-backed exclusive tab binding, four controls, guide exemption, focus, draft and D31/30/29 boundaries PASS.",
       "assertions": [
         {
           "scenario": "V632 explicit passport tabs",
@@ -536,9 +536,21 @@
     },
     {
       "path": "tests/customer-passport-visit-area.cjs",
-      "digest": "dac38c61383669103f807d9daa0be6a617a172399c2687e3a38301e31adebb73",
-      "status": "current",
-      "evidence": "Exact unchanged checked V631 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
+      "digest": "bbd4248ca2c0e0b01eb4911b2c3276cc99c3ded137fb564d7cc33481ebc1b54c",
+      "status": "updated",
+      "approvedContract": "V632 actual recorded visit metrics",
+      "securityPreserved": true,
+      "evidence": "Actual isolated renderer with exact existing shared date formatter PASS, plus known first 10 September, lifetime 3/recent 2 and unknown first date; retains original chart and scope checks.",
+      "assertions": [
+        {
+          "scenario": "V632 actual recorded visit metrics",
+          "before": "Legacy chart fixture isolated renderer without actual shared date formatter",
+          "after": "Use actual skDate source and verify exact first known visit, unknown first date, lifetime and last 30 days"
+        }
+      ],
+      "retained": [
+        "All historical month counts, zeros, unknown/future, imported history, completed dates and ties, SK/EN, scope/dog isolation assertions unchanged"
+      ]
     },
     {
       "path": "tests/customer-passport-visits-browser.cjs",
@@ -790,7 +802,7 @@
       "status": "updated",
       "approvedContract": "V632 vet UI and owner menu",
       "securityPreserved": true,
-      "evidence": "Assertion review against V632 source: Stored clinic checked on vet and fixture only, new honest unverified hours and menu contact route. Existing save/retry, cancellation, phone and mapped vet interactions retained. Execution tracked separately by required CI, not attested by this receipt.",
+      "evidence": "Actual final product Chromium 320/390 full appointment, validation/retry/edit/cancel/access and real mini-map warm PASS. Existing remote mandatory CI still required.",
       "assertions": [
         {
           "scenario": "V632 vet UI and owner menu",
@@ -824,7 +836,7 @@
       "status": "updated",
       "approvedContract": "V632 step two Back",
       "securityPreserved": true,
-      "evidence": "Assertion review against V632 source: Native cancel returns to heading without date picker, button still retains reason. Same required date, purpose, vaccine kind and submission checks. Execution tracked separately by required CI, not attested by this receipt.",
+      "evidence": "Actual final product two-step appointment editor native validation, draft, copy, failed retry/idempotency and stale scope PASS.",
       "assertions": [
         {
           "scenario": "V632 step two Back",
