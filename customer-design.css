@@ -9211,3 +9211,17 @@ html[data-bella-redesign] #customerBulletinArticleV229 .customer-bulletin-head-v
 html[data-bella-redesign] :is(.grid2,.dog-breed-weight-row):has(:is(#dogBirthDate,#dogWeight))>div{min-inline-size:0;contain:inline-size}
 html[data-bella-redesign] :is(#dogBirthDate,#dogWeight){min-inline-size:0!important;inline-size:100%!important;max-inline-size:100%!important;box-sizing:border-box!important}
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #customerPassportVaccinesV501 #passportVaccinesTitleV570{margin-bottom:10px!important}
+html[data-bella-redesign] #announcementModalV75 .announcement-modal-card-v75{
+ position:relative;box-sizing:border-box;width:min(420px,100%);margin-inline:auto!important;
+ padding:20px 16px 16px!important;background:var(--chv-card,#fff)!important;color:var(--chv-ink)!important;
+ border:1px solid var(--chv-edge-strong)!important;border-radius:20px!important;
+ max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 40px);overflow-y:auto
+}
+html[data-bella-redesign] #announcementModalV75 .announcement-modal-card-v75::before{content:none!important}
+html[data-bella-redesign] #announcementModalV75 .announcement-modal-card-v75::after{
+ content:"";position:absolute;inset:5px 54px auto auto;width:46px;height:46px;
+ background:center/contain no-repeat url('/customer-aria-welcome-v478.webp');pointer-events:none
+}
+html[data-bella-redesign] #announcementModalV75 .legal-kicker{padding-right:86px;min-height:32px;color:var(--chv-muted)}
+html[data-bella-redesign] #announcementModalV75 :is(h2,.legal-body){overflow-wrap:anywhere;color:inherit!important}
+html[data-bella-redesign] #announcementModalV75 #announcementModalCloseV75{position:absolute;inset:6px 6px auto auto;min-width:44px;min-height:44px}
