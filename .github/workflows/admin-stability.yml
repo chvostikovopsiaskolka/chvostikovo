@@ -589,7 +589,7 @@ jobs:
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
         run: node scripts/qa-test-sync.mjs "$BASE_SHA" "$HEAD_SHA"
       - name: Verify QA impact selector
-        run: node --test scripts/qa-customer-dependencies.test.mjs scripts/qa-github-evidence.test.mjs
+        run: node --test scripts/qa-customer-dependencies.test.mjs scripts/qa-github-evidence.test.mjs scripts/qa-customer-browser-setup.test.cjs
         env:
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
       - name: Reuse pinned playwright1.62.1-pngjs7.0.0-pglite0.5.10
@@ -610,7 +610,7 @@ jobs:
           path: ~/.cache/ms-playwright
           key: playwright-1.62.1-${{ runner.os }}-${{ runner.arch }}
       - name: Install required browser system dependencies and missing binaries
-        run: '"$RUNNER_TEMP/chvo-v3-browser/node_modules/.bin/playwright" install --with-deps chromium webkit'
+        run: node scripts/qa-customer-browser-setup.cjs "$QA_ENGINE_LANE"
       - name: Resolve exact dependency cache inputs
         id: qa-profile-keys
         shell: bash
