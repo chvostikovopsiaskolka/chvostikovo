@@ -1,16 +1,15 @@
 {
   "version": 2,
   "base": "52e9bf617234cfbbc66820aa59cce2b7cf2c530e",
-  "fingerprint": "e0d5abba57b83211138b326d3b8f57aabc878f00a2aca8ea718c9a47dbdfadf8",
+  "fingerprint": "9e8ae7b1ebaca4f15d7c2816cd46bc48756d39202c831f5c87bfdd3d72ff1509",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "V629 from V628 customer production. Scoped authenticated Bellin color layers, shared account theme presentation, accessible dog portrait and vet manual sheet. Same access, API, capacity and booking rules, approvals and writes. Existing assertions reviewed against the canonical adapter. Full mandatory CI required.",
   "context": {
-    "source": "local-router",
-    "fallbackReason": "MCP rejected full task as Invalid task. CLI ambiguous. Used current Chvostikovo index, PWA contract, APP-01 and QA-SCOPE-01.",
+    "source": "mcp",
     "project": "chvostikovo",
-    "snapshotSha": "0a2b76caf750904de2a37b255c29a2d6a259dd5f",
-    "route": "no_route",
+    "snapshotSha": "f1d2533d245179d3e8b81b38f72915d7aa4ab670",
+    "route": "RELEASE-CHECK",
     "applied": [
       {
         "reference": "CHV-PWA / UI-CONTROLS-01",
@@ -465,16 +464,16 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "515ca2a1525cea980cda13323bf5d00df3b4ceb5425093daa1fb6b363f00f2b6",
+      "digest": "075f5ac4ed1ea6638c11b31b416db6fad3c0900dbace47c76bc202b755542396",
       "status": "updated",
       "approvedContract": "Manual vet contact sheet with per-field validation",
       "securityPreserved": true,
-      "evidence": "Chromium 320 full synthetic PGlite journey passed with map and selected clinic, manual sheet with individual dark errors, international number, L4 pilot, upload, isolated staff API and targeted refresh.",
+      "evidence": "Chromium 320 full synthetic PGlite journey passed with map and selected clinic, manual sheet with individual dark errors, international number, L4 pilot, upload, isolated staff API and targeted refresh. Ordered mobile keyboard checks from the number field through Save to the first invalid field also passed for Chromium and WebKit, both themes, widths 320/340. Top 99.1875px vs header bottom 70px.",
       "assertions": [
         {
           "scenario": "Manual vet contact sheet with per-field validation",
           "before": "Back and save buttons share a row, invalid phone blocks submission.",
-          "after": "Bottom aligned sheet, wider centered save below back, dark field contrast, all three missing errors described individually and first field focused. Corrected inputs leave only a focused invalid phone."
+          "after": "Bottom aligned sheet, wider centered save below back, dark field contrast, all three missing errors described individually and first field focused. Corrected inputs leave only a focused invalid phone. With a 340px simulated visual viewport the focused field and its error must be fully visible inside the sheet after submit."
         }
       ],
       "retained": [
