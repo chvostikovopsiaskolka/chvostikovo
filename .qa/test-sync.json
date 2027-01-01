@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "648aa04698dac9a81b101b112cfe52d30b11ed20",
-  "fingerprint": "925369cdf6b5b801b39b72a86fb2d913b3a0c12a647303e19081731242466cb8",
+  "fingerprint": "dbe70d650d4c49c776685f463847ebe60e2ffe71bc6c783d99ce8f2b3de9ba54",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "Exact candidate, full shadow selection for policy/route/multi-surface/form changes; mandatory existing full browser and form CI remains required. Local build 31 prerendered pages, exact font and SEO PASS, typecheck PASS, critical forms full PASS, Mini 4 contract + React DOM PASS, Chromium 1.62.1 focused Mini care 4/4 SK/EN 390/1440 PASS; 25/27 selector suite passed on local shallow Windows, Monty subsequent focused LF-normalized case PASS, historical PR894 exact SHAs unavailable in shallow clone and remains mandatory full-history hosted. Full Chromium/WebKit not claimed local. Checked merge and live readback are still pending. Prior exact hosted form gate passed; hosted runtime contact preflight detected approved editorial map size incompatible with old strictly larger-width expectation. Reproduced actual Chromium geometry; original scoped contact preflight now passed on both installed Chromium and WebKit 1.62.1 across SK/EN/paid routes, desktop and mobile. Only the test geometry contract changed, all product bytes unchanged. Mandatory hosted checks pending exact new head. Prior exact form and runtime prepare PASS, both hosted body/prefix lanes detected approved historical expectations. Actual full build and typecheck after two product fixes PASS, complete existing critical form chain PASS including 460 React submissions and Mini isolated checks. WebKit targeted structural 13/13 PASS including SSR 3, 820 blocked storage and actual SK/EN enrollment at 320/390/1440. Chromium initial affected layout/puppy/SK390 passed, desktop and EN prehydration genuine failures then repaired and retested full actual dog→contact→back at SK1440 EN390/1440, SSR 3/3 and localized contact/navigation 3/3 PASS. Full hosted gates remain pending exact new head.",
+  "scopeEvidence": "Exact candidate, full shadow selection for policy/route/multi-surface/form changes; mandatory existing full browser and form CI remains required. Local build 31 prerendered pages, exact font and SEO PASS, typecheck PASS, critical forms full PASS, Mini 4 contract + React DOM PASS, Chromium 1.62.1 focused Mini care 4/4 SK/EN 390/1440 PASS; 25/27 selector suite passed on local shallow Windows, Monty subsequent focused LF-normalized case PASS, historical PR894 exact SHAs unavailable in shallow clone and remains mandatory full-history hosted. Full Chromium/WebKit not claimed local. Checked merge and live readback are still pending. Prior exact hosted form gate passed; hosted runtime contact preflight detected approved editorial map size incompatible with old strictly larger-width expectation. Reproduced actual Chromium geometry; original scoped contact preflight now passed on both installed Chromium and WebKit 1.62.1 across SK/EN/paid routes, desktop and mobile. Only the test geometry contract changed, all product bytes unchanged. Mandatory hosted checks pending exact new head. Prior exact form and runtime prepare PASS, both hosted body/prefix lanes detected approved historical expectations. Actual full build and typecheck after two product fixes PASS, complete existing critical form chain PASS including 460 React submissions and Mini isolated checks. WebKit targeted structural 13/13 PASS including SSR 3, 820 blocked storage and actual SK/EN enrollment at 320/390/1440. Chromium initial affected layout/puppy/SK390 passed, desktop and EN prehydration genuine failures then repaired and retested full actual dog→contact→back at SK1440 EN390/1440, SSR 3/3 and localized contact/navigation 3/3 PASS. Full hosted gates remain pending exact new head. Prior exact host form and runtime prepare PASS, all four browser partitions reported outdated approved structure or readiness. Local Chromium full prefix reached SSR 3/3 and Mini SK/EN 4/4 PASS, then held-script readiness timed out; targeted original paw-motion subsequently PASS 6/6 without changing predicate. Local installed WebKit 1.62.1 full body ran 1041.36s exit1, not a PASS: both blocked-storage home routes, fresh paid/puppy/sitting, and original application FormData and first-visit 320/390 passed; remaining local timing failures on unchanged photo/autoplay/paid-scroll paths and premature expanded SSR handoff were recorded, not waived. Exact revised original helpers separately passed WebKit SK/EN desktop handoff across five widths and complete FormData, SK+EN home review pagination/3D/keyboard and EN hub archive/photograph digests and dimensions, plus existing dock polish and the new 320px product Conditions menu. Local 1.62.1 is not hosted pinned 1.56.1; all mandatory hosted partitions and form gate remain required; no production request or deployment.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -28,11 +28,11 @@
   "tests": [
     {
       "path": "scripts/check-web-runtime.cjs",
-      "digest": "bf2076e6939ea67907f47c14140eed9da0c4b848beb3a0d3687c040d443d3ab3",
+      "digest": "a6573b5f018025a20d2a2b859e9e343e8932ab44d6da697d877e124732c36d13",
       "status": "updated",
       "approvedContract": "Marek approved public website visual, localized route, FAQ, navigation and full application changes; Mini is preview-only.",
       "securityPreserved": true,
-      "evidence": "Reviewed changed existing browser assertions against actual public components and routes; actual Mini care Chromium 4/4 verified; existing full hosted browsers still required. Existing full contact preflight PASS Chromium and WebKit: SK/EN 1440 and 1280 map 480x320, contact height321.4/321.34, top delta0, bottom delta -1.4/-1.34, full link; desktop 1024 map386x257.33 gap24 top0; existing paid geometry and mobile map checks preserved. Seven negative map fixtures reject shrunk and clipped link, overlap and alignment/overflow. Hosted identical EN320 marker, EN rhythm, SK820, puppy products and enrollment stale contract failures reconciled with actual approved structure. Actual runtime extracted shared original layout checks, preserved full call sites, real localized navigation and enrollment replay on actual browsers. Genuine desktop hub implicit grid column fixed; native SSR lead GET blocked with both disabled fieldsets, method POST and guarded handler, verified on real SK/EN/paid static HTML and hydrated flow. All existing form tests retained.",
+      "evidence": "Reviewed changed existing browser assertions against actual public components and routes; actual Mini care Chromium 4/4 verified; existing full hosted browsers still required. Existing full contact preflight PASS Chromium and WebKit: SK/EN 1440 and 1280 map 480x320, contact height321.4/321.34, top delta0, bottom delta -1.4/-1.34, full link; desktop 1024 map386x257.33 gap24 top0; existing paid geometry and mobile map checks preserved. Seven negative map fixtures reject shrunk and clipped link, overlap and alignment/overflow. Hosted identical EN320 marker, EN rhythm, SK820, puppy products and enrollment stale contract failures reconciled with actual approved structure. Actual runtime extracted shared original layout checks, preserved full call sites, real localized navigation and enrollment replay on actual browsers. Genuine desktop hub implicit grid column fixed; native SSR lead GET blocked with both disabled fieldsets, method POST and guarded handler, verified on real SK/EN/paid static HTML and hydrated flow. All existing form tests retained. Same artifact: actual Chromium Mini image verified on both locales and widths with real natural dimensions and decode. Paw-motion original six cases passed; diagnostic only on transient failure. Exact targeted WebKit handoff, responsive review navigation and localized archived portrait proof passed, plus steady dock and product Conditions menu at 320px. Full local body/prefix not passed and hosted full verification remains explicitly required.",
       "assertions": [
         {
           "scenario": "Home/EN structural localization",
@@ -63,12 +63,33 @@
           "scenario": "Safe native lead submission and desktop staged hub",
           "before": "Static SSR form allowed default GET if clicked before destination hydration; global stage 3 grid-column created implicit third column at desktop despite approved 1-column hub.",
           "after": "Native controls disabled until mounted and guarded post method, direct SSR no navigation/transport checked across SK/EN/paid; hydrated lead completes dog/contact and back without URL mutation. All three hub stages single-column and centered safety warning on desktop."
+        },
+        {
+          "scenario": "Approved seven-item dock, Mini information and application wording",
+          "before": "Older direct Conditions item, four slot labels, original form wording and absent Mini information order",
+          "after": "Exact ordered seven visible destinations, accessible Conditions under actual Menu, retained minimum hit target and selected-state geometry, approved ordering and enrollment text."
+        },
+        {
+          "scenario": "Review relocation and carousel readiness",
+          "before": "Old EN homepage expected all archived reviews and portraits, dot current could be transient clone during scroll",
+          "after": "Exact selected HOME and full EN hub catalogs, original photo bytes/copy/identity verified at their actual routes; original active and physical centered card must settle before next keyboard step, original 3D and swipe/pagination checks retained."
+        },
+        {
+          "scenario": "Declared expanded form and actual one-time draft transfer",
+          "before": "Expanded fields visible was treated as hydration completion; EN used SK session key",
+          "after": "Actual form restores three original values and consumes its correct locale-specific session key before verifying full FormData, independent dog fields, no name in URL and no owner step."
+        },
+        {
+          "scenario": "Mini image and desktop paw backdrop",
+          "before": "Early image decode and backdrop before real layout effect; stale two runner strokes",
+          "after": "Verify actual image load/natural dimensions/hash/decode, approved eight exact anatomical SVG paths without motion strokes, wait for the existing paw geometry predicate after hydration and fonts. Keep held-script assertion unchanged; diagnostics only."
         }
       ],
       "retained": [
         "All existing lead, campaign Monty, owner/dog payload, consent, attribution, recovery, legal links, pricing, review identities and accessibility checks remain active.",
         "All original contact row email/phone wrapping, containment, map source/link, icons, socials, copyright and paid/mobile visibility and consent assertions unchanged.",
-        "No user data or public endpoint POST in browser tests; actual isolated URL unchanged through hydrated lead steps. Keep all original conversions, consent, attribution, product links, legacy form paths, original mobile rhythm/overflow, explicit safety wording, and licensed review/photo content. Earlier positive focused test fragments do not replace mandatory full partition inventory."
+        "No user data or public endpoint POST in browser tests; actual isolated URL unchanged through hydrated lead steps. Keep all original conversions, consent, attribution, product links, legacy form paths, original mobile rhythm/overflow, explicit safety wording, and licensed review/photo content. Earlier positive focused test fragments do not replace mandatory full partition inventory.",
+        "No timed bypass or assertion removal. Original review identity/order and photo SHA gates retained at real EN archive, old paid/puppy scope and exact security/form regressions remain active. Local full incomplete, all mandatory hosted checks pending."
       ],
       "isolation": {
         "strategy": "fresh-context",
