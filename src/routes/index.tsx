@@ -1,4 +1,4 @@
-import { criticalMarketingFontLinks } from "@/lib/critical-marketing-fonts";
+import { criticalMarketingFontLinks, desktopSidebarFontLinks } from "@/lib/critical-marketing-fonts";
 import { HomeAria } from "@/components/site/HomeAria";
 import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay, HomeSignupSteps } from "@/components/site/HomeDaycareSections";
 import "@/components/site/home-tablet.css";
@@ -50,7 +50,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:description", content: description },
       { name: "twitter:image", content: OG_IMAGE },
     ],
-    links: [...criticalMarketingFontLinks, { rel: "canonical", href: `${BASE_URL}/` }, { rel: "alternate", hrefLang: "sk", href: `${BASE_URL}/` }, { rel: "alternate", hrefLang: "en", href: `${BASE_URL}/en/dog-daycare-kosice` }, { rel: "alternate", hrefLang: "x-default", href: `${BASE_URL}/` }],
+    links: [...criticalMarketingFontLinks, ...desktopSidebarFontLinks, { rel: "canonical", href: `${BASE_URL}/` }, { rel: "alternate", hrefLang: "sk", href: `${BASE_URL}/` }, { rel: "alternate", hrefLang: "en", href: `${BASE_URL}/en/dog-daycare-kosice` }, { rel: "alternate", hrefLang: "x-default", href: `${BASE_URL}/` }],
     scripts: [
       {
         type: "application/ld+json",
@@ -104,14 +104,13 @@ function Index() {
         <section id="priestory" className="scroll-mt-24 bg-[#fff9f3] px-4 py-10 sm:py-14"><div className="mx-auto max-w-5xl text-center"><h2 className="section-title text-3xl sm:text-4xl">Priestory škôlky</h2><p className="mt-3 text-forest/85">Vnútorné priestory a vlastný bezpečný výbeh pre hry aj oddych.</p><div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3">{[GALLERY[0]!,GALLERY[1]!,GALLERY[5]!,GALLERY[6]!].map((photo,i)=><img key={photo.src} src={photo.src} alt={photo.alt} loading="lazy" decoding="async" className={"aspect-[4/3] w-full rounded-3xl object-cover"+(i===3?" sm:hidden":"")}/>)}</div><a href="/priestory-skolky/" className="btn-coral mt-6 inline-flex min-h-11 items-center justify-center">Spoznajte naše priestory</a></div></section>
         <HomePuppyPerspective />
         <FriendshipFeature applicationMode applicationHref="/prihlaska-do-skolky/" />
-        <section id="kontakt" className="scroll-mt-24 mx-auto max-w-3xl px-4 py-8 text-center"><h2 className="section-title text-2xl">Bezplatná úvodná návšteva</h2><p className="mt-3 text-forest/85">Chcete nás s vaším psíkom spoznať?</p><a href={`tel:${PHONE}`} className="mt-3 inline-flex min-h-11 items-center font-bold text-coral-dark underline underline-offset-4">{PHONE_PRETTY}</a></section>
         <Faq homeLayout />
         <ProductSection />
         <Partners />
         <UsefulInfo />
         <PhotoStrip />
       </main>
-      <Footer staticArrivalMap />
+      <Footer staticArrivalMap contactAnchor="kontakt" />
       <HomeAria applicationHref="/prihlaska-do-skolky/" />
       {directInquiryOpen && (
         <FormDialog open={directInquiryOpen} onOpenChange={closeDirectInquiry} aboveCookieNotice

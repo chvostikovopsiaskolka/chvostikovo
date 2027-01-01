@@ -121,10 +121,9 @@ export function HomeSignupSteps({language="sk"}:{language?:Language}={}) {
         <FirstVisitPhoto language={language} number={i+1}/><h3 className="font-display text-xl font-bold text-forest">{heading}</h3>
         {body&&<p className="mt-3 text-base leading-relaxed text-forest/85">{body}</p>}
         {i===0&&<div data-home-signup-actions className="mx-auto mt-5 grid max-w-sm items-center gap-2">
-          <a data-signup-call href={`tel:${PHONE}`} aria-label={`${en?"Call":"Zavolať"} ${PHONE_PRETTY}`} onClick={()=>void trackCookielessInteraction("phone_click","home_signup_phone",language)}><Phone size={20} aria-hidden="true"/><span>{en?"Call us":"Zavolať"}</span></a>
+          <a data-signup-call href={`tel:${PHONE}`} aria-label={`${en?"Call":"Zavolať"} ${PHONE_PRETTY}`} onClick={()=>void trackCookielessInteraction("phone_click","home_signup_phone",language)}><Phone size={20} aria-hidden="true"/><span>{PHONE_PRETTY}</span></a>
           <a data-signup-apply href={DAYCARE_APPLICATION_PATHS[language]} className="btn-coral" onClick={()=>void trackCookielessInteraction("nav_click","home_signup_application",language)}>{en?"Apply for daycare":"Prihlásiť psíka"}</a>
         </div>}
-        {i===2&&<a data-signup-location href="#footer-map" className="btn-coral mt-5 inline-flex min-h-11 items-center justify-center">{en?"Where to find us":"Kde nás nájdete"}</a>}
       </li>)}</ol>
     </div>
   </section>;

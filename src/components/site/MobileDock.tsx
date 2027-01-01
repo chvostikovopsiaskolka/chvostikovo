@@ -485,13 +485,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             </ul>
           </>}
         </div>
-        <div className="chv-sidebar-footer">
-          <LanguageSwitch upward language={language} paths={languagePaths} source={"mobile_dock_" + variant + "_language"} />
-          <a className="chv-sidebar-phone" href={"tel:" + PHONE}>{PHONE_PRETTY}</a>
-          <a className="chv-sidebar-address" href={MAP_LINK} target="_blank" rel="noopener noreferrer">
-            <MapPin size={15} aria-hidden="true" /><span>Poľská 6, Košice</span>
-          </a>
-        </div>
         {subpage && !standaloneHome ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" onClick={subpage.visit}>{visitLabel}</button> : standaloneHome ? <a href={applicationHref} className="chv-sidebar-visit" data-sidebar-visit onClick={event=>go(event,applicationHref)}>{visitLabel}</a> : english ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-expanded={desktopInterestOpen}
           aria-controls={desktopInterestOpen ? "home-hero-inline-form" : undefined} onClick={() => {
             void trackCookielessInteraction("nav_click", "desktop_nav_en_first_visit_form", language);
@@ -500,6 +493,13 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
           }}>Free introductory visit</button> :
         <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" aria-expanded={visitOpen}
           onClick={event => { void trackCookielessInteraction("inquiry_cta", "home_sidebar_visit", language); visitButtonRef.current = event.currentTarget; setVisitOpen(true); }}>{FIRST_VISIT_HEADING}</button>}
+        <div className="chv-sidebar-footer">
+          <LanguageSwitch upward language={language} paths={languagePaths} source={"mobile_dock_" + variant + "_language"} />
+          <a className="chv-sidebar-phone" href={"tel:" + PHONE}>{PHONE_PRETTY}</a>
+          <a className="chv-sidebar-address" href={MAP_LINK} target="_blank" rel="noopener noreferrer">
+            <MapPin size={15} aria-hidden="true" /><span>Poľská 6, Košice</span>
+          </a>
+        </div>
         <div data-sidebar-paws aria-hidden="true">
           {["top-[8%] left-[5%] size-9 -rotate-12", "top-[24%] right-[9%] size-8 rotate-[18deg]",
             "top-[40%] left-[46%] size-6 -rotate-[24deg]", "top-[55%] left-[10%] size-7 rotate-[26deg]",

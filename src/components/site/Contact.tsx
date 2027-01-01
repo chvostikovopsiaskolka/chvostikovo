@@ -10,6 +10,7 @@ import { LegalDialog, type LegalDialogType } from "./LegalDialog";
 import { hasFunctionalConsent } from "@/lib/consent";
 import { SectionAmbientPaws } from "./SectionAmbientPaws";
 import { DaycareArrivalMap } from "./DaycareArrivalMap";
+import "./footer-editorial.css";
 
 export function Contact() {
   return (
@@ -100,12 +101,13 @@ export function SocialLinks({ language, placement = "footer" }: { language: "sk"
   );
 }
 
-function ContactDetails({ language, staticArrivalMap }: { language: "sk" | "en"; staticArrivalMap: boolean }) {
+function ContactDetails({ language, staticArrivalMap, editorial=false }: { language: "sk" | "en"; staticArrivalMap: boolean; editorial?:boolean }) {
   const isEnglish = language === "en";
 
   return (
     <div data-footer-contact-grid className="grid gap-5 lg:grid-cols-[minmax(0,.82fr)_minmax(0,1.18fr)] lg:items-center lg:gap-6">
       <div data-footer-contact-details className="grid min-w-0 gap-x-4 gap-y-3 sm:grid-cols-2 lg:grid-cols-1 lg:gap-3 [&>div>div>p:last-child]:lg:text-sm">
+        {editorial&&<img {...publicRasterLogoSources} alt={isEnglish ? "Chvostíkovo dog daycare" : "Chvostíkovo psia škôlka"} className="hidden h-8 w-auto lg:block" loading="lazy" />}
         <ContactRow icon={<MapPin className="size-5" />} label={isEnglish ? "Address" : "Adresa"}>
           <a href={MAP_LINK} target="_blank" rel="noreferrer" className="hover:text-coral">
             Poľská 6, 040 01 Košice
@@ -218,22 +220,22 @@ function ContactRow({
   );
 }
 
-export function Footer({ language = "sk", staticArrivalMap = false }: { language?: "sk" | "en"; staticArrivalMap?: boolean }) {
+export function Footer({ language = "sk", staticArrivalMap = false, editorial=staticArrivalMap, contactAnchor }: { language?: "sk" | "en"; staticArrivalMap?: boolean; editorial?:boolean; contactAnchor?:string }) {
   const [legalDialog, setLegalDialog] = useState<LegalDialogType | null>(null);
   const isEnglish = language === "en";
 
   return (
     <>
-      <footer className="bg-forest py-9 text-cream/80">
+      <footer id={contactAnchor} data-footer-editorial={editorial||undefined} className="bg-forest py-9 text-cream/80">
         <div className="mx-auto max-w-6xl px-4">
           <div id={staticArrivalMap ? "footer-contact" : undefined} data-footer-contact-card className="rounded-[var(--footer-card-radius)] bg-cream p-[var(--footer-card-padding)] text-forest [--footer-card-radius:calc(var(--radius)_+_12px)] [--footer-card-padding:1.25rem] sm:[--footer-card-padding:1.75rem]">
             <div className="mb-4 flex flex-col items-center gap-3 lg:mb-3 lg:flex-row lg:justify-between">
-              <img {...publicRasterLogoSources} alt={isEnglish ? "Chvostíkovo dog daycare" : "Chvostíkovo psia škôlka"} className="h-8 w-auto" loading="lazy" />
+              <img {...publicRasterLogoSources} alt={isEnglish ? "Chvostíkovo dog daycare" : "Chvostíkovo psia škôlka"} className={editorial?"h-8 w-auto lg:hidden":"h-8 w-auto"} loading="lazy" />
               <div className="w-full lg:hidden">
                 <SocialLinks language={language} />
               </div>
             </div>
-            <ContactDetails language={language} staticArrivalMap={staticArrivalMap} />
+            <ContactDetails language={language} staticArrivalMap={staticArrivalMap} editorial={editorial} />
           </div>
           <nav
             aria-label={isEnglish ? "Legal information" : "Právne informácie"}

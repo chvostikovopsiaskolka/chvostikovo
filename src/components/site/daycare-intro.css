@@ -59,3 +59,6 @@
   [data-daycare-intro="home"] [data-home-daycare-explanation] { align-self:start; max-inline-size:none; margin-inline:0; }
   [data-daycare-intro="home"] .daycare-intro__title img { inline-size:min(100%,360px); margin:0 !important; }
 }
+
+[data-daycare-intro="home"] .daycare-intro__title img { filter:brightness(1.07) saturate(1.08); }
+@media (min-width:1024px) { [data-daycare-intro="home"] #daycare-intro-heading, [data-daycare-intro="home"] [data-home-daycare-explanation] { text-align:left !important; justify-self:stretch; } }
