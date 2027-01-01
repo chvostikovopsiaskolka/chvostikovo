@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d139bacfb0a32ef9f13a77c6e34cd680d4c66ad7",
-  "fingerprint": "078836592975cdb6c6cdb1def3a68a53b852b3ce8d9157caffe919371fcb222d",
+  "fingerprint": "8f966554bb26b6d5e12634ad7e75f793e161e31fcbc70c2326465f8c9815ebec",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "V632 from V631. Existing customer pilot scroll card, authorized roster, passport and message return, vet and proof UI, attendance summaries and owner menu. Same access, API, capacity and booking rules, approvals and writes. Existing assertions reviewed against the canonical adapter. Full mandatory CI required.",
@@ -188,7 +188,7 @@
       "status": "updated",
       "approvedContract": "V632 owner contact entry",
       "securityPreserved": true,
-      "evidence": "Assertion review against V632 source: Owner contact opens from menu, return to dog through existing dock. Same synthetic save_profile payload, owner scope and vaccine rows. Execution tracked separately by required CI, not attested by this receipt.",
+      "evidence": "Actual complete Chromium all 1/2-dog×320/390 contexts, embedded desktop 320/390/1280 and bootstrap PASS; owner menu, occupancy, ordinary/switch/logout and original access checks. WebKit local full is still running; mandatory hosted checks retained.",
       "assertions": [
         {
           "scenario": "V632 owner contact entry",
@@ -514,20 +514,20 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "c649dbd929cfea81895d131fefa8111a77124abb64425ec53e72f6e9c74d13e4",
+      "digest": "e7a8aee0cc86b28c0281138d21870f826c1dfb9b21f1fa8b37e734fe676125ec",
       "status": "updated",
-      "approvedContract": "V632 missing hours text",
+      "approvedContract": "V632 honest missing hours and compact vaccination photo actions",
       "securityPreserved": true,
-      "evidence": "Assertion review against V632 source: Short explicit unverified hours notice. Existing no-map fallback, real isolated authorization and proof gates retained. Execution tracked separately by required CI, not attested by this receipt.",
+      "evidence": "Actual complete Chromium and WebKit 320 single-vaccine fixture PASS, every compact picker call both themes 140×52px and true file/camera controls, private upload, real isolated L4 rollback, existing queue/staff API, selected value and permissions. Targeted actual WebKit 390 L4 PASS 175×52px both controls/theme, no overflow. Legacy layout expectations retained. No production data. Mandatory hosted CI remains.",
       "assertions": [
         {
-          "scenario": "V632 missing hours text",
-          "before": "Earlier instruction to call clinic",
-          "after": "Short explicit unverified hours notice"
+          "scenario": "V632 honest missing hours and compact vaccination photo actions",
+          "before": "Earlier instruction to call clinic and 80–104px vertical photo labels",
+          "after": "Short explicit unverified hours notice; approved pilot compact equal horizontal photo/file and camera actions >=52px, light/dark, bounded row and input association; ordinary height and column expectation retained"
         }
       ],
       "retained": [
-        "Existing no-map fallback, real isolated authorization and proof gates retained"
+        "Existing no-map fallback; real isolated L4, original uploads, scan, validation, retry, queue/staff review, proof confidentiality, access and selected record assertions retained"
       ],
       "isolation": {
         "strategy": "after-existing",
