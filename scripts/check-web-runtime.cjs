@@ -2708,6 +2708,23 @@ async function assertBilingualLegalFooter(browser, engine) {
   }
 }
 
+// Editorial footer deliberately uses equal columns and a map capped at 480px.
+// Keep the full visible map clickable and separate from contact details; at the
+// wide design breakpoint its bottom aligns with the contact block. At smaller
+// desktop widths the aspect ratio can make the map shorter, not overlapping.
+function editorialFooterMapFits(g,width) {
+  return !!g && Object.values(g).every(Number.isFinite) && g.width>=240 && g.height>=160 &&
+    g.linkWidth>=g.width-2 && g.linkHeight>=g.height-2 && g.horizontalGap>=12 &&
+    Math.abs(g.topDelta)<=2 && g.width+g.detailsWidth+g.horizontalGap<=g.gridWidth+2 &&
+    (width>=1280 ? Math.abs(g.bottomDelta)<=8 : g.bottomDelta<=8);
+}
+function assertEditorialFooterMapGeometryGuard() {
+  const actualShape={width:480,height:320,top:0,bottom:320,left:606,right:1086,detailsWidth:548,detailsHeight:321.4,topDelta:0,bottomDelta:-1.4,horizontalGap:58,gridWidth:1120,gridHeight:321.4,linkWidth:480,linkHeight:320};
+  if(!editorialFooterMapFits(actualShape,1440))throw Error('Editorial map valid aligned geometry rejected');
+  for(const bad of [{width:100,linkWidth:100},{height:70,linkHeight:70},{linkWidth:44},{horizontalGap:-5},{topDelta:20},{bottomDelta:80},{gridWidth:900}])
+    if(editorialFooterMapFits({...actualShape,...bad},1440))throw Error('Editorial map geometry guard did not reject '+JSON.stringify(bad));
+}
+
 // Shared with the required full route: the short gate does not replace it.
 async function assertDesktopFooterContact(footer) {
   const card = footer.locator('[data-footer-contact-card]');
@@ -2733,6 +2750,8 @@ async function assertDesktopFooterContact(footer) {
       emailInside: inside(emailLines, emailBox), phoneInside: inside(phoneLines, phoneBox),
       emailGap: hoursBox.top-emailBox.bottom,
       largerMap:map.getBoundingClientRect().width>el.querySelector('[data-footer-contact-details]').getBoundingClientRect().width,
+      editorial:!!el.closest('[data-footer-editorial]'),
+      mapGeometry:(()=>{const r=map.getBoundingClientRect(),d=el.querySelector('[data-footer-contact-details]').getBoundingClientRect(),g=el.querySelector('[data-footer-contact-grid]').getBoundingClientRect(),link=map.querySelector('a')?.getBoundingClientRect();return {width:r.width,height:r.height,top:r.top,bottom:r.bottom,left:r.left,right:r.right,detailsWidth:d.width,detailsHeight:d.height,topDelta:r.top-d.top,bottomDelta:r.bottom-d.bottom,horizontalGap:r.left-d.right,gridWidth:g.width,gridHeight:g.height,linkWidth:link?.width,linkHeight:link?.height};})(),
       rowIcons:[...el.querySelectorAll('[data-footer-contact-row] > span')].length===4&&[...el.querySelectorAll('[data-footer-contact-row] > span')].every(icon=>getComputedStyle(icon).backgroundColor==='rgba(0, 0, 0, 0)'&&!!icon.querySelector('svg')),
       socialColors:(()=>{const links=[...el.querySelectorAll('[data-social-links="footer"] a')].filter(a=>a.getBoundingClientRect().width>0),rgb=a=>getComputedStyle(a.querySelector('svg')).color.match(/\d+(?:\.\d+)?/g)?.slice(0,3).map(Number);if(links.length!==2)return false;const [instagram,facebook]=links.map(rgb);return instagram?.length===3&&facebook?.length===3&&instagram[0]>instagram[1]&&instagram[0]>instagram[2]&&instagram[2]>instagram[1]&&facebook[2]>facebook[0]&&facebook[2]>facebook[1];})(),
       copyright:(()=>{const p=el.closest('footer').querySelector('[data-footer-copyright]'),parts=p?.querySelectorAll('span'),credit=el.closest('footer').querySelector('.footer-bellaris-liquid');return parts?.length===2&&Math.abs(parts[0].getBoundingClientRect().top-parts[1].getBoundingClientRect().top)<2&&credit.getBoundingClientRect().top>=p.getBoundingClientRect().bottom;})(),
@@ -2741,14 +2760,16 @@ async function assertDesktopFooterContact(footer) {
     };
   });
   const width = await footer.page().evaluate(() => innerWidth);
+  if(sample?.editorial)console.log('Editorial footer map '+width+' '+JSON.stringify(sample.mapGeometry));
   if (!sample || !sample.emailInside || !sample.phoneInside || !sample.mapInside ||
-      sample.emailGap < 0 || !sample.largerMap || !sample.rowIcons || !sample.socialColors || !sample.copyright || sample.horizontalOverflow || sample.phoneLines !== 1 ||
+      sample.emailGap < 0 || !(sample.editorial ? editorialFooterMapFits(sample.mapGeometry,width) : sample.largerMap) || !sample.rowIcons || !sample.socialColors || !sample.copyright || sample.horizontalOverflow || sample.phoneLines !== 1 ||
       width >= 1280 && sample.emailLines !== 1) {
     throw new Error('Desktop footer contact rows overlap or wrap incorrectly at ' + width + ': ' + JSON.stringify(sample));
   }
 }
 
 async function assertContactPreflight(browser,engine) {
+  assertEditorialFooterMapGeometryGuard();
   const origin=new URL(base).origin;
   const context=await browser.newContext({viewport:{width:1440,height:900},reducedMotion:'reduce'});
   const expectedHref=readPublicContent().MAP_LINK;
