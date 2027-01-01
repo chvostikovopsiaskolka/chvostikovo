@@ -160,3 +160,14 @@
 @media (min-width:1024px) { [data-home-signup-actions] { grid-template-columns:minmax(0,1fr); } }
 [data-home-signup-actions] [data-signup-apply] { border-color:#763654 !important; }
 [data-home-signup-actions] [data-signup-apply]::after { display:none !important; content:none !important; }
+
+/* Keep the actual phone and application links side-by-side (30/70). */
+[data-home-signup-actions] { grid-template-columns:minmax(44px,3fr) minmax(0,7fr); }
+[data-signup-call] { flex-wrap:wrap; gap:1px!important; font-size:clamp(10px,1vw,12px); }
+[data-signup-call] span { white-space:normal; overflow-wrap:anywhere; }
+@media (min-width:768px) {
+  [data-home-enrollment][data-hub-visit] .home-enrollment-visit { grid-template-columns:minmax(0,1fr); max-width:44rem; margin-inline:auto; }
+  [data-home-enrollment][data-hub-visit] .home-enrollment-visit > li { grid-column:1; grid-row:auto; text-align:center; }
+  [data-home-enrollment][data-hub-visit] .home-enrollment-visit > [data-home-visit-safety] { grid-column:1; grid-row:auto; inline-size:100%; justify-self:stretch; }
+  [data-home-enrollment][data-hub-visit] .home-enrollment-visit > li h3 { justify-content:center; }
+}

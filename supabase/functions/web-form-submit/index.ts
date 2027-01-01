@@ -230,11 +230,7 @@ async function sendNotificationEmail(payload: Record<string, unknown>, input: Re
         payload.dog_neutered === true ? 'Áno' : 'Nie'
       }`,
     );
-    lines.push(
-      `Ako plánujete využívať škôlku?: ${String(
-        payload.interest_reason ?? '',
-      )}`,
-    );
+    if (payload.interest_reason) lines.push(`Ako plánujete využívať škôlku?: ${String(payload.interest_reason)}`);
     if (payload.dog_allergies != null || payload.dog_temperament != null) {
       lines.push(`Alergie a zdravotné obmedzenia: ${String(payload.dog_allergies ?? '')}`);
       lines.push(`Povaha a ďalšie informácie: ${String(payload.dog_temperament ?? '')}`);
@@ -654,7 +650,7 @@ Deno.serve(async (req: Request) => {
       const dogInfo = splitCare
         ? `Alergie a zdravotné obmedzenia: ${dogAllergies}\n\nPovaha a ďalšie informácie: ${dogTemperament}`
         : text(input.dog_info ?? input.viac, 3000);
-      if (!dogName || !dogSex || !dogAge || dogNeutered === null || !APPLICATION_USAGE.has(usage) || !dogInfo) {
+      if (!dogName || !dogSex || !dogAge || dogNeutered === null || (usage !== '' && !APPLICATION_USAGE.has(usage)) || !dogInfo) {
         return response(origin, 400, { ok: false, error: 'missing_application_fields' });
       }
       const dogCount = Number(input.dog_count ?? input.dogCount ?? 1);
@@ -673,7 +669,7 @@ Deno.serve(async (req: Request) => {
         const rawWeight = String(second.dog_weight_kg ?? '').trim().replace(/\s*kg\s*$/i, '').trim();
         const secondWeight = Number(rawWeight.replace(',', '.'));
         if (!secondName || !secondBreed || !secondAge || !secondSex || secondNeutered === null ||
-            !APPLICATION_USAGE.has(secondUsage) || typeof secondAllergies !== 'string' ||
+            (secondUsage !== '' && !APPLICATION_USAGE.has(secondUsage)) || typeof secondAllergies !== 'string' ||
             typeof secondTemperament !== 'string' || !secondTemperament.trim() ||
             secondAllergies.length > 3000 || secondTemperament.length > 3000 ||
             !/^\d+(?:[.,]\d+)?$/.test(rawWeight) || !Number.isFinite(secondWeight) ||

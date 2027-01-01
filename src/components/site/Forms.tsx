@@ -536,7 +536,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
         pohlavie: String(fd.get("pohlavie") ?? ""),
         vek: String(fd.get("vek") ?? "").trim(),
         kastrovana: String(fd.get("kastrovana") ?? ""),
-        duvod: String(fd.get("duvod") ?? ""),
+        duvod: "", // Attendance frequency is no longer requested in the application.
         alergie: String(fd.get("alergie") ?? "").trim(),
         povaha: String(fd.get("povaha") ?? "").trim(),
       }, attemptId);
@@ -623,24 +623,6 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
         <DogBinaryChoice language={language} label={t("Pohlavie psa", "Sex")} name="pohlavie" options={["Pes", "Suka"]} />
         <DogBinaryChoice language={language} label={t("Kastrovaný / sterilizovaná", "Neutered / spayed")} name="kastrovana" options={["Áno", "Nie"]} />
       </div>
-      <fieldset className="min-w-0">
-        <legend className="label-sm">{t("Ako plánujete využívať škôlku? *", "How often will your dog attend daycare? *")}</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {([
-            { value: "Pravidelne – 1× alebo viackrát týždenne", lines: ["Pravidelne", "1× alebo viackrát", "týždenne"], enLines: ["Regularly", "Once or more", "per week"], enLabel: "Regularly – once or more per week" },
-            { value: "Občas podľa potreby", lines: ["Občas", "podľa potreby"], enLines: ["Occasionally", "as needed"], enLabel: "Occasionally as needed" },
-          ] as const).map((option) => (
-            <label key={option.value} className="relative min-w-0 cursor-pointer [-webkit-tap-highlight-color:transparent]">
-              <input type="radio" name="duvod" value={option.value} aria-label={t(option.value, option.enLabel)} required className="peer sr-only" />
-              <span className="flex h-full min-h-20 min-w-0 flex-col items-center justify-center rounded-[0.85rem] border border-border bg-white px-1 py-2 text-center text-[11px] leading-[1.25] font-semibold text-forest transition-colors peer-checked:border-coral peer-checked:bg-secondary/55 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-coral sm:text-xs">
-                {(language === "en" ? option.enLines : option.lines).map((line, index) => (
-                  <span key={line} className={`block max-w-full break-words [overflow-wrap:anywhere] ${index === 0 || option.value === "Občas podľa potreby" ? "text-xs font-bold sm:text-[13px]" : "text-[10px] font-normal sm:text-[11px]"}`}>{line}</span>
-                ))}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
       <div>
         <label className="label-sm" htmlFor={`l-${formId}-alergie`}>
           {t("Alergie a zdravotné obmedzenia", "Allergies and health conditions")}

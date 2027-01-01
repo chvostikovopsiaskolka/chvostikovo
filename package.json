@@ -11,7 +11,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "check:types": "tsc --noEmit",
-    "check:critical-forms": "bun scripts/critical-form-checks.ts && bun scripts/form-dialog-stability-checks.tsx && node scripts/form-recovery-checks.cjs && node scripts/contact-recovery-client-checks.cjs && node scripts/check-aria-analytics-contract.test.mjs",
+    "check:critical-forms": "bun scripts/critical-form-checks.ts && bun scripts/form-dialog-stability-checks.tsx && node scripts/form-recovery-checks.cjs && node scripts/contact-recovery-client-checks.cjs && node scripts/check-aria-analytics-contract.test.mjs && node --test scripts/mini-intake-contract.test.mjs && bun scripts/mini-intake-ui.test.tsx",
     "smoke:forms": "node scripts/smoke-live-form-backend.mjs",
     "build:pages": "vite build --config vite.config.pages.ts && node scripts/finalize-pages.mjs"
   },

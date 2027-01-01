@@ -699,3 +699,37 @@ body.site-brand .mobile-dock[data-home-dock][data-one-row-dock] .mobile-dock-ite
 [data-home-more] [data-home-menu-grouped] a[aria-current="location"] { color:#842e45; text-decoration:underline; text-underline-offset:3px; }
 [data-home-more] [data-home-menu-grouped] [data-home-menu-contact] { display:flex; background:transparent; min-height:44px; }
 [data-home-more] [data-home-menu-grouped] [data-home-menu-contact]:hover { background:#ffe4ba; }
+
+/* Home/site drawer: independent scrolling content, persistent logo and heading. */
+@media (max-width:1023px) {
+  .mobile-dock-menu.one-row-menu[data-home-more] {
+    max-height:min(78dvh,720px,calc(100dvh - 92px - env(safe-area-inset-bottom,0px) - env(safe-area-inset-top,0px)));
+  }
+  [data-home-more] .mobile-dock-menu-heading, [data-home-more] .one-row-menu-brand { flex:none; }
+  [data-home-more] .mobile-dock-menu-links { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; }
+  [data-home-more] .one-row-menu-brand { padding:8px 0 2px; background:inherit; }
+  [data-home-more] [data-home-menu-group] { color:#482039; font-size:15px; font-weight:800; }
+  [data-home-more] [data-home-menu-grouped] [data-home-menu-column] > :is(a,button,details) { color:#26322b; font-size:14px; font-weight:600; text-decoration:none; }
+  [data-home-more] [data-home-menu-grouped] [data-home-menu-column] > a[aria-current="location"] { color:#26322b; background:#f6e1ec; text-decoration:none; }
+  [data-home-more] [data-home-menu-grouped] [data-home-menu-small] { margin-block-start:12px; padding:0 8px; text-align:end; }
+  [data-home-more] [data-home-menu-grouped] [data-home-menu-small] summary { min-height:44px; font-size:inherit; font-weight:inherit; }
+  [data-home-more] [data-home-menu-grouped] [data-home-menu-small] p { padding-block-end:6px; }
+  [data-home-more] [data-home-menu-grouped] [data-home-menu-small]:is(a) { min-height:44px; }
+}
+
+/* Approved seven direct mobile actions. 320px leaves 312px including edges,
+   seven 44px columns retain real touch targets without horizontal scrolling. */
+@media (max-width:1023px) {
+  .mobile-dock[data-seven-item-dock] { inset-inline:4px; }
+  body .mobile-dock[data-seven-item-dock][data-one-row-dock] .mobile-dock-bar,
+  body.site-brand .mobile-dock[data-seven-item-dock][data-one-row-dock] .mobile-dock-bar {
+    grid-template-columns:repeat(7,minmax(44px,1fr)); gap:0; padding:2px 1px; min-height:60px;
+  }
+  .mobile-dock[data-seven-item-dock] [data-dock-contact-trigger] { display:flex!important; }
+  body.site-brand .mobile-dock[data-seven-item-dock][data-one-row-dock] .mobile-dock-item {
+    min-width:44px; min-height:54px; margin:0; padding:1px; gap:2px; white-space:normal;
+  }
+  body.site-brand .mobile-dock[data-seven-item-dock][data-one-row-dock] .mobile-dock-item > span {
+    font-size:clamp(9px,2.4vw,11px); line-height:1.04; white-space:normal; overflow-wrap:normal; text-align:center; text-wrap:balance;
+  }
+}

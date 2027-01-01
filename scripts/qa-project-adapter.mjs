@@ -17,6 +17,15 @@ function faqAssertionIssues({before,after,changes}) {
   const source=after.read(faqSource)??'';
   if(!source.includes('data-faq-answer')||!source.includes('aria-controls')||!/\<h3\b[^>]*\>\s*<button/.test(source))return [];
   if(!changes.some(c=>c.path===faqSource)&&candidate===previous)return [];
+  // The approved #12 relocation keeps the actual location assertions, but now
+  // follows the real HOME link and former hash to the standalone facilities page.
+  const movedPaths=['src/content/home-faq.ts','src/components/site/Gallery.tsx'];
+  if(!candidate&&movedPaths.every(path=>changes.some(c=>c.path===path))){
+    const faq=after.read(movedPaths[0])??'',gallery=after.read(movedPaths[1])??'',runner=after.read(runtime)??'';
+    const move=runner.match(/const facilitiesLink=page\.locator\('#priestory a\[href="\/priestory-skolky\/"\]'\)[\s\S]*?(?=const puppyFaq=)/)?.[0]??'';
+    const required=["facilitiesLink.count()!==1","await facilitiesPage.goto(new URL(await facilitiesLink.getAttribute('href'),base).href)","facilitiesPage.locator('[data-spaces-arrival]')","await locationCard.waitFor({state:'visible'})","locationCard.innerText()","locationCard.locator('strong').allTextContents()","locationCard.locator('a').getAttribute('href')","readPublicContent().MAP_LINK","bezplatné parkovisko","Poľskej 6","12 a 54","await facilitiesPage.waitForURL(new URL('/priestory-skolky/#spaces-arrival-title',base).href)","await facilitiesPage.goto(new URL('/#faq-home-12',base).href)"];
+    if(faq.includes('HOME_FAQ_FACILITIES_ID = 12')&&source.includes('window.location.replace(language==="en"?"/en/daycare-facilities/#spaces-arrival-title":"/priestory-skolky/#spaces-arrival-title")')&&gallery.includes('data-spaces-arrival aria-labelledby="spaces-arrival-title"')&&required.every(part=>move.includes(part)))return [];
+  }
   const controls=candidate.match(/const (\w+)=await locationFaq\.getAttribute\('aria-controls'\)/)?.[1];
   const scoped=controls&&candidate.includes("const locationCard=page.locator('#faq').locator(`[id=${JSON.stringify("+controls+")}]`)");
   const visibility=candidate.includes("await locationCard.waitFor({state:'visible'})");

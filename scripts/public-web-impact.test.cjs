@@ -282,8 +282,8 @@ test('Monty move: exact receipt is insufficient if the reviews journey still exp
  const hash=text=>createHash('sha256').update(text).digest('hex'),base='a'.repeat(40),head='b'.repeat(40);
  const v2={version:2,base,complete:true,unresolved:0,scopeEvidence:'full browser and form coverage stays in place',context:{source:'mcp',project:'chvostikovo',route:'QA-CI',snapshotSha:base,applied:[{reference:'QA-SCOPE-01',decision:'preserve consecutive reviews and visit order'}]},tests:[{status:'updated',approvedContract:'correct order retains all review protections',securityPreserved:true,assertions:[{scenario:'reviews order',before:'old arrangement',after:'Monty after visit'}],retained:['both original review carousels'],evidence:'Review order compared to exact candidate'}]};
  const path='scripts/check-web-runtime.cjs',route='src/routes/test-aria.tsx',unit='scripts/public-web-impact.test.cjs';
- const nextLayout=readFileSync(require('node:path').join(__dirname,'..',route),'utf8');
- const nextRunner=readFileSync(require('node:path').join(__dirname,'..',path),'utf8');
+ const nextLayout=readFileSync(require('node:path').join(__dirname,'..',route),'utf8').replace(/\r\n/g,'\n');
+ const nextRunner=readFileSync(require('node:path').join(__dirname,'..',path),'utf8').replace(/\r\n/g,'\n');
  const oldLayout=nextLayout.replace("{isLiveLead ? [\n          // One keyed form moves within this sibling list. React preserves its draft and state.\n          ...(paidHeroExpanded ? [paidVisitForm] : []),\n          <div key=\"paid-reviews\" data-paid-hero-reviews>{upperLeadReviews}</div>,\n          <Fragment key=\"paid-pricing\">{pricingSection}</Fragment>,\n          <Reviews key=\"paid-lower-reviews\" variant=\"after-pricing\" reviewGroup=\"lower\" />,\n          <Fragment key=\"paid-enrollment\">{paidEnrollment}</Fragment>,\n          ...(!paidHeroExpanded ? [paidVisitForm] : []),\n          <Fragment key=\"paid-caretakers\">{caretakersSection}</Fragment>,\n          <Fragment key=\"paid-benefits\">{benefitsSection}</Fragment>,\n          <Fragment key=\"paid-conditions\">{conditionsSection}</Fragment>,\n          <AriaMosaicGallery key=\"paid-gallery\" paidLead>{leadPhotoGallery}</AriaMosaicGallery>,\n          <Fragment key=\"paid-faq\">{campaignFaqSection}</Fragment>,\n        ] : <>","{isLiveLead ? <>\n          {paidVisitForm}\n          <div data-paid-hero-reviews>{upperLeadReviews}</div>\n          {pricingSection}\n          <Reviews variant=\"after-pricing\" reviewGroup=\"lower\" />\n          {paidEnrollment}\n          {caretakersSection}\n          {benefitsSection}\n          {conditionsSection}\n          <AriaMosaicGallery paidLead>{leadPhotoGallery}</AriaMosaicGallery>\n          {campaignFaqSection}\n        </> : <>");
  assert.notEqual(oldLayout,nextLayout);
  const aria='src/components/site/AriaLeadAssistant.tsx';
@@ -323,7 +323,7 @@ test('HOME FAQ H3: a review cannot keep a stale parent locator or weaken answer 
  const {readFileSync}=await import('node:fs');
  const {assertionContractIssues}=await import('./qa-project-adapter.mjs');
  const runtime='scripts/check-web-runtime.cjs',faq='src/components/site/Info.tsx';
- const old=readFileSync(require('node:path').join(__dirname,'..',runtime),'utf8');
+ const old="const locationFaq=page.locator('#faq button').filter({hasText:'Kde sa škôlka nachádza?'});\n              await centerFixtureControl(locationFaq);await locationFaq.click();\n              const locationAnswerId=await locationFaq.getAttribute('aria-controls');\n              if(!locationAnswerId)throw new Error('HOME location FAQ is missing its controlled answer');\n              const locationCard=page.locator('#faq').locator(`[id=${JSON.stringify(locationAnswerId)}]`);\n              await locationCard.waitFor({state:'visible'});\n              const locationText=await locationCard.innerText();\n              const emphasis=await locationCard.locator('strong').allTextContents();if(JSON.stringify(emphasis)!==JSON.stringify(['Poľskej 6','Starou nemocnicou a Verejným cintorínom','ulice Rastislavova pri autoumyvárke','bezplatné parkovisko','zastávka Poľská','autobusy 12 a 54']))throw Error('Homepage location FAQ original emphasis changed');\n              if(![emphasis[0],'Rastislavova','autoumyvárke','bezplatné parkovisko','12 a 54'].every(value=>locationText.includes(value))||await locationCard.locator('a').getAttribute('href')!==readPublicContent().MAP_LINK)throw new Error('Homepage location FAQ differs');\n              const puppyFaq=";
  const legacy="const locationCard=locationFaq.locator('..');";
  const current=[
   "const locationAnswerId=await locationFaq.getAttribute('aria-controls');",
@@ -517,4 +517,22 @@ test('same CLI used by hosted form workflow emits advisory proof on stderr, keep
    assert.equal(cli.stdout.trim(),'WEB_RUNTIME_SCOPE=full\nFORM_CHECKS_REQUIRED=true');
    assert.match(cli.stderr,/QA-FORM-PRESENTATION-SHADOW .*"classification":"full"/);
  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+});
+
+test('approved HOME location FAQ relocation preserves old hash and complete real facilities checks',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {assertionContractIssues}=await import('./qa-project-adapter.mjs');
+ const runtime='scripts/check-web-runtime.cjs',faq='src/components/site/Info.tsx';
+ const paths=[runtime,faq,'src/content/home-faq.ts','src/components/site/Gallery.tsx'];
+ const sources=Object.fromEntries(paths.map(path=>[path,readFileSync(require('node:path').join(__dirname,'..',path),'utf8')]));
+ const test=(runner=sources[runtime],changes=paths.map(path=>({path,status:'M'})))=>assertionContractIssues({before:{read:p=>sources[p]},after:{read:p=>p===runtime?runner:sources[p]},changes});
+ assert.deepEqual(test(),[]);
+ const start=sources[runtime].indexOf("const facilitiesLink=page.locator('#priestory a[href=\"/priestory-skolky/\"]')");
+ const end=sources[runtime].indexOf('const puppyFaq=',start);assert(start>=0&&end>start);
+ const original=sources[runtime].slice(start,end);
+ for(const required of ["await locationCard.waitFor({state:'visible'})","locationCard.locator('strong').allTextContents()","readPublicContent().MAP_LINK","Poľskej 6","12 a 54","await facilitiesPage.waitForURL(new URL('/priestory-skolky/#spaces-arrival-title',base).href)"]){
+   assert(original.includes(required));const weakened=sources[runtime].slice(0,start)+original.split(required).join('removed')+sources[runtime].slice(end);
+   assert.match(test(weakened).join(' '),/home-faq.location-answer/);
+ }
+ assert.match(test(sources[runtime],[{path:faq,status:'M'}]).join(' '),/home-faq.location-answer/);
 });

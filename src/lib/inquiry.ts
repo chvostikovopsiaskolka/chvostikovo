@@ -78,7 +78,8 @@ export const longSchema = z.object({
   pohlavie: z.string().min(1).max(40),
   vek: z.string().min(1).max(100),
   kastrovana: z.string().min(1).max(40),
-  duvod: z.string().min(1).max(300),
+  // Empty means the applicant was not asked about frequency; historical selections remain valid.
+  duvod: z.enum(["", "Pravidelne – 1 až 2× týždenne", "Pravidelne – 1× alebo viackrát týždenne", "Občas podľa potreby", "Jednorazové stráženie"]).default(""),
   // Legacy open tabs retain their original combined field.
   viac: z.string().trim().min(1).max(3000).optional(),
   alergie: z.string().trim().max(3000).optional(),
@@ -182,7 +183,7 @@ export function buildFields(data: InquiryData): Array<{ label: string; value: st
     { label: "Pohlavie psa", value: data.pohlavie },
     { label: "Vek psa", value: data.vek },
     { label: "Kastrovaný / sterilizovaná", value: data.kastrovana },
-    { label: "Ako plánujete využívať škôlku?", value: data.duvod },
+    ...(data.duvod ? [{ label: "Ako plánujete využívať škôlku?", value: data.duvod }] : []),
     ...(data.alergie !== undefined || data.povaha !== undefined
       ? [{ label: "Alergie a zdravotné obmedzenia", value: data.alergie || "" },
         { label: "Povaha a ďalšie informácie", value: data.povaha || "" }]

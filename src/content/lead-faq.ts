@@ -1,4 +1,4 @@
-import { DAYCARE_PRICE_SK, HOME_PRIMARY_FAQ } from "./home-faq";
+import { DAYCARE_PRICE_SK, HOME_PRIMARY_FAQ, LEGACY_CAMPAIGN_PUPPY_ANSWER } from "./home-faq";
 import { FAQ } from "./site";
 import { DAYCARE_ELIGIBILITY_ANSWER } from "./daycare-eligibility";
 
@@ -22,6 +22,6 @@ export const LEAD_FAQ: readonly LeadFaq[] = [
   { id: "first-visit", q: "Ako prebieha prvá návšteva psíka v škôlke?", a: sharedHomeAnswer("Ako prebieha prvá návšteva psíka v škôlke?"), href: "#lead-first-visit", linkLabel: "Prvá návšteva v 3 krokoch" },
   { id: "pricing", q: "Koľko stojí deň v škôlke?", a: DAYCARE_PRICE_SK, href: "#lead-pricing", linkLabel: "Prejsť na cenník" },
   { id: "taxi", q: "Ako funguje psí taxík?", a: sharedHomeAnswer("Ako funguje psí taxík?") },
-  { id: "puppies", q: "Prijímate aj šteniatka?", a: sharedHomeAnswer("Prijímate aj šteniatka?"), href: "#aria-puppy-check", linkLabel: "Zistite, či šteniatko spĺňa podmienky" },
+  { id: "puppies", q: "Prijímate aj šteniatka?", a: LEGACY_CAMPAIGN_PUPPY_ANSWER, href: "#aria-puppy-check", linkLabel: "Zistite, či šteniatko spĺňa podmienky" },
   { id: "play-rest", q: "Hrajú sa psíkovia v škôlke celý deň?", a: "Nie. Hru a pohyb striedame s pokojnejšími chvíľami a do hry psíkov netlačíme. Naučiť sa oddychovať je rovnako dôležité ako naučiť sa hrať. Zíde sa vám to aj mimo škôlky, napríklad keď si v kaviarni chcete v pokoji dopiť kávu a psík si pri vás ľahne." },
 ];

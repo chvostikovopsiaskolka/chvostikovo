@@ -111,7 +111,7 @@ const friendshipApplication = story.slice(story.indexOf("export function Friends
 assert(friendshipApplication.includes('data-home-friendship-form') && friendshipApplication.includes('<LongForm collapsible') && !friendshipApplication.includes('<FormDialog'), "Friendship uses a single expandable inline full application");
 assert(read("src/components/site/Forms.tsx").includes('hidden={!expanded} disabled={!expanded}') && read("src/components/site/Forms.tsx").includes('if (!expanded) return;'), "Collapsed registration must not submit");
 const newHomeIntake = read("src/routes/index.tsx");
-assert(newHomeIntake.includes('<HomeShortReviews />\n        <DaycareIntro />\n        <HomeApproach />\n        <HomeSignupSteps />\n        <HomeFirstVisitTeaser />\n        <HomeRegularBenefits teaser />\n        <Pricing interestMode homeLayout standaloneApplication />') &&
+assert(newHomeIntake.includes('<HomeShortReviews />\n        {miniPreviewEnabled && <MiniIntakeSection />}\n        <DaycareIntro />\n        <HomeApproach />\n        <HomeSignupSteps />\n        <HomeFirstVisitTeaser />\n        <HomeRegularBenefits teaser />\n        <MiniCareInfo enabled={miniPreviewEnabled} />\n        <Pricing interestMode homeLayout standaloneApplication />') &&
        newHomeIntake.includes('<About teaser />\n        <HomeDaycareCare teaser />\n        <DaycarePhotoCarousel fadeTrackEdges />') &&
        newHomeIntake.includes('applicationHref="/prihlaska-do-skolky/"') && newHomeIntake.includes('href="/priestory-skolky/"') && !newHomeIntake.includes('<Why />') && !newHomeIntake.includes('<HomePuppyChecker'), "Approved SK compact HOME sequence and real standalone paths; checker remains dedicated");
 assert(!why.includes("<LongForm") && !why.includes("<LeadStepForm") && !why.includes('href={`tel:') && !why.includes("home_why_application"), "Why retains article but not duplicated contact/application actions");
@@ -121,8 +121,8 @@ const englishVisitRoute = read("src/routes/en.dog-daycare-kosice.tsx");
 const homeSections = read("src/components/site/HomeDaycareSections.tsx");
 assert(homeSections.includes('data-home-enrollment') && homeSections.includes('data-home-visit-details') &&
        homeSections.includes('data-home-visit-paw-trail') && homeSections.includes('data-home-visit-interest-cta') && homeSections.includes('<FormDialog open={visitOpen}') && homeSections.includes('<LeadStepForm questionInHeading compact sharedVisit trackingSource={source}') && !homeSections.includes('<LongForm') &&
-       englishVisitRoute.includes('<HomeSignupSteps language="en" />') && englishVisitRoute.includes('<HomeEnrollment language="en" visitDetailsOnly standaloneApplication />') &&
-       englishVisitRoute.includes('<About language="en" homeLayout />\n      <HomeDaycareCare language="en" />') && englishVisitRoute.includes('<HomeDaycareDay language="en" />'),
+       englishVisitRoute.includes('<HomeSignupSteps language="en" />') && englishVisitRoute.includes('<HomeFirstVisitTeaser language="en" />') &&
+       englishVisitRoute.includes('<About language="en" teaser />\n      <HomeDaycareCare language="en" teaser />') && read('src/routes/en.what-makes-chvostikovo-different.tsx').includes('<HomeDaycareDay language="en" />'),
        "Localized enrollment explanation and separate care/day; legacy contextual lead remains while standalone main pages use the full application");
 
 assert(!info.includes('data-first-visit-inline-cta') &&
@@ -170,12 +170,12 @@ assert(liveLead.includes("component: AriaPreviewPage") && !liveLead.includes("co
   "Approved Aria must render on the paid campaign lead route with preserved canonical/noindex and without a separate navigation bar");
 const homepage = read("src/routes/index.tsx");
 const homeChecker = read("src/components/site/HomePuppyChecker.tsx");
-assert(!homepage.includes("<HomePuppyChecker />") && read("src/routes/en.dog-daycare-kosice.tsx").includes('<HomePuppyChecker language="en"') &&
+assert(!homepage.includes("<HomePuppyChecker />") && read("src/routes/en.dog-daycare-kosice.tsx").includes('<HomePuppyPerspective language="en"') &&
   homeChecker.includes("<AriaPuppyChecker") &&
   homeChecker.includes("<LeadStepForm") &&
   homeChecker.includes("home_puppy_checker_eligible") &&
   homeChecker.includes("home_puppy_checker_info"),
-  "EN keeps shared puppy contact and sourced submissions; SK uses dedicated route");
+  "SK and EN link to dedicated puppy routes; shared checker retains sourced submissions");
 assert(dock.includes('label: "Mám záujem o škôlku"') && dock.includes('english ? "Apply" : "Prihláška"'), "SK interest and EN application labels");
 assert(dock.includes("marketingExtra"), "Local first visit menu links required");
 assert((dock.match(/id: "interest", label:/g) || []).length === 3, "Three marketing variants retain one prominent interest CTA");
@@ -394,7 +394,7 @@ assert(hero.includes('<Reviews variant="hero" language={language} manualPairs re
        campaignOrder.includes('<Fragment key="paid-enrollment">{paidEnrollment}</Fragment>,\n          ...(!paidHeroExpanded ? [paidVisitForm] : []),\n          <Fragment key="paid-caretakers">{caretakersSection}</Fragment>,\n          <Fragment key="paid-benefits">{benefitsSection}</Fragment>,') &&
        campaignOrder.indexOf('<Reviews key="paid-lower-reviews" variant="after-pricing" reviewGroup="lower" />') < campaignOrder.indexOf('{leadPhotoGallery}</AriaMosaicGallery>') &&
        paidLeadCurrent.includes('<Reviews variant="lead" reviewGroup="upper" ratingOnly />') &&
-       english.includes('<HomeSignupSteps language="en" />') && english.includes('<Pricing interestMode homeLayout language="en" standaloneApplication />') && english.includes('<HomeShortReviews language="en" />') && english.includes('<EnglishReviewArchive />') &&
+       english.includes('<HomeSignupSteps language="en" />') && english.includes('<Pricing interestMode homeLayout language="en" standaloneApplication />') && english.includes('<HomeShortReviews language="en" />') && read('src/routes/en.what-makes-chvostikovo-different.tsx').includes('<EnglishReviewArchive />') &&
        paid.includes('data-paid-visit-inline-trigger') &&
        campaignOrder.includes('{campaignFaqSection}'),
        "One paid enquiry follows the introductory visit. Hero links to it, both review decks remain, and the TEST enquiry remains separate.");
@@ -460,7 +460,7 @@ assert.strictEqual(selectScope(['src/routes/index.tsx']),'full');
 assert.strictEqual(selectScope([]),'full');
 assert.deepStrictEqual(ARIA_ROUTES,['/psia-skolka-kosice/','/test-aria/','/psia-skolka-pre-steniatka/']);
 
-assert(english.includes('<Hero language="en"') && english.includes('<HomeEnrollment language="en"') && english.includes('<Pricing interestMode homeLayout language="en"') && english.includes('<HomePuppyChecker language="en"') && english.includes('<Faq homeLayout language="en"'), "EN must reuse homepage components");
+assert(english.includes('<Hero language="en"') && english.includes('<HomeSignupSteps language="en"') && english.includes('<Pricing interestMode homeLayout language="en"') && english.includes('<HomePuppyPerspective language="en"') && english.includes('<Faq homeLayout language="en"'), "EN must reuse homepage components");
 assert(!english.includes('/produkty') && !english.includes('/psia-skolka-pre-steniatka') && !english.includes('MobileLanguageHeader'), "Untranslated destinations and standalone mobile header must not return");
 const oneRowCss=read("src/components/site/MobileDockHomeOrange.css");
 const dockContact=read("src/components/site/DockContactDialog.tsx");
@@ -472,7 +472,7 @@ assert(dock.includes("const oneRow = desktopHome") && oneRowBar.includes('data-o
 assert(oneRowMenu.includes('one-row-menu-featured') && oneRowMenu.includes('one-row-menu-application') && oneRowMenu.includes('one-row-menu-puppy') &&
        oneRowDock.includes('data-one-row-mobile-only={mobile || undefined}') && oneRowMenu.includes('homePath + "#faq"') && !oneRowMenu.includes('data-dock-contact-trigger') &&
        oneRowBar.includes('skHomeSurface && !useMainNavigation && <button type="button" data-dock-visit-trigger') && !oneRowBar.includes('<CalendarDays') &&
-       oneRowBar.includes('data-true-home-dock') && oneRowMenu.includes('data-home-menu-visit') && oneRowBar.includes('item(rules,') && oneRowBar.includes('item(about,'), "Shared primary dock links to About and Rules; More owns the visit action" );
+       oneRowBar.includes('data-true-home-dock') && oneRowMenu.includes('data-home-menu-visit') && oneRowBar.includes('item(rules,') && oneRowBar.includes('item(about,') && oneRowBar.includes('data-seven-item-dock={standaloneHome||undefined}') && oneRowBar.includes('standaloneHome&&item(english?"en-benefits":"preco-chvostikovo"'), "Legacy dock links to About and Rules; standalone uses seven approved items and menu owns application" );
 assert(!oneRowMenu.includes("<LanguageSwitch") && dock.includes('data-mobile-language') &&
        dock.includes('<LanguageSwitch upward language={language} paths={languagePaths}') && dock.includes('languagePaths=applicationPage?DAYCARE_APPLICATION_PATHS:subpage?.languagePaths') &&
        dock.includes('(oneRow || homeDock ? "mobile_dock_" : "mobile_menu_") + variant + "_language"'),
@@ -498,12 +498,12 @@ for(const href of ['hub+"#nas-pristup"','hub+"#recenzie"','hub+"#o-nas"','hub+"#
   assert(oneRowDock.includes(href),"Direct actual standalone navigation missing: "+href);
 assert(oneRowDock.includes('const aboutLabel = english ? "What makes us different" : "V čom sme iní"') && oneRowDock.includes('label:"Kto sa postará o psíkov"') && oneRowDock.indexOf('className="chv-sidebar-logo" href={mainHref}') < oneRowDock.indexOf('<div className="chv-sidebar-scroll">') && oneRowDock.indexOf('className="chv-sidebar-visit"') < oneRowDock.indexOf('className="chv-sidebar-footer"') && oneRowDock.includes('data-subpage-main-topics') && oneRowDock.includes('data-subpage-main-about') && !oneRowDock.includes('<li><a href={mainHref}>{english ? "Main website"'),"Desktop brand precedes nav and application precedes footer; legacy subpage shared groups use canonical links without duplicate main row");
 const standaloneApplication=read("src/components/site/StandaloneDaycareApplication.tsx");
-assert(standaloneApplication.includes('<LongForm collapsible resumeHandoff language={language}/>') &&
+assert(standaloneApplication.includes('<LongForm resumeHandoff language={language}/>') &&
        standaloneApplication.includes('desktopHome standaloneHome applicationPage') &&
        forms.includes('sessionStorage.removeItem(handoffKey)') && forms.includes('Date.now()-data.at>60000') &&
        forms.includes('window.location.assign(applicationHref)') && forms.includes('if(heroHandoff){handoff(e.currentTarget);return;}'),
        "Shared canonical application consumes an expiring local draft and preview never submits it; browser tests prove behavior");
-assert(oneRowCss.includes('min-width: 44px') && oneRowCss.includes('min-height: 44px') && oneRowCss.includes('grid-template-columns: repeat(5, minmax(44px, 1fr))'), "Keep single-row controls usable at narrow widths");
+assert(oneRowCss.includes('min-width: 44px') && oneRowCss.includes('min-height: 44px') && oneRowCss.includes('grid-template-columns: repeat(5, minmax(44px, 1fr))') && oneRowCss.includes('repeat(7,minmax(44px,1fr))'), "Keep single-row controls usable at narrow widths");
 assert(oneRowCss.includes('body:has([data-cookie-before-navigation]) .mobile-dock[data-one-row-dock]') && read("src/components/site/CookieBanner.tsx").includes('oneRowDockPage && !hasSavedConsent'), "First-visit cookie panel does not compete with compact mobile bar");
 assert(!hero.includes('data-home-hero-phone') && dockContact.includes('trackCookielessInteraction("phone_click", phoneSource, language)') && !hero.includes('trackMarketingInteraction("phone_click"'), "Mobile call uses its existing source; delegated Pixel is single");
 const switchSource = read("src/components/site/LanguageSwitch.tsx");

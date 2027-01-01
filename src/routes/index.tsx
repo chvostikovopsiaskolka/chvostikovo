@@ -1,3 +1,5 @@
+import { MiniAnnouncement, MiniIntakeSection, MiniCareInfo } from "@/components/site/MiniIntakeSection";
+import { miniPreviewEnabled } from "@/lib/mini-intake-preview";
 import { criticalMarketingFontLinks, desktopSidebarFontLinks } from "@/lib/critical-marketing-fonts";
 import { HomeAria } from "@/components/site/HomeAria";
 import { HomeEnrollment, HomeDaycareCare, HomeDaycareDay, HomeSignupSteps } from "@/components/site/HomeDaycareSections";
@@ -30,7 +32,7 @@ const BASE_URL = "https://chvostikovo.sk";
 const OG_IMAGE = `${BASE_URL}/og-image.png`;
 const title = "Psia škôlka Košice | Denná starostlivosť pre psov – Chvostíkovo";
 const description =
-  "Psia škôlka v Košiciach pre stredné a veľké psy. Po–Pi 7:00–17:00 na rezerváciu. Celodenný dohľad, vlastný výbeh, možnosť vyzdvihnutia a úvodná návšteva zadarmo.";
+  "Psia škôlka v Košiciach pre malé, stredné aj veľké psy. Po–Pi 7:00–17:00 na rezerváciu. Celodenný dohľad, vlastný výbeh, možnosť vyzdvihnutia a úvodná návšteva zadarmo.";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -89,13 +91,16 @@ function Index() {
     <VisitDraftProvider><div data-home-sidebar-layout className="min-h-screen bg-background">
       <main data-marketing-section-rhythm="refined">
         <Header desktopHome standaloneHome />
+        {miniPreviewEnabled && <MiniAnnouncement />}
         <VisitDraftProvider><Hero standaloneApplication /></VisitDraftProvider>
         <HomeShortReviews />
+        {miniPreviewEnabled && <MiniIntakeSection />}
         <DaycareIntro />
         <HomeApproach />
         <HomeSignupSteps />
         <HomeFirstVisitTeaser />
         <HomeRegularBenefits teaser />
+        <MiniCareInfo enabled={miniPreviewEnabled} />
         <Pricing interestMode homeLayout standaloneApplication />
         <Requirements homeCards homeEditorial contactSource="home_requirements_interest" applicationHref="/prihlaska-do-skolky/" />
         <About teaser />

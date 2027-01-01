@@ -243,7 +243,7 @@ export function Footer({ language = "sk", staticArrivalMap = false, editorial=st
             className="mt-5 grid w-full min-w-0 grid-cols-2 gap-3 text-xs leading-snug sm:gap-8 sm:text-sm"
           >
             <div className="min-w-0 space-y-0.5">
-              <h3 className="mb-1 font-display text-sm font-bold">{isEnglish ? "Website information" : "Informácie o webe"}</h3>
+              {!editorial&&<h3 className="mb-1 font-display text-sm font-bold">{isEnglish ? "Website information" : "Informácie o webe"}</h3>}
               <a href={isEnglish ? "/en/privacy" : "/ochrana-osobnych-udajov"} aria-label={isEnglish ? "Privacy policy – GDPR" : "Ochrana osobných údajov – GDPR"} className="flex min-h-11 items-center underline underline-offset-4">
                 GDPR
               </a>
@@ -258,7 +258,7 @@ export function Footer({ language = "sk", staticArrivalMap = false, editorial=st
               </button>
             </div>
             <div className="min-w-0 space-y-0.5">
-              <h3 className="mb-1 font-display text-sm font-bold">{isEnglish ? "Business information" : "Obchodné informácie"}</h3>
+              {!editorial&&<h3 className="mb-1 font-display text-sm font-bold">{isEnglish ? "Business information" : "Obchodné informácie"}</h3>}
               <button type="button" onClick={() => setLegalDialog("complaints")} className="flex min-h-11 items-center text-left underline underline-offset-4">
                 {isEnglish ? "Complaints policy – goods" : "Reklamačný poriadok – tovar"}
               </button>

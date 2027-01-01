@@ -16,6 +16,7 @@ import { approach } from "@/content/approach";
 import carePhoto from "@/assets/care-individual-original.webp";
 import dantePhoto from "@/assets/dante-pricing.webp";
 import schoolDogPair from "@/assets/first-visit-cutout-1.webp";
+import miniDogs from "@/assets/mini-two-pugs.png";
 
 const BASE_URL = "https://chvostikovo.sk";
 const url = `${BASE_URL}/v-com-je-chvostikovo-ine/`;
@@ -29,7 +30,7 @@ export const Route = createFileRoute("/v-com-je-chvostikovo-ine")({
       { property: "og:type", content: "website" }, { property: "og:url", content: url },
       { property: "og:image", content: `${BASE_URL}/og-image.png` },
       { name: "twitter:title", content: title }, { name: "twitter:description", content: description }],
-    links: [{ rel: "canonical", href: url }],
+    links: [{ rel: "canonical", href: url },{rel:"alternate",hrefLang:"sk",href:"https://chvostikovo.sk/v-com-je-chvostikovo-ine/"},{rel:"alternate",hrefLang:"en",href:"https://chvostikovo.sk/en/what-makes-chvostikovo-different/"},{rel:"alternate",hrefLang:"x-default",href:"https://chvostikovo.sk/v-com-je-chvostikovo-ine/"}],
   }),
   component: OurApproachPage,
 });
@@ -38,7 +39,7 @@ export const Route = createFileRoute("/v-com-je-chvostikovo-ine")({
 
 function HubBenefits() {
   const benefits = [
-    { icon: HeartHandshake, heading: "Psie priateľstvá", copy: <>Pravidelne stretáva <strong>známych kamošov</strong>, učí sa s nimi komunikovať a môže si medzi nimi nájsť svojho najlepšieho parťáka.</> },
+    { icon: HeartHandshake, heading: "Psia komunita", copy: <>Pravidelne stretáva <strong>známych kamošov</strong>, učí sa s nimi komunikovať a môže si medzi nimi nájsť svojho najlepšieho chlpatého parťáka. Psy sú spoločenské tvory. Okrem kontaktu s človekom im môže prospieť aj bezpečný kontakt s inými psíkmi bez prítomnosti svojho človeka, vždy s rešpektom k ich povahe.</> },
     { icon: Activity, heading: "Pohyb a kondícia", copy: <>Hra, prechádzky a pobyt vo výbehu mu dávajú príležitosť hýbať sa <strong>primerane jeho veku a možnostiam.</strong></> },
     { icon: DogHeadIcon, heading: "Socializácia a pokoj", copy: <>V bezpečnom prostredí sa postupne zoznamuje s <strong>rôznymi zvukmi, situáciami a novými podnetmi.</strong> Zároveň sa učí, že v spoločnosti iných psíkov sa nemusí neustále hrať ani byť v strehu – <strong>môže si oddýchnuť aj v ich prítomnosti.</strong></> },
     { icon: CalendarDays, heading: "Pravidelnosť a známy rytmus", copy: <>Keď sa psík pravidelne vracia do <strong>známeho prostredia</strong>, stretáva svojich kamošov a vie, čo môže počas dňa očakávať, škôlka sa môže stať jeho <strong>obľúbeným rituálom.</strong> Tak ako sa my tešíme na svoje krúžky či stretnutia s priateľmi.</> },
@@ -64,7 +65,7 @@ function HubBenefits() {
 
 function OurApproachPage() {
   return <div className="min-h-screen bg-background" data-chvostikovo-approach-hub data-home-sidebar-layout>
-    <MobileDock desktopHome standaloneHome subpage={{ heading: "V čom sme iní", path: "/v-com-je-chvostikovo-ine/", sections: [
+    <MobileDock desktopHome standaloneHome subpage={{ heading: "V čom sme iní", path: "/v-com-je-chvostikovo-ine/", languagePaths:{sk:"/v-com-je-chvostikovo-ine/",en:"/en/what-makes-chvostikovo-different/"}, sections: [
       { id: "nas-pristup", label: "Náš prístup" }, { id: "recenzie", label: "Recenzie" },
       { id: "o-nas", label: "Kto sa postará o psíkov" }, { id: "starostlivost", label: "Bezpečie a zdravie" }, { id: "priebeh-uvodnej-navstevy", label: "Úvodná návšteva" }, { id: "vyhody-skolky", label: "Výhody škôlky" }, { id:"den-v-psej-skolke",label:"Deň v škôlke" },
       { id: "priestory", label: "Priestory", href: "/priestory-skolky/" },
@@ -98,6 +99,7 @@ function OurApproachPage() {
           <div data-hub-cta-dogs className="relative mx-auto h-40 w-full max-w-[335px] sm:h-48">
             <img src={dantePhoto} alt="" width={660} height={880} loading="lazy" decoding="async" className="absolute bottom-0 left-0 z-10 h-[calc(100%+30px)] w-[53%] object-contain object-bottom drop-shadow-sm" />
             <img src={schoolDogPair} alt="" loading="lazy" decoding="async" className="absolute bottom-0 right-0 h-[88%] w-[65%] object-contain object-bottom drop-shadow-sm" />
+            <img src={miniDogs} alt="" width={1417} height={1110} loading="lazy" decoding="async" className="absolute bottom-0 left-[32%] z-20 h-[42%] w-[36%] object-contain object-bottom drop-shadow-sm" />
           </div>
           <div className="text-center sm:py-6"><h2 className="section-title mb-4 text-2xl sm:text-3xl">Pridá sa aj váš psík?</h2><a href="/prihlaska-do-skolky/" className="btn-coral inline-flex min-h-11 items-center justify-center">Chcem prihlásiť psíka</a></div>
         </div>

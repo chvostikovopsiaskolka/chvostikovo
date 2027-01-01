@@ -17,6 +17,8 @@ export default defineConfig({
       { path: "/" },
       { path: "/v-com-je-chvostikovo-ine" },
       { path: "/priestory-skolky" },
+      { path: "/en/what-makes-chvostikovo-different" },
+      { path: "/en/daycare-facilities" },
       { path: "/prihlaska-do-skolky" },
       { path: "/en/daycare-application" },
       { path: "/psia-skolka-kosice" },

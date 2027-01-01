@@ -118,7 +118,7 @@ export function HomeSignupSteps({language="sk"}:{language?:Language}={}) {
     <div className="relative z-10 mx-auto max-w-5xl">
       <h2 id="home-signup-title" className="section-title text-center text-3xl sm:text-4xl">{en?"How do I enrol my dog?":"Ako prihlásiť psíka?"}</h2>
       <ol className="mt-7 grid list-none gap-8 p-0 md:grid-cols-3 md:gap-6">{enrollmentSteps(language).map(([heading,body],i)=><li key={heading} data-home-signup-step={i+1} className="min-w-0 px-1 text-center">
-        <FirstVisitPhoto language={language} number={i+1}/><h3 className="font-display text-xl font-bold text-forest">{heading}</h3>
+        <FirstVisitPhoto language={language} number={i+1}/><h3 className="font-display text-xl font-bold text-forest">{i===0?(en?"Call us or fill in the application.":"Zavolajte nám alebo vyplňte prihlášku."):heading}</h3>
         {body&&<p className="mt-3 text-base leading-relaxed text-forest/85">{body}</p>}
         {i===0&&<div data-home-signup-actions className="mx-auto mt-5 grid max-w-sm items-center gap-2">
           <a data-signup-call href={`tel:${PHONE}`} aria-label={`${en?"Call":"Zavolať"} ${PHONE_PRETTY}`} onClick={()=>void trackCookielessInteraction("phone_click","home_signup_phone",language)}><Phone size={20} aria-hidden="true"/><span>{PHONE_PRETTY}</span></a>
@@ -140,7 +140,7 @@ export function HomeEnrollment({ language = "sk", standaloneApplication=false, v
     void trackCookielessInteraction("inquiry_cta", source, language);
     setVisitOpen(true);
   };
-  return <section id={english ? visitDetailsOnly?"en-visit-details":"en-first-visit" : "prva-navsteva"} data-home-enrollment data-home-sk={!english || undefined} aria-labelledby={visitDetailsOnly?"home-visit-details-heading":"home-enrollment-heading"} className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
+  return <section id={english ? visitDetailsOnly?"en-visit-details":"en-first-visit" : "prva-navsteva"} data-home-enrollment data-hub-visit={hubLead||undefined} data-home-sk={!english || undefined} aria-labelledby={visitDetailsOnly?"home-visit-details-heading":"home-enrollment-heading"} className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
     <SectionAmbientPaws tone="dark" />
     <div className="relative z-10 mx-auto max-w-6xl px-4">
       {!visitDetailsOnly&&<>
@@ -170,9 +170,9 @@ export function HomeEnrollment({ language = "sk", standaloneApplication=false, v
           ))}
           <li data-home-visit-safety className="visit-safety-note"><TriangleAlert data-home-visit-warning-icon size={23} aria-hidden="true" /><p>{t.visitSafety}</p></li>
         </ol>
-        {hubLead&&!english?<div data-hub-introductory-enquiry className="mx-auto mt-8 max-w-3xl scroll-mt-24 text-forest sm:mt-12">
-          <MontyContact placement="home-first-visit" />
-          <div className="form-liquid-surface rounded-4xl bg-card p-5 shadow-soft sm:p-8" data-lead-form-shell><LeadStepForm compact questionInHeading sharedVisit trackingSource={source} /></div>
+        {hubLead?<div data-hub-introductory-enquiry className="mx-auto mt-8 max-w-3xl scroll-mt-24 text-forest sm:mt-12">
+          <MontyContact placement="home-first-visit" language={language} />
+          <div className="form-liquid-surface rounded-4xl bg-card p-5 shadow-soft sm:p-8" data-lead-form-shell>{english?<EnglishInquiryForm compact questionInHeading trackingSource={source}/>:<LeadStepForm compact questionInHeading sharedVisit trackingSource={source} />}</div>
         </div>:<div className="mt-5 text-center">{standaloneApplication?<a href={DAYCARE_APPLICATION_PATHS[language]} className="home-section-cta">{visitLabel}</a>:<button ref={visitTrigger} type="button" className="home-section-cta" data-home-visit-interest-cta onClick={openVisit}>{visitLabel}<ArrowRight size={19} aria-hidden="true" /></button>}</div>}
       </div>
     </div>
@@ -184,7 +184,7 @@ export function HomeEnrollment({ language = "sk", standaloneApplication=false, v
 
 export function HomeDaycareCare({ language = "sk", heading, teaser=false, hubLayout=false }: { language?: Language; heading?: string; teaser?:boolean; hubLayout?:boolean }) {
   const t = copy[language];
-  if(teaser)return <section id="starostlivost" data-home-care-teaser className="relative scroll-mt-24 bg-[#ffe8cf] py-10 sm:py-14"><SectionAmbientPaws/><div className="relative z-10 mx-auto max-w-5xl px-4"><h2 className="section-title text-center text-3xl sm:text-4xl">{t.care}</h2><div className="mt-7 grid grid-cols-2 gap-5 lg:grid-cols-4">{t.careSteps.map(([heading],i)=><article key={heading} className="text-center"><img src={carePhotos[i]!.src} alt={carePhotos[i]!.alt[language]} loading="lazy" decoding="async" className="mx-auto h-28 w-full object-contain sm:h-40"/><h3 className="mt-3 font-display text-base font-extrabold text-forest sm:text-xl">{heading}</h3></article>)}</div><div className="mt-7 text-center"><a href="/v-com-je-chvostikovo-ine/#o-nas" className="btn-coral inline-flex min-h-11 items-center justify-center">Spoznajte nás a našu starostlivosť</a></div></div></section>;
+  if(teaser)return <section id={language==="en"?"care":"starostlivost"} data-home-care-teaser className="relative scroll-mt-24 bg-[#ffe8cf] py-10 sm:py-14"><SectionAmbientPaws/><div className="relative z-10 mx-auto max-w-5xl px-4"><h2 className="section-title text-center text-3xl sm:text-4xl">{t.care}</h2><div className="mt-7 grid grid-cols-2 gap-5 lg:grid-cols-4">{t.careSteps.map(([heading],i)=><article key={heading} className="text-center"><img src={carePhotos[i]!.src} alt={carePhotos[i]!.alt[language]} loading="lazy" decoding="async" className="mx-auto h-28 w-full object-contain brightness-[1.15] sm:h-40"/><h3 className="mt-3 font-display text-base font-extrabold text-forest sm:text-xl">{heading}</h3></article>)}</div><div className="mt-7 text-center"><a href={language==="en"?"/en/what-makes-chvostikovo-different/#about":"/v-com-je-chvostikovo-ine/#o-nas"} className="btn-coral inline-flex min-h-11 items-center justify-center">{language==="en"?"Get to know us":"Spoznajte nás bližšie"}</a></div></div></section>;
   return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points data-home-sk={language === "sk" || undefined} aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden bg-[#ffe8cf] py-10 sm:py-14">
     <SectionAmbientPaws />
     <div className="relative z-10 mx-auto max-w-5xl px-4">

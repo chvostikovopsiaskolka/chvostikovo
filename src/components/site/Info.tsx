@@ -5,7 +5,9 @@ import { DaycareCheck } from "./DaycareCheck";
 import { DantePricingCallout } from "./DantePricingCallout";
 import { EnglishInquiryForm } from "./EnglishInquiryForm";
 import { HOME_PRIMARY_FAQ_EN } from "@/content/home-faq-en";
-import { useState, useRef, type ReactNode } from "react";
+import { miniPreviewEnabled, miniInterestHref } from "@/lib/mini-intake-preview";
+import { HOME_FAQ_MERGED_IDS, HOME_FAQ_FACILITIES_ID } from "@/content/home-faq";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import { Syringe, PawPrint, Droplets, HeartPulse, Check, Plus, Minus, Car, CalendarDays, ArrowRight, Phone } from "lucide-react";
 import { FormDialog } from "./FormDialog";
 import { HomeFaqContactForm, LongForm } from "./Forms";
@@ -121,7 +123,7 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
                     <p><strong className="font-bold text-forest">{DAYCARE_WALKS_SK}</strong></p>
                   </div>
                 ) : homeEditorial && i === 1 ? (
-                  <ul data-home-behaviour-list className="mt-4 list-disc space-y-2 pl-5 text-[0.95rem] leading-relaxed text-forest/80">
+                  <ul data-home-behaviour-list className="mt-4 list-disc space-y-2 pl-5 text-base leading-relaxed text-forest/80">
                     {r.text.match(/[^.!?]+[.!?]?/g)?.map((sentence)=><li key={sentence}><AriaHighlightedText text={sentence.trim()}/></li>)}
                   </ul>
                 ) : i === 2 ? (
@@ -220,7 +222,8 @@ const PRICE_BENEFITS = {
   ],
 } as const;
 
-export function DaycarePricingCards({ campaign = false, language = "sk", onInterest }: {
+export function DaycarePricingCards({ campaign = false, language = "sk", onInterest, firstPassNote=false }: {
+  firstPassNote?: boolean;
   campaign?: boolean;
   language?: "sk" | "en";
   onInterest?: (plan: "single" | "pass") => void;
@@ -240,6 +243,7 @@ export function DaycarePricingCards({ campaign = false, language = "sk", onInter
         <p data-home-price={!campaign || undefined} data-lead-price={campaign || undefined} data-lead-price-per-day={campaign && item.highlight || undefined} className="daycare-price-amount">
           {item.highlight ? <>{Number.parseInt(item.price, 10) / 10}&nbsp;€</> : item.price.replace(" ", "\u00a0")}<span>{en ? " / day" : " / deň"}</span>
         </p>
+        {firstPassNote && item.highlight && <p data-first-pass-note className="mx-auto mt-2 max-w-[28ch] text-center text-sm font-medium leading-snug">{en?"You can buy your first pass after three completed daycare visits.":"Prvú permanentku si môžete zakúpiť po troch absolvovaných návštevách škôlky."}</p>}
         {onInterest && <button type="button" className="daycare-price-cta" data-daycare-price-cta={plan} onClick={() => onInterest(plan)}>
           <span>{en ? "Free first visit" : "Mám záujem"}</span>
           <span className="daycare-price-cta-arrow" aria-hidden="true"><ArrowRight size={17} /></span>
@@ -289,7 +293,7 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
           <h2 id="home-pricing-title" className="section-title text-center text-3xl sm:text-4xl">How much does a day at dog daycare cost?</h2>
           <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">Every visit includes the same care. A pass simply offers better value. <DaycareVisitHours language="en" /></p></>}
         <div data-home-pricing-columns className="mx-auto mt-6 max-w-3xl sm:mt-8">
-          <DaycarePricingCards language={language} />
+          <DaycarePricingCards language={language} firstPassNote={standaloneApplication} />
           <DaycareTaxiNote language={language} />
           <div className="mt-5 flex w-full justify-center text-center">{standaloneApplication ? <a href={DAYCARE_APPLICATION_PATHS[language]} className="home-section-cta" data-home-pricing-application-cta onClick={()=>void trackCookielessInteraction("nav_click",language==="en"?"en_pricing_application":"home_pricing_application",language)}>{language==="en"?"Apply for daycare":"Chcem prihlásiť psíka"}<ArrowRight size={19} aria-hidden="true" /></a> : <button ref={applicationTrigger} type="button" className="home-section-cta" data-home-pricing-application-cta onClick={openApplication}>{language === "en" ? "Enrol your dog" : "Prihlásiť psíka"}<ArrowRight size={19} aria-hidden="true" /></button>}</div>
         </div>
@@ -408,6 +412,20 @@ const PRACTICAL_FAQ = FAQ.filter((item) => !PRIMARY_FAQ_QUESTIONS.has(item.q));
 
 export function FaqList({ items, source, homeLayout = false, campaign = false, language = "sk" }: { items: ReadonlyArray<(typeof FAQ)[number] & { trackingId?: number; id?: string; href?: string; linkLabel?: string }>; source: string; homeLayout?: boolean; campaign?: boolean; language?: "sk" | "en" }) {
   const [open, setOpen] = useState<number | null>(null);
+  useEffect(()=>{
+    if(!homeLayout || source!=="home" || campaign)return;
+    const followFaqHash=()=>{
+      const match=window.location.hash.match(/^#faq-home-(\d+)$/);if(!match)return;
+      const oldId=Number(match[1]);
+      if(oldId===HOME_FAQ_FACILITIES_ID){window.location.replace(language==="en"?"/en/daycare-facilities/#spaces-arrival-title":"/priestory-skolky/#spaces-arrival-title");return;}
+      const id=HOME_FAQ_MERGED_IDS[oldId]??oldId;
+      const index=items.findIndex(item=>item.trackingId===id);if(index<0)return;
+      setOpen(index);
+      if(id!==oldId)window.history.replaceState(window.history.state,"",`#faq-home-${id}`);
+      requestAnimationFrame(()=>document.getElementById(`faq-home-${id}`)?.scrollIntoView({block:"start"}));
+    };
+    followFaqHash();window.addEventListener("hashchange",followFaqHash);return()=>window.removeEventListener("hashchange",followFaqHash);
+  },[homeLayout,source,campaign,language,items]);
 
   return (
     <div className="mt-8 space-y-3">
@@ -437,16 +455,15 @@ export function FaqList({ items, source, homeLayout = false, campaign = false, l
               {(f.q === DAYCARE_LOCATION_QUESTION || f.trackingId === 12) && <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex min-h-11 items-center font-semibold text-coral-dark underline underline-offset-2">{language === "en" ? "Open in Google Maps" : "Otvoriť v Google Maps"}</a>}
               {f.trackingId === 16 && <a className="mt-3 inline-block underline underline-offset-4" href={language === "en" ? "#requirements" : "#podmienky"}>{language === "en" ? "See admission requirements" : "Pozrite si podmienky prijatia"}</a>}
               {campaign && f.href && <a href={f.href} className={"mt-4 inline-flex min-h-11 items-center justify-center text-center font-semibold " + (f.id === "puppies" ? "btn-coral w-full px-4 py-3" : "text-coral-dark underline underline-offset-2")}>{f.linkLabel}</a>}
-              {homeLayout && language === "en" && f.trackingId === 6 && (
-                <a href="#aria-puppy-check" onClick={() => void trackCookielessInteraction("explore_daycare", "home_requirements_puppy_checker", language)} className="btn-coral mt-4 flex w-fit min-h-11 items-center justify-center px-5 py-3 text-center text-sm font-bold text-white">Check puppy readiness</a>
-              )}
-              {!campaign && language === "sk" && f.q === "Prijímate aj šteniatka?" && (
-                <a
-                  href="/psia-skolka-pre-steniatka"
-                  className="mt-4 inline-flex font-display text-sm font-semibold text-coral underline-offset-4 hover:underline"
-                >
-                  Viac o psej škôlke pre šteniatka →
+              {homeLayout && !campaign && f.trackingId === 7 && (
+                <a href={language==="en"?"/en/puppy-daycare-kosice/":"/psia-skolka-pre-steniatka"} onClick={()=>void trackCookielessInteraction("explore_daycare","home_requirements_puppy_checker",language)}
+                  className="mt-4 inline-flex min-h-11 items-center font-display text-sm font-semibold text-coral underline-offset-4 hover:underline">
+                  {language==="en"?"More about puppy daycare":"Viac o psej škôlke pre šteniatka"} →
                 </a>
+              )}
+              {homeLayout && !campaign && f.trackingId===7 && miniPreviewEnabled && <a href={miniInterestHref(language)} className="mt-4 flex min-h-11 w-fit items-center font-display text-sm font-semibold text-coral">{language==="en"?"Daycare for small breeds":"Psia škôlka pre malé plemená"}</a>}
+              {!homeLayout && !campaign && language === "sk" && f.q === "Prijímate aj šteniatka?" && (
+                <a href="/psia-skolka-pre-steniatka" className="mt-4 inline-flex font-display text-sm font-semibold text-coral underline-offset-4 hover:underline">Viac o psej škôlke pre šteniatka →</a>
               )}
               {!campaign && (f.q === "Aký je cenník služieb?" || f.q === HOME_PRICE_QUESTION || language === "en" && f.trackingId === 8) && (
                 <a
