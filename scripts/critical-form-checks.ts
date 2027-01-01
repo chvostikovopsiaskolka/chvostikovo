@@ -417,26 +417,26 @@ assert(!standInquirySchema.safeParse({
 const forms = readFileSync(new URL("../src/components/site/Forms.tsx", import.meta.url), "utf8");
 assert(!forms.includes('name="duvod2"'), "Second usage selector must not be rendered.");
 
-// Shared 1/2-dog application usage is one required radio group with two compact cards.
-// Keep backend compatibility for historical submissions and record the broadened regular choice.
+// Frequency is not asked in the application. Legacy callers remain supported.
 const applicationSource = forms.slice(forms.indexOf("export function LongForm"));
-assert(applicationSource.includes('name="duvod" value={option.value} aria-label={t(option.value, option.enLabel)} required'), "The application requires a native accessible radio choice.");
-assert(applicationSource.includes("grid grid-cols-2 gap-2") && applicationSource.includes("min-h-20") && applicationSource.includes("peer-checked:border-coral") && applicationSource.includes("peer-focus-visible:outline") && applicationSource.includes("-webkit-tap-highlight-color:transparent"), "Two cards must retain size, selection, focus and mobile touch styling.");
-assert(applicationSource.includes('lines: ["Pravidelne", "1× alebo viackrát", "týždenne"]') && applicationSource.includes('lines: ["Občas", "podľa potreby"]') && !applicationSource.includes('value: "Jednorazové stráženie"'), "Application wording must not limit weekly visits to one or two.");
-assert(!applicationSource.includes('<select id={`l-${formId}-duvod`') && !applicationSource.includes("defaultChecked"), "No application usage dropdown or preselected radio.");
-assert(applicationSource.includes('duvod: String(fd.get("duvod") ?? "")'), "Do not alter submission mapping.");
-assert((applicationSource.match(/name="duvod"/g) || []).length === 1, "Single shared usage field even for two dogs.");
+assert(!applicationSource.includes('name="duvod"') && !applicationSource.includes("Ako plánujete využívať škôlku?"), "Neither language may render frequency as an application field.");
+assert(applicationSource.includes('duvod: "",'), "New applications must represent unasked frequency explicitly as blank.");
 for (const row of ["identity", "age-weight", "sex-neuter"]) {
   assert((applicationSource.match(new RegExp(`data-application-dog-row="${row}"`, "g")) || []).length === 2, `Both dogs share the same ${row} layout.`);
 }
-for (const usage of ["Pravidelne – 1× alebo viackrát týždenne", "Občas podľa potreby", "Jednorazové stráženie"]) {
-  assert(applicationSource.includes(usage) === (usage !== "Jednorazové stráženie"), "Only the two requested categories are visible; legacy payload remains valid.");
+for (const usage of ["Pravidelne – 1 až 2× týždenne", "Pravidelne – 1× alebo viackrát týždenne", "Občas podľa potreby", "Jednorazové stráženie"]) {
   const parsed = longSchema.parse({ ...twoDogApplication, dog_count: "1", duvod: usage });
   assert(buildDbPayload(parsed).interest_reason === usage, "One-dog application must preserve the selected usage in CRM.");
   const dual = buildDbPayload(inquirySchema.parse({ ...twoDogApplication, duvod: usage }));
   assert(dual.dogs?.[0]?.interest_reason === usage && dual.dogs?.[1]?.interest_reason === usage, "Both dogs must share the correct usage value.");
 }
-assert(!longSchema.safeParse({ ...twoDogApplication, duvod: "" }).success, "Unselected application usage must not submit.");
+for (const dog_count of ["1","2"] as const) for(const duvod of ["",undefined]) {
+  const parsed=inquirySchema.parse({...twoDogApplication,dog_count,duvod});
+  const payload=buildDbPayload(parsed);
+  assert(payload.interest_reason==="" && payload.dogs?.length===Number(dog_count) && payload.dogs.every(dog=>dog.interest_reason===""), "Missing frequency must stay blank in every application row.");
+  assert(!("Ako plánujete využívať škôlku?" in payload.raw_payload), "No unasked frequency summary.");
+}
+assert(!longSchema.safeParse({...twoDogApplication,duvod:"unexpected frequency"}).success,"Unknown nonempty frequency remains invalid.");
 const backendUsageSrc = readFileSync(new URL("../supabase/functions/web-form-submit/index.ts", import.meta.url), "utf8");
 for (const usage of ["Pravidelne – 1 až 2× týždenne", "Pravidelne – 1× alebo viackrát týždenne", "Občas podľa potreby", "Jednorazové stráženie"]) {
   assert(backendUsageSrc.includes(`'${usage}'`), "Backend allowlist must keep both the old and the new application usage values.");
@@ -548,18 +548,18 @@ const homePuppyPerspective = readFileSync(new URL("../src/components/site/HomePu
 assert(!homePage.includes("<HomePuppyChecker") &&
   homePage.includes("<HomePuppyPerspective />") &&
   homeDock.includes('href:skHomeSurface ? "/#steniatka" : "/psia-skolka-pre-steniatka/"') &&
-  homePuppyPerspective.includes('href="/psia-skolka-pre-steniatka/"') &&
+  homePuppyPerspective.includes('href={language==="en"?"/en/puppy-daycare-kosice/":"/psia-skolka-pre-steniatka/"}') &&
   homePuppyPerspective.includes('"home_puppy_story_to_puppy"') &&
   !homePuppyPerspective.includes('<LeadStepForm') && !homePuppyPerspective.includes('submitInquiry(') &&
   puppyLandingSource.includes('puppyCheck={puppyCheck}') &&
-  englishHome.includes('<HomePuppyChecker language="en"') &&
+  englishHome.includes('<HomePuppyPerspective language="en"') &&
   homePuppy.includes("<AriaPuppyChecker") &&
   homePuppy.includes("<LeadStepForm") &&
   homePuppy.includes('trackingSource={source}') &&
   homePuppy.includes('puppyCheck={answers}') &&
   homePuppy.includes('home_puppy_checker_eligible') &&
   homePuppy.includes('home_puppy_checker_info'),
-  "SK homepage Falco anchor links to the dedicated consented puppy intake without a second form; EN retains its inline handoff and original CTA attribution");
+  "SK homepage Falco anchor links to the dedicated consented puppy intake without a second form; EN links to its dedicated localized puppy intake and retains CTA attribution");
 assert(!releasedLeadRoute.includes("submitInquiry(") &&
   !homePuppy.includes("submitInquiry(") && !puppyLandingSource.includes("submitInquiry("),
   "Routes/checker must not bypass the single existing backend submission gate");
@@ -589,12 +589,11 @@ for (const interest of ["Chcem sa dozvedieť viac o psej škôlke", "Mám záuje
 }
 assert(!shortSchema.safeParse({ typ: "informacie", consent: true, meno: "Test", telefon: phone, zaujem: "" }).success, "Blank interest must remain invalid.");
 
-// v306: typography-only changes in the three option groups; input value attributes are unchanged.
-assert(applicationSource.includes('option.value === "Občas podľa potreby"') && applicationSource.includes("text-xs font-bold sm:text-[13px]") && applicationSource.includes("text-[10px] font-normal sm:text-[11px]"), "Application choice titles must be bold and descriptions smaller; occasional full title bold.");
+// Application frequency was explicitly removed; lead choice formatting remains protected.
+assert(!applicationSource.includes('option.value === "Občas podľa potreby"') && !applicationSource.includes('name="zaujem"'), "Full application must no longer render frequency choices.");
 assert(shortFormSource.includes('option.value === "Potrebujem škôlku občas"') && shortFormSource.includes("text-xs font-bold sm:text-[13px]") && shortFormSource.includes("text-[10px] font-normal sm:text-[11px]"), "SK enquiry choice titles must stand out without changing option values.");
 assert(sharedLeadForm.includes("What’s your dog’s name?") && sharedLeadForm.includes("How can we contact you?") &&
   sharedLeadForm.includes('type="submit"') && sharedLeadForm.includes('"Continue"'), "EN two-step enquiry must show clear, native step controls.");
-assert(applicationSource.includes("min-h-20") && !applicationSource.includes("min-h-24"), "Only application usage cards should be more compact.");
 
 
 assert(forms.includes('name="email"') && !sharedLeadForm.includes('name="email"'), "Legacy/contact-question forms retain their email field and the first-visit form omits it.");

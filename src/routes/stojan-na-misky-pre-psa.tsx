@@ -19,9 +19,14 @@ import { Collapse } from "@/components/site/Collapse";
 import { phoneFromForm } from "@/lib/phone";
 import { submitProductInquiry } from "@/lib/product-inquiry";
 import type { LetterColor, StandColor, StandSize } from "@/lib/shop";
-import standDark from "@/assets/products/stand-dark.webp";
-import standWhite from "@/assets/products/stand-white.webp";
-import standMia from "@/assets/products/stand-small-mia.webp";
+import standDark from "@/assets/products/stand-cori.avif";
+import standWhite from "@/assets/products/stand-woody.avif";
+import standMia from "@/assets/products/stand-mia.avif";
+import standMlyncek from "@/assets/products/stand-mlyncek.avif";
+import standAron from "@/assets/products/stand-aron.avif";
+import standLoki from "@/assets/products/stand-loki.avif";
+import standPlanetky from "@/assets/products/stand-planetky.avif";
+import standAloy from "@/assets/products/stand-aloy.avif";
 
 const BASE_URL = "https://chvostikovo.sk";
 const PAGE_URL = `${BASE_URL}/stojan-na-misky-pre-psa/`;

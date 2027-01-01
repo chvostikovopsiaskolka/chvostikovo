@@ -34,10 +34,12 @@ import { Route as BlogTargetNaCviceniePsovPrveCvikyRouteImport } from './routes/
 import { Route as BlogTargetPriRehabilitaciiPsaRouteImport } from './routes/blog_.target-pri-rehabilitacii-psa'
 import { Route as EnCookiesRouteImport } from './routes/en.cookies'
 import { Route as EnDaycareApplicationRouteImport } from './routes/en.daycare-application'
+import { Route as EnDaycareFacilitiesRouteImport } from './routes/en.daycare-facilities'
 import { Route as EnDogDaycareKosiceRouteImport } from './routes/en.dog-daycare-kosice'
 import { Route as EnOperatorDetailsRouteImport } from './routes/en.operator-details'
 import { Route as EnPrivacyRouteImport } from './routes/en.privacy'
 import { Route as EnPuppyDaycareKosiceRouteImport } from './routes/en.puppy-daycare-kosice'
+import { Route as EnWhatMakesChvostikovoDifferentRouteImport } from './routes/en.what-makes-chvostikovo-different'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -169,6 +171,11 @@ const EnDaycareApplicationRoute = EnDaycareApplicationRouteImport.update({
   path: '/en/daycare-application',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnDaycareFacilitiesRoute = EnDaycareFacilitiesRouteImport.update({
+  id: '/en/daycare-facilities',
+  path: '/en/daycare-facilities',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EnDogDaycareKosiceRoute = EnDogDaycareKosiceRouteImport.update({
   id: '/en/dog-daycare-kosice',
   path: '/en/dog-daycare-kosice',
@@ -189,6 +196,12 @@ const EnPuppyDaycareKosiceRoute = EnPuppyDaycareKosiceRouteImport.update({
   path: '/en/puppy-daycare-kosice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EnWhatMakesChvostikovoDifferentRoute =
+  EnWhatMakesChvostikovoDifferentRouteImport.update({
+    id: '/en/what-makes-chvostikovo-different',
+    path: '/en/what-makes-chvostikovo-different',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -216,10 +229,12 @@ export interface FileRoutesByFullPath {
   '/blog/target-pri-rehabilitacii-psa': typeof BlogTargetPriRehabilitaciiPsaRoute
   '/en/cookies': typeof EnCookiesRoute
   '/en/daycare-application': typeof EnDaycareApplicationRoute
+  '/en/daycare-facilities': typeof EnDaycareFacilitiesRoute
   '/en/dog-daycare-kosice': typeof EnDogDaycareKosiceRoute
   '/en/operator-details': typeof EnOperatorDetailsRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/puppy-daycare-kosice': typeof EnPuppyDaycareKosiceRoute
+  '/en/what-makes-chvostikovo-different': typeof EnWhatMakesChvostikovoDifferentRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -247,10 +262,12 @@ export interface FileRoutesByTo {
   '/blog/target-pri-rehabilitacii-psa': typeof BlogTargetPriRehabilitaciiPsaRoute
   '/en/cookies': typeof EnCookiesRoute
   '/en/daycare-application': typeof EnDaycareApplicationRoute
+  '/en/daycare-facilities': typeof EnDaycareFacilitiesRoute
   '/en/dog-daycare-kosice': typeof EnDogDaycareKosiceRoute
   '/en/operator-details': typeof EnOperatorDetailsRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/puppy-daycare-kosice': typeof EnPuppyDaycareKosiceRoute
+  '/en/what-makes-chvostikovo-different': typeof EnWhatMakesChvostikovoDifferentRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -279,10 +296,12 @@ export interface FileRoutesById {
   '/blog_/target-pri-rehabilitacii-psa': typeof BlogTargetPriRehabilitaciiPsaRoute
   '/en/cookies': typeof EnCookiesRoute
   '/en/daycare-application': typeof EnDaycareApplicationRoute
+  '/en/daycare-facilities': typeof EnDaycareFacilitiesRoute
   '/en/dog-daycare-kosice': typeof EnDogDaycareKosiceRoute
   '/en/operator-details': typeof EnOperatorDetailsRoute
   '/en/privacy': typeof EnPrivacyRoute
   '/en/puppy-daycare-kosice': typeof EnPuppyDaycareKosiceRoute
+  '/en/what-makes-chvostikovo-different': typeof EnWhatMakesChvostikovoDifferentRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -312,10 +331,12 @@ export interface FileRouteTypes {
     | '/blog/target-pri-rehabilitacii-psa'
     | '/en/cookies'
     | '/en/daycare-application'
+    | '/en/daycare-facilities'
     | '/en/dog-daycare-kosice'
     | '/en/operator-details'
     | '/en/privacy'
     | '/en/puppy-daycare-kosice'
+    | '/en/what-makes-chvostikovo-different'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -343,10 +364,12 @@ export interface FileRouteTypes {
     | '/blog/target-pri-rehabilitacii-psa'
     | '/en/cookies'
     | '/en/daycare-application'
+    | '/en/daycare-facilities'
     | '/en/dog-daycare-kosice'
     | '/en/operator-details'
     | '/en/privacy'
     | '/en/puppy-daycare-kosice'
+    | '/en/what-makes-chvostikovo-different'
   id:
     | '__root__'
     | '/'
@@ -374,10 +397,12 @@ export interface FileRouteTypes {
     | '/blog_/target-pri-rehabilitacii-psa'
     | '/en/cookies'
     | '/en/daycare-application'
+    | '/en/daycare-facilities'
     | '/en/dog-daycare-kosice'
     | '/en/operator-details'
     | '/en/privacy'
     | '/en/puppy-daycare-kosice'
+    | '/en/what-makes-chvostikovo-different'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -406,10 +431,12 @@ export interface RootRouteChildren {
   BlogTargetPriRehabilitaciiPsaRoute: typeof BlogTargetPriRehabilitaciiPsaRoute
   EnCookiesRoute: typeof EnCookiesRoute
   EnDaycareApplicationRoute: typeof EnDaycareApplicationRoute
+  EnDaycareFacilitiesRoute: typeof EnDaycareFacilitiesRoute
   EnDogDaycareKosiceRoute: typeof EnDogDaycareKosiceRoute
   EnOperatorDetailsRoute: typeof EnOperatorDetailsRoute
   EnPrivacyRoute: typeof EnPrivacyRoute
   EnPuppyDaycareKosiceRoute: typeof EnPuppyDaycareKosiceRoute
+  EnWhatMakesChvostikovoDifferentRoute: typeof EnWhatMakesChvostikovoDifferentRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -589,6 +616,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EnDaycareApplicationRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/en/daycare-facilities': {
+      id: '/en/daycare-facilities'
+      path: '/en/daycare-facilities'
+      fullPath: '/en/daycare-facilities'
+      preLoaderRoute: typeof EnDaycareFacilitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/en/dog-daycare-kosice': {
       id: '/en/dog-daycare-kosice'
       path: '/en/dog-daycare-kosice'
@@ -615,6 +649,13 @@ declare module '@tanstack/react-router' {
       path: '/en/puppy-daycare-kosice'
       fullPath: '/en/puppy-daycare-kosice'
       preLoaderRoute: typeof EnPuppyDaycareKosiceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/en/what-makes-chvostikovo-different': {
+      id: '/en/what-makes-chvostikovo-different'
+      path: '/en/what-makes-chvostikovo-different'
+      fullPath: '/en/what-makes-chvostikovo-different'
+      preLoaderRoute: typeof EnWhatMakesChvostikovoDifferentRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -649,10 +690,12 @@ const rootRouteChildren: RootRouteChildren = {
   BlogTargetPriRehabilitaciiPsaRoute: BlogTargetPriRehabilitaciiPsaRoute,
   EnCookiesRoute: EnCookiesRoute,
   EnDaycareApplicationRoute: EnDaycareApplicationRoute,
+  EnDaycareFacilitiesRoute: EnDaycareFacilitiesRoute,
   EnDogDaycareKosiceRoute: EnDogDaycareKosiceRoute,
   EnOperatorDetailsRoute: EnOperatorDetailsRoute,
   EnPrivacyRoute: EnPrivacyRoute,
   EnPuppyDaycareKosiceRoute: EnPuppyDaycareKosiceRoute,
+  EnWhatMakesChvostikovoDifferentRoute: EnWhatMakesChvostikovoDifferentRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

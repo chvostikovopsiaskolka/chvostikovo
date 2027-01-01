@@ -114,3 +114,18 @@
   }
   [data-chvostikovo-approach-hub] main[data-marketing-section-rhythm] #nas-pristup [data-hub-opening] article h2 { font-size:clamp(1.2rem,1.55vw,1.45rem); line-height:1.28; text-wrap:wrap; overflow-wrap:normal; }
 }
+
+/* Mobile section headings share the actual public review heading rhythm. */
+@media (max-width:767px) {
+  [data-chvostikovo-approach-hub] main[data-marketing-section-rhythm="refined"] :is(#o-nas,#about) > h2,
+  [data-chvostikovo-approach-hub] main[data-marketing-section-rhythm="refined"] :is(#home-care-heading,#home-visit-details-heading,#hub-benefits-heading,#home-daycare-day-heading,[data-safety-heading]) {
+    font-size:clamp(1.625rem,3.5vw,2.25rem); font-weight:700; line-height:1.15; letter-spacing:-.03em; white-space:normal; text-align:center; text-wrap:balance;
+  }
+  [data-chvostikovo-approach-hub] [data-hub-rest-row] { grid-template-rows:auto auto; gap:.75rem; }
+  [data-chvostikovo-approach-hub] [data-hub-rest-row] [data-home-care-rest-photo] { max-width:min(100%,300px); margin-inline:auto; }
+  [data-chvostikovo-approach-hub] [data-hub-rest-row] [data-home-care-rest-photo] img { block-size:clamp(130px,30vw,205px); width:100%; object-fit:contain; }
+}
+/* One compact pagination row, even with 20 actual reviews at 320px. */
+[data-chvostikovo-approach-hub] [data-hub-reviews-mobile] [data-review-pagination] { flex-wrap:nowrap; max-inline-size:100%; gap:0; }
+[data-chvostikovo-approach-hub] [data-hub-reviews-mobile] [data-review-pagination] button { flex:1 1 0; min-width:0; max-width:20px; height:44px; }
+[data-chvostikovo-approach-hub] [data-hub-reviews-mobile] [data-review-pagination] button > span { max-inline-size:100%; }

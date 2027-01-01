@@ -56,6 +56,26 @@ Object.assign(anonymous, {lead_variant:'intro_visit',dog_breed:'Labrador'});
 const app={...lead,form_type:'application',dog_name:'Test Dog',dog_breed:'Labrador',dog_weight_kg:25,dog_sex:'Pes',dog_age_text:'2 roky',dog_neutered:'Nie',interest_reason:'Občas podľa potreby',dog_temperament:'Test temperament',dog_allergies:''};
 async function post(b,p){const r=await b.handler(new Request('https://edge.test',{method:'POST',headers:{Origin:'https://chvostikovo.sk','Content-Type':'application/json'},body:JSON.stringify(p)}));return [r.status,await r.json()]}
 (async()=>{
+// New applications never guess a frequency. Capture the exact handler's synthetic
+// DB insert, recovery payload and notification; all network methods are mocks.
+for (const dog_count of [1,2]) for(const interest_reason of ["",undefined,"Pravidelne – 1 až 2× týždenne","Pravidelne – 1× alebo viackrát týždenne","Občas podľa potreby","Jednorazové stráženie"]) {
+  const expected=interest_reason??"";
+  const second={dog_name:"Fixture Dog 2",dog_breed:"Labrador",dog_weight_kg:22,dog_sex:"female",dog_age_text:"3 roky",dog_neutered:"Nie",dog_temperament:"Fixture temperament",dog_allergies:""};
+  const payload={...app,dog_count,interest_reason,...(dog_count===2?{dogs:[{},second]}:{})};
+  const b=boot({notifications:true});
+  assert.equal((await post(b,payload))[0],201);
+  assert.equal(b.saved.interest_reason,expected);
+  assert.equal(b.saved.raw_payload.dogs.length,dog_count);
+  assert(b.saved.raw_payload.dogs.every(dog=>dog.interest_reason===expected));
+  assert.equal(b.stored[0].interest_reason,expected);
+  assert(b.stored[0].recovery_payload.dogs.every(dog=>dog.interest_reason===expected));
+  assert.equal(b.emails[0].text.includes("Ako plánujete využívať škôlku?"),expected!=="");
+  assert.equal(b.calls.filter(([u,o])=>u.endsWith("/web_form_submissions")&&o.method==="POST").length,1);
+}
+for(const dog_count of [1,2]) {
+  const b=boot();assert.equal((await post(b,{...app,dog_count,interest_reason:"unknown"}))[0],400);assert.equal(b.calls.length,0);
+}
+for(const interest_reason of ["",undefined,"unknown"]){const b=boot();assert.equal((await post(b,{...lead,interest_reason}))[0],400);assert.equal(b.calls.length,0);}
 // A named enquiry may now carry the actual breed in the same submission.
 {
   const {dog_breed,...legacy}=anonymous;

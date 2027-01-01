@@ -32,8 +32,8 @@ const aboutAnchorIndex = homeHtml.indexOf('id="o-nas"');
 assert(aboutAnchorIndex >= 0 && faqAnchorIndex > aboutAnchorIndex && productsAnchorIndex > faqAnchorIndex,
   "Homepage About must precede FAQ, with products directly after FAQ");
 assert(homeHtml.match(/id="produkty"/g)?.length === 1, "Homepage must not duplicate product section");
-assert(homeHtml.includes("Ručne vyrábané pre vašich psíkov") && homeHtml.includes(">Naše produkty</h2>"),
-  "Homepage product heading or eyebrow missing from prerender");
+assert(!homeHtml.includes("Ručne vyrábané pre vašich psíkov") && homeHtml.includes(">Naše produkty</h2>"),
+  "Homepage product heading must remain, removed eyebrow must be absent");
 assert(homeHtml.includes('href="/stojan-na-misky-pre-psa"') &&
        homeHtml.includes('href="/target-na-cvicenie-pre-psov"'),
   "Both direct product links must remain crawlable in homepage HTML");
@@ -342,7 +342,7 @@ for(const existing of [enHome,html]) {
 console.log("[seo] PASS: standalone approach hub, canonical, sitemap, indexability and existing route isolation");
 for (const [markup, priceHeading, visitHeading] of [
   [homeHtml, "Koľko stojí deň v psej škôlke?", "Úvodná návšteva"],
-  [enHome, "How much does a day at dog daycare cost?", "What happens at the introductory dog daycare visit?"],
+  [enHome, "How much does a day at dog daycare cost?", "Introductory visit"],
 ]) {
   const h2 = [...markup.matchAll(/<h2\b([^>]*)>([^<]*)<\/h2>/gu)];
   assert(h2.filter(([, attr, title]) => attr.includes('id="home-pricing-title"') && title === priceHeading).length === 1,
@@ -352,6 +352,8 @@ for (const [markup, priceHeading, visitHeading] of [
 
 assert([...approachHtml.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gu)].some(([,html])=>html.replace(/<[^>]+>/gu,'')==='Ako prebieha úvodná návšteva v psej škôlke?'),"Detailed introductory visit heading remains in prerendered hub");
 assert(homeHtml.includes('href="/v-com-je-chvostikovo-ine/#priebeh-uvodnej-navstevy"'),"HOME intro teaser must link to the detailed existing hub anchor");
+const enDetailedHubHtml=fs.readFileSync("dist/client/en/what-makes-chvostikovo-different/index.html","utf8");
+assert([...enDetailedHubHtml.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gu)].some(([,html])=>html.replace(/<[^>]+>/gu,'')==='What happens at the introductory dog daycare visit?'),"Detailed EN introductory visit heading remains in localized prerendered hub");
 const facilitiesPath="/priestory-skolky/", facilitiesUrl="https://chvostikovo.sk"+facilitiesPath;
 const facilitiesHtml=fs.readFileSync("dist/client"+facilitiesPath+"index.html","utf8");
 assert(sitemap.includes("<loc>"+facilitiesUrl+"</loc>") && pagesConfig.includes('{ path: "/priestory-skolky" }') && facilitiesHtml.includes('href="'+facilitiesUrl+'"') && !facilitiesHtml.includes('content="noindex') && homeHtml.includes('href="'+facilitiesPath+'"'),"Standalone facilities must be indexed, self-canonical, prerendered and linked on HOME");
@@ -374,6 +376,20 @@ assert(homePricing.includes('aria-labelledby="home-pricing-title"') &&
   "Static Slovak price section must expose its labeled H2, H3 options and prices before hydration");
 const homeSchemas = [...homeHtml.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gu)]
   .map(([, json]) => JSON.parse(json));
+for (const [html, locale, eligibility, safety] of [
+  [homeHtml,"sk","Pre koho je škôlka určená?","Ako zabezpečujete bezpečnosť psíkov v škôlke?"],
+  [enHome,"en","Who is daycare for?","How do you keep dogs safe at daycare?"],
+]) {
+  const schemas=[...html.matchAll(/<script[^>]+type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/gu)].map(([,json])=>JSON.parse(json)).flatMap(schema=>schema["@graph"]??[schema]);
+  const faq=schemas.filter(schema=>schema["@type"]==="FAQPage");
+  assert.equal(faq.length,1,"Single homepage FAQPage in "+locale);
+  assert.equal(faq[0].mainEntity.length,10,"Ten consolidated FAQ questions in "+locale);
+  const answers=Object.fromEntries(faq[0].mainEntity.map(q=>[q.name,q.acceptedAnswer.text]));
+  const expectedEligibility=locale==="sk"?["malých, stredných aj veľkých","4 mesiacov","kompletným očkovaním","bezpečne fungovať v kolektíve","bezplatnej úvodnej návšteve"]:["small, medium and large","4 months","vaccinations complete","safely in a group","free introductory visit"];
+  const expectedSafety=locale==="sk"?["vstupnou návštevou","známky agresie","minimálne dvoch opatrovateľov","napätie","oddychom","nenútime"]:["introductory visit","show aggression","two caregivers","tension","rest","never force dogs"];
+  assert(expectedEligibility.every(x=>answers[eligibility]?.includes(x))&&expectedSafety.every(x=>answers[safety]?.includes(x)),"Merged FAQ schema preserves eligibility and safety in "+locale);
+  assert(html.includes('data-first-pass-note')&&html.includes(locale==="sk"?"Prvú permanentku si môžete zakúpiť po troch absolvovaných návštevách škôlky.":"You can buy your first pass after three completed daycare visits."),"First pass note must be visible on homepage "+locale);
+}
 const pricingFaq = homeSchemas.find(schema => schema["@type"] === "FAQPage")?.mainEntity
   .find(question => question.name === "Koľko stojí deň v psej škôlke?");
 assert(["25 €", "200 €", "10 vstupov", "20 € za deň", "Úvodná návšteva je bezplatná."].every(
@@ -428,7 +444,7 @@ function hreflangSet(text, pattern) {
   }
   return linksByLang;
 }
-for (const [skPath, enPath] of [["/", "/en/dog-daycare-kosice/"], ["/psia-skolka-pre-steniatka/", "/en/puppy-daycare-kosice/"], ["/prihlaska-do-skolky/", "/en/daycare-application/"]]) {
+for (const [skPath, enPath] of [["/", "/en/dog-daycare-kosice/"], ["/psia-skolka-pre-steniatka/", "/en/puppy-daycare-kosice/"], ["/prihlaska-do-skolky/", "/en/daycare-application/"], ["/v-com-je-chvostikovo-ine/", "/en/what-makes-chvostikovo-different/"], ["/priestory-skolky/", "/en/daycare-facilities/"]]) {
   const expected = { sk: origin + skPath, en: origin + enPath, "x-default": origin + skPath };
   for (const path of [skPath, enPath]) {
     const loc = origin + path;

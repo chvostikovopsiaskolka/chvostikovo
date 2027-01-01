@@ -30,3 +30,7 @@
   [data-home-approach-editorial] .home-approach-point h3 { font-size:clamp(15px,1.6vw,19px); }
   [data-home-approach-editorial] .home-approach-action { margin-top:35px; }
 }
+
+/* Shared SK/EN homepage only: centre the three points in the existing video-copy column. */
+[data-home-approach-editorial] .home-approach-point { text-align:center; }
+[data-home-approach-editorial] .home-approach-point h3 { justify-content:center; }

@@ -1,3 +1,5 @@
+import { miniPreviewEnabled, miniInterestHref } from "@/lib/mini-intake-preview";
+import { MINI_SECTION_ID } from "@/lib/mini-intake-contract";
 import { FormDialog } from "./FormDialog";
 import { FIRST_VISIT_HEADING, FIRST_VISIT_SUBHEADING, LeadStepForm } from "./LeadStepForm";
 import { LanguageSwitch } from "./LanguageSwitch";
@@ -125,6 +127,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         if (english) sectionIds.push("en-benefits", "en-regular-benefits", "care", "aria-puppy-check", "en-what-is-daycare", "en-introductory-visit", "en-day-at-daycare", "en-review-archive");
       }
       if (oneRow) sectionIds.push(variant === "en" ? "en-first-visit" : "priestory", "faq");
+      if(miniPreviewEnabled&&oneRow) sectionIds.push(MINI_SECTION_ID);
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         const top = el?.getBoundingClientRect().top;
@@ -222,6 +225,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       if (target) {
         const top = destination.hash ? window.scrollY + target.getBoundingClientRect().top - 8 : 0;
         window.scrollTo({ top: Math.max(0, top), behavior });
+        if(miniPreviewEnabled&&destination.hash==="#"+MINI_SECTION_ID)target.querySelector<HTMLElement>("h2")?.focus({preventScroll:true});
       } else {
         window.scrollTo({ top: 0, behavior });
       }
@@ -272,7 +276,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
   const homeMenuEntries = english ? [
     {label:"About", icon:Users, href:homePath+"#about", mobileOnly:true},
     {label:"Have a puppy?", icon:Dog, href:homePath+"#aria-puppy-check"},
-    ...(desktopHome ? [{label:"Why choose us?", icon:Heart, href:homePath+"#en-benefits", desktopOnly:true}] : []),
+    ...(desktopHome ? [{label:"Why choose us?", icon:Heart, href:"/en/what-makes-chvostikovo-different/#en-benefits", desktopOnly:true}] : []),
     ...(desktopHome ? [{label:"Facilities", icon:House, href:homePath+"#spaces", desktopOnly:true}] : []),
     {label:"FAQ", icon:MessageCircle, href:homePath+"#faq"},
     ...(desktopHome ? [{label:"Reviews", icon:Star, href:homePath+"#more-reviews", desktopOnly:true}] : []),
@@ -320,13 +324,17 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     ];
     const hub="/v-com-je-chvostikovo-ine/";
     const skDestinations:Record<string,string>={"preco-chvostikovo":hub+"#nas-pristup","recenzie":hub+"#recenzie","o-nas":hub+"#o-nas","starostlivost":hub+"#starostlivost","prva-navsteva":hub+"#priebeh-uvodnej-navstevy","vyhody-skolky":hub+"#vyhody-skolky","den-v-psej-skolke":hub+"#den-v-psej-skolke","priestory":"/priestory-skolky/"};
-    const mainSectionHref = (id:string) => english ? mainHref+"#"+id : skDestinations[id] ?? mainHref+"#"+id;
+    const enHub="/en/what-makes-chvostikovo-different/";
+    const enDestinations:Record<string,string>={"en-benefits":enHub+"#en-benefits","en-review-archive":enHub+"#en-review-archive","more-reviews":enHub+"#en-review-archive","about":enHub+"#about","care":enHub+"#care","en-introductory-visit":enHub+"#en-introductory-visit","en-regular-benefits":enHub+"#en-regular-benefits","en-day-at-daycare":enHub+"#en-day-at-daycare","spaces":"/en/daycare-facilities/"};
+    const mainSectionHref = (id:string) => english ? enDestinations[id] ?? mainHref+"#"+id : skDestinations[id] ?? mainHref+"#"+id;
     const sectionHref = (id:string) => standaloneHome ? mainSectionHref(id) : subpage?.sections.find(section=>section.id===id)?.href ?? homePath+"#"+id;
     const sidebarActive=(id:string)=> {
       if(!hydrated||!standaloneHome)return activeSection===id;
       const path=window.location.pathname.replace(/\/$/,"");
       const destination=new URL(sectionHref(id),window.location.href);
       if(path==="/priestory-skolky")return id==="priestory";
+      if(path==="/en/daycare-facilities")return id==="spaces";
+      if(path===enHub.replace(/\/$/,""))return (id==="en-benefits"&&["en-benefits","top",""].includes(activeSection))||(destination.pathname.replace(/\/$/,"")===path&&destination.hash.slice(1)===activeSection&&!!destination.hash);
       if(path===hub.replace(/\/$/,""))return (id==="preco-chvostikovo"&&["nas-pristup","top",""].includes(activeSection))||
         (destination.pathname.replace(/\/$/,"")===path&&destination.hash.slice(1)===activeSection&&!!destination.hash);
       if(path===applicationHref.replace(/\/$/,""))return false;
@@ -337,10 +345,10 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
       { href: "/#recenzie-dalsie", label: "Recenzie", mobile: false },
       { href: "/produkty", label: "Produkty", mobile: false },
     ] : [
-      ...(english?[{href:homePath+"#en-what-is-daycare",label:"What is dog daycare?",mobile:true},{href:homePath+"#en-first-visit",label:"How to enrol",mobile:true},{href:homePath+"#en-benefits",label:"Why choose us?",mobile:true},{href:homePath+"#en-introductory-visit",label:"Introductory visit",mobile:true},{href:homePath+"#en-regular-benefits",label:"Daycare benefits",mobile:true},{href:homePath+"#care",label:"How we care",mobile:true},{href:homePath+"#en-day-at-daycare",label:"A day at daycare",mobile:true}]:[{href:homePath+"#"+how,label:"Ako to funguje",mobile:true}]),
-      { href: homePath + "#" + spaces, label: english ? "Facilities" : "Priestory", mobile: true },
-      { href: homePath + (english ? "#about" : "#o-nas"), label: english ? "About" : "O nás" },
-      { href: homePath + (english ? "#more-reviews" : "#recenzie-dalsie"), label: english ? "Reviews" : "Recenzie" },
+      ...(english?[{href:homePath+"#en-what-is-daycare",label:"What is dog daycare?",mobile:true},{href:homePath+"#en-first-visit",label:"How to enrol",mobile:true},{href:sectionHref("en-benefits"),label:"Why choose us?",mobile:true},{href:sectionHref("en-introductory-visit"),label:"Introductory visit",mobile:true},{href:sectionHref("en-regular-benefits"),label:"Daycare benefits",mobile:true},{href:sectionHref("care"),label:"How we care",mobile:true},{href:sectionHref("en-day-at-daycare"),label:"A day at daycare",mobile:true}]:[{href:homePath+"#"+how,label:"Ako to funguje",mobile:true}]),
+      { href: sectionHref(spaces), label: english ? "Facilities" : "Priestory", mobile: true },
+      { href: sectionHref(english?"about":"o-nas"), label: english ? "About" : "O nás" },
+      { href: sectionHref(english?"en-review-archive":"recenzie-dalsie"), label: english ? "Reviews" : "Recenzie" },
       { href: english ? homePath + "#requirements" : "/#podmienky", label: english ? "Rules" : "Podmienky" },
       ...(!english ? [{ href: "/produkty", label: "Produkty" }] : []),
     ];
@@ -350,9 +358,13 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
     };
     const item = (id: string, label: string, Icon: typeof House, desktopOnly = false) => {
       const href = id === "top" ? (standaloneHome?mainHref:homePath) : sectionHref(id);
+      const currentPath=hydrated?window.location.pathname.replace(/\/$/,""):"";
+      const fullHub=english?"/en/what-makes-chvostikovo-different":"/v-com-je-chvostikovo-ine";
+      const fullSpaces=english?"/en/daycare-facilities":"/priestory-skolky";
+      const active=standaloneHome?(activeSection===id||((id===(english?"en-benefits":"preco-chvostikovo")&&currentPath===fullHub)||(id===spaces&&currentPath===fullSpaces))):activeSection===id;
       return <a key={id} href={href} data-one-row-desktop-only={desktopOnly || undefined}
-        aria-current={activeSection === id ? "location" : undefined}
-        className={"mobile-dock-item" + (activeSection === id ? " is-active" : "")}
+        aria-current={active ? "location" : undefined}
+        className={"mobile-dock-item" + (active ? " is-active" : "")}
         onClick={(event) => go(event, href)}>
         <Icon size={18} strokeWidth={1.9} aria-hidden="true" /><span>{label}</span>
       </a>;
@@ -462,16 +474,6 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
           </>}
           {useMainNavigation && <a className="chv-sidebar-branch" data-sidebar-puppy href={puppyHref} onClick={event => go(event, puppyHref)}>{english ? "Have a puppy?" : "Máte šteniatko?"}</a>}
           </>}
-          <Popover.Root>
-            <Popover.Trigger type="button" className="chv-sidebar-mini" data-sidebar-mini>{english ? "Daycare for small breeds" : "Psia škôlka pre malé plemená"}</Popover.Trigger>
-            <Popover.Portal>
-              <Popover.Content side="right" align="center" sideOffset={10} collisionPadding={14}
-                className="chv-sidebar-mini-popover" aria-label={english ? "Chvostíkovo mini status" : "Stav Chvostíkovo mini"}>
-                <Popover.Arrow className="chv-sidebar-mini-arrow" />
-                {english ? "Coming soon" : "Pripravujeme"}
-              </Popover.Content>
-            </Popover.Portal>
-          </Popover.Root>
           {subpage && !standaloneHome ? <details className="chv-sidebar-fold">
             <summary className="chv-sidebar-branch">{english ? "Products" : "Produkty"}</summary>
             <ul className="chv-sidebar-links">
@@ -484,6 +486,16 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               {sidebarProducts.map(({href,label},i) => <li key={href}><a href={href} onClick={event => go(event, href)}>{english?["Bowl stands (SK)","Training targets (SK)"][i]:label}</a></li>)}
             </ul>
           </>}
+          {miniPreviewEnabled ? <a href={miniInterestHref(language)} className="chv-sidebar-mini" data-sidebar-mini aria-current={activeSection===MINI_SECTION_ID?"location":undefined} onClick={event=>go(event,miniInterestHref(language))}>{english?"Daycare for small breeds":"Psia škôlka pre malé plemená"}</a> : <Popover.Root>
+            <Popover.Trigger type="button" className="chv-sidebar-mini" data-sidebar-mini>{english ? "Daycare for small breeds" : "Psia škôlka pre malé plemená"}</Popover.Trigger>
+            <Popover.Portal>
+              <Popover.Content side="right" align="center" sideOffset={10} collisionPadding={14}
+                className="chv-sidebar-mini-popover" aria-label={english ? "Chvostíkovo mini status" : "Stav Chvostíkovo mini"}>
+                <Popover.Arrow className="chv-sidebar-mini-arrow" />
+                {english ? "Coming soon" : "Pripravujeme"}
+              </Popover.Content>
+            </Popover.Portal>
+          </Popover.Root>}
         </div>
         {subpage && !standaloneHome ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-haspopup="dialog" onClick={subpage.visit}>{visitLabel}</button> : standaloneHome ? <a href={applicationHref} className="chv-sidebar-visit" data-sidebar-visit onClick={event=>go(event,applicationHref)}>{visitLabel}</a> : english ? <button type="button" className="chv-sidebar-visit" data-sidebar-visit aria-expanded={desktopInterestOpen}
           aria-controls={desktopInterestOpen ? "home-hero-inline-form" : undefined} onClick={() => {
@@ -513,7 +525,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
         setMenuOpen(open);
       }}>
         <nav className="mobile-dock" data-one-row-dock data-subpage-dock={subpage ? true : undefined} data-variant={variant} data-home-dock={homeDock || undefined} data-sk-home-dock={skHomeSurface || undefined}
-          data-true-home-dock={useMainNavigation || undefined} data-desktop-home-dock data-desktop-floating="true" data-hydrated={hydrated ? "true" : "false"}
+          data-true-home-dock={useMainNavigation || undefined} data-seven-item-dock={standaloneHome||undefined} data-desktop-home-dock data-desktop-floating="true" data-hydrated={hydrated ? "true" : "false"}
           aria-label={english ? "Main navigation" : "Hlavná navigácia"}>
           <div className="mobile-dock-bar">
             <img data-desktop-dock-logo {...publicRasterLogoSources} alt="Chvostíkovo" width={108} height={26} />
@@ -522,16 +534,17 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               <a href={mainHref} className="mobile-dock-item" data-subpage-main onClick={event => go(event,mainHref)}><House size={18} aria-hidden="true"/><span>{english ? "Main website" : "Hlavná stránka"}</span></a>
             </> : <>
             {item("top", english ? "Home" : "Domov", House)}
-            {item(how, english ? "How it works" : "Ako to funguje", Users, true)}
+            {item(how, standaloneHome?(english?"How to enrol":"Ako prihlásiť"):(english?"How it works":"Ako to funguje"), standaloneHome?FilePenLine:Users, !standaloneHome)}
             {item(prices, english ? "Prices" : "Cenník", Tag)}
-            {item(spaces, english ? "Facilities" : "Priestory", House, true)}
+            {standaloneHome&&item(english?"en-benefits":"preco-chvostikovo",english?"Why us?":"V čom sme iní",Heart)}
+            {item(spaces, english ? "Facilities" : "Priestory", standaloneHome?MapPin:House, !standaloneHome)}
             {skHomeSurface && !useMainNavigation && <button type="button" data-dock-visit-trigger aria-haspopup="dialog"
               aria-expanded={visitOpen} aria-current={activeSection === "intro_visit" ? "location" : undefined}
               onClick={event => { visitButtonRef.current = event.currentTarget; setVisitOpen(true); }} className="mobile-dock-item dock-visit-action">
               <span data-dock-visit-mobile>Bezplatná <span>úvodná návšteva</span></span>
             </button>}
-            {useMainNavigation && item(about, english ? "About" : "O nás", Users)}
-            {useMainNavigation && item(rules, english ? "Rules" : "Podmienky", ShieldCheck)}
+            {useMainNavigation && !standaloneHome && item(about, english ? "About" : "O nás", Users)}
+            {useMainNavigation && !standaloneHome && item(rules, english ? "Rules" : "Podmienky", ShieldCheck)}
             <button type="button" data-dock-contact-trigger aria-haspopup="dialog"
               aria-expanded={contactPanel === "contact"} onClick={event => { contactButtonRef.current = event.currentTarget; openContact(); }}
               className={"mobile-dock-item" + (contactPanel === "contact" ? " is-active" : "")}>
@@ -541,7 +554,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             <DialogPrimitive.Trigger asChild>
               <button ref={menuButtonRef} type="button" className={"mobile-dock-item" + (menuOpen ? " is-active" : "")}
                 onClick={() => { if (!menuOpen) void trackCookielessInteraction("nav_click", `${window.innerWidth >= 1024 ? "desktop_nav" : "mobile_dock"}_${variant}_menu_open`, language); }}>
-                <Menu size={18} aria-hidden="true" /><span>{english ? "More" : "Viac"}</span>
+                <Menu size={18} aria-hidden="true" /><span>Menu</span>
               </button>
             </DialogPrimitive.Trigger>
             </>}
@@ -553,7 +566,7 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
             if (navigatingRef.current) event.preventDefault();
           }}>
             <div className="mobile-dock-menu-heading">
-              <DialogPrimitive.Title className="mobile-dock-menu-title font-display text-xl font-bold text-forest">{english ? "More" : "Viac"}</DialogPrimitive.Title>
+              <DialogPrimitive.Title className="mobile-dock-menu-title font-display text-xl font-bold text-forest">Menu</DialogPrimitive.Title>
               <DialogPrimitive.Close type="button" aria-label={english ? "Close menu" : "Zavrieť menu"} className="mobile-dock-menu-close"><X size={20} aria-hidden="true" /></DialogPrimitive.Close>
             </div>
             <DialogPrimitive.Description className="sr-only">{english ? "More daycare pages" : "Ďalšie stránky škôlky"}</DialogPrimitive.Description>
@@ -576,8 +589,8 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
                 <div data-home-menu-column="secondary" data-home-menu-top-level>
                   {menuRows(topRows)}
                   <button type="button" data-home-menu-contact aria-haspopup="dialog" onClick={()=>{contactButtonRef.current=menuButtonRef.current;navigatingRef.current=true;setMenuOpen(false);requestAnimationFrame(()=>requestAnimationFrame(openContact));}}>{contactLabel}</button>
-                  <details data-home-menu-small><summary>{english?"Daycare for small breeds":"Psia škôlka pre malé plemená"}</summary><p>{english?"Coming soon":"Pripravujeme"}</p></details>
                   <a data-home-menu-products href="/produkty" onClick={event=>go(event,"/produkty",true,homeDock)}>{english?"Products (SK)":"Produkty"}</a>
+                  {miniPreviewEnabled ? <a data-home-menu-small href={miniInterestHref(language)} aria-current={activeSection===MINI_SECTION_ID?"location":undefined} onClick={event=>go(event,miniInterestHref(language),true,homeDock)}>{english?"Daycare for small breeds":"Psia škôlka pre malé plemená"}</a> : <details data-home-menu-small><summary>{english?"Daycare for small breeds":"Psia škôlka pre malé plemená"}</summary><p>{english?"Coming soon":"Pripravujeme"}</p></details>}
                 </div>
               </div> : useMainNavigation ? <div data-home-menu-columns>
                 <div data-home-menu-column="primary">{secondaryLinks(displayedSecondary.slice(0, moreSplit))}</div>
@@ -603,10 +616,10 @@ export function MobileDock({ language = "sk", variant = "main", desktopHome = fa
               {useMainNavigation && !standaloneHome && <button type="button" data-home-menu-visit aria-haspopup={english ? undefined : "dialog"} onClick={visitFromMenu}>
                 {visitLabel}
               </button>}
-              {useMainNavigation && <div className="one-row-menu-brand" data-home-menu-brand>
-                <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
-              </div>}
             </div>
+            {useMainNavigation && <div className="one-row-menu-brand" data-home-menu-brand>
+              <img src={sidebarLogo} alt="Chvostíkovo" width={2005} height={400} />
+            </div>}
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>

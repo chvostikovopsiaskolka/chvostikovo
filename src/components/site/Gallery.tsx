@@ -222,8 +222,8 @@ export function Gallery({ language = "sk", homeMosaic = false }: { language?: "s
 
 
 /** A dedicated spaces group on the approach hub; the original HOME gallery remains unchanged. */
-function SpacesPhotoGroup({ heading, photoIndexes, description, additionalPhotos = [] }: { heading: string; photoIndexes: readonly number[]; description?: ReactNode; additionalPhotos?: ReadonlyArray<{src:string;alt:string;caption:string}> }) {
-  const photos = [...photoIndexes.map(index => GALLERY[index]!), ...additionalPhotos];
+function SpacesPhotoGroup({ heading, photoIndexes, description, additionalPhotos = [], language="sk" }: { language?:"sk"|"en"; heading: string; photoIndexes: readonly number[]; description?: ReactNode; additionalPhotos?: ReadonlyArray<{src:string;alt:string;caption:string}> }) {
+  const photos = [...photoIndexes.map(index => language==="en"?{...GALLERY[index]!,alt:GALLERY_EN[index]??"Daycare photo",caption:GALLERY_EN[index]??"Daycare photo"}:GALLERY[index]!), ...additionalPhotos];
   const desktopCarousel = photos.length > 3;
   const [api, setApi] = useState<CarouselApi>();
   const [page, setPage] = useState(0);
@@ -242,32 +242,39 @@ function SpacesPhotoGroup({ heading, photoIndexes, description, additionalPhotos
     <Carousel setApi={setApi} opts={{ align: "start", containScroll: "trimSnaps", breakpoints: { "(min-width: 1024px)": { active: desktopCarousel } } }} aria-label={heading}>
       <CarouselContent>{photos.map((photo, i) => <CarouselItem key={photo.src} className="basis-full lg:basis-1/3">
         <button type="button" className="group relative block aspect-[5/4] w-full overflow-hidden rounded-3xl bg-secondary shadow-card focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-coral"
-          aria-label={"Otvoriť fotografiu: " + photo.alt} onClick={() => setOpened(i)}>
+          aria-label={(language==="en"?"Open photo: ":"Otvoriť fotografiu: ") + photo.alt} onClick={() => setOpened(i)}>
           <img src={highQualityMosaicSrc(photo.src)} srcSet={photo.src.startsWith("https:")?`${photo.src} 900w, ${highQualityMosaicSrc(photo.src)} 1600w`:undefined} sizes="(min-width: 1024px) 360px, calc(100vw - 32px)" width={1600} height={1600} alt={photo.alt} loading="lazy" decoding="async" className={"size-full object-cover "+(photo.src.startsWith("https:")?"object-center":"object-[center_66%]")} />
         </button>
       </CarouselItem>)}</CarouselContent>
-      <div data-approach-space-dots role="group" aria-label={heading + " – výber fotografie"} className={"mt-1 flex items-center justify-center "+(desktopCarousel?"":"lg:hidden")}>
-        {desktopCarousel&&<button type="button" className="hidden size-11 items-center justify-center rounded-full text-forest focus-visible:outline-2 focus-visible:outline-coral disabled:opacity-30 lg:inline-flex" aria-label="Predchádzajúce fotografie" disabled={page===0} onClick={()=>api?.scrollPrev()}><ChevronLeft aria-hidden="true"/></button>}
-        {Array.from({length:pageCount},(_,i) => <button key={i} type="button" className="inline-flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-coral" aria-label={`Fotografia ${i+1}`} aria-current={page === i ? "true" : undefined} onClick={() => api?.scrollTo(i, window.matchMedia("(prefers-reduced-motion: reduce)").matches)}>
+      <div data-approach-space-dots role="group" aria-label={heading + (language==="en"?" – select photo":" – výber fotografie")} className={"mt-1 flex items-center justify-center "+(desktopCarousel?"":"lg:hidden")}>
+        {desktopCarousel&&<button type="button" className="hidden size-11 items-center justify-center rounded-full text-forest focus-visible:outline-2 focus-visible:outline-coral disabled:opacity-30 lg:inline-flex" aria-label={language==="en"?"Previous photos":"Predchádzajúce fotografie"} disabled={page===0} onClick={()=>api?.scrollPrev()}><ChevronLeft aria-hidden="true"/></button>}
+        {Array.from({length:pageCount},(_,i) => <button key={i} type="button" className="inline-flex size-11 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-coral" aria-label={`${language==="en"?"Photo":"Fotografia"} ${i+1}`} aria-current={page === i ? "true" : undefined} onClick={() => api?.scrollTo(i, window.matchMedia("(prefers-reduced-motion: reduce)").matches)}>
           <span aria-hidden="true" className={`h-2 rounded-full transition-[width,background-color] motion-reduce:transition-none ${page === i ? "w-4 bg-coral-dark" : "w-2 bg-forest/30"}`} />
         </button>)}
-        {desktopCarousel&&<button type="button" className="hidden size-11 items-center justify-center rounded-full text-forest focus-visible:outline-2 focus-visible:outline-coral disabled:opacity-30 lg:inline-flex" aria-label="Ďalšie fotografie" disabled={page>=pageCount-1} onClick={()=>api?.scrollNext()}><ChevronRight aria-hidden="true"/></button>}
+        {desktopCarousel&&<button type="button" className="hidden size-11 items-center justify-center rounded-full text-forest focus-visible:outline-2 focus-visible:outline-coral disabled:opacity-30 lg:inline-flex" aria-label={language==="en"?"Next photos":"Ďalšie fotografie"} disabled={page>=pageCount-1} onClick={()=>api?.scrollNext()}><ChevronRight aria-hidden="true"/></button>}
       </div>
     </Carousel>
-    <PhotoLightbox photos={photos.map(photo => ({ src: highQualityMosaicSrc(photo.src), alt: photo.alt, caption: photo.caption }))} active={opened} onChange={setOpened} onClose={() => setOpened(null)} language="sk" />
+    <PhotoLightbox photos={photos.map(photo => ({ src: highQualityMosaicSrc(photo.src), alt: photo.alt, caption: photo.caption }))} active={opened} onChange={setOpened} onClose={() => setOpened(null)} language={language} />
   </div>;
 }
 
-export function GroupedSpacesGallery() {
-  return <section id="priestory" data-approach-spaces className="relative scroll-mt-24 overflow-hidden px-4 py-10 sm:px-8 sm:py-14" aria-labelledby="approach-spaces-heading">
+export function GroupedSpacesGallery({language="sk"}:{language?:"sk"|"en"}={}) { const en=language==="en";
+  return <section id={en?"spaces":"priestory"} data-approach-spaces className="relative scroll-mt-24 overflow-hidden px-4 py-10 sm:px-8 sm:py-14 max-lg:pt-6" aria-labelledby="approach-spaces-heading">
     <SectionAmbientPaws />
     <div className="relative z-10 mx-auto max-w-5xl space-y-9 sm:space-y-12">
-      <h2 id="approach-spaces-heading" className="sr-only">Priestory škôlky</h2>
-      <SpacesPhotoGroup heading="Vnútorné priestory" photoIndexes={[0,4,5]} additionalPhotos={[{src:indoorDogs1288,alt:"Skupina psích škôlkarov vo vnútorných priestoroch Chvostíkova",caption:"Vnútorné priestory so škôlkarmi"},{src:indoorDogs0964,alt:"Psí kamaráti vo vnútorných priestoroch Chvostíkova",caption:"Spoločný oddych"}]} description={<>V Chvostíkove má váš psík k dispozícii <strong>vykurované vnútorné miestnosti</strong> a <strong>bezpečný vonkajší výbeh</strong> s rozlohou <strong>približne 80 m²</strong> na hry, šantenie a oddych.</>} />
-      <SpacesPhotoGroup heading="Výbeh" photoIndexes={[1,6,7]} />
+      <h2 id="approach-spaces-heading" className="sr-only">{en?"Daycare facilities":"Priestory škôlky"}</h2>
+      <section data-spaces-arrival aria-labelledby="spaces-arrival-title" className="mx-auto max-w-3xl text-center">
+        <h3 id="spaces-arrival-title" className="section-title text-2xl sm:text-3xl">{en?"How to find us":"Ako sa k nám dostanete"}</h3>
+        <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-forest/85">{en?<>Find us at <strong>Poľská 6 in Košice</strong>, between the <strong>Old Hospital and the Public Cemetery</strong>. <strong>Free parking</strong> is available in front of the building.</>:<>Sme na <strong>Poľskej 6 v Košiciach</strong>, medzi <strong>Starou nemocnicou a Verejným cintorínom</strong>. Priamo pred budovou je <strong>bezplatné parkovisko</strong>.</>}</p>
+        <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-forest/85">{en?<>From the <strong>Old Hospital</strong>, follow <strong>Rastislavova Street</strong>. <strong>Turn onto Poľská Street by the car wash</strong>, continue to the end and <strong>turn left into the premises</strong>. You will find us in the building <strong>behind Telekom</strong>.</>:<>Ak prichádzate autom od <strong>Starej nemocnice</strong>, pokračujte po <strong>Rastislavovej ulici</strong>. <strong>Pri autoumyvárni odbočte na Poľskú ulicu</strong>, prejdite až na jej koniec a odbočte <strong>doľava do areálu</strong>. Nájdete nás v budove <strong>za Telekomom</strong>.</>}</p>
+        <p data-spaces-public-transport className="mx-auto mt-3 max-w-2xl leading-relaxed text-forest/85">{en?<>For public transport, the nearest bus stop is <strong>Poľská</strong> (<strong>buses 12 and 54</strong>).</>:<>Ak prídete <strong>MHD</strong>, najbližšia je autobusová zastávka <strong>Poľská</strong> (<strong>autobusy č. 12 a 54</strong>).</>}</p>
+        <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="btn-coral mt-5 inline-flex min-h-11 items-center justify-center gap-2"><MapPin aria-hidden="true" className="size-5"/>{en?"Find us on Maps":"Pozrite si nás v Mapách"}</a>
+      </section>
+      <SpacesPhotoGroup language={language} heading={en?"Indoor spaces":"Vnútorné priestory"} photoIndexes={[0,4,5]} additionalPhotos={[{src:indoorDogs1288,alt:en?"Dogs inside Chvostíkovo":"Skupina psích škôlkarov vo vnútorných priestoroch Chvostíkova",caption:en?"Indoor daycare spaces":"Vnútorné priestory so škôlkarmi"},{src:indoorDogs0964,alt:en?"Dog friends inside Chvostíkovo":"Psí kamaráti vo vnútorných priestoroch Chvostíkova",caption:en?"Resting together":"Spoločný oddych"}]} description={en?<>At Chvostíkovo your dog has <strong>heated indoor rooms</strong> and a <strong>secure outdoor run</strong> of <strong>approximately 80 m²</strong> for play and rest.</>:<>V Chvostíkove má váš psík k dispozícii <strong>vykurované vnútorné miestnosti</strong> a <strong>bezpečný vonkajší výbeh</strong> s rozlohou <strong>približne 80 m²</strong> na hry, šantenie a oddych.</>} />
+      <SpacesPhotoGroup language={language} heading={en?"Outdoor run":"Výbeh"} photoIndexes={[1,6,7]} />
       <div data-approach-space-hygiene className="mx-auto max-w-4xl">
-        <h3 className="section-title mb-4 text-center text-2xl sm:text-3xl">Čistota a hygiena</h3>
-        <div className="grid items-stretch gap-4 lg:grid-cols-3">{HYGIENE_SK.map((h,i) => <article key={h.title} className="rounded-3xl border border-forest/10 bg-card p-5 text-left shadow-card lg:rounded-[2rem] lg:border-0 lg:p-6">
+        <h3 className="section-title mb-4 text-center text-2xl sm:text-3xl">{en?"Cleanliness and hygiene":"Čistota a hygiena"}</h3>
+        <div className="grid items-stretch gap-4 lg:grid-cols-3">{(en?HYGIENE_EN:HYGIENE_SK).map((h,i) => <article key={h.title} className="rounded-3xl border border-forest/10 bg-card p-5 text-left shadow-card lg:rounded-[2rem] lg:border-0 lg:p-6">
           <div className="flex items-center gap-3">
             <span className="shrink-0 text-2xl leading-none" aria-hidden="true">{h.icon}</span>
             <h4 className="min-w-0 font-display text-lg font-bold leading-snug text-forest">{h.title}</h4>
@@ -275,12 +282,6 @@ export function GroupedSpacesGallery() {
           <p className="mt-3 text-[0.95rem] leading-relaxed text-forest/80">{h.text.split(["pravidelne dezinfikujeme","germicídnu lampu s ozónom","dôkladne upratujeme"][i]!).map((part,j)=><Fragment key={j}>{j>0&&<strong>{["pravidelne dezinfikujeme","germicídnu lampu s ozónom","dôkladne upratujeme"][i]}</strong>}{part}</Fragment>)}</p>
         </article>)}</div>
       </div>
-      <section data-spaces-arrival aria-labelledby="spaces-arrival-title" className="mx-auto max-w-3xl text-center">
-        <h3 id="spaces-arrival-title" className="section-title text-2xl sm:text-3xl">Ako sa k nám dostanete</h3>
-        <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-forest/85">Sme na <strong>Poľskej 6 v Košiciach</strong>. Priamo pred budovou je <strong>bezplatné parkovisko</strong>. Ak prídete MHD, najbližšia je autobusová zastávka <strong>Poľská</strong> (autobusy č. 12 a 54).</p>
-        <p className="mx-auto mt-3 max-w-2xl leading-relaxed text-forest/85">Ak prichádzate autom od Starej nemocnice, pokračujte po Rastislavovej ulici. Pri autoumyvárni odbočte na Poľskú ulicu, prejdite až na jej koniec a odbočte doľava do areálu. Nájdete nás v budove za Telekomom.</p>
-        <a href={MAP_LINK} target="_blank" rel="noopener noreferrer" className="btn-coral mt-5 inline-flex min-h-11 items-center justify-center gap-2"><MapPin aria-hidden="true" className="size-5"/>Pozrite si nás v Mapách</a>
-      </section>
     </div>
   </section>;
 }

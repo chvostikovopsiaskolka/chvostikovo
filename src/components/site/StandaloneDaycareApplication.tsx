@@ -20,8 +20,8 @@ export function StandaloneDaycareApplication({language="sk"}:{language?:"sk"|"en
     <main className="relative isolate overflow-hidden bg-[#fff9f3] px-4 pb-12 pt-6 sm:px-8 sm:pb-16 sm:pt-12">
       <SectionAmbientPaws/>
       <section aria-labelledby="application-heading" className="relative z-10 mx-auto max-w-3xl">
-        <div className="mx-auto max-w-xl text-center"><h1 id="application-heading" className="section-title text-3xl leading-tight sm:text-4xl lg:text-5xl">{copy.heading}</h1><p className="mt-3 text-base leading-relaxed text-forest/80 sm:mt-4">{copy.intro}</p></div>
-        <div className="form-liquid-surface mx-auto mt-6 rounded-[2rem] bg-card p-4 shadow-card sm:mt-8 sm:p-8"><LongForm collapsible resumeHandoff language={language}/></div>
+        <div className="mx-auto max-w-xl text-center"><h1 id="application-heading" className="section-title text-3xl leading-tight sm:text-4xl lg:text-5xl">{copy.heading}</h1><p className="mt-3 text-base leading-relaxed text-forest/80 sm:mt-4">{language==="sk"?<>Chcete, aby váš psík trávil dni v spoločnosti psích kamošov? <strong>Vyplňte krátku prihlášku</strong>, aby sme ho mohli lepšie spoznať. Ozveme sa vám a dohodneme si <strong>bezplatnú úvodnú návštevu.</strong></>:<>Would you like your dog to spend their days with dog friends? <strong>Fill in a short application</strong> so we can get to know them better. We’ll get in touch to arrange a <strong>free introductory visit.</strong></>}</p></div>
+        <div className="form-liquid-surface mx-auto mt-6 rounded-[2rem] bg-card p-4 shadow-card sm:mt-8 sm:p-8"><LongForm resumeHandoff language={language}/></div>
       </section>
     </main>
     <Footer language={language} staticArrivalMap/>

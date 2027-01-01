@@ -264,7 +264,7 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
                       void trackPublicFaqOpen("puppy", item.trackingId, language);
                     }
                   }}>
-                  <summary className="cursor-pointer list-none font-display text-base font-bold text-forest marker:hidden">
+                  <summary className="cursor-pointer list-none font-display text-[1.05rem] font-bold leading-snug text-forest marker:hidden sm:text-lg">
                     <h3 className="m-0 flex items-center justify-between gap-3 text-inherit">
                       {item.q}
                       <span className="text-xl text-coral transition group-open:rotate-45" aria-hidden="true">+</span>

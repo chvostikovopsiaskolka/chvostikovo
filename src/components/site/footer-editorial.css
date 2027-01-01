@@ -15,3 +15,18 @@
   [data-footer-editorial] [data-footer-contact-details] { align-self:start; }
   [data-footer-editorial] [data-social-links="footer"] { margin-inline:0; }
 }
+
+/* Legal actions keep the existing destinations/dialog handlers; only their layout changes. */
+[data-footer-editorial] [data-footer-legal] { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0 16px; }
+[data-footer-editorial] [data-footer-legal] > div { display:contents; }
+[data-footer-editorial] [data-footer-legal] :is(button,a) { text-align:center; }
+@media (min-width:1024px) {
+  [data-footer-editorial] [data-footer-contact-grid] { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  [data-footer-editorial] [data-footer-map] { max-width:480px; margin-inline:auto; }
+  [data-footer-editorial] [data-footer-contact-row] p:last-child { font-size:17px; }
+}
+/* Retain dock clearance while avoiding the unrelated white bottom strip. */
+@media (max-width:1023px) {
+  body:has(.mobile-dock[data-home-dock]):has([data-footer-editorial]) { padding-bottom:0; }
+  body:has(.mobile-dock[data-home-dock]) [data-footer-editorial] { padding-bottom:calc(136px + env(safe-area-inset-bottom,0px)); }
+}
