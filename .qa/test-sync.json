@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "d139bacfb0a32ef9f13a77c6e34cd680d4c66ad7",
-  "fingerprint": "2f63f1acd19f4574562f8fc67226e5d28cc2bbcef0eb0c8959620f50f0e4516a",
+  "fingerprint": "2303d9b9c9632e5fc3647cbeb1be1a78616e47cc80c54a4f0588389c529c1a29",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "V632 from V631. Existing customer pilot scroll card, authorized roster, passport and message return, vet and proof UI, attendance summaries and owner menu. Same access, API, capacity and booking rules, approvals and writes. Existing assertions reviewed against the canonical adapter. Full mandatory CI required.",
