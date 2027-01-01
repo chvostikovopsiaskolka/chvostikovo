@@ -5,6 +5,7 @@ import {miniInterestHref} from "@/lib/mini-intake-preview";
 import {normalizeVisitPhone} from "@/lib/phone";
 import {DogSpeechBubble} from "./DogSpeechBubble";
 import {ChvostikovoPaw} from "./ChvostikovoPaw";
+import {SectionAmbientPaws} from "./SectionAmbientPaws";
 import {PrivacyConsentCheckbox} from "./PrivacyConsentCheckbox";
 import type {MiniVerification} from "./MiniManagedVerification";
 import "./mini-intake.css";
@@ -118,11 +119,17 @@ export function MiniCareInfo({language="sk",enabled=false}:{language?:Language;e
     event.preventDefault();window.history.pushState(window.history.state,"",window.location.pathname+window.location.search+"#"+MINI_SECTION_ID);
     target.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});focusMini();
   }
-  return <section data-mini-care-info className="relative scroll-mt-24 bg-[#fff3d9] px-4 py-10 sm:px-8 sm:py-14">
-    <div className="mx-auto max-w-4xl"><h2 className="section-title mb-5 text-center text-3xl sm:text-4xl">{language==="en"?"Daycare for small breeds":"Psia škôlka pre malé plemená"}</h2>
-      <div className="grid items-center gap-4 md:grid-cols-[minmax(0,30%)_minmax(0,1fr)]">
-        <img src={pugs} width={1417} height={1110} alt={language==="en"?"Two pugs":"Dvaja mopslíci"} className="mx-auto w-full max-w-[190px] object-contain" loading="lazy" decoding="async" />
-        <div><p data-mini-care-copy className="mx-auto max-w-[66ch] px-4 text-center text-base leading-relaxed text-forest/85">{language==="en"?"We have prepared a separate space for small breeds. If it is safe for the dogs, they may also spend time together in a shared group. When putting the group together, we consider the dogs’ size, temperament, activity level and the number of dogs. We will discuss the suitable arrangement with you during the introductory visit.":"Pre malé plemená máme pripravený samostatný priestor. Ak je to pre psíkov bezpečné, môžu tráviť čas aj v spoločnej skupine. Pri jej zostavovaní zohľadňujeme veľkosť, povahu, aktivitu aj počet psíkov. Vhodné zaradenie s vami preberieme počas úvodnej návštevy."}</p> {enabled&&<div className="mt-4 text-center"><a href={miniInterestHref(language)} onClick={follow} className="btn-coral inline-flex min-h-11 items-center justify-center">{t.cta}</a></div>}</div>
+  return <section data-mini-care-info aria-labelledby="mini-care-info-title" className="relative scroll-mt-24 bg-background px-4 pb-8 pt-14 sm:px-6 sm:pb-12 lg:pt-16">
+    <SectionAmbientPaws />
+    <div className="relative isolate z-10 mx-auto grid max-w-[1000px] gap-3 rounded-[28px] border border-[#f1dcb6] bg-[#ffe7bd] px-5 pb-6 shadow-card sm:px-7 lg:grid-cols-[minmax(0,30%)_minmax(0,1fr)] lg:min-h-[235px] lg:items-end lg:gap-9 lg:rounded-[32px] lg:px-9 lg:pb-0">
+      <div className="relative mx-auto flex h-40 w-full max-w-[250px] items-end justify-center sm:h-48 lg:h-full lg:max-w-none">
+        <div aria-hidden className="pointer-events-none absolute inset-x-1 top-8 bottom-4 rounded-full bg-[radial-gradient(ellipse,#ffcf8877,transparent_72%)]" />
+        <img src={pugs} width={1417} height={1110} alt={language==="en"?"Two pugs":"Dvaja mopsíci"} className="pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[calc(100%+30px)] w-full object-contain object-bottom drop-shadow-[0_8px_9px_#75491e38] lg:bottom-4 lg:h-[calc(100%+30px)]" loading="lazy" decoding="async" />
+      </div>
+      <div className="min-w-0 text-center lg:self-center lg:py-8">
+        <h2 id="mini-care-info-title" className="font-display text-[clamp(23px,3vw,34px)] font-bold leading-tight tracking-tight text-forest">{language==="en"?"Daycare for small breeds":"Psia škôlka pre malé plemená"}</h2>
+        <p data-mini-care-copy className="mx-auto mt-3 max-w-[66ch] text-sm leading-relaxed text-forest sm:text-base">{language==="en"?<>We have prepared a <strong>separate space for small breeds</strong>. If it is safe for the dogs, they may also spend time together <strong>in a shared group</strong>. When putting the group together, we consider the dogs' <strong>size, temperament, activity level and the number of dogs</strong>. <strong>We will discuss the suitable arrangement with you</strong> during the introductory visit.</>:<>Pre malé plemená máme pripravený <strong>samostatný priestor</strong>. Ak je to pre psíkov bezpečné, môžu tráviť čas aj <strong>v spoločnej skupine</strong>. Pri jej zostavovaní zohľadňujeme <strong>veľkosť, povahu, aktivitu aj počet psíkov</strong>. <strong>Vhodné zaradenie s vami preberieme</strong> počas úvodnej návštevy.</>}</p>
+        {enabled&&<div className="mt-4 text-center"><a href={miniInterestHref(language)} onClick={follow} className="btn-coral inline-flex min-h-11 items-center justify-center">{t.cta}</a></div>}
       </div>
     </div>
   </section>;

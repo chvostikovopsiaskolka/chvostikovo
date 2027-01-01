@@ -8361,6 +8361,8 @@ async function assertMiniCarePreview(browser, engine) {
                 await locationCard.waitFor({state:'visible'});
                 const locationText=await locationCard.innerText();
                 for(const value of ['Poľskej 6','Starou nemocnicou a Verejným cintorínom','Rastislavov','autoumyvár','bezplatné parkovisko','12 a 54','Telekomom'])if(!locationText.includes(value))throw new Error('Moved facilities location content missing '+value);
+                const boldLocation=(await locationCard.locator('strong').allTextContents()).join('|');
+                for(const value of ['Poľskej 6','Starou nemocnicou a Verejným cintorínom','Rastislavov','autoumyvár','bezplatné parkovisko','12 a 54','Telekomom'])if(!boldLocation.includes(value))throw new Error('Moved facilities location emphasis missing '+value);
                 if(await locationCard.locator('a').getAttribute('href')!==readPublicContent().MAP_LINK)throw new Error('Moved facilities map destination differs');
                 await facilitiesPage.goto(new URL('/#faq-home-12',base).href);
                 await facilitiesPage.waitForURL(new URL('/priestory-skolky/#spaces-arrival-title',base).href);

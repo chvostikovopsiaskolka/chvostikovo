@@ -323,7 +323,7 @@ test('HOME FAQ H3: a review cannot keep a stale parent locator or weaken answer 
  const {readFileSync}=await import('node:fs');
  const {assertionContractIssues}=await import('./qa-project-adapter.mjs');
  const runtime='scripts/check-web-runtime.cjs',faq='src/components/site/Info.tsx';
- const old=readFileSync(require('node:path').join(__dirname,'..',runtime),'utf8');
+ const old="const locationFaq=page.locator('#faq button').filter({hasText:'Kde sa škôlka nachádza?'});\n              await centerFixtureControl(locationFaq);await locationFaq.click();\n              const locationAnswerId=await locationFaq.getAttribute('aria-controls');\n              if(!locationAnswerId)throw new Error('HOME location FAQ is missing its controlled answer');\n              const locationCard=page.locator('#faq').locator(`[id=${JSON.stringify(locationAnswerId)}]`);\n              await locationCard.waitFor({state:'visible'});\n              const locationText=await locationCard.innerText();\n              const emphasis=await locationCard.locator('strong').allTextContents();if(JSON.stringify(emphasis)!==JSON.stringify(['Poľskej 6','Starou nemocnicou a Verejným cintorínom','ulice Rastislavova pri autoumyvárke','bezplatné parkovisko','zastávka Poľská','autobusy 12 a 54']))throw Error('Homepage location FAQ original emphasis changed');\n              if(![emphasis[0],'Rastislavova','autoumyvárke','bezplatné parkovisko','12 a 54'].every(value=>locationText.includes(value))||await locationCard.locator('a').getAttribute('href')!==readPublicContent().MAP_LINK)throw new Error('Homepage location FAQ differs');\n              const puppyFaq=";
  const legacy="const locationCard=locationFaq.locator('..');";
  const current=[
   "const locationAnswerId=await locationFaq.getAttribute('aria-controls');",
@@ -517,4 +517,22 @@ test('same CLI used by hosted form workflow emits advisory proof on stderr, keep
    assert.equal(cli.stdout.trim(),'WEB_RUNTIME_SCOPE=full\nFORM_CHECKS_REQUIRED=true');
    assert.match(cli.stderr,/QA-FORM-PRESENTATION-SHADOW .*"classification":"full"/);
  }finally{fs.rmSync(tmp,{recursive:true,force:true});}
+});
+
+test('approved HOME location FAQ relocation preserves old hash and complete real facilities checks',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const {assertionContractIssues}=await import('./qa-project-adapter.mjs');
+ const runtime='scripts/check-web-runtime.cjs',faq='src/components/site/Info.tsx';
+ const paths=[runtime,faq,'src/content/home-faq.ts','src/components/site/Gallery.tsx'];
+ const sources=Object.fromEntries(paths.map(path=>[path,readFileSync(require('node:path').join(__dirname,'..',path),'utf8')]));
+ const test=(runner=sources[runtime],changes=paths.map(path=>({path,status:'M'})))=>assertionContractIssues({before:{read:p=>sources[p]},after:{read:p=>p===runtime?runner:sources[p]},changes});
+ assert.deepEqual(test(),[]);
+ const start=sources[runtime].indexOf("const facilitiesLink=page.locator('#priestory a[href=\"/priestory-skolky/\"]')");
+ const end=sources[runtime].indexOf('const puppyFaq=',start);assert(start>=0&&end>start);
+ const original=sources[runtime].slice(start,end);
+ for(const required of ["await locationCard.waitFor({state:'visible'})","locationCard.locator('strong').allTextContents()","readPublicContent().MAP_LINK","Poľskej 6","12 a 54","await facilitiesPage.waitForURL(new URL('/priestory-skolky/#spaces-arrival-title',base).href)"]){
+   assert(original.includes(required));const weakened=sources[runtime].slice(0,start)+original.split(required).join('removed')+sources[runtime].slice(end);
+   assert.match(test(weakened).join(' '),/home-faq.location-answer/);
+ }
+ assert.match(test(sources[runtime],[{path:faq,status:'M'}]).join(' '),/home-faq.location-answer/);
 });
