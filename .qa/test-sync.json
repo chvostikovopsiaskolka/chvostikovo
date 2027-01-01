@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "c62b68c8b41646d75dbcb7644cd8768ca9bf060d",
-  "fingerprint": "ebc1bd966a80157c31db16cb5437c32b120e3e77b9715ca6c0d7f8a4705918cb",
+  "fingerprint": "94c772396e41393eeacaf9ff4e65a0cfc7550a8876b7a65c83a3eaf7c3aea6ea",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "V628 exact customer production base, existing pilot-only scope and approved UI/pass projection. Local actual focused synthetic tests and browser journeys per test; remaining unchanged lanes must pass mandatory CI. No production data writes, no global activation, no V629. Review confirms exact assertions and candidate bytes, not a substitute for CI.",
@@ -190,7 +190,7 @@
       "status": "updated",
       "approvedContract": "Passport navigation and vaccine warnings / renewal",
       "securityPreserved": true,
-      "evidence": "Actual Chromium complete 320px and 390px journey including scope, D30 controls, dialogs and real trial proof. Other widths/engines remain mandatory CI.",
+      "evidence": "Actual complete Chromium all four 1/2-dog x 320/390 contexts PASS, including trial proof and remembered first paint. WebKit remains mandatory CI.",
       "assertions": [
         {
           "scenario": "Passport navigation and vaccine warnings / renewal",
@@ -234,7 +234,7 @@
       "status": "updated",
       "approvedContract": "Pilot passport tabs and edit geometry",
       "securityPreserved": true,
-      "evidence": "Actual isolated Bella Chromium 1 dog/320 complete occupancy, passport, ordinary identity, switch/logout PASS; other contexts continue, all mandatory CI retained.",
+      "evidence": "Actual full Chromium all four 1/2-dog x 320/390 contexts and embedded bootstrap and desktop fixtures PASS, including occupancy, passport, ordinary identity, switch/logout.",
       "assertions": [
         {
           "scenario": "Pilot passport tabs and edit geometry",
@@ -646,16 +646,16 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "67976d836308b7d377b9d8bc26f4c7a8016fbd0ece182f9030f102c8ce940267",
+      "digest": "7dce3a8df77969f49b4c5f9137b3beb6ad7e08c3725583b31a8cd7593103901c",
       "status": "updated",
       "approvedContract": "Exclusive tabs, profile geometry and warm chip",
       "securityPreserved": true,
-      "evidence": "Actual full WebKit 320 journey passed including private photo, profile, selection, proof, authorized scope; remaining contexts still running / mandatory CI.",
+      "evidence": "Actual full WebKit 320/360 and selected 390 rerun: private photo, profile, both themes, exclusive navigation and CSS gap boundaries. 0.000061 rounding to 0.01 CSS px retains old gap limits. Full mandatory CI still required.",
       "assertions": [
         {
           "scenario": "Exclusive tabs, profile geometry and warm chip",
           "before": "All panels rendered together, old extra read timing",
-          "after": "Compare selected panels sequentially; retain warm confirmed chip; archive and proof select vaccine"
+          "after": "Compare selected panels sequentially; retain warm confirmed chip; archive and proof select vaccine; geometric gap measured to 0.01 CSS px (unchanged 7–15 thresholds)"
         }
       ],
       "retained": [
