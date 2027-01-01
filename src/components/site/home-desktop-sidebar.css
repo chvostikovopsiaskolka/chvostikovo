@@ -159,3 +159,7 @@
   [data-home-sidebar] [data-sidebar-top-level] > * + * { margin-block-start:1px; }
   [data-home-sidebar] .chv-sidebar-visit { margin-block:3px 4px; }
 }
+/* Keep the approved row spacing and give the responsive rail room for font metrics. */
+@media (min-width:1024px) and (max-height:940px) {
+  [data-home-sidebar-layout]:has([data-sidebar-puppy]) [data-home-sidebar] { padding-block-start:22px; }
+}

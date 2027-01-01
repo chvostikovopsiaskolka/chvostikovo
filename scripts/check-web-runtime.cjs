@@ -8032,7 +8032,7 @@ async function assertReviewCandidate(browser,engine){
                   await page.waitForFunction(()=>scrollY<5,null,{timeout:5000});
                 }
                 const layout = await page.evaluate(() => {
-                  const ids=['top','recenzie-dalsie','co-je-psia-skolka','preco-chvostikovo','ako-prihlasit-psika','prva-navsteva','vyhody-skolky','cennik','podmienky','o-nas','starostlivost','priestory','steniatka','psie-priatelstva','kontakt','faq'];
+                  const ids=['top','recenzie-dalsie','co-je-psia-skolka','preco-chvostikovo','ako-prihlasit-psika','prva-navsteva','vyhody-skolky','cennik','podmienky','o-nas','starostlivost','priestory','steniatka','psie-priatelstva','faq','kontakt'];
                   const nodes=ids.map(id=>id==='psie-priatelstva'?document.querySelector('[data-home-friendship-cta]')?.closest('section'):document.getElementById(id));
                   const photo=document.querySelector('#o-nas img'), aboutIntro=document.querySelector('#o-nas [data-about-intro]');
                   const cutout=[...document.querySelectorAll('#top [data-schoolmates-proof] img')].find(el=>el.getBoundingClientRect().width>0);
@@ -8047,7 +8047,7 @@ async function assertReviewCandidate(browser,engine){
                   const heroCta=[...document.querySelectorAll('#top .hero-cta-primary')].find(el=>el.getBoundingClientRect().width>0);
                   const videoGrid=document.querySelector('#preco-chvostikovo [data-home-video-layout]');
                   return {
-                    ordered:nodes.every((node,i)=>node && (!i || !!(nodes[i-1].compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING))),
+                    ordered:nodes.every((node,i)=>node && (!i || !!(nodes[i-1].compareDocumentPosition(node)&Node.DOCUMENT_POSITION_FOLLOWING)))&&document.querySelectorAll("#kontakt").length===1&&nodes.at(-1)?.matches("footer[data-footer-editorial]")&&!!nodes.at(-1)?.querySelector("a[href^=tel]"),
                     reviewsOutsideHero:!document.querySelector('#top [data-review-card]')&&[...document.querySelectorAll('[data-home-short-reviews] [data-review-manual]')].find(el=>el.getBoundingClientRect().width>0)?.querySelectorAll('[data-review-pair] [data-review-card]').length===(innerWidth>=1024?3:6),
                     tickerAbsent:!document.querySelector('main .info-ticker-track'),
                     redundantBadgesAbsent:!document.querySelector('#o-nas [data-hero-benefits], #top [data-hero-benefits]'),
