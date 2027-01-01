@@ -1,3 +1,4 @@
+import { publicFormVerificationEnabled } from './public-form-verification';
 import { INTRO_VISIT_VARIANT, SUPABASE_ENDPOINT, type InquiryInput } from "./inquiry";
 import { normalizePhone } from "./phone";
 const KEY="chvostikovo_pending_contact_v273";
@@ -47,8 +48,9 @@ export function stageContactDraft(input:InquiryInput,attemptId:string){const val
 export async function preserveFailedContact(input:InquiryInput,attemptId?:string){
   const value=contact(input,attemptId||crypto.randomUUID());if(!value)return false;
   try{sessionStorage.setItem(KEY,JSON.stringify(value))}catch{}
+  if(publicFormVerificationEnabled)return false; // A fresh user verification is required; keep the local draft only.
   const saved=await send(value);if(saved)try{sessionStorage.removeItem(KEY)}catch{}return saved;
 }
 export function clearRecoveredContact(){try{sessionStorage.removeItem(KEY)}catch{}}
-async function retryPending(){try{const raw=sessionStorage.getItem(KEY);if(!raw)return;const value=JSON.parse(raw) as Contact;if(value.expires_at<Date.now()){sessionStorage.removeItem(KEY);return}if(await send(value))sessionStorage.removeItem(KEY)}catch{}}
+async function retryPending(){try{const raw=sessionStorage.getItem(KEY);if(!raw)return;const value=JSON.parse(raw) as Contact;if(value.expires_at<Date.now()){sessionStorage.removeItem(KEY);return}if(!publicFormVerificationEnabled&&await send(value))sessionStorage.removeItem(KEY)}catch{}}
 if(typeof window!=="undefined"){window.addEventListener("online",()=>{void retryPending()});setTimeout(()=>{void retryPending()},0)}

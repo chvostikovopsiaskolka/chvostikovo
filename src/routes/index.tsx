@@ -1,4 +1,4 @@
-import { MiniAnnouncement, MiniIntakeSection, MiniCareInfo } from "@/components/site/MiniIntakeSection";
+import { MiniAnnouncement, MiniPublicIntake, MiniCareInfo } from "@/components/site/MiniIntakeSection";
 import { miniPreviewEnabled } from "@/lib/mini-intake-preview";
 import { criticalMarketingFontLinks, desktopSidebarFontLinks } from "@/lib/critical-marketing-fonts";
 import { HomeAria } from "@/components/site/HomeAria";
@@ -94,7 +94,7 @@ function Index() {
         {miniPreviewEnabled && <MiniAnnouncement />}
         <VisitDraftProvider><Hero standaloneApplication /></VisitDraftProvider>
         <HomeShortReviews />
-        {miniPreviewEnabled && <MiniIntakeSection />}
+        {miniPreviewEnabled && <MiniPublicIntake />}
         <DaycareIntro />
         <HomeApproach />
         <HomeSignupSteps />

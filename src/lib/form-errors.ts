@@ -3,6 +3,7 @@ export type InquiryErrorStage =
   | "phone_normalization"
   | "zod_validation"
   | "payload"
+  | "verification"
   | "network"
   | "backend_http"
   | "backend_response";

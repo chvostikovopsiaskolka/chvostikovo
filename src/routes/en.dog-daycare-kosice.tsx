@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { MiniAnnouncement, MiniIntakeSection, MiniCareInfo } from "@/components/site/MiniIntakeSection";
+import { MiniAnnouncement, MiniPublicIntake, MiniCareInfo } from "@/components/site/MiniIntakeSection";
 import { miniPreviewEnabled } from "@/lib/mini-intake-preview";
 import { criticalMarketingFontLinks, desktopSidebarFontLinks } from "@/lib/critical-marketing-fonts";
 import { HomeAria } from "@/components/site/HomeAria";
@@ -105,7 +105,7 @@ function EnglishDogDaycarePage() {
       {miniPreviewEnabled && <MiniAnnouncement language="en" />}
       <Hero language="en" standaloneApplication separateReviews />
       <HomeShortReviews language="en" />
-      {miniPreviewEnabled && <MiniIntakeSection language="en" />}
+      {miniPreviewEnabled && <MiniPublicIntake language="en" />}
       <DaycareIntro language="en" />
       <HomeApproach language="en" />
       <HomeSignupSteps language="en" />

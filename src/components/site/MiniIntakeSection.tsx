@@ -1,7 +1,10 @@
 import {useEffect,useId,useRef,useState,type FormEvent,type MouseEvent} from "react";
 import pugs from "@/assets/mini-two-pugs.png";
 import {MINI_SECTION_ID,createMiniSubmission,miniDetails,type MiniContact,type MiniFrequency,type MiniSend} from "@/lib/mini-intake-contract";
-import {miniInterestHref} from "@/lib/mini-intake-preview";
+import {miniInterestHref,miniPublicReady} from "@/lib/mini-intake-preview";
+import {PUBLIC_TURNSTILE_SITEKEY,miniPublicAnonKey} from "@/lib/public-form-verification";
+import {managedMiniVerification} from "./MiniManagedVerification";
+import {createMiniTransport} from "@/lib/mini-intake-contract";
 import {normalizeVisitPhone} from "@/lib/phone";
 import {DogSpeechBubble} from "./DogSpeechBubble";
 import {ChvostikovoPaw} from "./ChvostikovoPaw";
@@ -36,6 +39,11 @@ export function MiniAnnouncement({language="sk"}:{language?:Language}){
 
 // A preview without explicit test adapters is non-submitting. No hidden real
 // sitekey, query parameter or data bypass.
+const ProductionMiniVerification=managedMiniVerification(PUBLIC_TURNSTILE_SITEKEY);
+export function MiniPublicIntake({language="sk"}:{language?:Language}){
+  if(!miniPublicReady)return <MiniIntakeSection language={language}/>;
+  return <MiniIntakeSection language={language} Verification={ProductionMiniVerification} send={createMiniTransport(miniPublicAnonKey,fetch)}/>;
+}
 export function MiniIntakeSection({language="sk",Verification,send}:{language?:Language;Verification?:MiniVerification;send?:MiniSend}){
   const t=words[language],id=useId();
   const [frequency,setFrequency]=useState<MiniFrequency|null>(null),[step,setStep]=useState<1|2>(1);
@@ -48,7 +56,7 @@ export function MiniIntakeSection({language="sk",Verification,send}:{language?:L
   const ready=Boolean(Verification&&send);
   useEffect(()=>{if(window.location.hash==="#"+MINI_SECTION_ID)requestAnimationFrame(focusMini);},[]);
   const resetVerification=()=>{setToken("");setReset(x=>x+1);};
-  function move(next:1|2){if(next===1&&formRef.current){const data=new FormData(formRef.current);setDog(String(data.get("dog_name")??""));setBreed(String(data.get("dog_breed")??""));if(contact==="email")setEmail(String(data.get("email")??""));else setPhone(String(data.get("phone")??""));resetVerification();}setError("");setStep(next);requestAnimationFrame(()=>heading.current?.focus());}
+  function move(next:1|2){if(next===1)resetVerification();if(next===1&&formRef.current){const data=new FormData(formRef.current);setDog(String(data.get("dog_name")??""));setBreed(String(data.get("dog_breed")??""));if(contact==="email")setEmail(String(data.get("email")??""));else setPhone(String(data.get("phone")??""));resetVerification();}setError("");setStep(next);requestAnimationFrame(()=>heading.current?.focus());}
   function choose(value:MiniFrequency){setFrequency(value);move(2);}
   function chooseContact(value:MiniContact){setContact(value);setEmail("");setPhone("");setError("");resetVerification();}
   async function submit(event:FormEvent<HTMLFormElement>){
@@ -80,7 +88,7 @@ export function MiniIntakeSection({language="sk",Verification,send}:{language?:L
         </DogSpeechBubble>
       </div>
       {phase==="sent"?<div className="mini-intake__form" data-mini-result role="status"><h3 ref={heading} tabIndex={-1}>{t.success}</h3><p>{t.promise}</p></div>:
-      <form ref={formRef} className="mini-intake__form" data-mini-form data-mini-step={step} onSubmit={submit} aria-busy={phase==="submitting"}>
+      <form method="post" ref={formRef} className="mini-intake__form" data-mini-form data-mini-step={step} onSubmit={submit} aria-busy={phase==="submitting"}>
         <div className="mini-intake__progress"><span>{t.step} {step} {t.of} 2</span><div role="progressbar" aria-label={t.step} aria-valuenow={step} aria-valuemin={1} aria-valuemax={2}><span style={{width:step===1?"50%":"100%"}}/></div></div>
         {step===1?<fieldset><legend><h3 ref={heading} tabIndex={-1}>{t.question}</h3></legend><div className="mini-intake__choices">
           <button type="button" onClick={()=>choose("regularly")} aria-pressed={frequency==="regularly"}>{t.regular}</button>
@@ -99,9 +107,9 @@ export function MiniIntakeSection({language="sk",Verification,send}:{language?:L
           <PrivacyConsentCheckbox language={language}/>
           <p>{t.promise}</p>
           <div className="mini-intake__verification" data-mini-verification>
-            {Verification?<Verification key={reset} language={language} onToken={setToken} onUnavailable={()=>setError(t.verify)}/>:<p role="status">{t.preview}</p>}
+            {Verification?<Verification key={reset} language={language} onToken={value=>{setToken(value);if(value)setError(previous=>previous===t.verify?"":previous);}} onUnavailable={()=>{setToken("");setError(t.verify);}}/>:<p role="status">{t.preview}</p>}
           </div>
-          {error&&<p role="alert" className="mini-intake__error">{error}</p>}
+          {error&&<p role="alert" className="mini-intake__error">{error}</p>}{ready&&!token&&error===t.verify&&<button type="button" className="min-h-11 font-semibold underline" onClick={()=>{setError("");resetVerification();}}>{language==="en"?"Repeat verification":"Zopakovať overenie"}</button>}
           <div className="mini-intake__actions"><button type="button" onClick={()=>move(1)}>{t.back}</button><button type="submit" className="mini-intake__submit" disabled={!ready||!token||phase==="submitting"}>{phase==="submitting"?t.sending:t.submit}</button></div>
         </fieldset>}
       </form>}

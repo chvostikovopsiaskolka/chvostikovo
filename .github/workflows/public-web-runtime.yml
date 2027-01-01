@@ -119,8 +119,7 @@ jobs:
         run: |
           npm install --prefix /tmp/web-runtime --no-package-lock --no-audit --no-fund playwright@1.56.1
           node scripts/install-public-web-browsers.cjs chromium webkit
-      - name: Build candidate for pull requests
-        if: github.event_name == 'pull_request'
+      - name: Build default-off regression candidate
         run: |
           bun install --frozen-lockfile
           node scripts/restore-cori-image.mjs
@@ -183,8 +182,36 @@ jobs:
         env:
           NODE_PATH: /tmp/web-runtime/node_modules
           WEB_SITE: chvostikovo
-          WEB_BASE_URL: ${{ github.event_name == 'pull_request' && 'http://127.0.0.1:4173' || 'https://chvostikovo.sk' }}
+          WEB_BASE_URL: http://127.0.0.1:4173
         run: bash scripts/run-public-web-browsers.sh
+      - name: Build and verify activation artifact (both engines)
+        env:
+          NODE_PATH: /tmp/web-runtime/node_modules
+          VITE_PUBLIC_FORMS_TURNSTILE: 'true'
+          VITE_MINI_PUBLIC_INTAKE: 'true'
+          VITE_MINI_SUPABASE_ANON_KEY: ${{ vars.MINI_PUBLIC_ANON_KEY }}
+          BASE_PATH: ${{ vars.BASE_PATH }}
+          WEB_BASE_URL: http://127.0.0.1:4174
+        run: |
+          set -euo pipefail
+          test -n "$VITE_MINI_SUPABASE_ANON_KEY" || { echo 'Missing required public Mini publishable configuration'; exit 1; }
+          node -e 'try { const [h,p,s]=process.env.VITE_MINI_SUPABASE_ANON_KEY.split("."); const c=JSON.parse(Buffer.from(p,"base64url")); if(!h||!s||c.role!=="anon"||c.ref!=="tlhcqwsluyqpywymjoxn"||!(c.exp>Date.now()/1000))throw Error(); } catch { console.error("Mini requires the current public project anon JWT; no private or service-role key");process.exit(1); }'
+          bun run build:pages
+          node scripts/check-seo-indexability.cjs
+          mkdir -p runtime-report/turnstile
+          (cd dist/client && find . -type f -print0 | sort -z | xargs -0 sha256sum) > runtime-report/turnstile/activation-files.sha256
+          printf '%s\n' "$GITHUB_SHA" > runtime-report/turnstile/commit
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory dist/client >/tmp/web-turnstile-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS "$WEB_BASE_URL/" >/dev/null && break; sleep 1; done
+          curl -fsS "$WEB_BASE_URL/" >/dev/null
+          node scripts/public-form-turnstile-browser-check.cjs | tee runtime-report/turnstile/protected.log
+      - name: Check actual live protected routes without submissions
+        if: github.event_name != 'pull_request'
+        env:
+          NODE_PATH: /tmp/web-runtime/node_modules
+        run: node scripts/public-form-turnstile-live-readonly.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

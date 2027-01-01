@@ -1,3 +1,4 @@
+import {usePublicFormVerification} from './PublicFormVerification';
 import { createContext, useContext, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowRight, Check, Phone } from "lucide-react";
 import { PHONE, PHONE_PRETTY } from "@/content/site";
@@ -80,6 +81,7 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
   // A separate puppy suitability checker keeps its already-completed answers.
   const fixedContact = Boolean(puppyCheck && presetInterest);
   const step = fixedContact ? 2 : state.step;
+  const proof=usePublicFormVerification(language,"lead",step===2&&!state.receipt);
   const dogId=`${id}-dog`, breedId=`${id}-breed`, ownerId=`${id}-owner`, telId=`${id}-tel`, consentId=`${id}-consent`;
   const ownerError = state.error?.field==="owner" ? state.error.text : "";
   const phoneError = state.error?.field==="phone" ? state.error.text : "";
@@ -164,6 +166,7 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
       update({error:{field:"consent",text:t("Potvrďte súhlas s kontaktovaním.","Confirm that we may contact you.")}});
       form.querySelector<HTMLInputElement>('[name="visit_consent"]')?.focus();return;
     }
+    if(!proof.ready)return;
     const phone=normalizeVisitPhone(raw,prefix);
     const attemptId=hasAnalyticsConsent()?startFormAttempt(trackingSource, language):undefined;
     progress.markAttempt();
@@ -178,7 +181,7 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
         utm_campaign:attribution.campaign,utm_term:attribution.term,utm_content:attribution.content,
         zaujem:presetInterest || (en?EN_DAYCARE_ENQUIRY:LEAD_STEP_INTERESTS[0].value),
         ...(puppyCheck?{puppy_check:{...puppyCheck,dog_name:dog,...(breed?{dog_breed:breed}:{})}}:{}),
-      },attemptId);
+      },attemptId,proof.take());
       progress.markSuccess();
       if (hasAnalyticsConsent()) void trackCookielessInteraction("form_submit",trackingSource,language,attemptId);
       update({phase:"sent",receipt:{phone,correction:result.phoneCorrection,supplement:result.leadSupplement}});
@@ -198,7 +201,7 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
       update({phase:"draft",error:{text:cause instanceof InquirySubmissionError && cause.recoverySaved
         ? t("Odoslanie zlyhalo, ale kontakt sme zachovali. Ozveme sa vám.","Submission failed, but we saved your contact details.")
         : t("Odoslanie sa nepodarilo. Skúste to znova alebo nám zavolajte.","Submission failed. Try again or call us.")}});
-    } finally {busy.current=false;}
+    } finally {busy.current=false;proof.resetAfterAttempt();}
   }
 
   const dogFields = <div data-visit-dog-fields className="grid min-w-0 grid-cols-2 gap-2">
@@ -285,9 +288,10 @@ export function LeadStepForm({trackingSource,onSent,compact=false,chatReceipt=fa
             <a href={t("/ochrana-osobnych-udajov","/en/privacy")} target="_blank" rel="noreferrer" className="underline">{t("Zásady ochrany údajov","Privacy policy")}</a></span>
         </div>
         {state.error && !["dog","breed","owner","phone"].includes(state.error.field||"") && <p id={`${consentId}-error`} role="alert" className="text-sm text-destructive">{state.error.text}</p>}
+        {proof.widget}
         <div data-public-cta-pair={!fixedContact || undefined} className={fixedContact?"flex justify-center":"grid gap-2"}>
           {!fixedContact&&<button type="button" onClick={()=>move(1)} disabled={state.phase==="submitting"} data-public-cta-secondary className="font-semibold text-forest">{t("Späť","Back")}</button>}
-          <button type="submit" disabled={state.phase==="submitting"} data-public-cta-single={fixedContact || undefined} className="visit-submit min-h-12">
+          <button type="submit" disabled={state.phase==="submitting"||!proof.ready} data-public-cta-single={fixedContact || undefined} className="visit-submit min-h-12">
             {state.phase==="submitting"?t("Odosielam…","Sending…"):t("Odoslať","Send")}
           </button>
         </div>

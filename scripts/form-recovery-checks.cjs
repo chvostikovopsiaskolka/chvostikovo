@@ -1,11 +1,17 @@
 const fs=require('fs'),vm=require('vm'),ts=require('typescript'),assert=require('assert/strict');
 const source=fs.readFileSync('supabase/functions/web-form-submit/index.ts','utf8');
-function boot({insertFail=false,recoveryFail=false,notifications=false}={}) {
+function boot({insertFail=false,recoveryFail=false,notifications=false,verificationRequired=false,verificationSecret=true,siteverify=()=>({success:true,hostname:"chvostikovo.sk",action:"web_lead"})}={}) {
   let handler, saved;
   const calls=[],stored=[],emails=[],conversions=[];
   const fetch=async(u,o={})=>{
     const url=String(u);
     calls.push([url,o]);
+    if(url==='https://challenges.cloudflare.com/turnstile/v0/siteverify'){
+      assert.equal(o.method,'POST');const body=new URLSearchParams(o.body);assert.equal(body.get('secret'),'synthetic-widget-secret');
+      const output=siteverify(body.get('response'));
+      if(output instanceof Error)throw output;
+      return output instanceof Response?output:Response.json(output);
+    }
     if(url.includes('/rpc/consume_request_limit_v336'))return Response.json(true);
     if(url.includes('/web_form_recoveries_v273')){
       if(o.method==='POST')stored.push(JSON.parse(o.body));
@@ -40,7 +46,7 @@ function boot({insertFail=false,recoveryFail=false,notifications=false}={}) {
     }
     throw Error('Unexpected transport '+url);
   };
-  const env={SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'test-key'};
+  const env={SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'test-key',PUBLIC_FORMS_TURNSTILE_REQUIRED:verificationRequired?'true':'false',...(verificationSecret?{MINI_TURNSTILE_SECRET:'synthetic-widget-secret'}:{})};
   if(notifications)Object.assign(env,{RESEND_API_KEY:'synthetic-resend',META_CAPI_ACCESS_TOKEN:'synthetic-meta'});
   const context={Deno:{serve:fn=>handler=fn,env:{get:k=>env[k]}},EdgeRuntime:{waitUntil:()=>{}},Request,Response,URL,URLSearchParams,Headers,crypto:globalThis.crypto,TextEncoder,AbortSignal,AbortController,setTimeout,clearTimeout,console:{log(){},warn(){},error(){}},fetch,exports:{}};
   // Exercise the actual deployed security helper with an affirmative synthetic
@@ -48,7 +54,9 @@ function boot({insertFail=false,recoveryFail=false,notifications=false}={}) {
 const securityModule={exports:{}};
 const compilerOptions={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync('supabase/functions/web-form-submit/security-v336.ts','utf8'),{compilerOptions}).outputText,{...context,exports:securityModule.exports});
-context.require=(specifier)=>{if(specifier==='./security-v336.ts')return securityModule.exports;throw Error('Unknown require '+specifier)};
+const turnstileModule={exports:{}};
+vm.runInNewContext(ts.transpileModule(fs.readFileSync('supabase/functions/web-form-submit/turnstile-policy.ts','utf8'),{compilerOptions}).outputText,{...context,exports:turnstileModule.exports});
+context.require=(specifier)=>{if(specifier==='./security-v336.ts')return securityModule.exports;if(specifier==='./turnstile-policy.ts')return turnstileModule.exports;throw Error('Unknown require '+specifier)};
 vm.runInNewContext(ts.transpileModule(source,{compilerOptions}).outputText,context);return {handler,calls,stored,emails,conversions,get saved(){return saved}}}
 const lead={form_type:'lead',owner_name:'Synthetic Test',phone:'+421000000000',consent:true,form_attempt_id:'00000000-0000-4000-8000-000000000273',interest_reason:'Mám záujem o pravidelné návštevy',traffic_source:'qa'};
 const anonymous = Object.fromEntries(Object.entries(lead).filter(([key]) => key !== 'owner_name'));
@@ -56,6 +64,34 @@ Object.assign(anonymous, {lead_variant:'intro_visit',dog_breed:'Labrador'});
 const app={...lead,form_type:'application',dog_name:'Test Dog',dog_breed:'Labrador',dog_weight_kg:25,dog_sex:'Pes',dog_age_text:'2 roky',dog_neutered:'Nie',interest_reason:'Občas podľa potreby',dog_temperament:'Test temperament',dog_allergies:''};
 async function post(b,p){const r=await b.handler(new Request('https://edge.test',{method:'POST',headers:{Origin:'https://chvostikovo.sk','Content-Type':'application/json'},body:JSON.stringify(p)}));return [r.status,await r.json()]}
 (async()=>{
+  // New protected contract: no contact/recovery/notification writes for missing,
+  // expired, rejected, wrong-host/action or unavailable proof, even when the
+  // legacy compatibility phase is enabled and a caller supplies bad proof.
+  for(const [label,options,token,status] of [
+    ['missing',{verificationRequired:true},undefined,403],['empty',{verificationRequired:true},'',403],
+    ['malformed null',{verificationRequired:false},null,403],['legacy supplied invalid',{verificationRequired:false,siteverify:()=>({success:false})},'invalid',403],
+    ['expired',{verificationRequired:true,siteverify:()=>({success:false,'error-codes':['timeout-or-duplicate']})},'expired',403],
+    ['wrong host',{verificationRequired:true,siteverify:()=>({success:true,hostname:'other.invalid',action:'web_lead'})},'wrong-host',403],
+    ['wrong action',{verificationRequired:true,siteverify:()=>({success:true,hostname:'chvostikovo.sk',action:'mini_survey'})},'wrong-action',403],
+    ['provider unavailable',{verificationRequired:true,siteverify:()=>new Error('offline')},'offline',503],
+    ['missing secret',{verificationRequired:true,verificationSecret:false},'secret-missing',503],
+  ]){
+    const b=boot({...options,notifications:true}),p={...lead,...(token===undefined?{}:{turnstile_token:token})};
+    const [code,result]=await post(b,p);assert.equal(code,status,label);assert.equal(result.ok,false,label);
+    assert.equal(b.stored.length,0,label);assert.equal(b.saved,undefined,label);assert.equal(b.emails.length,0,label);assert.equal(b.conversions.length,0,label);
+  }
+  for(const kind of ['lead','application']){
+    const b=boot({verificationRequired:true,siteverify:()=>({success:true,hostname:'chvostikovo.sk',action:kind==='lead'?'web_lead':'web_application'})});
+    const [code,result]=await post(b,{...(kind==='lead'?lead:app),turnstile_token:'valid-synthetic-'+kind});assert.equal(code,201,kind);assert.equal(result.ok,true,kind);
+    assert.equal(b.stored.length,1,kind);assert.equal(b.saved.form_type,kind);assert(!JSON.stringify(b.saved).includes('valid-synthetic-'));assert(!JSON.stringify(b.stored).includes('valid-synthetic-'));assert(!('turnstile_token' in b.saved.raw_payload));
+  }
+  const strictRecovery=boot({verificationRequired:true});
+  const recoveryRequest={action:'recover_contact',form_attempt_id:lead.form_attempt_id,form_type:'lead',owner_name:lead.owner_name,phone:lead.phone,consent:true};
+  assert.equal((await post(strictRecovery,recoveryRequest))[0],403);assert.equal(strictRecovery.stored.length,0);assert.equal(strictRecovery.saved,undefined);
+  assert.equal((await post(strictRecovery,{...recoveryRequest,dry_run:true}))[0],200);assert.equal(strictRecovery.stored.length,0);
+  const compatible=boot();assert.equal((await post(compatible,lead))[0],201,'existing legacy compatibility');
+  console.log('PASS actual Edge verification: required/optional phases, missing/rejected/expired/wrong-host/action/provider failures, no unauthorized recovery, valid lead/application, token never persisted');
+
 // New applications never guess a frequency. Capture the exact handler's synthetic
 // DB insert, recovery payload and notification; all network methods are mocks.
 for (const dog_count of [1,2]) for(const interest_reason of ["",undefined,"Pravidelne – 1 až 2× týždenne","Pravidelne – 1× alebo viackrát týždenne","Občas podľa potreby","Jednorazové stráženie"]) {
