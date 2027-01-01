@@ -1792,6 +1792,13 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    assert.deepEqual(await sectionOrder(),initialOrder,'tabs never reorder or remount sections');
  };
  await checkManualSection('customerPassportVaccinesV501',1);
+ for(const theme of ['light','dark']){
+   assert(await tr('#customerPassportVaccinesV501').evaluate((e,t)=>{
+     const html=document.documentElement,previous=html.dataset.customerTheme;
+     try{html.dataset.customerTheme=t;const s=getComputedStyle(e);return s.backgroundImage==='none'&&s.backgroundColor==='rgba(0, 0, 0, 0)'&&s.boxShadow==='none';}
+     finally{if(previous===undefined)delete html.dataset.customerTheme;else html.dataset.customerTheme=previous;}
+   },theme),theme+' health section has no enclosing surface');
+ }
  const chatOrigin=await page.evaluateHandle(()=>document.getElementById('customerPassportPageV500'));
  const originalScroll=await chatOrigin.evaluate(e=>e.scrollTop);
  for(const useBack of [false,true]){

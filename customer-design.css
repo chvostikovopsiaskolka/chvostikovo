@@ -9000,7 +9000,7 @@ html[data-bella-redesign][data-customer-theme=dark].customer-design{
  --chv-panel-glass:linear-gradient(145deg,#ffffff08,transparent 58%),var(--chv-raised);
 }
 html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingTab #bellaOverviewScrollV454 :is(#designNearest,#bellaOverviewVetV589,#bellaOverviewVisitsV610,#bookingPickerV37[data-bellin-inline],#customerNoticeOverviewV376 .customer-notice-panel-v383),
-html[data-bella-redesign][data-customer-theme=dark].customer-design #customerPassportPageV500 #customerPassportV500[data-passport-editors] :is(#passportOwnerDetails,#passportDogDetails,#passportVet,#passportVisitsV503,#customerPassportVaccinesV501,.passport-reminders),
+html[data-bella-redesign][data-customer-theme=dark].customer-design #customerPassportPageV500 #customerPassportV500[data-passport-editors] :is(#passportOwnerDetails,#passportDogDetails,#passportVet,#passportVisitsV503,.passport-reminders),
 html[data-bella-redesign][data-customer-theme=dark].customer-design #gradebookTab .gradebook-card-v1{
  background:var(--chv-panel-glass)!important;border-color:var(--chv-edge-strong)!important;
  box-shadow:inset 0 0 0 1px #ffffff12!important
