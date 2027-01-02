@@ -35,6 +35,7 @@ export async function openPassportCamera(options){
     function stop(){
       clearTimeout(timer);
       stream?.getTracks().forEach(t=>t.stop());
+      if(!vaccine){panel.removeAttribute("data-chip-camera-ready");video.hidden=true;target.hidden=true;}
       video.srcObject=null;stream=track=null;torch.hidden=true;light=false;
     }
     function leave(manual){
@@ -134,7 +135,8 @@ export async function openPassportCamera(options){
       timer=setTimeout(()=>fail(l("Kamera sa zastavila. Skúste znova.","Camera stopped. Try again.")),60000);
       video.srcObject=media;await video.play();
       if(!active()||!track)return leave(false);
-      if(!video.videoWidth)throw Error();
+      if(!video.videoWidth||!video.videoHeight)throw Error();
+      if(!vaccine)panel.setAttribute("data-chip-camera-ready","");
       torch.hidden=track.getCapabilities?.().torch!==true;
       status.textContent=prevention?l("Nech je viditeľná nálepka alebo dátum zápisu v preukaze.","Show the sticker or the date of the record."):
         vaccine?l("Odfoťte celú stranu s očkovaním. Skontrolujte, či sú dátumy, nálepka a podpis čitateľné.","Photograph the entire vaccination page. Make sure dates, sticker and signature are readable."):
@@ -236,7 +238,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
     await openPassportCamera({root:chipRoot,l,scan,register:p=>scanDialog=p,
       valid:()=>generation===operation&&valid()&&chip.value===original&&snapshot?.writes_enabled&&!pending,
       onExit:manual=>(manual?chip:scanButton).focus({preventScroll:true}),
-      onAccept:value=>{chip.value=value;chip.dispatchEvent(new Event("input",{bubbles:true}));chip.focus({preventScroll:true});}});
+      onAccept:value=>{chip.value=value;chip.dispatchEvent(new Event("input",{bubbles:true}));if(!save.hidden&&!save.disabled)save.focus({preventScroll:true});else scanButton?.focus({preventScroll:true});chipSet.scrollIntoView({block:"center",behavior:"instant"});}});
   }
   function showChipAction(){
     if(!inlineChip)return;

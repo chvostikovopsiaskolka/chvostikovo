@@ -236,7 +236,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const home=page.locator('#navBooking');
  assert.equal(await passportPage.evaluate(el=>Math.abs(el.getBoundingClientRect().bottom-innerHeight)<=1),true,'passport extends behind and below dock');
  const contact=passportPage.locator('.passport-contact');
- await page.locator('#bookingDockSettingsV485').click();await page.locator('[data-dock-action=passportOwnerDetails]').click();await page.locator('#customerPassportPageV500[data-owner-details]').waitFor();
+ await page.locator('#bookingDockSettingsV485').click();await page.locator('[data-dock-action=passportOwnerDetails]').click();await page.locator('.bella-menu-owner-summary').waitFor();assert.equal(await page.locator('.bella-menu-owner-summary dd').count(),3);await page.locator('.bella-menu-owner-edit').click();await page.locator('#customerPassportPageV500[data-owner-details] #passportOwnerForm').waitFor();await page.locator('#passportOwnerDetails :is(dialog[open],.passport-header-actions:not([hidden])) button[type=button]').first().click();await page.locator('#passportOwnerForm').waitFor({state:'detached'});
  assert(await contact.isVisible(),'owner section is selected');assert.equal(await passportPage.locator('#passportDogDetails').isVisible(),false,'other section remains hidden');
  await contact.locator('[data-passport-action=contact]').click();
  await contact.locator('input[name=full_name]').fill('Synthetic Owner');
@@ -388,9 +388,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      return {
        layout:'embedded',
        order:head.nextElementSibling===badge&&badge.nextElementSibling===el&&el.nextElementSibling===paws&&paws.nextElementSibling===usage,
-       meter:fill.backgroundColor==='rgb(105, 60, 153)'&&b.color!==fill.backgroundColor,
+       meter:fill.backgroundColor==='rgb(184, 46, 127)'&&b.color!==fill.backgroundColor&&getComputedStyle(el).backgroundColor!==fill.backgroundColor,
        date:exactDate&&!!prefix&&prefix.parentElement===date&&prefix.textContent==='Využite do'&&label.color===getComputedStyle(date.nextElementSibling).color&&label.font===getComputedStyle(date.nextElementSibling).font,
-       perforation:p.borderTopWidth==='0px'&&cut.height==='1px'&&cut.backgroundImage==='none'&&
+       perforation:p.borderTopWidth==='0px'&&cut.content==='none'&&cut.backgroundImage==='none'&&
          cut.backgroundColor==='rgba(120, 58, 92, 0.18)'&&getComputedStyle(r).maskImage==='none'&&getComputedStyle(r,'::after').display==='none'
      };
    }

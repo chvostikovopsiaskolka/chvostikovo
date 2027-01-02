@@ -49,7 +49,7 @@ const run=s=>vm.runInContext(s,ctx),tick=()=>new Promise(r=>setTimeout(r,0));
   pilotModal.querySelector('#passRenewalCloseV38').click();assert(pilotModal.classList.contains('hidden'));await tick();
  }
  run("state.data.passes=[{id:11,dog_id:1,status:'active',total_entries:10,used_entries:9,valid_until:'2099-12-30'}];state.data.requests=[{id:100,dog_id:1,reservation_date:'2099-01-05',status:'pending',pass_id:11,projected_entry_number:10,projected_pass_total:10}];window.showPassRenewalAfterBookingV94(1,'2099-01-05')");
- assert(!pilotModal.classList.contains('hidden'));assert.match(pilotModal.querySelector('#passRenewalDayV38').textContent,/Rezerváciou na .* využijete posledný vstup/);assert.match(pilotModal.querySelector('.bellin-renewal-bubble').textContent,/Máte záujem o jej obnovu/);
+ assert(!pilotModal.classList.contains('hidden'));assert.match(pilotModal.querySelector('#passRenewalDayV38').textContent,/Rezerváciou na .* využijete posledný vstup/);assert.match(pilotModal.querySelector('.bellin-renewal-bubble').textContent,/Máte záujem o ďalšiu 10-vstupovú permanentku/);
  pilotModal.querySelector('#passRenewalLaterV38').click();assert(pilotModal.classList.contains('hidden'));await tick();
  assert.equal(run('state.data.requests[0].pass_id'),11);assert.equal(calls.length,0);
  assert.equal(errors.length,0,errors.join('\n'));

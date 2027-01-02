@@ -1,10 +1,26 @@
 // Bella-only appointment editor. A record is a personal reminder, never a clinic booking.
-export function mountVetAppointment({root, dogId, request, current, tr, today, onVaccines, onState, decorateReminder, dialogOnly=false, onClose, details=false}) {
+const vetAppointmentClock=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Bratislava',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const localMinute=ms=>{const p=Object.fromEntries(vetAppointmentClock.formatToParts(new Date(ms)).map(x=>[x.type,x.value]));return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour,+p.minute);};
+// The server stores local clinic time. Match PostgreSQL's later valid instant
+// for an ambiguous autumn wall time; reject a nonexistent spring wall time.
+export function vetAppointmentExpiresAt(record){
+  if(record?.status!=='planned'||typeof record.scheduled_on!=='string'||typeof record.scheduled_time!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(record.scheduled_on)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(record.scheduled_time))return null;
+  const [y,m,d]=record.scheduled_on.split('-').map(Number),[h,min]=record.scheduled_time.split(':').map(Number),wall=Date.UTC(y,m-1,d,h,min);
+  if(!Number.isFinite(wall)||new Date(wall).toISOString().slice(0,10)!==record.scheduled_on)return null;
+  const offsets=[wall-86400000,wall,wall+86400000].map(probe=>localMinute(probe)-probe);
+  const matches=[...new Set(offsets.map(offset=>wall-offset))].filter(instant=>localMinute(instant)===wall);
+  return matches.length?Math.max(...matches)+3600000:null;
+}
+export function selectVetAppointment(records,nowMs=Date.now()){
+  if(!Array.isArray(records)||!Number.isFinite(nowMs))return null;
+  return records.map(record=>({record,expires:vetAppointmentExpiresAt(record)})).filter(item=>item.expires!==null&&item.expires>nowMs).sort((a,b)=>a.expires-b.expires)[0]?.record??null;
+}
+export function mountVetAppointment({root, dogId, request, current, tr, today, onVaccines, onState, decorateReminder, dialogOnly=false, onClose, details=false, now=()=>Date.now()}) {
   const action=verb=>verb+'_passport_vet_appointment_'+(details?'details_v1':'pilot');
   const doc=root.ownerDocument;
   const el=(tag,text,attrs={})=>{const n=doc.createElement(tag);if(text)n.textContent=text;for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);return n;};
   const button=(text,fn,attrs={})=>{const b=el('button',text,{type:'button',...attrs});b.onclick=fn;return b;};
-  let alive=true,contact=null,state=null,busy=false,op=0,editId=null,editRevision=0,recheck=null,viewEpoch=0,clinicIdentity=null;
+  let alive=true,contact=null,state=null,busy=false,op=0,editId=null,editRevision=0,recheck=null,viewEpoch=0,clinicIdentity=null,expiryTimer=null;
   const valid=()=>alive&&root.isConnected&&current();
   const card=el('section',null,{'class':'vet-appointment-card','aria-labelledby':'vetAppointmentTitle'});card.hidden=true;
   const title=el('h4',tr('Najbližší termín u veterinára','Next vet appointment'),{id:'vetAppointmentTitle'});
@@ -92,13 +108,20 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
   function validDateTime(){return date.value>=today()&&date.value<=date.max&&/^\d{2}:\d{2}$/.test(time.value)&&date.checkValidity()&&time.checkValidity();}
   function advance(){if(!valid()||busy||recheck||conflict)return;if(!date.reportValidity()||!time.reportValidity()||!validDateTime())return;showStep(2,true);}
   const say=s=>{feedback.textContent=s;status.textContent=s;};
-  const ready=()=>state?.writes_enabled===true&&!!contact;
-  const record=()=>state?.appointment?.status==='planned'?state.appointment:null;
-  const canEdit=()=>!!record()&&record().scheduled_on>=today();
+  const ready=()=>state?.writes_enabled===true&&!!contact&&(state.appointment===null||state.appointment?.status==='cancelled'||vetAppointmentExpiresAt(state.appointment)!==null);
+  const record=()=>selectVetAppointment([state?.appointment],now());
+  const canEdit=()=>!!record();
+  const clearExpiry=()=>{if(expiryTimer!==null){clearTimeout(expiryTimer);expiryTimer=null;}};
+  function scheduleExpiry(a){
+    clearExpiry();const expires=vetAppointmentExpiresAt(a);
+    if(expires===null||!retry.hidden)return;
+    const remaining=expires-now();
+    if(remaining>0)expiryTimer=setTimeout(()=>{expiryTimer=null;if(valid()&&retry.hidden)render();},Math.min(remaining,2147483647));
+  }
   const format=a=>a.scheduled_on.split('-').reverse().map(Number).join('. ')+' '+a.scheduled_time;
   function render(){
     if(!valid())return;card.hidden=dialogOnly||!state||(!contact&&!record());detail.replaceChildren();
-    introNotify.hidden=state?.reminders_enabled!==true;const a=record();if(a){detail.append(el('strong',format(a)),el('strong',a.purpose==='vaccination'?tr('Očkovanie','Vaccination'):tr('Iná návšteva','Other visit'),{'class':'vet-appointment-purpose-summary'}));if(details&&kinds.has(a.vaccination_type)&&a.vaccination_type)detail.lastChild.textContent+=' – '+kinds.get(a.vaccination_type).toLocaleLowerCase(doc.documentElement.lang||'sk');if(a.scheduled_on<today())detail.append(el('small',tr('Predchádzajúci termín','Previous appointment')));}
+    introNotify.hidden=state?.reminders_enabled!==true;const a=record();scheduleExpiry(a);if(a){detail.append(el('strong',format(a)),el('strong',a.purpose==='vaccination'?tr('Očkovanie','Vaccination'):tr('Iná návšteva','Other visit'),{'class':'vet-appointment-purpose-summary'}));if(details&&kinds.has(a.vaccination_type)&&a.vaccination_type)detail.lastChild.textContent+=' – '+kinds.get(a.vaccination_type).toLocaleLowerCase(doc.documentElement.lang||'sk');if(a.scheduled_on<today())detail.append(el('small',tr('Predchádzajúci termín','Previous appointment')));}
     card.classList.toggle('vet-appointment-empty',!a);heading.hidden=!a;detail.hidden=!a;intro.hidden=!!a||!ready();card.setAttribute('aria-labelledby',a?'vetAppointmentTitle':'vetAppointmentIntroTitle');
     if(!dialogOnly&&root.id==='passportVet'){
       if(intro.hidden&&actions.parentElement!==card)intro.after(actions);
@@ -131,7 +154,7 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
   });
   if(dialogOnly)dialog.addEventListener('close',()=>onClose?.(state));
   const error=()=>tr('Termín sa nepodarilo uložiť. Skúste znova.','Could not save your appointment. Try again.');
-  async function load(){const n=++op;try{const result=await request({action:action('get'),dog_id:dogId});if(!valid()||n!==op)return;if(typeof result.data?.writes_enabled!=='boolean'||(!result.data.appointment&&result.data.appointment!==null))return;state=result.data;onState?.(state,contact);retry.hidden=true;feedback.textContent='';render();}catch{if(valid()&&n===op){card.hidden=dialogOnly;intro.hidden=true;add.hidden=edit.hidden=cancel.hidden=update.hidden=true;retry.hidden=false;actions.hidden=false;hideMenu();detail.replaceChildren();say(tr('Termín sa nepodarilo načítať.','Could not load appointment.'));}}}
+  async function load(){const n=++op;try{const result=await request({action:action('get'),dog_id:dogId});if(!valid()||n!==op)return;if(typeof result.data?.writes_enabled!=='boolean'||(!result.data.appointment&&result.data.appointment!==null))return;state=result.data;onState?.(state,contact);retry.hidden=true;feedback.textContent='';render();}catch{if(valid()&&n===op){clearExpiry();card.hidden=dialogOnly;intro.hidden=true;add.hidden=edit.hidden=cancel.hidden=update.hidden=true;retry.hidden=false;actions.hidden=false;hideMenu();detail.replaceChildren();say(tr('Termín sa nepodarilo načítať.','Could not load appointment.'));}}}
   async function mutate(payload){if(!valid()||busy||conflict||recheck)return;busy=true;const n=++op;resetFeedback();feedback.textContent='';render();let ok=false;
     try{const result=await request({...payload,dog_id:dogId});if(!valid()||n!==op)return;if(typeof result.data?.writes_enabled!=='boolean'||!result.data.appointment)throw Error();state=result.data;onState?.(state,contact);ok=true;feedback.textContent='';const isCancel=payload.action===action('cancel'),cta=isCancel?confirm:save,label=isCancel?cancelDone:saveDone;cta.setAttribute('aria-busy','false');showResultLabel(cta,true);status.classList.add('vet-appointment-sr');status.textContent=label;await new Promise(resolve=>setTimeout(resolve,850));if(!valid()||n!==op)return;dialog.close();}
     catch(err){
@@ -165,8 +188,8 @@ export function mountVetAppointment({root, dogId, request, current, tr, today, o
     }).catch(()=>{if(valid()&&dialog.open&&viewEpoch===epoch)revoke();return false;}).finally(()=>{recheck=null;if(valid()&&dialog.open)render();});
     return recheck;
   }
-  const resumed=()=>{if(!doc.hidden&&dialog.open)void revalidate();};
+  const resumed=()=>{if(!doc.hidden){if(dialog.open)void revalidate();else if(retry.hidden)render();}};
   doc.addEventListener('visibilitychange',resumed);doc.defaultView.addEventListener('pageshow',resumed);
   async function cancelAppointment(){await mutate({action:action('cancel'),appointment_id:editId,expected_revision:editRevision});}
-  return {setContact,revalidate,isOpen:()=>dialog.open,openAdd(){if(valid()&&!canEdit())open(false);return dialog.open;},load,dispose(){alive=false;op++;hideMenu();menu.remove();doc.removeEventListener('pointerdown',outside,true);doc.removeEventListener('keydown',key,true);doc.removeEventListener('scroll',moved,true);doc.defaultView.removeEventListener('resize',moved);doc.removeEventListener('visibilitychange',resumed);doc.defaultView.removeEventListener('pageshow',resumed);if(dialog.open)dialog.close();dialog.remove();card.remove();}};
+  return {setContact,revalidate,isOpen:()=>dialog.open,openAdd(){if(valid()&&!canEdit())open(false);return dialog.open;},load,dispose(){alive=false;op++;clearExpiry();hideMenu();menu.remove();doc.removeEventListener('pointerdown',outside,true);doc.removeEventListener('keydown',key,true);doc.removeEventListener('scroll',moved,true);doc.defaultView.removeEventListener('resize',moved);doc.removeEventListener('visibilitychange',resumed);doc.defaultView.removeEventListener('pageshow',resumed);if(dialog.open)dialog.close();dialog.remove();card.remove();}};
 }

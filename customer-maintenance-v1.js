@@ -174,8 +174,8 @@
   // A deliberately requested pilot login uses real Auth and the same server
   // authorization as remembered sessions. No customer scripts run on denial.
   const emptySession=()=>{try{return localStorage.getItem(sessionKey)===null&&sessionStorage.getItem(sessionKey)===null;}catch(_){return false;}};
-  // Temporary root pilot entry; authorization remains server-side. Remove after the remembered sign-in is confirmed.
-  const pilotOptIn=()=>{const values=new URLSearchParams(location.search).getAll('pilot');return values.length===0||(values.length===1&&values[0]==='1');};
+  // Explicit pilot entry only changes presentation; authorization remains server-side.
+  const pilotOptIn=()=>{const values=new URLSearchParams(location.search).getAll('pilot');return values.length===1&&values[0]==='1';};
   const canFreshLogin=()=>pilotOptIn()&&navigator.onLine!==false&&!location.hash&&!new URLSearchParams(location.search).has('email_confirmed')&&emptySession()&&!window.__customerMaintenanceOwnerV1&&document.visibilityState==='visible';
   const revokeFresh=async session=>{
     if(typeof session?.access_token!=='string'||!session.access_token)return;

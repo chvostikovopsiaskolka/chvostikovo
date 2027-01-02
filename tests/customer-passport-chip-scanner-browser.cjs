@@ -64,7 +64,7 @@ const blank=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" hei
    Object.defineProperty(proto,'srcObject',{writable:true});
    Object.defineProperty(proto,'videoWidth',{get:()=>1440});
    Object.defineProperty(proto,'videoHeight',{get:()=>800});
-   proto.play=async()=>{};
+   proto.play=async()=>{if(window.starts===1)await new Promise(resolve=>window.releaseChipPreview=resolve);};
    const draw=CanvasRenderingContext2D.prototype.drawImage;
    CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
      if(img.tagName==='VIDEO')return draw.call(this,window.frame,0,0,this.canvas.width,this.canvas.height);
@@ -82,10 +82,14 @@ const blank=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" hei
  assert.equal(await page.evaluate(()=>window.starts),0);
  const torch=review.locator('button[aria-label="Svetlo"]');
  await labels.click();assert.equal(await torch.count(),1);assert(!await torch.isVisible());
+ await page.waitForFunction(()=>typeof window.releaseChipPreview==='function');
+ const previewBox=()=>review.locator('[data-chip-review-image]').evaluate(e=>{const r=e.getBoundingClientRect(),v=e.querySelector('video'),s=getComputedStyle(v);return {rect:[r.x,r.y,r.width,r.height],background:getComputedStyle(e).backgroundColor,opacity:s.opacity,fit:s.objectFit}});
+ const starting=await previewBox();assert.equal(starting.background,'rgb(8, 8, 8)');assert.equal(starting.opacity,'0');
+ await page.evaluate(()=>window.releaseChipPreview());
  assert.equal(await torch.locator('svg[aria-hidden="true"] path').count(),1);
- await review.getByRole('button',{name:'Naskenovať údaje'}).waitFor();await assertScannerLayout(true);await page.setViewportSize({width:320,height:568});await assertScannerLayout(false);await page.setViewportSize({width:390,height:844});await assertScannerLayout(true);
+ await review.getByRole('button',{name:'Naskenovať údaje'}).waitFor();await assertScannerLayout(true);const ready=await previewBox();assert.deepEqual(ready.rect,starting.rect);assert.equal(ready.opacity,'1');assert.equal(ready.fit,'cover');assert.equal(await review.locator('[data-chip-manual-action]').evaluate(e=>getComputedStyle(e).borderTopWidth),'0px');await page.setViewportSize({width:320,height:568});await assertScannerLayout(false);await page.setViewportSize({width:390,height:844});await assertScannerLayout(true);
  await shoot(await fs.readFile('tests/fixtures/chip-scanner-synthetic-v1.png'),'png');
- await review.getByText('Rozpoznané číslo').waitFor({timeout:20000});assert.equal(await field.inputValue(),'');await assertScannerLayout(false);
+ await review.getByText('Rozpoznané číslo').waitFor({timeout:20000});assert.equal(await field.inputValue(),'');await assertScannerLayout(false);assert(await review.locator('video').isHidden());assert(await review.locator('[data-chip-target]').isHidden());assert.equal(await review.locator('[data-chip-manual-action]').evaluate(e=>getComputedStyle(e).borderTopWidth),'0px');
  assert.equal((await review.locator('strong').innerText()).replace(/\s/g,''),chip);
  await review.getByRole('button',{name:'Zavrieť skenovanie'}).click();assert.equal(await field.inputValue(),'');
  await page.evaluate(()=>window.flash=true);
@@ -98,7 +102,7 @@ const blank=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" hei
  }
  await shoot(print,'svg+xml');
  await review.getByText('Rozpoznané číslo').waitFor({timeout:35000});assert.equal(await field.inputValue(),'');
- await review.getByRole('button',{name:'Použiť číslo'}).click();assert.equal(await field.inputValue(),chip);
+ await review.getByRole('button',{name:'Použiť číslo'}).click();assert.equal(await field.inputValue(),chip);assert.equal(await field.evaluate(e=>document.activeElement===e),false);assert(await control.locator('[data-chip-save]').isVisible());
  await shoot(blank,'svg+xml');
  await review.getByText('Číslo je nečitateľné',{exact:false}).waitFor({timeout:35000});assert.equal(await field.inputValue(),chip);
  await review.getByText('Skenovať znova').click();await review.getByText('Naskenovať údaje').waitFor();

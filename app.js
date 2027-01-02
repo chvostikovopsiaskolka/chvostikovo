@@ -85,8 +85,8 @@ function createCompactChatLayout(modal,card,thread,input){
   document.addEventListener('touchend',e=>{const start=tapStart;tapStart=null;if(!start||start.moved){lastTap=null;return}const now=Date.now();if(lastTap&&now-lastTap.at<280&&Math.abs(start.x-lastTap.x)<20&&Math.abs(start.y-lastTap.y)<20&&e.cancelable)e.preventDefault();lastTap={...start,at:now}},{passive:false,capture:true});
   document.addEventListener('touchcancel',()=>{tapStart=null;lastTap=null},{passive:true,capture:true});
 })();
-const APP_BUILD='v633';
-const APP_VERSION='2.0.306';
+const APP_BUILD='v634';
+const APP_VERSION='2.0.307';
 // Optional tactile feedback. No native dependency and no failure if vibration is unavailable.
 function customerHapticV476(ms){try{if(!document.hidden&&typeof navigator.vibrate==='function')navigator.vibrate(ms)}catch(_){}}
 // Keep the collector's dated build contract while the menu displays APP_BUILD.
@@ -1951,7 +1951,7 @@ function showPassportPhotoLayerV605(node,target,close){
   const host=document.createElement('dialog');host.className='passport-photo-layer-v605';
   host.setAttribute('aria-label',node.querySelector('.photo-modal-head strong')?.textContent||'Fotka psíka');
   host.__passportPhotoEditorV605=target.editor;
-  host.__passportReturn=target.trigger;node.__passportPhotoLayerV605=host;
+  host.__passportReturn=target.trigger;host.__passportPointerOrigin=target.pointerOrigin===true;node.__passportPhotoLayerV605=host;
   document.body.append(host);host.append(node);
   host.addEventListener('cancel',e=>{if(e.target===host){e.preventDefault();close();}});
   if(target.trigger?.isConnected)target.trigger.focus({preventScroll:true});
@@ -1978,7 +1978,18 @@ function releasePassportPhotoLayerV605(node){
   host.__bellinPhotoCleanup?.();
   const trigger=host.__passportReturn;
   if(host.open)host.close();document.body.append(node);host.remove();
-  if(trigger?.isConnected&&!trigger.disabled&&trigger.getClientRects().length)trigger.focus({preventScroll:true});
+  if(trigger?.isConnected&&!trigger.disabled&&trigger.getClientRects().length){
+    trigger.__photoPointerReturnCleanupV634?.();
+    if(host.__passportPointerOrigin){
+      // WebKit can mark a programmatically restored pointer focus as focus-visible.
+      // Suppress only this explicit pointer return, restoring any original inline styles on keyboard interaction or blur.
+      const properties=['outline','box-shadow'],prior=properties.map(key=>[key,trigger.style.getPropertyValue(key),trigger.style.getPropertyPriority(key)]);
+      trigger.setAttribute('data-photo-pointer-return','');for(const key of properties)trigger.style.setProperty(key,'none','important');
+      const reset=()=>{trigger.removeAttribute('data-photo-pointer-return');for(const [key,value,priority] of prior){if(value)trigger.style.setProperty(key,value,priority);else trigger.style.removeProperty(key);}trigger.removeEventListener('keydown',reset,true);trigger.removeEventListener('blur',reset);delete trigger.__photoPointerReturnCleanupV634;};
+      trigger.__photoPointerReturnCleanupV634=reset;trigger.addEventListener('keydown',reset,{once:true,capture:true});trigger.addEventListener('blur',reset,{once:true});
+    }
+    trigger.focus({preventScroll:true});
+  }
 }
 function closePassportPhotoLayersV605(editor){
   if($('photoActionsModalV89')?.__passportPhotoLayerV605?.__passportPhotoEditorV605===editor)closePhotoActionsV89();
@@ -2868,8 +2879,8 @@ placeDeadlineV59();
   function authHeaders(){return {apikey:SUPABASE_KEY,Authorization:'Bearer '+state.session.access_token,'Content-Type':'application/json'}}
   function flowIds(){return ['waitingDogAssignmentModalV75','pushOnboardingModalV75','shareOnboardingModalV75','dogDetailsOnboardingModalV75','personalPhotoOnboardingV162']}
   function hideFlow(except=''){for(const id of flowIds())if(id!==except)$(id)?.classList.add('hidden');if(except!=='schoolTermsModal')$('schoolTermsModal')?.classList.add('hidden');$('notificationPopup')?.classList.add('hidden')}
-  function ensureWaiting(){if(!$('waitingDogAssignmentModalV75'))document.body.insertAdjacentHTML('beforeend',`<div id="waitingDogAssignmentModalV75" class="legal-modal onboarding-modal-v75 waiting-dog-modal-v75 auth-stage-v554 hidden" role="dialog" aria-modal="true" aria-labelledby="waitingDogAssignmentTitleV75"><div class="legal-card waiting-dog-card-v75"><div class="auth-aria-v554 "><img src="/customer-aria-welcome-v478.webp" width="1024" height="893" decoding="async" alt=""><p class="auth-bubble-v554"><svg viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true"><path d="M37 3H214Q237 3 237 24V48Q237 69 214 69H37Q14 69 14 52C14 47 7 44 2 40Q.5 39.5 2 39C9 39 14 36 14 31V24Q14 3 37 3Z" vector-effect="non-scaling-stroke"/></svg><strong>Účet je pripravený.</strong><span>Ešte k nemu priradíme vášho psíka.</span></p></div><h2 id="waitingDogAssignmentTitleV75">Čakáme na pridelenie psíka</h2><div class="legal-body"><p>Keď ho priradíme k vášmu profilu, v appke sa zobrazí jeho preukaz a budete môcť pokračovať s vyplnením údajov a očkovaní.</p></div></div></div>`);return $('waitingDogAssignmentModalV75')}
-  function ensurePushModal(){if(!$('pushOnboardingModalV75'))document.body.insertAdjacentHTML('beforeend',`<div id="pushOnboardingModalV75" class="legal-modal onboarding-modal-v75 auth-stage-v554 hidden" role="dialog" aria-modal="true" aria-labelledby="pushOnboardingTitleV75"><div class="legal-card"><div class="auth-aria-v554 "><img src="/customer-aria-welcome-v478.webp" width="1024" height="893" decoding="async" alt=""><p class="auth-bubble-v554"><svg viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true"><path d="M37 3H214Q237 3 237 24V48Q237 69 214 69H37Q14 69 14 52C14 47 7 44 2 40Q.5 39.5 2 39C9 39 14 36 14 31V24Q14 3 37 3Z" vector-effect="non-scaling-stroke"/></svg><strong>Zapnite si upozornenia</strong><span>Aby vám nič dôležité neušlo.</span></p></div><h2 id="pushOnboardingTitleV75">Na čo vás aplikácia upozorní</h2><div class="legal-body"><ul><li>Rezervácie a ich zmeny</li><li>Správy a oznamy zo škôlky</li><li>Blížiaci sa koniec platnosti očkovania</li><li>Blížiaci sa koniec platnosti permanentky</li></ul></div><button id="pushOnboardingEnableV75" class="btn full" type="button">Zapnúť upozornenia</button><button id="pushOnboardingSkipV75" class="btn secondary full onboarding-secondary-v75" type="button">Možno neskôr</button></div></div>`);return $('pushOnboardingModalV75')}
+  function ensureWaiting(){if(!$('waitingDogAssignmentModalV75'))document.body.insertAdjacentHTML('beforeend',`<div id="waitingDogAssignmentModalV75" class="legal-modal onboarding-modal-v75 waiting-dog-modal-v75 auth-stage-v554 hidden" role="dialog" aria-modal="true" aria-labelledby="waitingDogAssignmentTitleV75"><div class="legal-card waiting-dog-card-v75"><div class="auth-aria-v554 "><img src="/customer-aria-welcome-v478.webp" width="1024" height="893" decoding="async" alt=""><p class="auth-bubble-v554"><svg viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true"><path d="M37 3H214Q237 3 237 24V48Q237 69 214 69H37Q14 69 14 52C14 47 7 44 2 40Q.5 39.5 2 39C9 39 14 36 14 31V24Q14 3 37 3Z" vector-effect="non-scaling-stroke"/></svg><strong>Účet je pripravený.</strong></p></div><h2 id="waitingDogAssignmentTitleV75">Čakáme na pridelenie psíka</h2><div class="legal-body"><p>Keď ho priradíme k vášmu profilu, v appke sa zobrazí jeho <strong>preukaz</strong> a budete môcť pokračovať s vyplnením <strong>údajov a očkovaní</strong>.</p></div></div></div>`);return $('waitingDogAssignmentModalV75')}
+  function ensurePushModal(){if(!$('pushOnboardingModalV75'))document.body.insertAdjacentHTML('beforeend',`<div id="pushOnboardingModalV75" class="legal-modal onboarding-modal-v75 auth-stage-v554 hidden" role="dialog" aria-modal="true" aria-labelledby="pushOnboardingTitleV75"><div class="legal-card"><div class="auth-aria-v554 "><img src="/customer-aria-welcome-v478.webp" width="1024" height="893" decoding="async" alt=""><p class="auth-bubble-v554"><svg viewBox="0 0 240 72" preserveAspectRatio="none" aria-hidden="true"><path d="M37 3H214Q237 3 237 24V48Q237 69 214 69H37Q14 69 14 52C14 47 7 44 2 40Q.5 39.5 2 39C9 39 14 36 14 31V24Q14 3 37 3Z" vector-effect="non-scaling-stroke"/></svg><strong>Zapnite si upozornenia</strong><span>Aby vám nič dôležité neušlo.</span></p></div><h2 id="pushOnboardingTitleV75">Na čo vás aplikácia upozorní</h2><div class="legal-body"><ul><li>Rezervácie a ich zmeny</li><li>Správy a oznamy zo škôlky</li><li>Blížiaci sa koniec platnosti očkovania</li><li>Blížiaci sa koniec platnosti permanentky</li><li>Termín u veterinára a aktualizácia očkovania (ak je dostupná)</li></ul></div><button id="pushOnboardingEnableV75" class="btn full" type="button">Zapnúť upozornenia</button><button id="pushOnboardingSkipV75" class="btn secondary full onboarding-secondary-v75" type="button">Možno neskôr</button></div></div>`);return $('pushOnboardingModalV75')}
   function ensureShareModal(){if(!$('shareOnboardingModalV75'))document.body.insertAdjacentHTML('beforeend','<div id="shareOnboardingModalV75" class="legal-modal onboarding-modal-v75 centered-onboarding-v97 hidden" role="dialog" aria-modal="true" aria-labelledby="shareOnboardingTitleV75"><div class="legal-card"><div class="legal-kicker">Súkromie psíka</div><h2 id="shareOnboardingTitleV75">Zobraziť meno a fotku psíka?</h2><div class="legal-body"><p>Ak to povolíte, meno a fotku vášho psíka uvidia ostatní majitelia, ktorí majú psíka prihláseného v rovnaký deň. Toto nastavenie môžete kedykoľvek neskôr zmeniť.</p></div><button id="shareOnboardingYesV75" class="btn full" type="button">Áno, zobrazovať</button><button id="shareOnboardingNoV75" class="btn secondary full onboarding-secondary-v75" type="button">Nie, ponechať anonymne</button></div></div>');return $('shareOnboardingModalV75')}
   function ensureDetailsModal(){if(!$('dogDetailsOnboardingModalV75'))document.body.insertAdjacentHTML('beforeend','<div id="dogDetailsOnboardingModalV75" class="legal-modal onboarding-modal-v75 centered-onboarding-v97 hidden" role="dialog" aria-modal="true" aria-labelledby="dogDetailsOnboardingTitleV75"><div class="legal-card"><div class="legal-kicker">Môj psík</div><h2 id="dogDetailsOnboardingTitleV75">Doplňte údaje o psíkovi</h2><div class="legal-body"><p>Najprv doplňte pár základných údajov o psíkovi.</p><p>Potom doplníte povinné očkovania. Bez nich nie je možné využívať rezervačný systém ani vytvárať rezervácie do škôlky.</p></div><button id="dogDetailsOnboardingFillV75" class="btn full" type="button">Doplniť údaje</button><button id="dogDetailsOnboardingLaterV413" class="btn secondary full onboarding-secondary-v75 hidden" type="button">Zadám neskôr</button></div></div>');return $('dogDetailsOnboardingModalV75')}
   let privacyReturnFocus=null;
@@ -4819,7 +4830,7 @@ function customerLegalDateTime(value){
           if(final){
             const date=en?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(item.date+'T12:00:00Z')):skDate(item.date);
             day.textContent=en?'Your booking on '+date+' will use the last visit on your pass.':'Rezerváciou na '+date+' využijete posledný vstup z permanentky.';
-            if(description)description.textContent=en?'Would you like to renew it?':'Máte záujem o jej obnovu?';
+            if(description)description.textContent=en?'Are you interested in another '+renewalTotal+'-visit pass?':'Máte záujem o ďalšiu '+renewalTotal+'-vstupovú permanentku?';
             if(hint)hint.textContent=en?'This visit remains covered by the current pass.':'Táto návšteva zostáva pokrytá aktuálnou permanentkou.';
           }
           if(postExpired||postExhausted){
@@ -6250,7 +6261,7 @@ function installVaccinationViewerZoomV244(modal){
         const receipts=await read.json();
         if(state.session?.access_token===token)rowsState.read=new Set((Array.isArray(receipts)?receipts:[]).map(x=>Number(x.announcement_id)));
       }
-      rowsState.at=Date.now();rowsState.error=false;drawBoard();drawHistory();
+      rowsState.at=Date.now();rowsState.error=false;drawBoard();drawHistory();window.customerRefreshBellinAria?.();
       rowsState.items.filter(current).slice(0,2).forEach(row=>{const photo=noticePreviewPhotoV423(row.image_path);if(photo)preparePhotoV358(photo);});
     })().catch(err=>{rowsState.error=true;console.warn('Customer bulletin load failed',err);drawBoard();drawHistory()})
        .finally(()=>{rowsState.loading=null});
@@ -6265,6 +6276,12 @@ function installVaccinationViewerZoomV244(modal){
       .slice(0,2).map(row=>{const photo=noticePreviewPhotoV423(row.image_path);return photo?preparePhotoV358(photo).promise:Promise.resolve();})
   );
   window.customerRefreshNoticeOverviewV376=drawOverview;
+  // Reuse the current account-scoped published rows and real read receipts; no new fetch or auto-ack.
+  window.customerBellinUnreadSchoolNoticeV634=()=>{
+    if(!loggedIn()||rowsState.account!==state.session?.user?.id||rowsState.error||!rowsState.at)return null;
+    const row=rows().find(r=>current(r)&&!rowsState.read.has(Number(r.id)));
+    return row?{id:Number(row.id),title:String(row.title||'Oznam')}:null;
+  };
   // Reuse only already loaded, account-scoped, current promoted notices; no extra fetch or auto-ack.
   window.customerBellaPriorityNoticeV450=()=>{
     if(!loggedIn()||rowsState.account!==state.session?.user?.id||rowsState.error)return null;
