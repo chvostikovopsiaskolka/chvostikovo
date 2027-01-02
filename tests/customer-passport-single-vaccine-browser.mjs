@@ -474,8 +474,10 @@ try{
       window.fetch=async (url,opts)=>{
         if(String(url).endsWith('/customer-portal-api')){
           const token=opts.headers.Authorization.slice(7);
-          if(opts.method==='POST'&&JSON.parse(opts.body).action==='get_passport_vaccine'&&JSON.parse(opts.body).vaccination_type==='infectious')
+          if(opts.method==='POST'&&JSON.parse(opts.body).action==='get_passport_vaccine'&&JSON.parse(opts.body).vaccination_type==='infectious'){
             window.__infectiousReads=(window.__infectiousReads||0)+1;
+            const probe=window.__infectiousApprovalProbe;if(probe){const date=state.data?.vaccinations?.find(v=>Number(v.dog_id)===1&&v.vaccination_type==='infectious')?.valid_until,pending=!!state.data?.passport_pending?.infectious,own=Number(JSON.parse(opts.body).dog_id)===1&&token==='fixture-owner';if(own&&date===probe.expected&&!pending)probe.approved++;else probe.transition.push({date,pending,own});}
+          }
           if(opts.method==='POST'&&JSON.parse(opts.body).action==='get_passport_vaccine'&&window.__holdPassportRead){
             await new Promise(resolve=>{window.__releasePassportRead=resolve;});
           }
@@ -1407,13 +1409,13 @@ try{
     const heldURL=url=>url.pathname==='/storage/approved.png'&&url.searchParams.get('fixture')===infectiousPendingPath;
     let heldReads=0;
     await page.route(heldURL,async route=>{heldReads++;await heldPhoto;await route.fallback()});
-    await page.evaluate(async()=>{window.__infectiousReads=0;customerPendingScopes.add('dog');await flushCustomerSync();});
+    await page.evaluate(async expected=>{window.__infectiousReads=0;window.__infectiousApprovalProbe={expected,approved:0,transition:[]};customerPendingScopes.add('dog');await flushCustomerSync();},renewal);
     // flushCustomerSync can join an existing sync and queue the requested scope.
     // Establish the actual approved revision before sampling the newly opened rail.
     await page.waitForFunction(expected=>state.data?.vaccinations?.some(v=>Number(v.dog_id)===1&&v.vaccination_type==='infectious'&&v.valid_until===expected)&&!state.data?.passport_pending?.infectious,renewal);
     await page.locator('html[data-bella-redesign] #bookingDockDogV485').click();
     await page.locator('.bella-passport-sections button[aria-controls=customerPassportVaccinesV501]').click();
-    try{await page.waitForFunction(()=>window.__infectiousReads===1);}catch(error){console.error('Synthetic approved-proof warm diagnostics',await page.evaluate(()=>({reads:window.__infectiousReads,view:document.querySelector('#customerPassportPageV500')?.className,card:document.querySelector('#passportVaccine-infectious')?.dataset.status,approved:state.data?.vaccinations?.find(v=>Number(v.dog_id)===1&&v.vaccination_type==='infectious')?.valid_until,pending:!!state.data?.passport_pending?.infectious})),{heldReads});throw error;}
+    try{await page.waitForFunction(()=>window.__infectiousApprovalProbe.approved===1);}catch(error){console.error('Synthetic approved-proof warm diagnostics',await page.evaluate(()=>({reads:window.__infectiousReads,probe:window.__infectiousApprovalProbe,view:document.querySelector('#customerPassportPageV500')?.className,card:document.querySelector('#passportVaccine-infectious')?.dataset.status,approved:state.data?.vaccinations?.find(v=>Number(v.dog_id)===1&&v.vaccination_type==='infectious')?.valid_until,pending:!!state.data?.passport_pending?.infectious})),{heldReads});throw error;}
     await card('infectious').click();
     await dialog.locator('form[data-proof-photo-loading][aria-busy=true]').waitFor();
     assert.equal(await dialog.locator('.proof-placeholder').count(),0);
@@ -1477,12 +1479,16 @@ try{
     await card('infectious').click();
     // Use a distinct URL: the approved image was decoded and cached on first open.
     await dialog.locator('form > img').waitFor();
-    assert.equal(await page.evaluate(()=>window.__infectiousReads),1,'same authorized revision reuses the warmed proof within TTL');
+    const warmed=await page.evaluate(()=>({total:window.__infectiousReads,...window.__infectiousApprovalProbe}));
+    // Bootstrap can overlap one pending-revision warm intent. It is not a second current-revision read; the current proof must still reuse exactly one authorized request.
+    assert.equal(warmed.approved,1,'same authorized approved revision reuses the warmed proof within TTL');
+    assert(warmed.transition.length<=1&&warmed.transition.every(r=>r.date===expiry&&r.pending&&r.own),JSON.stringify(warmed));
+    assert.equal(warmed.total,warmed.approved+warmed.transition.length);
     await close();
     const reopen=async count=>{
       await card('infectious').tap();
       await proof.waitFor();
-      assert.equal(await page.evaluate(()=>window.__infectiousReads),count);
+      assert.equal(await page.evaluate(()=>window.__infectiousApprovalProbe.approved),count);assert.equal(await page.evaluate(()=>window.__infectiousReads),count+warmed.transition.length);
       assert.match(await proof.getAttribute('src'),/approved.png/);
     };
     // Advance the read TTL only in this page. No waits or production writes.
