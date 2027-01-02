@@ -1,6 +1,6 @@
 import {useEffect,useId,useRef,useState,type FormEvent,type MouseEvent} from "react";
 import pugs from "@/assets/mini-two-pugs.png";
-import {MINI_SECTION_ID,createMiniSubmission,miniDetails,type MiniContact,type MiniFrequency,type MiniSend} from "@/lib/mini-intake-contract";
+import {MINI_SECTION_ID,createMiniSubmission,miniDetails,normalizedMiniPhone,type MiniContact,type MiniFrequency,type MiniSend,type MiniDetails,type MiniSmsStatus} from "@/lib/mini-intake-contract";
 import {miniInterestHref,miniPublicReady} from "@/lib/mini-intake-preview";
 import {PUBLIC_TURNSTILE_SITEKEY,miniPublicAnonKey} from "@/lib/public-form-verification";
 import {managedMiniVerification} from "./MiniManagedVerification";
@@ -42,38 +42,47 @@ export function MiniAnnouncement({language="sk"}:{language?:Language}){
 const ProductionMiniVerification=managedMiniVerification(PUBLIC_TURNSTILE_SITEKEY);
 export function MiniPublicIntake({language="sk"}:{language?:Language}){
   if(!miniPublicReady)return <MiniIntakeSection language={language}/>;
-  return <MiniIntakeSection language={language} Verification={ProductionMiniVerification} send={createMiniTransport(miniPublicAnonKey,fetch)}/>;
+  return <MiniIntakeSection language={language} Verification={ProductionMiniVerification} send={createMiniTransport(miniPublicAnonKey,fetch)} smsReceipt/>;
 }
-export function MiniIntakeSection({language="sk",Verification,send}:{language?:Language;Verification?:MiniVerification;send?:MiniSend}){
+export function MiniIntakeSection({language="sk",Verification,send,smsReceipt=false}:{language?:Language;Verification?:MiniVerification;send?:MiniSend;smsReceipt?:boolean}){
   const t=words[language],id=useId();
   const [frequency,setFrequency]=useState<MiniFrequency|null>(null),[step,setStep]=useState<1|2>(1);
   const [dog,setDog]=useState(""),[breed,setBreed]=useState(""),[contact,setContact]=useState<MiniContact>("email");
   const [email,setEmail]=useState(""),[phone,setPhone]=useState(""),[token,setToken]=useState(""),[reset,setReset]=useState(0);
   const [phase,setPhase]=useState<"draft"|"submitting"|"sent">("draft"),[error,setError]=useState("");
   const heading=useRef<HTMLHeadingElement>(null),formRef=useRef<HTMLFormElement>(null),busy=useRef(false);
+  const [reviewedPhone,setReviewedPhone]=useState(""),[confirmedPhone,setConfirmedPhone]=useState(""),[locked,setLocked]=useState(false),[terminal,setTerminal]=useState(false),[smsStatus,setSmsStatus]=useState<MiniSmsStatus|undefined>();
+  const fixedAttempt=useRef<MiniDetails|undefined>(undefined);
+  const en=language==="en";
+  const phoneWords=en?{review:"Review phone number",confirm:"Confirm number",edit:"Edit number",confirmed:"Number confirmed",unconfirmed:"Please check and confirm your phone number.",pending:"We could not confirm whether your enquiry was saved. Retry with the same details and a fresh verification.",terminal:"We could not complete this enquiry safely. Please contact us by phone.",smsPending:"We are preparing your confirmation SMS.",smsSent:"We sent your confirmation SMS.",smsFailed:"We received your enquiry, but could not send the confirmation SMS."}:{review:"Skontrolova\u0165 telef\u00f3nne \u010d\u00edslo",confirm:"Potvrdi\u0165 \u010d\u00edslo",edit:"Upravi\u0165 \u010d\u00edslo",confirmed:"\u010c\u00edslo potvrden\u00e9",unconfirmed:"Skontrolujte a potvr\u010fte svoje telef\u00f3nne \u010d\u00edslo.",pending:"Nevieme potvrdi\u0165, \u010di sa v\u00e1\u0161 z\u00e1ujem ulo\u017eil. Sk\u00faste znova s rovnak\u00fdmi \u00fadajmi a nov\u00fdm overen\u00edm.",terminal:"Z\u00e1ujem sa nepodarilo bezpe\u010dne dokon\u010di\u0165. Pros\u00edm, kontaktujte n\u00e1s telefonicky.",smsPending:"Potvrdzovaciu SMS pripravujeme na odoslanie.",smsSent:"Potvrdzovaciu SMS sme odoslali.",smsFailed:"Z\u00e1ujem sme prijali, potvrdzovaciu SMS sa nepodarilo odosla\u0165."};
+  const clearPhoneReview=()=>{setReviewedPhone("");setConfirmedPhone("");};
+  function readPhone(){return normalizedMiniPhone(String(new FormData(formRef.current!).get("phone")??""),normalizeVisitPhone);}
+  function reviewPhone(){if(locked)return;try{const value=readPhone();setReviewedPhone(value);setConfirmedPhone("");setError("");}catch{clearPhoneReview();setError(t.invalid);}}
+  function confirmPhone(){if(locked)return;try{const actual=readPhone();if(actual!==reviewedPhone){setReviewedPhone(actual);setConfirmedPhone("");setError(phoneWords.unconfirmed);return;}setConfirmedPhone(actual);setError("");}catch{clearPhoneReview();setError(t.invalid);}}
   const submitter=useRef<ReturnType<typeof createMiniSubmission>|undefined>(undefined);
   if(send&&!submitter.current)submitter.current=createMiniSubmission(send);
   const ready=Boolean(Verification&&send);
   useEffect(()=>{if(window.location.hash==="#"+MINI_SECTION_ID)requestAnimationFrame(focusMini);},[]);
   const resetVerification=()=>{setToken("");setReset(x=>x+1);};
-  function move(next:1|2){if(next===1)resetVerification();if(next===1&&formRef.current){const data=new FormData(formRef.current);setDog(String(data.get("dog_name")??""));setBreed(String(data.get("dog_breed")??""));if(contact==="email")setEmail(String(data.get("email")??""));else setPhone(String(data.get("phone")??""));resetVerification();}setError("");setStep(next);requestAnimationFrame(()=>heading.current?.focus());}
+  function move(next:1|2){if(locked)return;if(next===1){resetVerification();clearPhoneReview();}if(next===1&&formRef.current){const data=new FormData(formRef.current);setDog(String(data.get("dog_name")??""));setBreed(String(data.get("dog_breed")??""));if(contact==="email")setEmail(String(data.get("email")??""));else setPhone(String(data.get("phone")??""));resetVerification();}setError("");setStep(next);requestAnimationFrame(()=>heading.current?.focus());}
   function choose(value:MiniFrequency){setFrequency(value);move(2);}
-  function chooseContact(value:MiniContact){setContact(value);setEmail("");setPhone("");setError("");resetVerification();}
+  function chooseContact(value:MiniContact){if(locked)return;clearPhoneReview();setContact(value);setEmail("");setPhone("");setError("");resetVerification();}
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
-    if(step!==2||busy.current||phase==="sent")return;
+    if(step!==2||busy.current||phase==="sent"||terminal)return;
     if(!ready||!submitter.current){setError(t.unavailable);return;}
     const form=event.currentTarget,data=new FormData(form);
-    let details;
+    let details:MiniDetails;
     try{
-      details=miniDetails({frequency:frequency??"",dogName:String(data.get("dog_name")??""),breed:String(data.get("dog_breed")??""),contact,email:contact==="email"?String(data.get("email")??""):"",phone:contact==="phone"?String(data.get("phone")??""):"",acknowledged:!!form.querySelector<HTMLInputElement>('input[type="checkbox"][required]')?.checked},value=>normalizeVisitPhone(value));
-    }catch{setError(t.invalid);return;}
+      details=fixedAttempt.current??miniDetails({frequency:frequency??"",dogName:String(data.get("dog_name")??""),breed:String(data.get("dog_breed")??""),contact,email:contact==="email"?String(data.get("email")??""):"",phone:contact==="phone"?String(data.get("phone")??""):"",acknowledged:!!form.querySelector<HTMLInputElement>('input[type="checkbox"][required]')?.checked},value=>normalizeVisitPhone(value),smsReceipt?{language,confirmedPhone}:undefined);
+    }catch(error){if(error instanceof Error&&error.message==="phone_confirmation_required"){reviewPhone();setError(phoneWords.unconfirmed);}else setError(t.invalid);return;}
     if(!token){setError(t.verify);return;}
     busy.current=true;setPhase("submitting");setError("");
     try{
       const result=await submitter.current(details,token);
       if("ignored" in result){setPhase("draft");return;}
-      if(result.ok){setPhase("sent");requestAnimationFrame(()=>heading.current?.focus());return;}
+      if(result.ok){setSmsStatus(result.sms_status);setPhase("sent");requestAnimationFrame(()=>heading.current?.focus());return;}
+      if(smsReceipt&&["not_saved","submission_pending","submission_conflict"].includes(result.error)){fixedAttempt.current??=details;setLocked(true);if(result.error==="submission_conflict")setTerminal(true);setError(result.error==="submission_conflict"?phoneWords.terminal:phoneWords.pending);resetVerification();setPhase("draft");return;}
       setError(result.error==="verification_required"?t.verify:result.error==="invalid_input"?t.invalid:result.error==="submission_conflict"?t.conflict:["not_available","verification_unavailable","origin_not_allowed"].includes(result.error)?t.unavailable:t.failed);
       resetVerification();setPhase("draft");
     }finally{busy.current=false;}
@@ -87,7 +96,7 @@ export function MiniIntakeSection({language="sk",Verification,send}:{language?:L
           <h2 className="font-display" tabIndex={-1}>{t.heading}</h2><p className="font-display mini-intake__subtitle">{t.subtitle}</p><p>{t.prompt}</p>
         </DogSpeechBubble>
       </div>
-      {phase==="sent"?<div className="mini-intake__form" data-mini-result role="status"><h3 ref={heading} tabIndex={-1}>{t.success}</h3><p>{t.promise}</p></div>:
+      {phase==="sent"?<div className="mini-intake__form" data-mini-result role="status"><h3 ref={heading} tabIndex={-1}>{t.success}</h3><p>{t.promise}</p>{contact==="phone"&&smsStatus&&smsStatus!=="not_applicable"&&<p data-mini-sms-status={smsStatus}>{smsStatus==="sent"?phoneWords.smsSent:smsStatus==="pending"||smsStatus==="processing"?phoneWords.smsPending:phoneWords.smsFailed}</p>}</div>:
       <form method="post" ref={formRef} className="mini-intake__form" data-mini-form data-mini-step={step} onSubmit={submit} aria-busy={phase==="submitting"}>
         <div className="mini-intake__progress"><span>{t.step} {step} {t.of} 2</span><div role="progressbar" aria-label={t.step} aria-valuenow={step} aria-valuemin={1} aria-valuemax={2}><span style={{width:step===1?"50%":"100%"}}/></div></div>
         {step===1?<fieldset><legend><h3 ref={heading} tabIndex={-1}>{t.question}</h3></legend><div className="mini-intake__choices">
@@ -96,21 +105,21 @@ export function MiniIntakeSection({language="sk",Verification,send}:{language?:L
         </div></fieldset>:<fieldset disabled={phase==="submitting"}>
           <legend><h3 ref={heading} tabIndex={-1}>{t.details}</h3></legend>
           <div className="mini-intake__fields">
-            <label htmlFor={id+"-dog"}>{t.dog}<input id={id+"-dog"} name="dog_name" className="field" maxLength={80} defaultValue={dog} onChange={e=>setDog(e.target.value)}/></label>
-            <label htmlFor={id+"-breed"}>{t.breed} *<input id={id+"-breed"} name="dog_breed" className="field" required maxLength={100} defaultValue={breed} onChange={e=>setBreed(e.target.value)}/></label>
+            <label htmlFor={id+"-dog"}>{t.dog}<input id={id+"-dog"} name="dog_name" className="field" maxLength={80} readOnly={locked} defaultValue={dog} onChange={e=>setDog(e.target.value)}/></label>
+            <label htmlFor={id+"-breed"}>{t.breed} *<input id={id+"-breed"} name="dog_breed" className="field" required maxLength={100} readOnly={locked} defaultValue={breed} onChange={e=>setBreed(e.target.value)}/></label>
           </div>
           <fieldset className="mini-intake__contact"><legend>{t.contact}</legend><div className="mini-intake__choices">
-            <label><input type="radio" name="mini_contact_method" value="email" checked={contact==="email"} onChange={()=>chooseContact("email")}/>{t.email}</label>
-            <label><input type="radio" name="mini_contact_method" value="phone" checked={contact==="phone"} onChange={()=>chooseContact("phone")}/>{t.phone}</label>
-          </div>{contact==="email"?<label key="email" htmlFor={id+"-email"}>{t.email} *<input id={id+"-email"} name="email" type="email" className="field" required autoComplete="email" maxLength={254} defaultValue={email} onChange={e=>setEmail(e.target.value)}/></label>:
-             <label key="phone" htmlFor={id+"-phone"}>{t.phone} *<input id={id+"-phone"} name="phone" type="tel" className="field" required autoComplete="tel" maxLength={30} defaultValue={phone} onChange={e=>setPhone(e.target.value)}/></label>}</fieldset>
-          <PrivacyConsentCheckbox language={language}/>
+            <label><input type="radio" name="mini_contact_method" value="email" disabled={locked} checked={contact==="email"} onChange={()=>chooseContact("email")}/>{t.email}</label>
+            <label><input type="radio" name="mini_contact_method" value="phone" disabled={locked} checked={contact==="phone"} onChange={()=>chooseContact("phone")}/>{t.phone}</label>
+          </div>{contact==="email"?<label key="email" htmlFor={id+"-email"}>{t.email} *<input id={id+"-email"} name="email" type="email" className="field" required autoComplete="email" maxLength={254} readOnly={locked} defaultValue={email} onChange={e=>setEmail(e.target.value)}/></label>:
+             <label key="phone" htmlFor={id+"-phone"}>{t.phone} *<input id={id+"-phone"} name="phone" type="tel" className="field" required autoComplete="tel" maxLength={30} readOnly={locked} defaultValue={phone} onChange={e=>{setPhone(e.target.value);clearPhoneReview();}}/></label>}{smsReceipt&&contact==="phone"&&<div data-mini-phone-review className="rounded-xl bg-[#fff4f8] border border-[#e7c4d2] p-3 text-center">{reviewedPhone?<><p className="font-semibold">{reviewedPhone}</p>{confirmedPhone===reviewedPhone?<p data-mini-phone-confirmed className="font-bold text-[#26714b]">{phoneWords.confirmed}</p>:<button type="button" data-mini-confirm-phone disabled={locked} className="btn-coral min-h-11" onClick={confirmPhone}>{phoneWords.confirm}</button>}<button type="button" data-mini-edit-phone disabled={locked} className="min-h-11 px-3 font-semibold" onClick={()=>{clearPhoneReview();formRef.current?.querySelector<HTMLInputElement>('input[name="phone"]')?.focus();}}>{phoneWords.edit}</button></>:<button type="button" data-mini-review-phone disabled={locked} className="min-h-11 font-semibold underline" onClick={reviewPhone}>{phoneWords.review}</button>}</div>}</fieldset>
+          <div inert={locked||undefined}><PrivacyConsentCheckbox language={language}/></div>
           <p>{t.promise}</p>
           <div className="mini-intake__verification" data-mini-verification>
             {Verification?<Verification key={reset} language={language} onToken={value=>{setToken(value);if(value)setError(previous=>previous===t.verify?"":previous);}} onUnavailable={()=>{setToken("");setError(t.verify);}}/>:<p role="status">{t.preview}</p>}
           </div>
           {error&&<p role="alert" className="mini-intake__error">{error}</p>}{ready&&!token&&error===t.verify&&<button type="button" className="min-h-11 font-semibold underline" onClick={()=>{setError("");resetVerification();}}>{language==="en"?"Repeat verification":"Zopakovať overenie"}</button>}
-          <div className="mini-intake__actions"><button type="button" onClick={()=>move(1)}>{t.back}</button><button type="submit" className="mini-intake__submit" disabled={!ready||!token||phase==="submitting"}>{phase==="submitting"?t.sending:t.submit}</button></div>
+          <div className="mini-intake__actions"><button type="button" disabled={locked} onClick={()=>move(1)}>{t.back}</button><button type="submit" className="mini-intake__submit" disabled={!ready||!token||phase==="submitting"||terminal||smsReceipt&&contact==="phone"&&!confirmedPhone}>{phase==="submitting"?t.sending:t.submit}</button></div>
         </fieldset>}
       </form>}
     </div>

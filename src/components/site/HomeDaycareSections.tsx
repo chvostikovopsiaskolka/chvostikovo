@@ -161,7 +161,7 @@ export function HomeEnrollment({ language = "sk", standaloneApplication=false, v
       </div>}
       </>}
       <div id={english ? "en-introductory-visit" : "priebeh-uvodnej-navstevy"} data-home-visit-details className={english || visitDetailsOnly ? "scroll-mt-24" : "mt-8 scroll-mt-24 sm:mt-10"}>
-        <h2 id={visitDetailsOnly?"home-visit-details-heading":undefined} className="font-display text-center text-3xl font-bold sm:text-4xl">{english ? <>What happens at the <span data-home-visit-accent>introductory visit</span>?</> : <>Ako prebieha <span data-home-visit-accent>úvodná návšteva</span> v psej škôlke?</>}</h2>
+        <h2 id={visitDetailsOnly?"home-visit-details-heading":undefined} className="font-display text-center text-3xl font-bold sm:text-4xl">{english ? <>What happens at the <span data-home-visit-accent>introductory dog daycare visit</span>?</> : <>Ako prebieha <span data-home-visit-accent>úvodná návšteva</span> v psej škôlke?</>}</h2>
         <ol className="home-enrollment-grid home-enrollment-visit mt-5">
           {t.visitSteps.map(([heading, body], i) => (
             <li key={heading} data-home-visit-stage={i + 1}>
