@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "eca1792b39e256efe4b028225d8893692793b270",
-  "fingerprint": "511c09bf639ac9d3d43ff596ccfd821d79add6e980c6a4f3d2f8e2fa62230659",
+  "fingerprint": "ea1f00812be7a7d06bb3c8a9bbeaa1b9422cffbf906c0f9dd7bcdd43a37f1648",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "V634 approved pilot visual and usability polish: date-derived pass progress, badge and roster, crop, chip, owner menu, clinic local +1h projection, Aria notices with authorized unread placement, four-column roster and fully visible consistent green care badges, pointer-only focus restoration across engines, vaccine controls, and restored private remembered login; no global rollout, legal acceptance, payment or legacy medical eligibility changes. Mandatory CI retained.",
@@ -728,9 +728,21 @@
     },
     {
       "path": "tests/customer-resume-cache-v628.cjs",
-      "digest": "ab386b0bfe29da43be0c2b65452f97f37c64ed36acecd0a486ddddfbb842cdcc",
-      "status": "current",
-      "evidence": "Exact unchanged checked V633 assertion digest retained. No semantic change to original security, business, historical or scope expectation. Included in full mandatory CI; no claim of a new local run."
+      "digest": "029b3332a01c89abd3c142c5574c6e929f31559c1710f2806ea288e3a2f11111",
+      "status": "updated",
+      "approvedContract": "Authorized unread placement and urgent grade projection",
+      "securityPreserved": true,
+      "evidence": "Actual source-extracted JSDOM test PASS, new full base+urgent order matrix includes unread/read × urgent/nonurgent × today/older eligible grade and no notice, original cache authorization and grade failure/empty/revocation retained. No product change in this repair.",
+      "assertions": [
+        {
+          "scenario": "Authorized unread placement and urgent grade projection",
+          "before": "Extracted urgent insertion used fabricated base array and excluded newly required binding",
+          "after": "Execute actual base order declaration including authorized unread marker plus actual urgent insertion; unread/read, urgent and today/older matrix"
+        }
+      ],
+      "retained": [
+        "Original grade 90s authorized freshness, failure/empty/revocation, exactly one eligible grade directly below urgent vaccine retained"
+      ]
     },
     {
       "path": "tests/customer-roster-unlinked-v389.cjs",
