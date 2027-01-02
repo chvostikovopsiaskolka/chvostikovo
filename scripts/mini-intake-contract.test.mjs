@@ -48,3 +48,35 @@ test("Dedicated transport uses exact contract with injected synthetic requester;
  const offline=createMiniTransport("synthetic-public-key",async()=>{throw Error("offline")});
  assert.deepEqual(await offline(payload),{ok:false,error:"not_saved"});
 });
+
+test("Mini v2 language + explicitly confirmed E.164 phone, email never requests SMS",()=>{
+ const phone={...input,contact:"phone",email:"",phone:"0900000000"};
+ for(const language of ["sk","en"]){
+  assert.deepEqual(miniDetails(input,normalize,{language}),{...details,language});
+  assert.throws(()=>miniDetails(phone,normalize,{language}),/phone_confirmation_required/);
+  assert.throws(()=>miniDetails(phone,normalize,{language,confirmedPhone:"+421900000001"}),/phone_confirmation_required/);
+  assert.deepEqual(miniDetails(phone,normalize,{language,confirmedPhone:normalize()}),{frequency:"regularly",dog_breed:"Mops",phone:normalize(),language,phone_confirmed:true});
+  assert.throws(()=>miniDetails(phone,()=>"+1234567",{language,confirmedPhone:"+1234567"}),/invalid_input/);
+ }
+});
+test("V2 exact SMS statuses are truthful and legacy success still works",async()=>{
+ const payload={...details,language:"sk",submission_id:id,turnstile_token:"fixture"};
+ for(const sms_status of ["pending","processing","sent","failed","not_queued","not_applicable"]){
+  const send=createMiniTransport("synthetic-public-key",async()=>new Response(JSON.stringify({ok:true,sms_status}),{status:200}));
+  assert.deepEqual(await send(payload),{ok:true,sms_status});
+ }
+ const bad=createMiniTransport("synthetic-public-key",async()=>new Response(JSON.stringify({ok:true,sms_status:"delivered"}),{status:200}));
+ assert.deepEqual(await bad(payload),{ok:false,error:"not_saved"});
+});
+test("Ambiguous result freezes exact payload and UUID; fresh proof retries only identical data, terminal conflict never starts another ID",async()=>{
+ let ids=0;const received=[];const results=[{ok:false,error:"not_saved"},{ok:false,error:"verification_required"},{ok:true,sms_status:"pending"}];
+ const submit=createMiniSubmission(async p=>{received.push(p);return results.shift();},()=>{ids++;return id;});
+ assert.deepEqual(await submit(details,"one"),{ok:false,error:"not_saved"});
+ assert.deepEqual(await submit({...details,dog_breed:"Other"},"two"),{ok:false,error:"submission_pending"});
+ assert.deepEqual(await submit(details,"three"),{ok:false,error:"verification_required"});
+ assert.deepEqual(await submit({...details,email:"other@invalid.example"},"four"),{ok:false,error:"submission_pending"});
+ assert.deepEqual(await submit(details,"five"),{ok:true,sms_status:"pending"});
+ assert.equal(ids,1);assert.deepEqual(received.map(x=>x.submission_id),[id,id,id]);
+ let conflictCalls=0;const conflict=createMiniSubmission(async()=>{conflictCalls++;return {ok:false,error:"submission_conflict"}},()=>id);
+ assert.deepEqual(await conflict(details,"one"),{ok:false,error:"submission_conflict"});assert.deepEqual(await conflict({...details,dog_breed:"Other"},"two"),{ok:false,error:"submission_conflict"});assert.equal(conflictCalls,1);
+});

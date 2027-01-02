@@ -1,3 +1,4 @@
+import {usePublicFormVerification} from './PublicFormVerification';
 import { DAYCARE_APPLICATION_PATHS } from "@/content/site";
 import { currentSourceRef } from "@/lib/tracking-sanitization";
 import { HOME_FAQ_CONTACT_SOURCE, type PuppyCheckInput } from "@/lib/inquiry";
@@ -48,6 +49,7 @@ export function ShortForm({
   interestValue?: string;
 }) {
   const formId = useId();
+  const proof=usePublicFormVerification("sk","lead");
   const [sent, setSent] = useState(false);
   const [receipt, setReceipt] = useState<{ phone: string; auth: { id: number; token: string } | null } | null>(null);
   const [loading, setLoading] = useState(false);
@@ -68,7 +70,7 @@ export function ShortForm({
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (loading) return;
+    if (loading||!proof.ready) return;
     const form = e.currentTarget;
     progress.markAttempt();
     const attemptId = startFormAttempt(trackingSource || "informational_form");
@@ -99,7 +101,7 @@ export function ShortForm({
         plemeno: breed,
         ...(String(fd.get("pohlavie") || "") ? { pohlavie: String(fd.get("pohlavie")) as "male" | "female" } : {}),
         ...(puppyCheck ? { puppy_check: { ...puppyCheck, ...(dogName ? { dog_name: dogName } : {}), ...(breed ? { dog_breed: breed } : {}) } } : {}),
-      }, attemptId);
+      }, attemptId,proof.take());
       if (showQuestionField) {
         void trackCookielessInteraction("explore_daycare", trackingSource?.startsWith("lead_landing_")
           ? "lead_landing_aria_chat_other_question_submitted" : "aria_preview_v3_chat_other_question_submitted", "sk");
@@ -132,6 +134,7 @@ export function ShortForm({
       void trackCookielessInteraction("form_error", `${trackingSource || "informational_form"}:${diagnostic.stage}${inquiryDiagnosticSuffix(diagnostic)}`, "sk", attemptId);
       setError(error instanceof InquirySubmissionError && error.recoverySaved ? "Odoslanie formulára zlyhalo, ale váš kontakt sme zachovali. Ozveme sa vám." : "Odoslanie zlyhalo. Skúste to znova alebo nám zavolajte.");
     } finally {
+      proof.resetAfterAttempt();
       setLoading(false);
     }
   }
@@ -175,7 +178,7 @@ export function ShortForm({
   }
 
   return (
-    <form ref={viewRef} onSubmit={onSubmit} onInputCapture={progress.onInputCapture} onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture} onChangeCapture={(e) => { onFormChange(); progress.onChangeCapture(e); }} className="space-y-3 text-left sm:space-y-3.5">
+    <form ref={viewRef} method="post" onSubmit={onSubmit} onInputCapture={progress.onInputCapture} onBlurCapture={progress.onBlurCapture} onInvalidCapture={progress.onInvalidCapture} onChangeCapture={(e) => { onFormChange(); progress.onChangeCapture(e); }} className="space-y-3 text-left sm:space-y-3.5">
       <InquiryDogFields idPrefix={`s-${formId}`} />
       {showChatDogFields && (
         <>
@@ -240,10 +243,11 @@ export function ShortForm({
         </div>
       )}
       <PrivacyConsentCheckbox />
+      {proof.widget}
       {error && <p className="text-sm text-destructive">{error}</p>}
       <button
         type="submit"
-        disabled={loading}
+        disabled={loading||!proof.ready}
         className="btn-coral w-full px-4 py-2.5 text-sm disabled:opacity-60"
       >
         {loading ? "Odosielam…" : showQuestionField ? "Odoslať otázku" : showChatDogFields ? "Odoslať záujem" : "Chcem sa informovať"}
@@ -268,6 +272,7 @@ export function HomeFaqContactForm({
   const formRef = useRef<HTMLFormElement>(null);
   const id = useId();
   const [step, setStep] = useState<1 | 2>(1);
+  const proof=usePublicFormVerification(language,"lead",step===2);
   const [question, setQuestion] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -295,6 +300,7 @@ export function HomeFaqContactForm({
   }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if(!proof.hydrated||step===2&&!proof.ready)return;
     if (step === 1) {
       if (question.trim().length < 5 || question.trim().length > 600) {
         setError(t("Napíšte otázku v dĺžke 5 až 600 znakov.", "Enter a question of 5 to 600 characters."));
@@ -328,7 +334,7 @@ export function HomeFaqContactForm({
         source_ref: sourceRef(), ...attributionPayload(), cta_source: source,
         meno: name, telefon: phone, email,
         zaujem: "Chcem sa informovať o škôlke", otazka: question.trim(),
-      }, attemptId);
+      }, attemptId,proof.take());
       setSent(true);
       runFormTelemetry(() => {
         if (isAria) {
@@ -347,6 +353,7 @@ export function HomeFaqContactForm({
         ? t("Skontrolujte telefónne číslo.", "Check your phone number.")
         : t("Správu sa nepodarilo odoslať. Skúste to znova alebo nám zavolajte.", "We couldn’t send your message. Please try again or call us."));
     } finally {
+      proof.resetAfterAttempt();
       inFlight.current = false;
       setLoading(false);
     }
@@ -359,7 +366,7 @@ export function HomeFaqContactForm({
     </div>
   );
   return (
-    <form ref={formRef} data-home-faq-contact-form data-aria-contact-wizard={isAria ? "true" : undefined}
+    <form method="post" ref={formRef} data-home-faq-contact-form data-aria-contact-wizard={isAria ? "true" : undefined}
       data-step={step} onSubmit={submit}
       className={compact ? "space-y-3 text-left" : "space-y-4 text-left"}>
       <div>
@@ -372,7 +379,7 @@ export function HomeFaqContactForm({
         <label className="label-sm" htmlFor={id + "-question"}>{t("Vaša otázka *", "Your question *")}</label>
         <textarea id={id + "-question"} name="otazka" value={question} onChange={event => { setQuestion(event.target.value); trackStart(); }}
           rows={compact ? 3 : 4} required minLength={5} maxLength={600} className="field w-full resize-y" placeholder={t("Napíšte nám, čo vás zaujíma…", "Tell us what you would like to know…")} />
-        <button type="submit" data-aria-contact-continue className="btn-coral min-h-12 w-full px-4 py-3 font-bold">{t("Pokračovať", "Continue")}</button>
+        <button type="submit" disabled={!proof.hydrated} data-aria-contact-continue className="btn-coral min-h-12 w-full px-4 py-3 font-bold">{t("Pokračovať", "Continue")}</button>
       </fieldset>
       <fieldset hidden={step !== 2} disabled={step !== 2 || loading} className="min-w-0 space-y-3">
         <h4 className="font-display font-bold text-forest">{t("Kontaktné údaje", "Contact details")}</h4>
@@ -386,9 +393,10 @@ export function HomeFaqContactForm({
           <input id={id + "-email"} name="email" type="email" required maxLength={254} autoComplete="email" className="field" placeholder={t("vas@email.sk", "you@example.com")} />
         </div>
         <PrivacyConsentCheckbox language={language} />
+        {proof.widget}
         <div data-public-cta-pair>
           <button type="button" onClick={() => { setStep(1); setError(null); }} data-public-cta-secondary className="font-semibold text-forest">{t("Späť", "Back")}</button>
-          <button type="submit" disabled={loading} className="btn-coral min-h-12 min-w-0 px-4 py-3 font-bold disabled:opacity-60">{loading ? t("Odosielam…", "Sending…") : t("Poslať", "Send")}</button>
+          <button type="submit" disabled={loading||!proof.ready} className="btn-coral min-h-12 min-w-0 px-4 py-3 font-bold disabled:opacity-60">{loading ? t("Odosielam…", "Sending…") : t("Poslať", "Send")}</button>
         </div>
       </fieldset>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
@@ -442,6 +450,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
   const [loading, setLoading] = useState(false);
   const [dogCount, setDogCount] = useState<1 | 2>(1);
   const [step, setStep] = useState<1 | 2>(1);
+  const proof=usePublicFormVerification(language,"application",step===2&&!heroHandoff);
   const stepHeading = useRef<HTMLHeadingElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [handoffUnavailable, setHandoffUnavailable] = useState(false);
@@ -487,6 +496,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if(!proof.hydrated||step===2&&!proof.ready)return;
     if(heroHandoff){handoff(e.currentTarget);return;}
     // A collapsed preview must never submit incomplete registration data.
     if (!expanded) return;
@@ -539,7 +549,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
         duvod: "", // Attendance frequency is no longer requested in the application.
         alergie: String(fd.get("alergie") ?? "").trim(),
         povaha: String(fd.get("povaha") ?? "").trim(),
-      }, attemptId);
+      }, attemptId,proof.take());
 
       void trackCookielessInteraction("form_submit", trackingSource, language, attemptId);
       runFormTelemetry(() => {
@@ -561,6 +571,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
       void trackCookielessInteraction("form_error", `${trackingSource}:${diagnostic.stage}${inquiryDiagnosticSuffix(diagnostic)}`, language, attemptId);
       setError(error instanceof InquirySubmissionError && error.recoverySaved ? t("Odoslanie formulára zlyhalo, ale váš kontakt sme zachovali. Ozveme sa vám.", "Submission failed, but we have saved your contact details. We will get in touch.") : t("Odoslanie zlyhalo. Skúste to znova alebo nám zavolajte.", "Submission failed. Please try again or call us."));
     } finally {
+      proof.resetAfterAttempt();
       setLoading(false);
     }
   }
@@ -691,7 +702,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
   );
 
   return (
-    <form ref={attachForm} noValidate data-application-form data-application-step={step} onSubmit={onSubmit} onInputCapture={heroHandoff?undefined:progress.onInputCapture} onBlurCapture={heroHandoff?undefined:progress.onBlurCapture} onInvalidCapture={heroHandoff?undefined:progress.onInvalidCapture} onChangeCapture={heroHandoff?undefined:(e) => { onFormChange(); progress.onChangeCapture(e); }} className="@container min-w-0 space-y-3 text-left sm:space-y-3.5">
+    <form method="post" ref={attachForm} noValidate data-application-form data-application-step={step} onSubmit={onSubmit} onInputCapture={heroHandoff?undefined:progress.onInputCapture} onBlurCapture={heroHandoff?undefined:progress.onBlurCapture} onInvalidCapture={heroHandoff?undefined:progress.onInvalidCapture} onChangeCapture={heroHandoff?undefined:(e) => { onFormChange(); progress.onChangeCapture(e); }} className="@container min-w-0 space-y-3 text-left sm:space-y-3.5">
       <div id={`l-${formId}-details`} className="min-w-0 space-y-3.5">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between text-xs font-semibold text-forest/75">
@@ -718,7 +729,7 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
           {identity}
           <fieldset data-application-expanded-fields hidden={!expanded} disabled={!expanded} className="min-w-0 space-y-3.5 border-0 p-0">
             {details}
-            <button type="submit" className="btn-coral w-full">{t("Pokračovať", "Continue")}</button>
+            <button type="submit" disabled={!proof.hydrated} className="btn-coral w-full">{t("Pokračovať", "Continue")}</button>
           </fieldset>
         </div>
         <fieldset data-application-owner-step hidden={!expanded || step !== 2} disabled={!expanded} className="min-w-0 space-y-3.5 border-0 p-0">
@@ -732,10 +743,11 @@ export function LongForm({ onSent, collapsible = false, onExpand, language = "sk
         <PhoneField id={`l-${formId}-tel`} name="telefon" language={language} label={t("Telefón *", "Phone *")} />
       </div>
       <PrivacyConsentCheckbox language={language} />
+      {proof.widget}
       {error && <p className="text-sm text-destructive">{error}</p>}
       <div data-public-cta-pair>
         <button type="button" disabled={loading} onClick={() => goToStep(1)} data-public-cta-secondary className="font-semibold text-forest">{t("Späť", "Back")}</button>
-        <button type="submit" disabled={loading} className="btn-coral disabled:opacity-60">
+        <button type="submit" disabled={loading||!proof.ready} className="btn-coral disabled:opacity-60">
           {loading ? t("Odosielam…", "Sending…") : t("Prihlásiť psíka", "Submit application")}
         </button>
       </div>

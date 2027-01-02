@@ -34,3 +34,7 @@
 /* Shared SK/EN homepage only: centre the three points in the existing video-copy column. */
 [data-home-approach-editorial] .home-approach-point { text-align:center; }
 [data-home-approach-editorial] .home-approach-point h3 { justify-content:center; }
+
+[data-home-benefits-teaser] article > svg{width:42px;height:42px;flex:none;}
+[data-home-benefits-teaser] article:nth-child(2) > svg{transform:scale(1.08);}
+@media(min-width:768px){[data-home-benefits-teaser] article{align-items:center;}[data-home-benefits-teaser] article h3{line-height:1.2;}[data-home-benefits-teaser] article{justify-content:flex-start;}[data-home-benefits-teaser] .grid.grid-cols-2{width:max-content;max-width:100%;margin-inline:auto;}}

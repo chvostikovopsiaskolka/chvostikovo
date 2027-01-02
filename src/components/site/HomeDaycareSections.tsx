@@ -76,19 +76,19 @@ const copy = {
     careSteps: [
       ["We supervise group play", <>We watch how the dogs play and <strong>step in if it gets too boisterous</strong>.</>],
       ["We give each dog individual attention", <>If your dog doesn’t feel like joining in, <strong>we give them space</strong> and spend time with them one to one.</>],
-      ["We keep in touch with you", <>If your dog seems unwell or we notice anything unusual, <strong>we’ll let you know</strong>.</>],
-      ["We look after your dog’s health", <>If your dog has <strong>allergies, a chronic condition or any other health needs</strong>, please tell us before their first day. We note it in their dog profile so we know which treats are suitable and what to watch for during the day.</>],
+      ["We keep in touch with you", <>We keep an eye on your dog throughout the day. If something happens or we notice anything unusual, <strong>we’ll call you straight away</strong>.</>],
+      ["We look after your dog’s health", <>If your dog has <strong>allergies, a chronic condition or any other health needs</strong>, please tell us before their first day. It is very important to us. <strong>We note it in their dog passport</strong> so we know <strong>which treats are suitable</strong> and <strong>what to watch for during the day</strong>.</>],
     ],
     day: "What does a day at dog daycare look like?",
     daySteps: [
-      { time: "7:00–8:30", title: "Drop-off", alt: "A Weimaraner at daycare", paragraphs: ["Dogs arrive between 7:00 and 8:30. Some start playing straight away, while others take a little time to look around. At least two caregivers are with them throughout the day."] },
+      { time: "7:00–8:30", title: "Drop-off", alt: "A Weimaraner at daycare", paragraphs: [<>Dogs arrive <strong>in the morning</strong>. Some start playing straight away, while others take a little time to look around. <strong>At least two caregivers</strong> are with them throughout the day.</>] },
       { time: "During the day", title: "Outdoor play, walks and games", alt: "Dog friends together at daycare", paragraphs: [
-        "Dogs take turns in small groups in our outdoor run, right next to the daycare. They can burn off energy and take toilet breaks. We go out for walks too.",
-        "Indoors, the dogs play together or with us. We might practise a simple cue or hide some treats for them to find. Sometimes they just enjoy the company and attention.",
-        "We balance activity and rest based on what suits each dog that day. We never force dogs to play, and there’s room to rest whenever they need it. Fresh water is available all day.",
-        "We adapt activities to the weather so the dogs can stay comfortable all year round.",
+        <>Dogs <strong>take turns in small groups in our outdoor run</strong>, where they can burn off energy and take toilet breaks. The run is right next to the daycare and is exclusively ours. We also take <strong>walks around the daycare</strong>.</>,
+        <>Indoors, the dogs play together or with us. We might practise <strong>a simple cue</strong> or hide <strong>some treats</strong> for them to find. Sometimes they just enjoy the company and our attention.</>,
+        <><strong>We balance activity and rest</strong> based on what suits each dog that day. We never force dogs to play, and there is room to rest whenever they need it. <strong>Fresh water</strong> is available all day. Occasionally we offer a treat, such as chopped vegetables.</>,
+        <>We <strong>adapt activities to the weather</strong> so the dogs can stay comfortable all year round.</>,
       ] },
-      { time: "14:00–17:00", title: "Pick-up", alt: "Two dogs by the sofa in the daycare rest area", paragraphs: ["You can pick up your dog from 14:00. Some dogs still have a little time left to play; others lie down and wait for you in peace."] },
+      { time: "14:00–17:00", title: "Pick-up", alt: "Two dogs by the sofa in the daycare rest area", paragraphs: [<>You can pick up your dog <strong>from two in the afternoon</strong>. Some dogs still have a little time left to play; others lie down and wait for you in peace.</>] },
     ],
   },
 } as const;
@@ -122,7 +122,7 @@ export function HomeSignupSteps({language="sk"}:{language?:Language}={}) {
         {body&&<p className="mt-3 text-base leading-relaxed text-forest/85">{body}</p>}
         {i===0&&<div data-home-signup-actions className="mx-auto mt-5 grid max-w-sm items-center gap-2">
           <a data-signup-call href={`tel:${PHONE}`} aria-label={`${en?"Call":"Zavolať"} ${PHONE_PRETTY}`} onClick={()=>void trackCookielessInteraction("phone_click","home_signup_phone",language)}><Phone size={20} aria-hidden="true"/><span>{PHONE_PRETTY}</span></a>
-          <a data-signup-apply href={DAYCARE_APPLICATION_PATHS[language]} className="btn-coral" onClick={()=>void trackCookielessInteraction("nav_click","home_signup_application",language)}>{en?"Apply for daycare":"Prihlásiť psíka"}</a>
+          <a data-signup-apply href={DAYCARE_APPLICATION_PATHS[language]} className="btn-coral" onClick={()=>void trackCookielessInteraction("nav_click","home_signup_application",language)}>{en?"Application":"Prihláška"}</a>
         </div>}
       </li>)}</ol>
     </div>
@@ -140,7 +140,7 @@ export function HomeEnrollment({ language = "sk", standaloneApplication=false, v
     void trackCookielessInteraction("inquiry_cta", source, language);
     setVisitOpen(true);
   };
-  return <section id={english ? visitDetailsOnly?"en-visit-details":"en-first-visit" : "prva-navsteva"} data-home-enrollment data-hub-visit={hubLead||undefined} data-home-sk={!english || undefined} aria-labelledby={visitDetailsOnly?"home-visit-details-heading":"home-enrollment-heading"} className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
+  return <section id={english ? visitDetailsOnly?"en-visit-details":"en-first-visit" : "prva-navsteva"} data-home-enrollment data-hub-visit={hubLead||undefined} data-home-sk={hubLead || !english || undefined} aria-labelledby={visitDetailsOnly?"home-visit-details-heading":"home-enrollment-heading"} className="relative scroll-mt-24 overflow-hidden bg-[#91406b] py-10 text-white sm:py-14">
     <SectionAmbientPaws tone="dark" />
     <div className="relative z-10 mx-auto max-w-6xl px-4">
       {!visitDetailsOnly&&<>
@@ -161,11 +161,11 @@ export function HomeEnrollment({ language = "sk", standaloneApplication=false, v
       </div>}
       </>}
       <div id={english ? "en-introductory-visit" : "priebeh-uvodnej-navstevy"} data-home-visit-details className={english || visitDetailsOnly ? "scroll-mt-24" : "mt-8 scroll-mt-24 sm:mt-10"}>
-        <h2 id={visitDetailsOnly?"home-visit-details-heading":undefined} className="font-display text-center text-3xl font-bold sm:text-4xl">{english ? t.visit : <>Ako prebieha <span data-home-visit-accent>úvodná návšteva</span> v psej škôlke?</>}</h2>
+        <h2 id={visitDetailsOnly?"home-visit-details-heading":undefined} className="font-display text-center text-3xl font-bold sm:text-4xl">{english ? <>What happens at the <span data-home-visit-accent>introductory dog daycare visit</span>?</> : <>Ako prebieha <span data-home-visit-accent>úvodná návšteva</span> v psej škôlke?</>}</h2>
         <ol className="home-enrollment-grid home-enrollment-visit mt-5">
           {t.visitSteps.map(([heading, body], i) => (
             <li key={heading} data-home-visit-stage={i + 1}>
-              <h3>{english && <span aria-hidden="true">0{i + 1}</span>}{heading}</h3><p>{body}</p>
+              <h3>{heading}</h3><p>{body}</p>
             </li>
           ))}
           <li data-home-visit-safety className="visit-safety-note"><TriangleAlert data-home-visit-warning-icon size={23} aria-hidden="true" /><p>{t.visitSafety}</p></li>
@@ -185,7 +185,7 @@ export function HomeEnrollment({ language = "sk", standaloneApplication=false, v
 export function HomeDaycareCare({ language = "sk", heading, teaser=false, hubLayout=false }: { language?: Language; heading?: string; teaser?:boolean; hubLayout?:boolean }) {
   const t = copy[language];
   if(teaser)return <section id={language==="en"?"care":"starostlivost"} data-home-care-teaser className="relative scroll-mt-24 bg-[#ffe8cf] py-10 sm:py-14"><SectionAmbientPaws/><div className="relative z-10 mx-auto max-w-5xl px-4"><h2 className="section-title text-center text-3xl sm:text-4xl">{t.care}</h2><div className="mt-7 grid grid-cols-2 gap-5 lg:grid-cols-4">{t.careSteps.map(([heading],i)=><article key={heading} className="text-center"><img src={carePhotos[i]!.src} alt={carePhotos[i]!.alt[language]} loading="lazy" decoding="async" className="mx-auto h-28 w-full object-contain brightness-[1.15] sm:h-40"/><h3 className="mt-3 font-display text-base font-extrabold text-forest sm:text-xl">{heading}</h3></article>)}</div><div className="mt-7 text-center"><a href={language==="en"?"/en/what-makes-chvostikovo-different/#about":"/v-com-je-chvostikovo-ine/#o-nas"} className="btn-coral inline-flex min-h-11 items-center justify-center">{language==="en"?"Get to know us":"Spoznajte nás bližšie"}</a></div></div></section>;
-  return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points data-home-sk={language === "sk" || undefined} aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden bg-[#ffe8cf] py-10 sm:py-14">
+  return <section id={language === "en" ? "care" : "starostlivost"} data-home-care-points data-home-sk={hubLayout || language === "sk" || undefined} aria-labelledby="home-care-heading" className="relative scroll-mt-24 overflow-hidden bg-[#ffe8cf] py-10 sm:py-14">
     <SectionAmbientPaws />
     <div className="relative z-10 mx-auto max-w-5xl px-4">
       <h2 id="home-care-heading" className="section-title text-center text-3xl sm:text-4xl">{heading ?? t.care}</h2>
@@ -226,17 +226,15 @@ export function HomeDaycareCare({ language = "sk", heading, teaser=false, hubLay
 
 export function HomeDaycareDay({ language = "sk" }: { language?: Language }) {
   const t = copy[language];
-  return <section id={language === "en" ? "en-day-at-daycare" : "den-v-psej-skolke"} data-home-daycare-day data-home-sk={language === "sk" || undefined} aria-labelledby="home-daycare-day-heading" className="relative scroll-mt-24 overflow-hidden bg-[#fff9f1] py-10 sm:py-14">
+  return <section id={language === "en" ? "en-day-at-daycare" : "den-v-psej-skolke"} data-home-daycare-day data-home-sk aria-labelledby="home-daycare-day-heading" className="relative scroll-mt-24 overflow-hidden bg-[#fff9f1] py-10 sm:py-14">
     <div className="mx-auto max-w-5xl px-4 sm:px-7">
       <h2 id="home-daycare-day-heading" className="section-title text-center text-3xl sm:text-4xl">{t.day}</h2>
       <ol className="daycare-day-timeline mt-7 list-none p-0">
         {t.daySteps.map(({ time, title, alt, paragraphs }, i) => {
           const photo = dayPhotos[i]!;
           return <li key={title}>
-            {language === "en" && <div className="daycare-day-time">{time}</div>}<h3 className="font-display text-lg font-bold text-forest sm:text-xl">{title}</h3>
-            {language === "en" && <figure>
-              <img src={photo.src} width={photo.width} height={photo.height} alt={alt} loading="lazy" decoding="async" style={{ objectPosition: photo.position }} />
-            </figure>}
+            <h3 className="font-display text-lg font-bold text-forest sm:text-xl">{title}</h3>
+
             <div className="daycare-day-copy space-y-3 text-sm leading-relaxed text-forest/85 sm:text-base">{paragraphs.map((p, index) => <p key={index}>{p}</p>)}</div>
           </li>;
         })}

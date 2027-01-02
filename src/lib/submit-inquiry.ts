@@ -1,3 +1,4 @@
+import { publicFormVerificationEnabled } from './public-form-verification';
 import { preserveFailedContact, clearRecoveredContact, stageContactDraft } from "./form-recovery";
 import { buildDbPayload, inquirySchema, SUPABASE_ENDPOINT, HOME_FAQ_CONTACT_SOURCE, type InquiryInput } from "./inquiry";
 import { hasMarketingConsent } from "./consent";
@@ -32,7 +33,7 @@ function buildFbcFromCurrentUrl() {
  * `web-form-submit`, ktorá zapíše dáta do DB a odošle e-mailovú notifikáciu.
  * Pri marketingovom súhlase posielame aj Meta attribution údaje pre CAPI.
  */
-async function submitInquiryCore(input: InquiryInput, attemptId?: string) {
+async function submitInquiryCore(input: InquiryInput, attemptId?: string, turnstileToken?:string) {
   const normalized = { ...sanitizeTracking(input), telefon: normalizePhone(input.telefon) };
   const parsed = inquirySchema.safeParse(normalized);
   if (!parsed.success) throw new InquirySubmissionError("zod_validation", undefined,
@@ -60,6 +61,7 @@ async function submitInquiryCore(input: InquiryInput, attemptId?: string) {
   const payload = {
     ...dbPayload,
     ...(attemptId ? { form_attempt_id: attemptId } : {}),
+    ...(turnstileToken ? {turnstile_token:turnstileToken} : {}),
     marketing_consent: marketingConsent,
     meta_event_id: metaEventId,
     meta_fbp: marketingConsent ? getCookie("_fbp") : "",
@@ -98,12 +100,13 @@ async function submitInquiryCore(input: InquiryInput, attemptId?: string) {
   };
 }
 
-export async function submitInquiry(input: InquiryInput, attemptId?: string) {
+export async function submitInquiry(input: InquiryInput, attemptId?: string, turnstileToken?:string) {
+  if(publicFormVerificationEnabled&&(!turnstileToken||turnstileToken.length>2048))throw new InquirySubmissionError("verification");
   if(!attemptId){try{attemptId=crypto.randomUUID()}catch{attemptId="xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.floor(Math.random()*16);return (c==="x"?r:(r&3)|8).toString(16)})}}
   stageContactDraft(input,attemptId);
-  try{const result=await submitInquiryCore(input,attemptId);clearRecoveredContact();return result}
+  try{const result=await submitInquiryCore(input,attemptId,turnstileToken);clearRecoveredContact();return result}
   catch(error){
-    if(error instanceof InquirySubmissionError&&!error.recoverySaved)error.recoverySaved=await preserveFailedContact(input,attemptId);
+    if(error instanceof InquirySubmissionError&&!error.recoverySaved&&!publicFormVerificationEnabled)error.recoverySaved=await preserveFailedContact(input,attemptId);
     throw error;
   }
 }

@@ -69,14 +69,35 @@ jobs:
       - name: Smoke-test live form backend
         run: bun run smoke:forms
       - name: Build static site
-        run: bun run build:pages
+        run: |
+          test -n "$VITE_MINI_SUPABASE_ANON_KEY" || { echo 'Missing required public Mini publishable configuration'; exit 1; }
+          node -e 'try { const [h,p,s]=process.env.VITE_MINI_SUPABASE_ANON_KEY.split("."); const c=JSON.parse(Buffer.from(p,"base64url")); if(!h||!s||c.role!=="anon"||c.ref!=="tlhcqwsluyqpywymjoxn"||!(c.exp>Date.now()/1000))throw Error(); } catch { console.error("Mini requires the current public project anon JWT; no private or service-role key");process.exit(1); }'
+          bun run build:pages
         env:
+          VITE_PUBLIC_FORMS_TURNSTILE: 'true'
+          VITE_MINI_PUBLIC_INTAKE: 'true'
+          VITE_MINI_SUPABASE_ANON_KEY: ${{ vars.MINI_PUBLIC_ANON_KEY }}
           # Pri hostovaní na https://<user>.github.io/<repo>/ nastav BASE_PATH=/<repo>/
           BASE_PATH: ${{ vars.BASE_PATH }}
       - name: Verify SEO route, sitemap and HTML
         run: node scripts/check-seo-indexability.cjs
       - name: TypeScript validation
         run: bun run check:types
+      - name: Verify the exact activation artifact before publishing
+        env:
+          NODE_PATH: /tmp/web-runtime/node_modules
+          WEB_BASE_URL: http://127.0.0.1:4174
+          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '45000'
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/web-runtime --no-package-lock --no-audit --no-fund playwright@1.56.1
+          node scripts/install-public-web-browsers.cjs chromium webkit
+          python3 -m http.server 4174 --bind 127.0.0.1 --directory dist/client >/tmp/web-turnstile-server.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS "$WEB_BASE_URL/" >/dev/null && break; sleep 1; done
+          curl -fsS "$WEB_BASE_URL/" >/dev/null
+          node scripts/public-form-turnstile-browser-check.cjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

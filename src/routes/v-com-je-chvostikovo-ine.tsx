@@ -1,3 +1,6 @@
+import { MiniAnnouncement } from "@/components/site/MiniIntakeSection";
+import { miniPublicReady } from "@/lib/mini-intake-preview";
+import { FinalDaycareCta } from "@/components/site/FinalDaycareCta";
 import "@/components/site/home-desktop-sidebar.css";
 import "@/components/site/hub-annotations.css";
 import { createFileRoute } from "@tanstack/react-router";
@@ -14,9 +17,6 @@ import dogFriends from "@/assets/approach-dogs-2665.webp";
 import { ApproachText } from "@/components/site/HomeApproach";
 import { approach } from "@/content/approach";
 import carePhoto from "@/assets/care-individual-original.webp";
-import dantePhoto from "@/assets/dante-pricing.webp";
-import schoolDogPair from "@/assets/first-visit-cutout-1.webp";
-import miniDogs from "@/assets/mini-two-pugs.png";
 
 const BASE_URL = "https://chvostikovo.sk";
 const url = `${BASE_URL}/v-com-je-chvostikovo-ine/`;
@@ -70,7 +70,7 @@ function OurApproachPage() {
       { id: "o-nas", label: "Kto sa postará o psíkov" }, { id: "starostlivost", label: "Bezpečie a zdravie" }, { id: "priebeh-uvodnej-navstevy", label: "Úvodná návšteva" }, { id: "vyhody-skolky", label: "Výhody škôlky" }, { id:"den-v-psej-skolke",label:"Deň v škôlke" },
       { id: "priestory", label: "Priestory", href: "/priestory-skolky/" },
     ], visit: () => window.location.assign("/prihlaska-do-skolky/") }} />
-    <main data-marketing-section-rhythm="refined">
+    <main data-marketing-section-rhythm="refined">{miniPublicReady && <MiniAnnouncement />}
       <section id="nas-pristup" aria-labelledby="approach-title" style={{ borderBlockStart: "none" }} className="relative overflow-hidden bg-[#fff9f3] px-4 pb-10 pt-4 sm:px-8 sm:pb-14 sm:pt-8">
         <SectionAmbientPaws />
         <div className="relative z-10 mx-auto max-w-5xl">
@@ -94,16 +94,7 @@ function OurApproachPage() {
       <HomeEnrollment standaloneApplication visitDetailsOnly hubLead />
       <HubBenefits />
       <HomeDaycareDay />
-      <section data-hub-application-cta className="relative scroll-mt-24 bg-[#fff9f3] px-4 pb-10 pt-9 sm:px-8 sm:pb-14 sm:pt-12">
-        <div className="relative isolate mx-auto grid max-w-4xl items-center gap-3 rounded-[28px] bg-[#ffe7bd] px-5 pb-6 shadow-card sm:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] sm:gap-6 sm:px-7 sm:pb-0">
-          <div data-hub-cta-dogs className="relative mx-auto h-40 w-full max-w-[335px] sm:h-48">
-            <img src={dantePhoto} alt="" width={660} height={880} loading="lazy" decoding="async" className="absolute bottom-0 left-0 z-10 h-[calc(100%+30px)] w-[53%] object-contain object-bottom drop-shadow-sm" />
-            <img src={schoolDogPair} alt="" loading="lazy" decoding="async" className="absolute bottom-0 right-0 h-[88%] w-[65%] object-contain object-bottom drop-shadow-sm" />
-            <img src={miniDogs} alt="" width={1417} height={1110} loading="lazy" decoding="async" className="absolute bottom-0 left-[32%] z-20 h-[42%] w-[36%] object-contain object-bottom drop-shadow-sm" />
-          </div>
-          <div className="text-center sm:py-6"><h2 className="section-title mb-4 text-2xl sm:text-3xl">Pridá sa aj váš psík?</h2><a href="/prihlaska-do-skolky/" className="btn-coral inline-flex min-h-11 items-center justify-center">Chcem prihlásiť psíka</a></div>
-        </div>
-      </section>
+      <FinalDaycareCta />
     </main>
     <Footer staticArrivalMap />
   </div>;

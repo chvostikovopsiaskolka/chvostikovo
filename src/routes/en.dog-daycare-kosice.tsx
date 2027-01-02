@@ -1,5 +1,6 @@
+import { FinalDaycareCta } from "@/components/site/FinalDaycareCta";
 import { useEffect } from "react";
-import { MiniAnnouncement, MiniIntakeSection, MiniCareInfo } from "@/components/site/MiniIntakeSection";
+import { MiniAnnouncement, MiniPublicIntake, MiniCareInfo } from "@/components/site/MiniIntakeSection";
 import { miniPreviewEnabled } from "@/lib/mini-intake-preview";
 import { criticalMarketingFontLinks, desktopSidebarFontLinks } from "@/lib/critical-marketing-fonts";
 import { HomeAria } from "@/components/site/HomeAria";
@@ -105,7 +106,7 @@ function EnglishDogDaycarePage() {
       {miniPreviewEnabled && <MiniAnnouncement language="en" />}
       <Hero language="en" standaloneApplication separateReviews />
       <HomeShortReviews language="en" />
-      {miniPreviewEnabled && <MiniIntakeSection language="en" />}
+      {miniPreviewEnabled && <MiniPublicIntake language="en" />}
       <DaycareIntro language="en" />
       <HomeApproach language="en" />
       <HomeSignupSteps language="en" />
@@ -126,9 +127,9 @@ function EnglishDogDaycarePage() {
       <Faq homeLayout language="en" />
       <Partners language="en" />
       <PhotoStrip />
-      <div id="contact" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop language="en" trackingSource="en_contact" title="Interested in daycare?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /></div>
+      <FinalDaycareCta home language="en" />
     </main>
-    <Footer language="en" staticArrivalMap />
+    <Footer language="en" staticArrivalMap contactAnchor="contact" />
     <HomeAria language="en" applicationHref={DAYCARE_APPLICATION_PATHS.en} />
   </div>;
 }

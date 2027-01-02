@@ -1,4 +1,5 @@
-import { MiniAnnouncement, MiniIntakeSection, MiniCareInfo } from "@/components/site/MiniIntakeSection";
+import { FinalDaycareCta } from "@/components/site/FinalDaycareCta";
+import { MiniAnnouncement, MiniPublicIntake, MiniCareInfo } from "@/components/site/MiniIntakeSection";
 import { miniPreviewEnabled } from "@/lib/mini-intake-preview";
 import { criticalMarketingFontLinks, desktopSidebarFontLinks } from "@/lib/critical-marketing-fonts";
 import { HomeAria } from "@/components/site/HomeAria";
@@ -94,7 +95,7 @@ function Index() {
         {miniPreviewEnabled && <MiniAnnouncement />}
         <VisitDraftProvider><Hero standaloneApplication /></VisitDraftProvider>
         <HomeShortReviews />
-        {miniPreviewEnabled && <MiniIntakeSection />}
+        {miniPreviewEnabled && <MiniPublicIntake />}
         <DaycareIntro />
         <HomeApproach />
         <HomeSignupSteps />
@@ -114,6 +115,7 @@ function Index() {
         <Partners />
         <UsefulInfo />
         <PhotoStrip />
+        <FinalDaycareCta home />
       </main>
       <Footer staticArrivalMap contactAnchor="kontakt" />
       <HomeAria applicationHref="/prihlaska-do-skolky/" />

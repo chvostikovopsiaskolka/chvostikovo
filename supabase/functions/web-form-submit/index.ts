@@ -1,4 +1,5 @@
 import {securityLimitV336,securityAccessV336} from "./security-v336.ts";
+import {verifyPublicForm} from "./turnstile-policy.ts";
 // Deno and EdgeRuntime are supplied by the Supabase Edge runtime.
 
 const ALLOWED_ORIGINS = new Set([
@@ -449,11 +450,19 @@ Deno.serve(async (req: Request) => {
     const raw = await req.text();
     // Two 3000-character fields plus compatibility summary and raw form labels.
     if (!raw || raw.length > 32_000) return response(origin, 400, { ok: false, error: 'invalid_body' });
-    const input = JSON.parse(raw);
+    const parsedInput = JSON.parse(raw);
+    if(!parsedInput||typeof parsedInput!=='object'||Array.isArray(parsedInput))return response(origin,400,{ok:false,error:'invalid_body'});
+    // Never persist or forward the challenge proof as part of the stored raw
+    // payload, recovery row, notification content, or telemetry.
+    const {turnstile_token:turnstileToken,...input}=parsedInput;
+    const verificationRequired=Deno.env.get('PUBLIC_FORMS_TURNSTILE_REQUIRED')==='true';
+    const verify=(kind:'lead'|'application')=>verifyPublicForm({token:turnstileToken,kind,origin,secret:Deno.env.get('MINI_TURNSTILE_SECRET'),required:verificationRequired});
 
     if(input.action==='recover_contact'){
       if(input.dry_run===true)return response(origin,200,{ok:true,dry_run:true});
       const recoveryLimited=await securityLimitV336(req,'recovery_ip','',Deno.env.get('SUPABASE_URL')||'',Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'',{'Access-Control-Allow-Origin':origin,Vary:'Origin'});if(recoveryLimited)return recoveryLimited;
+      const checked=await verify(input.form_type==='application'?'application':'lead');
+      if(!checked.ok)return response(origin,checked.status,{ok:false,error:checked.error,recovery_saved:false});
       const saved=await saveFormRecoveryV273(input,null,'client_failure');
       return response(origin,saved?202:503,{ok:saved,recovery_saved:saved});
     }
@@ -710,6 +719,8 @@ Deno.serve(async (req: Request) => {
       const rateCors={'Access-Control-Allow-Origin':origin,Vary:'Origin'};
       const limited=await securityLimitV336(req,'form_ip','',rateBase,rateKey,rateCors);if(limited)return limited;
       const globalLimited=await securityLimitV336(req,'form_global','global',rateBase,rateKey,rateCors);if(globalLimited)return globalLimited;
+      const checked=await verify(formType==='application'?'application':'lead');
+      if(!checked.ok)return response(origin,checked.status,{ok:false,error:checked.error,recovery_saved:false});
 
 
     const supabaseUrl = Deno.env.get('SUPABASE_URL');

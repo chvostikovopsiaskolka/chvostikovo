@@ -171,3 +171,11 @@
   [data-home-enrollment][data-hub-visit] .home-enrollment-visit > [data-home-visit-safety] { grid-column:1; grid-row:auto; inline-size:100%; justify-self:stretch; }
   [data-home-enrollment][data-hub-visit] .home-enrollment-visit > li h3 { justify-content:center; }
 }
+
+[data-home-signup-actions]{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px;}
+[data-signup-call]{flex-wrap:nowrap;white-space:nowrap;gap:4px!important;font-size:clamp(11px,1.1vw,13px);}
+[data-signup-call] span{white-space:nowrap;overflow-wrap:normal;}
+[data-home-signup-actions] [data-signup-apply]{white-space:nowrap;padding-inline:8px;}
+@media (min-width:768px){[data-home-enrollment][data-hub-visit] [data-home-visit-details] > h2{font-size:clamp(2rem,4vw,2.7rem);}
+[data-home-enrollment][data-hub-visit] .home-enrollment-visit > [data-home-visit-stage]{text-align:left;}
+[data-home-enrollment][data-hub-visit] .home-enrollment-visit > [data-home-visit-stage] h3{text-align:left;justify-content:flex-start;font-size:clamp(1.25rem,2.1vw,1.55rem);}}
