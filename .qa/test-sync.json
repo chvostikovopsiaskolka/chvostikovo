@@ -1,10 +1,10 @@
 {
   "version": 2,
   "base": "eca1792b39e256efe4b028225d8893692793b270",
-  "fingerprint": "722d290732c73ac433baef0b75716193a361ec437bafe695a8a16551194d0e2c",
+  "fingerprint": "511c09bf639ac9d3d43ff596ccfd821d79add6e980c6a4f3d2f8e2fa62230659",
   "complete": true,
   "unresolved": 0,
-  "scopeEvidence": "V634 approved pilot visual and usability polish: date-derived pass progress, badge and roster, crop, chip, owner menu, clinic local +1h projection, Aria notices, vaccine controls, and restored private remembered login; no global rollout, legal acceptance, payment or legacy medical eligibility changes. Mandatory CI retained.",
+  "scopeEvidence": "V634 approved pilot visual and usability polish: date-derived pass progress, badge and roster, crop, chip, owner menu, clinic local +1h projection, Aria notices with authorized unread placement, four-column roster and fully visible consistent green care badges, pointer-only focus restoration across engines, vaccine controls, and restored private remembered login; no global rollout, legal acceptance, payment or legacy medical eligibility changes. Mandatory CI retained.",
   "context": {
     "source": "mcp",
     "project": "chvostikovo",
@@ -174,20 +174,20 @@
     },
     {
       "path": "tests/customer-bella-approved-design-browser.cjs",
-      "digest": "11d6e6b42c3611fc381081f981e4fd3935d554c4307d616ea4c2021257141abf",
+      "digest": "da659a1ab62a41a20253afed7d96df985aedcfa7e8eb7df9402b3fc54afed04d",
       "status": "updated",
-      "approvedContract": "Approved visual pass and corner card styling",
+      "approvedContract": "Approved visual pass/corner styling and notice priority",
       "securityPreserved": true,
-      "evidence": "Actual isolated browser geometry proof C/WK for changed pass, corner and roster; original full design test not run locally; mandatory hosted CI retained.",
+      "evidence": "Actual isolated C/WK synthetic browser pass/roster/badge geometry measured at 320/390/430, all panels194 and 4+2; full overview actual Chromium unread placement and D7/8 boundaries PASS. Original full design test not re-run locally; mandatory hosted CI retained.",
       "assertions": [
         {
-          "scenario": "Approved visual pass and corner card styling",
-          "before": "Old pass purple dual use meter and perforation",
-          "after": "Distinct time meter and badge cutout, no side perforation"
+          "scenario": "Approved visual pass/corner styling and notice priority",
+          "before": "Old pass purple dual use meter, perforation, notices fixed below picker",
+          "after": "Distinct time meter and badge cutout, no side perforation, authorized unread above calendar"
         }
       ],
       "retained": [
-        "Same card dimensions, touch and responsive design assertions retained"
+        "Same card dimensions, touch, confirmed D7 urgency and responsive design assertions retained"
       ],
       "isolation": {
         "strategy": "after-existing",
@@ -224,16 +224,16 @@
     },
     {
       "path": "tests/customer-calendar-sheet-v600-browser.cjs",
-      "digest": "5a7a51b6738169060b798d9205aaa841922b2f8d2c4ba3166e186bf01ea6cdab",
+      "digest": "7cb3c6f137588e2d4764e5dcc75e23eeaf79d86d7c412a3be9b649998f6073d3",
       "status": "updated",
-      "approvedContract": "Approved pass meter, corner and roster geometry",
+      "approvedContract": "Approved pass meter, full care/booking corner and 4+2 roster geometry",
       "securityPreserved": true,
-      "evidence": "Actual isolated C/WK synthetic browser pass/roster/badge geometry measured at 320/390/430, original full calendar browser not re-run locally; mandatory hosted CI retained.",
+      "evidence": "Actual isolated C/WK 320/390/430 12 light/dark contexts corrected full badge geometry and 4+2 roster, all panels194, same green/white check; persistent exact newly added test block narrow C/WK all 320/360/390/430 PASS. Original full calendar browser not re-run locally; mandatory hosted CI retained.",
       "assertions": [
         {
-          "scenario": "Approved pass meter, corner and roster geometry",
-          "before": "Old broad cutout, decorative leads",
-          "after": "Shallow actual badge arc, five photos and no decor, date-derived progress"
+          "scenario": "Approved pass meter, full care/booking corner and 4+2 roster geometry",
+          "before": "Old broad cutout, clipped badges, mixed green and five columns/decorative rails",
+          "after": "Full badge in scroll viewport, single approved green/white check, four photos with larger gaps, date progress"
         }
       ],
       "retained": [
@@ -484,20 +484,20 @@
     },
     {
       "path": "tests/customer-overview-care-browser.cjs",
-      "digest": "635d8c7dcc25b4f814883a20085ae4aa590105c9c21e0b8f0a55fed7f42c9c30",
+      "digest": "bbf6ffcd037fe96a9a3bf8aed4225ef398b84a62c8aa5aa778e41513b4a02d5f",
       "status": "updated",
-      "approvedContract": "Approved vet expiry + school notice",
+      "approvedContract": "Approved vet expiry, school notice and unread placement",
       "securityPreserved": true,
-      "evidence": "Actual full Chromium overview-care fixture PASS after modeling synthetic push permission/subscription; both +1h boundary and no-push article/read receipt with enabled no-duplicate, original call-return and scoped cache/gradebook/calendar assertions retained, errors [].",
+      "evidence": "Actual full Chromium overview-care fixture PASS after authorized unread placement change, including unread above calendar, real article/read receipt moves below, enabled push no popup, +1h boundary, call-return and original scoped cache/gradebook/calendar assertions, errors [].",
       "assertions": [
         {
-          "scenario": "Approved vet expiry + school notice",
-          "before": "No expiry projection and no school no-push popup",
-          "after": "Clinic-local +1h and existing Add after expiry, school article only on no-push"
+          "scenario": "Approved vet expiry, school notice and unread placement",
+          "before": "No expiry projection, no school no-push popup, notice always below picker",
+          "after": "Clinic-local +1h and normal Add, school article only on no-push, unread above calendar and actual read below"
         }
       ],
       "retained": [
-        "Existing actual map, reservation, gradebook, authorized caches and call link regressions retained"
+        "Original map, reservation, gradebook, authorized caches and call link regressions retained"
       ],
       "isolation": {
         "strategy": "after-existing",
@@ -534,20 +534,20 @@
     },
     {
       "path": "tests/customer-passport-extras-browser.cjs",
-      "digest": "26c3617f273739fe0f65f56feb642c4231365b3afa517c4bc3fe0d92e4fb78ca",
+      "digest": "beeb82e261f372f89c8693222843671c927718b4ea6dacd9a9a8a5b04a2690d4",
       "status": "updated",
-      "approvedContract": "Approved crop and owner accordion",
+      "approvedContract": "Approved crop/owner accordion and pointer-only focus return",
       "securityPreserved": true,
-      "evidence": "Reviewed actual changed assertion and existing retained security/business checks; full mandatory hosted CI remains required. No claim of full local browser pass.",
+      "evidence": "Actual full source-backed WK all 320/360/390/430 PASS after pointer lifecycle correction, plus original C full 4 widths PASS and exact added ArrowRight/Tab/Enter/Escape no-swallow assertion actual narrow C/WK PASS. Mandatory CI retained.",
       "assertions": [
         {
-          "scenario": "Approved crop and owner accordion",
-          "before": "Previous standalone owner page link and camera focus",
-          "after": "Original editor via pencil, equal 50/50 crop and pointer-only focus ring suppression"
+          "scenario": "Approved crop/owner accordion and pointer-only focus return",
+          "before": "Previous standalone owner page link and camera focus ring on WebKit",
+          "after": "Original editor via pencil, equal 50/50 crop and pointer-return style cleared on keyboard/blur"
         }
       ],
       "retained": [
-        "Original validation, save, actual keyboard focus and scope retained"
+        "Original validation/save, actual keyboard focus, ArrowRight/Tab and scope retained"
       ],
       "isolation": {
         "strategy": "after-existing",
@@ -840,7 +840,7 @@
       "status": "updated",
       "approvedContract": "Approved Aria expiry action layout",
       "securityPreserved": true,
-      "evidence": "Reviewed actual changed assertion and existing retained security/business checks; full mandatory hosted CI remains required. No claim of full local browser pass.",
+      "evidence": "Actual full C and WK vet browser 320/390 PASS after equal-height 30/70 adaptive grid correction; original actual save/retry/edit/cancel/access/map warm bounded cleanup retained, no threshold weakened.",
       "assertions": [
         {
           "scenario": "Approved Aria expiry action layout",
