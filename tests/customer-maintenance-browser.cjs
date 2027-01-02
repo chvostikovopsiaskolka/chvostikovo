@@ -48,7 +48,7 @@ async function test(browser,f,width,height,remember,beforeStart,required=false,p
   const g=await p.locator('#customerMaintenanceV1').evaluate(e=>{const a=e.querySelector('.maintenance-aria').getBoundingClientRect(),b=e.querySelector('.maintenance-bubble').getBoundingClientRect(),z=e.getBoundingClientRect();return {w:z.width,h:z.height,center:Math.abs(a.x+a.width/2-b.x-b.width/2),top:a.bottom<=b.top+1,scroll:e.scrollWidth<=e.clientWidth,modal:e.matches(':modal'),bubble:b.width,aria:a.width}});
   assert.equal(g.center<1,true,JSON.stringify(g));assert(g.top&&g.scroll&&g.modal,JSON.stringify(g));
   const visual=await p.locator('#customerMaintenanceV1').evaluate(e=>{const b=e.querySelector('.maintenance-bubble').getBoundingClientRect(),a=e.querySelector('.maintenance-aria').getBoundingClientRect(),tail=e.querySelector('.bella-aria-tail'),helmet=e.querySelector('.maintenance-helmet'),rotation=new DOMMatrix(getComputedStyle(helmet).transform);return {box:[e.clientWidth,e.clientHeight],viewport:[innerWidth,innerHeight],b:[b.left,b.top,b.right,b.bottom],tailAbsent:tail===null,gap:b.top-a.bottom,ariaWidth:a.width,rotation:Math.atan2(rotation.b,rotation.a)*180/Math.PI,source:e.querySelector('.maintenance-aria img').getAttribute('src'),width:helmet.naturalWidth,copy:[e.querySelector('h1').textContent,e.querySelector('p').childNodes[0].textContent,e.querySelector('strong').textContent],gradient:getComputedStyle(e).backgroundImage};});assert.deepEqual(visual.box,visual.viewport);assert(visual.b[0]>=0&&visual.b[2]<=width&&visual.b[1]>=0&&visual.b[3]<=height+1&&visual.tailAbsent&&visual.gap>=0&&visual.gap<=10&&visual.ariaWidth<=138.1&&Math.abs(visual.rotation-8)<0.1&&visual.width===420&&visual.source==='/customer-aria-welcome-v478.webp'&&visual.gradient.includes('119, 55, 98'),JSON.stringify(visual));assert.deepEqual(visual.copy,['Usilovne pracujeme na novej verzii aplikácie.','Momentálne sa do aplikácie nedá prihlásiť.','Ďakujeme za trpezlivosť.']);
-  assert.equal(calls.filter(n=>external.includes(n)).length,0,'customer runtime not fetched');assert.equal(network.length,0,'no private or auth network');assert.equal(await p.locator('.maintenance-owner-toggle,.maintenance-owner-form').count(),0,'ordinary maintenance has no pilot entry');
+  assert.equal(calls.filter(n=>external.includes(n)).length,0,'customer runtime not fetched');assert.equal(network.length,0,'no private or auth network');assert.equal(await p.locator('.maintenance-owner-toggle,.maintenance-owner-form').count(),remember?0:2,'temporary entry only for empty sessions');
   assert.equal(await p.evaluate(()=>!!localStorage.getItem('chvostikovo_customer_session')),remember);
   if(process.env.MAINTENANCE_SCREENSHOTS)await p.screenshot({path:path.join(process.env.MAINTENANCE_SCREENSHOTS,f.name+'-'+width+'-'+height+'-'+remember+'.png')});
   if(f.name==='ios-installed'&&remember){
@@ -129,8 +129,8 @@ async function ownerAccess(browser,scenario){
    const file=path.join(root,rel);if(!fs.existsSync(file)||!fs.statSync(file).isFile())return r.fulfill({status:404,body:''});
    return r.fulfill({body:fs.readFileSync(file),contentType:types[path.extname(file)]||'application/octet-stream',headers:rel==='index.html'?{'content-security-policy':csp}:{}});
  });
- const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));const query=fresh||scenario==='other-optin'?'?pilot=1':({'guest-invalid':'?pilot=0','guest-duplicate':'?pilot=1&pilot=0','guest-confirmed':'?pilot=1&email_confirmed=1'}[scenario]||'');await p.goto('https://test.maintenance/'+query,{waitUntil:'load'});
- if(!fresh)assert.equal(await p.locator('.maintenance-owner-toggle,.maintenance-owner-form').count(),0,'no pilot entry on normal/invalid URL or existing session');
+ const p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));const query=scenario==='other-optin'||scenario==='fresh-repeat'?'?pilot=1':({'guest-invalid':'?pilot=0','guest-duplicate':'?pilot=1&pilot=0','guest-confirmed':'?pilot=1&email_confirmed=1'}[scenario]||'');await p.goto('https://test.maintenance/'+query,{waitUntil:'load'});
+ if(!fresh)assert.equal(await p.locator('.maintenance-owner-toggle,.maintenance-owner-form').count(),scenario==='guest'?2:0,'temporary root entry; malformed URLs and existing sessions remain locked');
  if(fresh){
    await p.locator('#customerMaintenanceV1').waitFor();
    assert.equal(passwordCount,0,'no automatic auth request');assert.equal(authCount,0);assert.equal(bootstrapCount,0);
@@ -158,6 +158,14 @@ async function ownerAccess(browser,scenario){
      const stored=await p.evaluate(()=>({local:JSON.parse(localStorage.getItem('chvostikovo_customer_session')),session:JSON.parse(sessionStorage.getItem('chvostikovo_customer_session'))}));
      assert.equal(stored[scenario==='fresh-remember'?'local':'session']?.access_token,'fresh-token');
      assert.equal(stored[scenario==='fresh-remember'?'session':'local'],null);
+   }
+   if(scenario==='fresh-remember'){
+     assert.equal(new URL(p.url()).search,'','actual root entry, without pilot query');
+     await p.reload({waitUntil:'load'});
+     await p.waitForFunction(()=>document.documentElement.hasAttribute('data-customer-runtime-started')&&!document.documentElement.hasAttribute('data-customer-maintenance')&&document.getElementById('loading')?.classList.contains('hidden')===true,null,{timeout:20000});
+     await p.locator('#appView').waitFor({state:'visible',timeout:15000});
+     assert.equal(passwordCount,1,'remembered root reload never performs a second password grant');
+     assert.equal(authCount,2,'remembered root reload verifies approved owner again');assert.equal(bootstrapCount,2);
    }
    if(scenario==='fresh-relogin'){
      await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.locator('#logoutBtn').evaluate(el=>el.click())]);
