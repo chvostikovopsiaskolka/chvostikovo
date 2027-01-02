@@ -852,11 +852,11 @@ function ReviewVerification({ language }: { language: "sk" | "en" }) {
 
 export function Reviews({ reviews, variant = "default", language = "sk", manualPairs = false, reviewGroup, depthLower = false, ratingOnly = false, homeMobileSeparated = false }: { reviews?: typeof REVIEWS; variant?: "default" | "hero" | "lead" | "after-pricing"; language?: "sk" | "en"; manualPairs?: boolean; reviewGroup?: "upper" | "lower"; depthLower?: boolean; ratingOnly?: boolean; homeMobileSeparated?: boolean } = {}) {
   const pathname = useRouterState({ select: state => state.location.pathname.replace(/\/$/, "") || "/" });
-  const approachHub = pathname === "/v-com-je-chvostikovo-ine";
-  const editorialUpdates = EDITORIAL_REVIEW_PATHS.has(pathname);
+  const approachHub = pathname === "/v-com-je-chvostikovo-ine" || pathname === "/en/what-makes-chvostikovo-different";
+  const editorialUpdates = approachHub || EDITORIAL_REVIEW_PATHS.has(pathname);
   const t = (sk: string, en: string) => language === "en" ? en : sk;
   const catalog = reviews ?? (language === "en" ? REVIEWS_EN : editorialUpdates ? REVIEWS : ORIGINAL_REVIEWS);
-  const newPublicPhotos = SHARED_REVIEW_ORDER_PATHS.has(pathname);
+  const newPublicPhotos = approachHub || SHARED_REVIEW_ORDER_PATHS.has(pathname);
   const catalogIdentities = new Set(catalog.map(({ name }) => reviewIdentity(name)));
   const allReviews = newPublicPhotos
     ? [...catalog].sort((a, b) => rankOfReview(a.name, catalogIdentities) - rankOfReview(b.name, catalogIdentities))
@@ -880,11 +880,11 @@ export function Reviews({ reviews, variant = "default", language = "sk", manualP
   const lowerHomeDepth = language === "sk" && afterPricing && reviewGroup === "lower" && (pathname === "/" || depthLower);
   if (visibleReviews.length === 0) return null;
   return (
-    <section id={reviewGroup === "lower" ? t("recenzie-dalsie", "more-reviews") : t("recenzie", "reviews")} data-review-group={reviewGroup} data-home-separated-reviews={homeMobileSeparated || undefined} className={"relative scroll-mt-24 " + (afterPricing ? "overflow-hidden bg-white pt-6 pb-8 sm:pt-10 sm:pb-10" : variant === "lead" ? "overflow-hidden bg-white pt-8 pb-6 sm:pt-12 sm:pb-9" : variant === "hero" ? "overflow-visible bg-transparent pt-1 pb-12 sm:pt-2 sm:pb-14" : "overflow-hidden bg-secondary/50 pt-3 pb-9 sm:pt-8 sm:pb-14")}>
+    <section id={reviewGroup === "lower" ? t("recenzie-dalsie", "more-reviews") : t("recenzie", approachHub ? "en-review-archive" : "reviews")} data-review-group={reviewGroup} data-home-separated-reviews={homeMobileSeparated || undefined} className={"relative scroll-mt-24 " + (afterPricing ? "overflow-hidden bg-white pt-6 pb-8 sm:pt-10 sm:pb-10" : variant === "lead" ? "overflow-hidden bg-white pt-8 pb-6 sm:pt-12 sm:pb-9" : variant === "hero" ? "overflow-visible bg-transparent pt-1 pb-12 sm:pt-2 sm:pb-14" : "overflow-hidden bg-secondary/50 pt-3 pb-9 sm:pt-8 sm:pb-14")}>
       {homeMobileSeparated ? <div className="hidden lg:contents"><SectionAmbientPaws /></div> : <SectionAmbientPaws />}
       <div className="relative z-10 mx-auto max-w-6xl px-4 text-center">
         {approachHub ? (
-          <div data-lead-review-heading className="space-y-2"><h2 data-aria-review-proof className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">Čo o nás napísali majitelia škôlkarov</h2><ReviewVerification language={language} /><p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#26322b] sm:text-base"><ReviewRating language={language} /></p></div>
+          <div data-lead-review-heading className="space-y-2"><h2 data-aria-review-proof className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">{t("Čo o nás napísali majitelia škôlkarov", "What our daycare dog owners wrote about us")}</h2><ReviewVerification language={language} /><p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#26322b] sm:text-base"><ReviewRating language={language} /></p></div>
         ) : ratingOnly && pathname === "/psia-skolka-kosice" && variant === "lead" ? (
           <div data-lead-review-heading><h2 data-aria-review-proof className="font-display text-xl font-bold leading-tight text-forest sm:text-3xl">Čo o nás napísali majitelia škôlkarov</h2>{editorialUpdates && <ReviewVerification language={language} />}</div>
         ) : ratingOnly ? (

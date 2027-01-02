@@ -123,7 +123,7 @@ export function Requirements({ id = "podmienky", showContextFaq = false, ariaPre
                     <p><strong className="font-bold text-forest">{DAYCARE_WALKS_SK}</strong></p>
                   </div>
                 ) : homeEditorial && i === 1 ? (
-                  <ul data-home-behaviour-list className="mt-4 list-disc space-y-2 pl-5 text-base leading-relaxed text-forest/80">
+                  <ul data-home-behaviour-list className="mt-4 list-disc space-y-2 pl-5 text-[0.95rem] leading-relaxed text-forest/80">
                     {r.text.match(/[^.!?]+[.!?]?/g)?.map((sentence)=><li key={sentence}><AriaHighlightedText text={sentence.trim()}/></li>)}
                   </ul>
                 ) : i === 2 ? (
@@ -284,14 +284,13 @@ export function Pricing({ interestMode = false, homeLayout = false, language = "
   };
 
   if (homeLayout) return (
-    <section id={language === "en" ? "pricing" : "cennik"} data-home-pricing aria-labelledby="home-pricing-title" data-price-pass-apricot={language === "sk" || undefined} className="relative scroll-mt-24 overflow-hidden bg-secondary py-10 sm:py-14">
+    <section id={language === "en" ? "pricing" : "cennik"} data-home-pricing aria-labelledby="home-pricing-title" data-price-pass-apricot className="relative scroll-mt-24 overflow-hidden bg-secondary py-10 sm:py-14">
       <SectionAmbientPaws />
       <div className="relative z-10 mx-auto max-w-5xl px-4">
         {language === "sk" ? (
           <DantePricingCallout headingId="home-pricing-title" heading="Koľko stojí deň v psej škôlke?" />
         ) : <>
-          <h2 id="home-pricing-title" className="section-title text-center text-3xl sm:text-4xl">How much does a day at dog daycare cost?</h2>
-          <p className="mx-auto mt-3 max-w-2xl text-center text-sm text-forest/80 sm:text-base">Every visit includes the same care. A pass simply offers better value. <DaycareVisitHours language="en" /></p></>}
+          <DantePricingCallout headingId="home-pricing-title" heading="How much does a day at dog daycare cost?" /></>}
         <div data-home-pricing-columns className="mx-auto mt-6 max-w-3xl sm:mt-8">
           <DaycarePricingCards language={language} firstPassNote={standaloneApplication} />
           <DaycareTaxiNote language={language} />

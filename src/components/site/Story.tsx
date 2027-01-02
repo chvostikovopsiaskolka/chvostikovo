@@ -285,11 +285,11 @@ export function OwnerTrustNote({ language = "sk", campaign = false, approachHub 
     <OwnerTrustMark />
     <strong data-owner-quote className="mx-auto block max-w-[660px] font-[750] leading-[1.45] tracking-[-0.025em]"
       style={{ marginTop: 12, marginBottom: 16, fontSize: "clamp(1.0625rem, 2.1vw, 1.5625rem)", textWrap: "pretty" }}>
-      {approachHub ? "„Vieme, že zveriť svojho psíka niekomu inému nie je len tak. Aj pre neho sú prvé dni v novom prostredí veľkou zmenou. Preto mu dávame dostatok času, aby si na nás, škôlku a svojich psích kamošov zvykol vlastným tempom. Chceme, aby ste od nás ráno odchádzali s pokojom a vedeli, že váš psík je v dobrých rukách. A aby sa k nám aj on vždy rád vracal.“" : en ? "“We know it isn’t easy to leave your dog with someone else. We want you to leave us with peace of mind, knowing your dog is in good hands.”" :
+      {approachHub && en ? "We know it isn’t easy to leave your dog with someone else. The first days in a new environment are a big change for them, too. We give them time to get used to us, the daycare and their dog friends at their own pace. We want you to leave us in the morning with peace of mind, knowing your dog is in good hands, and for them to always look forward to coming back." : approachHub ? "„Vieme, že zveriť svojho psíka niekomu inému nie je len tak. Aj pre neho sú prvé dni v novom prostredí veľkou zmenou. Preto mu dávame dostatok času, aby si na nás, škôlku a svojich psích kamošov zvykol vlastným tempom. Chceme, aby ste od nás ráno odchádzali s pokojom a vedeli, že váš psík je v dobrých rukách. A aby sa k nám aj on vždy rád vracal.“" : en ? "“We know it isn’t easy to leave your dog with someone else. We want you to leave us with peace of mind, knowing your dog is in good hands.”" :
         "„Vieme, že zveriť svojho psíka niekomu inému nie je len tak. Chceme, aby ste od nás odchádzali s pokojom a vedeli, že váš psík je v dobrých rukách.“"}
     </strong>
     <span data-owner-signature className="block font-[750] leading-[1.4] text-[#934369]" style={{ fontSize: "clamp(.8125rem, 1.2vw, .9375rem)" }}>
-      {approachHub ? "Adriana, Marek a naši štvornohí parťáci 🐾" : en ? "Adriana, Marek and our four-legged companions" : "Adriana, Marek a naši štvornohí parťáci"}
+      {approachHub && en ? "Adriana, Marek and our four-legged companions" : approachHub ? "Adriana, Marek a naši štvornohí parťáci 🐾" : en ? "Adriana, Marek and our four-legged companions" : "Adriana, Marek a naši štvornohí parťáci"}
     </span>
   </p>;
 }
@@ -328,7 +328,7 @@ export function About({ language = "sk", homeLayout = false, approachHub = false
 
   if(teaser)return <section id={isEnglish?"about":"o-nas"} className="relative scroll-mt-24 overflow-hidden bg-[#ffe8cf] px-4 py-10 sm:py-14"><SectionAmbientPaws/><div className="relative z-10 mx-auto max-w-5xl grid items-center gap-6 md:grid-cols-2"><img src={teamPhoto} alt={isEnglish?"The owners of Chvostíkovo dog daycare with their dogs":"Majitelia psej škôlky Chvostíkovo so svojimi psíkmi"} loading="lazy" decoding="async" className="w-full rounded-4xl shadow-card brightness-[1.15]"/><div><h2 className="section-title text-3xl sm:text-4xl">{isEnglish?"Who will look after your dog?":"Kto sa postará o vášho psíka?"}</h2><p className="mt-4 leading-relaxed text-forest/85">{isEnglish?<><strong>We’re Adriana and Marek.</strong> Chvostíkovo grew from our love of dogs and experience with them. We want every dog to feel safe and happy here.</>:<><strong>Sme Adriana a Marek.</strong> Chvostíkovo vzniklo z našej lásky k psom a skúseností s nimi. Chceme, aby sa u nás každý psík cítil bezpečne a dobre.</>}</p></div></div></section>;
   return (
-    <section id={isEnglish ? "about" : "o-nas"} className={"relative scroll-mt-24 overflow-hidden py-12 sm:py-16"+(isEnglish&&homeLayout?" bg-[#ffe8cf]":"") }>
+    <section id={isEnglish ? "about" : "o-nas"} className="relative scroll-mt-24 overflow-hidden py-12 sm:py-16">
       <SectionAmbientPaws />
       {homeLayout && (
         <h2 className="section-title relative z-10 mx-auto mb-7 px-2 text-center text-[clamp(13px,4vw,32px)] leading-tight tracking-[-0.04em] whitespace-nowrap">
@@ -358,7 +358,7 @@ export function About({ language = "sk", homeLayout = false, approachHub = false
               {isEnglish ? <>
                 <p>We have <strong className="font-extrabold text-forest">years of experience working with dogs</strong>. We’ve <strong className="font-extrabold text-forest">worked at a shelter</strong>, <strong className="font-extrabold text-forest">fostered dogs</strong> and raised our own. We’ve learned how dogs communicate in a group and when they need a quiet moment instead of more play. <strong className="font-extrabold text-forest">Safety, wellbeing and individual attention</strong> come first.</p>
                 <p>Chvostíkovo is more than somewhere for your dog to wait while you’re at work. We want them to feel at home here. We give every dog <strong className="font-extrabold text-forest">the same care and attention</strong> we give our own.</p>
-                <OwnerTrustNote language="en" />
+                <OwnerTrustNote language="en" approachHub={approachHub} />
               </> : <>
               <p>Máme za sebou <strong className="font-extrabold text-forest">roky práce so psami</strong>. <strong className="font-extrabold text-forest">Pracovali sme v útulku</strong>, starali sme sa o psov v <strong className="font-extrabold text-forest">dočasnej opatere</strong> a vychovávame vlastných psíkov. Tieto skúsenosti nás naučili všímať si, ako psy medzi sebou komunikujú, ako sa cítia v skupine a kedy im viac než hra prospeje chvíľa pokoja. Preto sú u nás <strong className="font-extrabold text-forest">bezpečie, pohoda a individuálny prístup</strong> na prvom mieste.</p>
               <p>Chvostíkovo pre nás nie je len miesto, kde psík počká, kým skončíte v práci. Chceme, aby sa tu cítil ako v <strong className="font-extrabold text-forest">druhom domove</strong>. Každému psíkovi venujeme rovnakú <strong className="font-extrabold text-forest">zodpovednosť a pozornosť</strong> ako tým našim.</p>

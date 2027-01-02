@@ -30,3 +30,9 @@
   body:has(.mobile-dock[data-home-dock]):has([data-footer-editorial]) { padding-bottom:0; }
   body:has(.mobile-dock[data-home-dock]) [data-footer-editorial] { padding-bottom:calc(136px + env(safe-area-inset-bottom,0px)); }
 }
+
+/* The actual final viewport remains apricot; keep dock clearance inside the footer, not white body padding. */
+body:has([data-footer-editorial]):has([data-home-sidebar-layout]){padding-bottom:0;}
+/* The desktop one-row dock is hidden behind the fixed editorial sidebar. Override its 76px body clearance only on this actual layout. */
+@media(min-width:1024px){body:has([data-footer-editorial]):has([data-home-sidebar-layout]):has(.mobile-dock[data-one-row-dock]){padding-bottom:0;}}
+@media(max-width:1023px){body:has([data-footer-editorial]):has(.mobile-dock[data-one-row-dock]){padding-bottom:0;}body:has([data-footer-editorial]):has(.mobile-dock[data-one-row-dock]) [data-footer-editorial]{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px));}}

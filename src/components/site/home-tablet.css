@@ -15,7 +15,7 @@
 @media (min-width: 768px) {
 }
 @media (min-width: 640px) {
-  #cennik[data-home-pricing] [data-home-taxi] {
+  :is(#cennik,#pricing)[data-home-pricing] [data-home-taxi] {
     width: min(100%, clamp(24rem, 55vw, 32rem));
     min-block-size: 116px;
     /* Percentage padding was measured against the parent section. Keep
@@ -25,13 +25,13 @@
     column-gap: 28px;
     padding-inline: clamp(16px, 2.6vw, 22px);
   }
-  #cennik[data-home-pricing] [data-home-taxi] > :is(h3, p) { grid-column: 1; }
+  :is(#cennik,#pricing)[data-home-pricing] [data-home-taxi] > :is(h3, p) { grid-column: 1; }
   #top #recenzie :has(> [data-review-pagination]) {
     position: relative;
     top: -18px;
   }
   [data-daycare-intro="home"] .daycare-intro__title img { margin-block-start: -32px; }
-  #cennik[data-home-pricing] [data-home-taxi] img {
+  :is(#cennik,#pricing)[data-home-pricing] [data-home-taxi] img {
     width: 49%;
     right: 2%;
     bottom: 4%;

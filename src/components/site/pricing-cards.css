@@ -153,3 +153,10 @@
 [data-home-single-application] .daycare-price-card { grid-row:span 3; }
 [data-home-single-application] .daycare-price-included { grid-row:3; }
 @supports not (grid-template-rows:subgrid) { [data-home-single-application] .daycare-price-card { grid-row:auto; grid-template-rows:minmax(2.4em,auto) auto 1fr; } }
+
+/* A first-pass note has its own subgrid track; it must never share the included-benefits row. */
+[data-home-single-application]:has([data-first-pass-note]) .daycare-price-card{grid-row:span 4;}
+[data-home-single-application] [data-first-pass-note]{grid-row:3;align-self:start;}
+[data-home-single-application]:has([data-first-pass-note]) .daycare-price-included{grid-row:4;}
+#pricing .daycare-price-total{width:clamp(90px,24vw,118px);}
+@supports not (grid-template-rows:subgrid){[data-home-single-application]:has([data-first-pass-note]) .daycare-price-card{grid-row:auto;grid-template-rows:minmax(2.4em,auto) auto auto 1fr;}}

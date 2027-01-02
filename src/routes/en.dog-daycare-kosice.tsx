@@ -1,3 +1,4 @@
+import { FinalDaycareCta } from "@/components/site/FinalDaycareCta";
 import { useEffect } from "react";
 import { MiniAnnouncement, MiniPublicIntake, MiniCareInfo } from "@/components/site/MiniIntakeSection";
 import { miniPreviewEnabled } from "@/lib/mini-intake-preview";
@@ -126,9 +127,9 @@ function EnglishDogDaycarePage() {
       <Faq homeLayout language="en" />
       <Partners language="en" />
       <PhotoStrip />
-      <div id="contact" className="scroll-mt-24"><InquirySection allScreens matchHero compact narrowDesktop language="en" trackingSource="en_contact" title="Interested in daycare?" subtitle="Fill in a short, no-obligation enquiry. We will be in touch." /></div>
+      <FinalDaycareCta home language="en" />
     </main>
-    <Footer language="en" staticArrivalMap />
+    <Footer language="en" staticArrivalMap contactAnchor="contact" />
     <HomeAria language="en" applicationHref={DAYCARE_APPLICATION_PATHS.en} />
   </div>;
 }

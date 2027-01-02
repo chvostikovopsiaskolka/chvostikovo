@@ -1,3 +1,5 @@
+import { MiniAnnouncement } from "@/components/site/MiniIntakeSection";
+import { miniPublicReady } from "@/lib/mini-intake-preview";
 import { HomeApproach, HomeRegularBenefits } from "@/components/site/HomeApproach";
 import { VISIT_SAFETY } from "@/content/visit-safety";
 import { DaycareIntro, DAYCARE_TAGLINE_FIRST } from "@/components/site/DaycareIntro";
@@ -636,7 +638,7 @@ export function AriaPreviewPage() {
     <div className={"aria-brand-experiment min-h-screen overflow-x-clip bg-background" + (isLiveLead ? " lead-brand-live" : "")} data-aria-brand-experiment="orange-rose" data-paid-campaign-v2={isLiveLead || undefined} data-lead-ios-safari={isLiveLead && standaloneIOSSafari || undefined}>
       <div className={isLiveLead ? undefined : "lead-brand-live"}>{ariaLauncher}</div>
 
-      <main data-marketing-section-rhythm={isLiveLead ? "refined" : undefined}>
+      <main data-marketing-section-rhythm={isLiveLead ? "refined" : undefined}>{isLiveLead && miniPublicReady && <MiniAnnouncement />}
         <section data-paid-intro-hero={isLiveLead || undefined} className={isLiveLead ? "hero-safe-top relative flex flex-col sm:min-h-[100svh] sm:justify-start sm:pt-16 lg:pt-8" : "hero-safe-top relative flex min-h-[100svh] flex-col overflow-hidden pt-14 sm:pt-16 lg:pt-8"}>
           <PawTrailBackground landingBottomPaws />
 

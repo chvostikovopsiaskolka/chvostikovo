@@ -1,3 +1,4 @@
+import { FinalDaycareCta } from "@/components/site/FinalDaycareCta";
 import { MiniAnnouncement, MiniPublicIntake, MiniCareInfo } from "@/components/site/MiniIntakeSection";
 import { miniPreviewEnabled } from "@/lib/mini-intake-preview";
 import { criticalMarketingFontLinks, desktopSidebarFontLinks } from "@/lib/critical-marketing-fonts";
@@ -114,6 +115,7 @@ function Index() {
         <Partners />
         <UsefulInfo />
         <PhotoStrip />
+        <FinalDaycareCta home />
       </main>
       <Footer staticArrivalMap contactAnchor="kontakt" />
       <HomeAria applicationHref="/prihlaska-do-skolky/" />

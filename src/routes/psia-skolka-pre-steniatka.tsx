@@ -1,3 +1,5 @@
+import { MiniAnnouncement } from "@/components/site/MiniIntakeSection";
+import { miniPublicReady } from "@/lib/mini-intake-preview";
 import { MontyContact } from "@/components/site/MontyContact";
 import "@/components/site/home-desktop-sidebar.css";
 import { MobileDock } from "@/components/site/MobileDock";
@@ -180,7 +182,7 @@ export function PuppyDaycarePage({ language = "sk" }: { language?: "sk" | "en" }
         heading:t("Škôlka pre šteniatka","Puppy daycare"), path:PUPPY_PATHS[language],
         sections:puppyNavigation, languagePaths:PUPPY_PATHS, visit:()=>openForm("puppy_landing_sidebar_visit"),
       }} />
-      <main data-marketing-section-rhythm="refined">
+      <main data-marketing-section-rhythm="refined">{miniPublicReady && <MiniAnnouncement language={language} />}
         <section id="top" data-puppy-hero className="hero-safe-top relative overflow-hidden bg-white pb-5 sm:pb-10">
           <SectionAmbientPaws />
           <div className="relative z-10 mx-auto w-full max-w-5xl px-4 text-center">
