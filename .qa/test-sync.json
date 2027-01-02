@@ -1,7 +1,7 @@
 {
   "version": 2,
   "base": "eca1792b39e256efe4b028225d8893692793b270",
-  "fingerprint": "ea1f00812be7a7d06bb3c8a9bbeaa1b9422cffbf906c0f9dd7bcdd43a37f1648",
+  "fingerprint": "e370a1c5d82da27fdca4daa06eb2f90308d1c1d38f949df873ab9c1003e45bd8",
   "complete": true,
   "unresolved": 0,
   "scopeEvidence": "V634 approved pilot visual and usability polish: date-derived pass progress, badge and roster, crop, chip, owner menu, clinic local +1h projection, Aria notices with authorized unread placement, four-column roster and fully visible consistent green care badges, pointer-only focus restoration across engines, vaccine controls, and restored private remembered login; no global rollout, legal acceptance, payment or legacy medical eligibility changes. Mandatory CI retained.",
@@ -562,20 +562,20 @@
     },
     {
       "path": "tests/customer-passport-single-vaccine-browser.mjs",
-      "digest": "e4276048bafa6f5e0e94d388638070ec4b13379503177acaccdb6feaf47a484d",
+      "digest": "f41b94dc8907f1605bc1f8b34568b4b988ede0f3ffafbc4f3fac8417573e8901",
       "status": "updated",
-      "approvedContract": "Approved camera sizing, date/value and explicit confirmation",
+      "approvedContract": "Approved responsive camera, date/review controls and exact authorized proof cache revision",
       "securityPreserved": true,
-      "evidence": "Actual isolated full-page vaccine camera C/WK sizing/capture PASS at 320x568,390x844,844x390; original entire assembled browser regression pending mandatory CI.",
+      "evidence": "Actual full pinned WK320 original diagnostic and corrected revision-counter full suite PASS; exact final classifier owner/dog addition tested against actual extracted proof intent with C/WK 3 controlled old-before/after/pending timings each, one old+one approved, same promise, wrong dog/token not counted. Prior full C390 original assembly and isolated C/WK vaccine camera full uncropped capture PASS. No runtime source change; full mandatory CI retained.",
       "assertions": [
         {
-          "scenario": "Approved camera sizing, date/value and explicit confirmation",
-          "before": "Old taller fixed portrait camera and update label",
-          "after": "Natural aspect responsive frame / center date, exact update text"
+          "scenario": "Approved responsive camera, date/review controls and exact authorized proof cache revision",
+          "before": "Old smaller portrait camera/update label and total read count conflated pending-to-approved authorization transition",
+          "after": "Natural aspect responsive frame and exact update text; current approved date/no pending/exact synthetic owner+dog read counted separately, at most one known pending old-date transition, total reconciled"
         }
       ],
       "retained": [
-        "Actual photo upload and camera capture, file validation, mandatory checkbox + swipe retained"
+        "Actual photo upload/camera, validation, checkbox+swipe, exactly one approved read shared on reopen; TTL/date/proof revision increments and owner/cache proof preserved"
       ],
       "isolation": {
         "strategy": "after-existing",
