@@ -1344,7 +1344,9 @@ async function assertDaycarePricingBenefits(dante,route) {
 }
 
 async function assertPublicPricingDesign(page,route,width) {
-  const applies=route==='/'||route==='/psia-skolka-kosice/';
+  // EN HOME now uses the same approved art/card finish with its longer localized title.
+  const englishHome=route==='/en/dog-daycare-kosice/';
+  const applies=route==='/'||route==='/psia-skolka-kosice/'||englishHome;
   const compactHeading=applies;
   const section=page.locator(route==='/'?'#cennik':route==='/psia-skolka-kosice/'?'#lead-pricing':'#pricing');
   const markers=await section.evaluate(el=>{
@@ -1382,6 +1384,7 @@ async function assertPublicPricingDesign(page,route,width) {
         label:el.getAttribute('aria-labelledby')===heading.id&&el.querySelectorAll('h2').length===1,
         text:heading.textContent.trim(),lines:lines.length,size:parseFloat(getComputedStyle(heading).fontSize),
         fits:lines.every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1),
+        usableWidth:bounds.width,longestLine:Math.max(...lines.map(r=>r.width)),shortestLine:Math.min(...lines.map(r=>r.width)),
         desktopEdge:speech.getBoundingClientRect().right-Math.max(...lines.map(r=>r.right))-parseFloat(style.paddingRight)-parseFloat(style.borderRightWidth),
       };
     })():null;
@@ -1396,8 +1399,9 @@ async function assertPublicPricingDesign(page,route,width) {
   if((compactHeading && (actual.pawOverlap < 12 || actual.pawOverlap > 30)) || actual.approved!==applies||actual.fill!==(applies?'rgb(255, 225, 190)':'rgb(255, 164, 20)')||actual.frame!==applies||
      actual.amount!==(applies?'rgb(112, 48, 84)':'rgb(255, 255, 255)')||actual.single!=='rgb(255, 250, 241)'||
      actual.ribbon!=='rgb(184, 46, 127)'||!actual.aligned||
-     (compactHeading?(!head||!head.label||head.text!==(route==='/'?'Koľko stojí deň v psej škôlke?':'Koľko stojí deň v škôlke?')||!head.fits||head.size<15||
-       head.lines<1||head.lines>(width>=(route==="/"?640:375)?1:2)||width>=640&&Math.abs(head.desktopEdge)>3):!!head))
+     (compactHeading?(!head||!head.label||head.text!==(englishHome?'How much does a day at dog daycare cost?':route==='/'?'Koľko stojí deň v psej škôlke?':'Koľko stojí deň v škôlke?')||!head.fits||head.size<15||
+       head.lines<1||head.lines>(englishHome?2:width>=(route==="/"?640:375)?1:2)||
+       (englishHome?(head.longestLine/head.usableWidth<0.6||head.lines===2&&head.shortestLine/head.longestLine<0.4):width>=640&&Math.abs(head.desktopEdge)>3)):!!head))
     throw Error('Pricing art or approved card finish '+route+' '+width+': '+JSON.stringify(actual));
 }
 
