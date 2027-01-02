@@ -563,7 +563,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    renderAll();await loadAnnouncements(true);
  });
  const aria=tr('#bellaAriaDock');
- assert.equal(await aria.count(),0,'real expiry no longer duplicates the overview card in a floating dock');
+ await visible('#bellaAriaDock [data-reason=school]');assert.equal(await aria.locator('[data-reason=vaccine],[data-reason=appointment]').count(),0,'D7 card has no duplicate vaccine float; only the distinct unread school announcement is allowed');
+ assert.equal(await page.evaluate(()=>window.__noticeReads.includes(797)),false,'presentation does not mark the school post read');await aria.locator('.bella-aria-action').click();await visible('#customerBulletinArticleV229');await page.locator('#customerBulletinArticleV229').getByRole('button',{name:'Zavrie\u0165',exact:true}).click();await page.waitForFunction(()=>window.__noticeReads.includes(797));await aria.waitFor({state:'detached'});
  assert.equal(await orderWithVaccines(true),true,'D7 raises actionable cards before calendar and notices');
  assert(await page.evaluate(()=>{
    const order=[...$('bellaOverviewScrollV454').children].map(e=>e.id);
@@ -697,7 +698,8 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    delete state.data.passport_vaccine_pilot_dog_id;
    state.data.notifications=[];renderAll();
  });
- await page.evaluate(async()=>{window.__noticeFixture=[{id:61,active:true,title:'Otváracie dni počas sviatkov 🎄✨',body:'Skúšobný oznam',image_path:'fixture/notice.png',overview_text:'Viacriadkový popis skúšobného oznamu pre kontrolu zobrazenia iba dvoch riadkov.',valid_from:'2026-12-01',show_in_overview:true},{id:63,active:true,title:'Zbierka',body:'Prvá veta. Druhá veta! Tretia veta do upútavky nepatrí.',image_path:'7d062ba9-eb65-4586-9623-9a67f33a2706/81b2588c-1f51-4e16-9d65-16c288c0b054.png',valid_from:'2026-11-30',show_in_overview:true}];await loadAnnouncements(true);});
+ // Test the announcement rail independently for an opted-in push customer. The no-push Aria school flow was tested and acknowledged above.
+ await page.evaluate(async()=>{ensurePushState=async()=>{state.pushChecked=true;state.pushEnabled=true;return true};await ensurePushState();window.__noticeFixture=[{id:61,active:true,title:'Otváracie dni počas sviatkov 🎄✨',body:'Skúšobný oznam',image_path:'fixture/notice.png',overview_text:'Viacriadkový popis skúšobného oznamu pre kontrolu zobrazenia iba dvoch riadkov.',valid_from:'2026-12-01',show_in_overview:true},{id:63,active:true,title:'Zbierka',body:'Prvá veta. Druhá veta! Tretia veta do upútavky nepatrí.',image_path:'7d062ba9-eb65-4586-9623-9a67f33a2706/81b2588c-1f51-4e16-9d65-16c288c0b054.png',valid_from:'2026-11-30',show_in_overview:true}];await loadAnnouncements(true);});
  await visible('#customerNoticeOverviewV376 .customer-notice-panel-v383');
  await page.waitForFunction(()=>document.querySelector('#customerNoticeOverviewV376 .notice-edge path[d]')?.getBBox().height>5);
  assert(await tr('#customerNoticeOverviewV376 .customer-notice-panel-v383').first().evaluate(el=>{
@@ -840,7 +842,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert.equal(await classmates.locator('.classmate-rail').count(),0);assert.equal(await classmates.getByRole('heading').innerText(),'Spolužiaci v škôlke');
  assert.equal(await classmates.locator('.design-roster-row[data-anonymous=true] img').count(),0);
  assert.equal(await classmates.locator('.design-roster-row[data-anonymous=true] .bellin-photo-fallback-mark').textContent(),'🐾');
- assert.equal(await classmates.locator('.design-friend-photo.male').evaluate(e=>getComputedStyle(e).outlineColor),'rgb(103, 153, 207)');
+ assert(await classmates.locator('.design-roster-row[data-roster-sex=male]').evaluate(e=>{const frame=getComputedStyle(e.querySelector('.design-friend-photo')),tag=getComputedStyle(e.querySelector('strong'));return frame.outlineStyle==='none'&&frame.borderTopWidth==='0px'&&(document.documentElement.dataset.customerTheme==='dark'?(tag.backgroundColor==='rgb(41, 61, 90)'&&tag.color==='rgb(185, 216, 250)'):(tag.backgroundColor==='rgb(234, 243, 251)'&&tag.color==='rgb(49, 94, 139)'));}));
  assert(await classmates.locator('.design-roster-row[data-anonymous=true] [data-bellin-paws]').evaluate(el=>{
    const frame=el.getBoundingClientRect();
    const r=el.querySelector('.bellin-photo-fallback-mark').getBoundingClientRect();
@@ -1446,7 +1448,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      getComputedStyle(card).backgroundColor!=='rgba(0, 0, 0, 0)'&&x.width>=44&&x.height>=44&&x.right<=r.right&&x.top>=r.top&&
      getComputedStyle(m.querySelector('.pass-interest-disclaimer-v44')).display!=='none'&&getComputedStyle(bubble,'::before').content==='none'&&
      a.right<b.left&&Math.abs(a.top-b.top)<1&&Math.abs((b.width/a.width)-7/3)<=.15&&
-     a.height>=44&&b.height>=44&&yes.scrollWidth<=yes.clientWidth+1&&getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(n).borderTopWidth==='1px'&&yes.textContent==='Mám záujem';
+     a.height>=44&&b.height>=44&&yes.scrollWidth<=yes.clientWidth+1&&getComputedStyle(n).backgroundColor==='rgba(0, 0, 0, 0)'&&getComputedStyle(n).borderTopWidth==='0px'&&yes.textContent==='Mám záujem';
  }),'the portrait bubble owns the copy and the same-row actions fit without losing an accessible title');
  assert(await tr('#passRenewalLaterV38').evaluate(el=>el===document.activeElement));
  await tr('#passRenewalModalV38').getByRole('button',{name:'Neskôr'}).click();
@@ -1458,7 +1460,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  assert(await tr('#passRenewalModalV38').isHidden(),'unverified direct invocation without a committed final reservation stays silent');
  await page.evaluate(()=>{void window.showPostBookingPassChoicesV281([{dogId:1,date:'2026-12-29',reason:'expiry',total:10}]);});
  await visible('#passRenewalModalV38[data-bellin-draft-renewal]');
- assert.match(await tr('#passRenewalModalV38 .bellin-renewal-bubble').innerText(),/už permanentka nebude platiť, pretože jej skončila platnosť\. Ide preto o jednorazový vstup\..*Neskôr zostane rezervácia jednorazová/s);
+ assert.match(await tr('#passRenewalModalV38 .bellin-renewal-bubble').innerText(),/už permanentka nebude platiť, pretože jej skončila platnosť\. Ide preto o jednorazový vstup\..*Ak vyberiete Neskôr, vybraný termín zostane jednorazovým vstupom/s);
  const renewLater=tr('#passRenewalLaterV38'),renewYes=tr('#passRenewalRequestV38');
  assert(await renewLater.evaluate(el=>document.activeElement===el));
  await page.keyboard.press('Shift+Tab');

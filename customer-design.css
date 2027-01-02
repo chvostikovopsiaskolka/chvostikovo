@@ -9146,7 +9146,7 @@ html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #custo
 html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500 #customerPassportVaccinesV501 [data-passport-prevention-cards]{padding-inline:3px!important}
 html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingTab #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive])>.bellin-cutout-shape>path:first-child{fill:none!important;stroke:none!important}
 html[data-bella-redesign][data-customer-theme=dark]{
- --bellin-rule:rgb(255 255 255 / 15%);
+ --bellin-rule:rgb(255 255 255 / 22%);
 }
 html[data-bella-redesign][data-customer-theme=dark].customer-design :is(#customerPassportPageV500 #customerPassportV500,#bellaOverviewScrollV454 #bellaOverviewVaccines) .care-card.passport-vaccine[data-status]>.bellin-cutout-shape>path:first-child,
 html[data-bella-redesign][data-customer-theme=dark].customer-design #bookingTab #bellaOverviewScrollV454>#designNearest:not([data-bellin-archive]) .design-visit-card[data-bellin-cutout]>.bellin-cutout-shape>path:first-child{
@@ -9304,3 +9304,75 @@ html[data-bella-redesign] #bookingTab #bellaOverviewScrollV454 #designNearest .d
 html[data-bella-redesign] :is(#customerPassportPageV500 #customerPassportV500,#bookingTab #bellaOverviewScrollV454 #bellaOverviewVaccines) :is(.care-card.passport-vaccine,.passport-prevention-cards article)[data-bellin-cutout]>.bellin-state-icon[data-tone=valid]{background:#216242!important;color:#fff!important}
 html[data-bella-redesign] #bookingTab #bellaOverviewScrollV454 #designNearest .design-visit-card[data-status=approved]>.bellin-state-icon[data-tone=valid] svg,
 html[data-bella-redesign] :is(#customerPassportPageV500 #customerPassportV500,#bookingTab #bellaOverviewScrollV454 #bellaOverviewVaccines) :is(.care-card.passport-vaccine,.passport-prevention-cards article)[data-bellin-cutout]>.bellin-state-icon[data-tone=valid] svg{color:#fff!important;stroke:#fff!important}
+
+/* Same dark-mode elevation role for the actual Aria notification dialog (not maintenance/update). */
+html[data-bella-redesign][data-customer-theme=dark] body>dialog#bellaAriaDock .bella-aria-bubble{
+ background:var(--chv-modal)!important;color:var(--chv-ink)!important
+}
+
+/* Dark passport card progress tracks remain legible without changing fill or dimensions. */
+html[data-bella-redesign][data-customer-theme=dark] :is(#customerPassportV500 :is(.care-card,[data-passport-prevention-cards]),#bellaOverviewVaccines .care-card,#passportVaccineDialogV503 .proof-expiry,#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary) progress{outline:1px solid var(--chv-edge-strong)!important;outline-color:color-mix(in srgb,var(--chv-edge-strong) 72%,var(--chv-ink) 28%)!important;outline-offset:0!important}
+
+/* Menu owner editor is a single visible modal above its real originating screen. */
+html[data-bella-redesign] #bookingDockMenuV485 .bella-menu-owner-edit svg{width:16px!important;height:16px!important;flex:none}
+#customerPassportPageV500[data-menu-owner-transient]{visibility:hidden!important}
+html[data-bella-redesign] #customerPassportPageV500 #customerPassportV500[data-passport-active-section-v628]>#passportOwnerDetails[data-menu-owner-editor]{display:block!important;position:fixed!important;inset:0 auto auto 0!important;visibility:hidden!important;pointer-events:none!important}
+#customerPassportPageV500 #passportOwnerDetails[data-menu-owner-editor] dialog[open]{visibility:visible!important;pointer-events:auto!important}
+
+/* Prevention: secondary view-photo CTA and pending content use the established ring. */
+html[data-bella-redesign] #passportPreventionDialog[data-prevention-v2] .prevention-v2-summary-actions button.prevention-v2-photo-load{background:transparent!important;color:var(--chv-ink)!important;position:relative;display:grid;place-items:center;min-height:44px!important}
+#passportPreventionDialog[data-prevention-v2] .prevention-photo-spinner{border-color:color-mix(in srgb,currentColor 28%,transparent)!important;border-top-color:currentColor!important;color:var(--chv-ink);width:18px;height:18px}
+#passportPreventionDialog[data-prevention-v2] .proof-choice[data-photo-loading]{display:grid!important;place-items:center;min-height:120px}
+#passportPreventionDialog[data-prevention-v2] .proof-choice .bella-replace{padding:0!important;line-height:1;color:#2b202c!important;background:radial-gradient(circle,#fff 48%,transparent 51%)!important;display:grid;place-items:center}
+#passportPreventionDialog[data-prevention-v2] .proof-choice .bella-replace svg{display:block;width:17px;height:17px}
+html[data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] .proof-choice .bella-replace{color:var(--chv-ink)!important;background:radial-gradient(circle,var(--chv-raised) 48%,transparent 51%)!important}
+
+/* Large classmates sheet: sex tones belong to the decoded photo name sticker only. */
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] #customerDesignModalBody .design-roster-row .design-friend-photo{border:0!important;outline:none!important}
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] .design-roster-row[data-roster-sex=male]{--roster-label-bg:#eaf3fb;--roster-label-ink:#315e8b}
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] .design-roster-row[data-roster-sex=female]{--roster-label-bg:#fff2f8;--roster-label-ink:#582d4d}
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] .design-roster-row[data-roster-sex=neutral]{--roster-label-bg:#f4f1f3;--roster-label-ink:#3b303b}
+html[data-bella-redesign][data-customer-theme=dark] #customerDesignModal[data-bella-modal=classmates] .design-roster-row[data-roster-sex=male]{--roster-label-bg:#293d5a;--roster-label-ink:#b9d8fa}
+html[data-bella-redesign][data-customer-theme=dark] #customerDesignModal[data-bella-modal=classmates] .design-roster-row[data-roster-sex=female]{--roster-label-bg:#543346;--roster-label-ink:#ffd0e6}
+html[data-bella-redesign][data-customer-theme=dark] #customerDesignModal[data-bella-modal=classmates] .design-roster-row[data-roster-sex=neutral]{--roster-label-bg:var(--chv-raised);--roster-label-ink:var(--chv-ink)}
+html[data-bella-redesign] #customerDesignModal[data-bella-modal=classmates] .design-roster-row[data-roster-sex]:not([data-anonymous=true]):has(.design-friend-photo.design-photo-ready-v404) strong{background:var(--roster-label-bg)!important;color:var(--roster-label-ink)!important}
+
+/* Compact pass: keep the actual validity meter and paws; remove only the extra ticket surface. */
+html[data-bella-redesign].customer-design #bookingTab:has(>#bellaOverviewScrollV454>[data-bellin-inline]) #bookingDogProfile[data-bellin-profile-layout][data-bellin-compact]>#designTicket.passport-embedded-pass{background:transparent!important;background-image:none!important;box-shadow:none!important;outline:none!important;border-color:transparent!important}
+html[data-bella-redesign].customer-design #bookingTab #bookingDogProfile #designTicket.passport-embedded-pass .design-pass-meter-v452[data-pending-validity=true]{background:color-mix(in srgb,var(--chv-edge-strong) 38%,transparent)!important}
+
+/* Shared dark interior rule; keep ornament, status colors and all light mode unchanged. */
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewScrollV454 #designNearest:not([data-bellin-archive]) .design-visit-card[data-bella-card]{--bellin-overview-divider:var(--bellin-rule)}
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewScrollV454 #designNearest:not([data-bellin-archive]) .design-visit-card[data-bella-card] .design-nearest-head>strong::after{background:var(--bellin-rule);opacity:1}
+html[data-bella-redesign][data-customer-theme=dark].customer-design #gradebookTab .gradebook-entry-row-v2{border-color:var(--bellin-rule)}
+/* Information on an elevated modal uses a derived, slightly lighter version of the established modal surface. */
+html[data-bella-redesign][data-customer-theme=dark] #passportVaccineDialogV503 aside.care-info{background:var(--chv-modal)!important;background:color-mix(in srgb,var(--chv-modal) 90%,var(--chv-ink) 10%)!important}
+/* Existing term articles and confirmed history cards have the same visible thin boundary. */
+html[data-bella-redesign][data-customer-theme=dark] :is(#schoolRulesModalV55,#schoolTermsModal,#customerReleasePreviewV635) :is(.terms-point-v97,.terms-history-row){border-color:var(--bellin-rule)!important}
+html[data-bella-redesign][data-customer-theme=dark] #schoolRulesModalV55[data-confirmed-sheet] .terms-history-compact .terms-history-row{border-color:var(--bellin-rule)!important}
+
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewGradeV589 .overview-care-mark{border-color:var(--bellin-rule)!important}
+html[data-bella-redesign][data-customer-theme=dark] #bellaOverviewVetV589 .overview-care-divider-v592{background:var(--bellin-rule);opacity:1}
+
+/* Notice choices: paired acknowledgment and real call remain equal, with text-only secondary actions. */
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-vet-actions:not([data-returning]){grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-vet-actions:not([data-single-ack]) button:not(.bella-aria-vet-primary){border:0!important;box-shadow:none!important;background:transparent!important;color:#763654!important;padding-inline:3px;white-space:nowrap;font-size:clamp(12px,3.8vw,13px)}
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-vet-actions :is(.bella-aria-vet-primary,[data-single-ack]>button){background:#763654!important;color:#fff!important;border:0!important}
+html[data-bella-redesign][data-customer-theme=dark] body>dialog#bellaAriaDock .bella-aria-vet-actions:not([data-single-ack]) button:not(.bella-aria-vet-primary){color:var(--chv-secondary-text,#efb6d2)!important}
+html[data-bella-redesign][data-customer-theme=dark] body>dialog#bellaAriaDock .bella-aria-vet-actions :is(.bella-aria-vet-primary,[data-single-ack]>button){background:var(--chv-plum,#763654)!important;background:color-mix(in srgb,var(--chv-plum,#763654) 85%,var(--chv-ink,#f6f4f7) 15%)!important;color:#fff!important}
+html[data-bella-redesign] #passRenewalModalV38:is([data-bellin-draft-renewal],[data-bellin-ordinary-aria]) #passRenewalRequestV38{background:#763654!important;color:#fff!important}
+html[data-bella-redesign] #passRenewalModalV38:is([data-bellin-draft-renewal],[data-bellin-ordinary-aria]) #passRenewalLaterV38{border:0!important;box-shadow:none!important;background:transparent!important;color:#763654!important}
+html[data-bella-redesign][data-customer-theme=dark] #passRenewalModalV38:is([data-bellin-draft-renewal],[data-bellin-ordinary-aria]) #passRenewalRequestV38{background:var(--chv-plum,#763654)!important;background:color-mix(in srgb,var(--chv-plum,#763654) 85%,var(--chv-ink,#f6f4f7) 15%)!important;color:#fff!important}
+html[data-bella-redesign][data-customer-theme=dark] #passRenewalModalV38:is([data-bellin-draft-renewal],[data-bellin-ordinary-aria]) #passRenewalLaterV38{color:var(--chv-secondary-text,#efb6d2)!important}
+/* Renewal portrait sits in the decorative outer layer, never in the clipped scroll card. */
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-shell{position:relative;width:min(calc(100vw - 28px),420px);max-width:100%;margin-inline:auto}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-shell>.legal-card{width:100%!important;box-sizing:border-box}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .bellin-renewal-portrait{position:absolute;top:-20px;right:50px;width:62px;height:62px;object-fit:contain;pointer-events:none;z-index:2}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] #passRenewalTitleV38{padding-inline-end:90px!important;white-space:normal!important}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-ordinary-aria] .legal-card::after{right:50px!important;top:-18px!important}
+html[data-bella-redesign] #passRenewalModalV38[data-bellin-draft-renewal] .pass-interest-disclaimer-v44{text-align:center}
+
+html[data-bella-redesign] body>dialog#bellaAriaDock .bella-aria-bubble[data-reason=pass-approved] .bella-aria-action{width:100%;background:#763654!important;color:#fff!important}
+html[data-bella-redesign][data-customer-theme=dark] body>dialog#bellaAriaDock .bella-aria-bubble[data-reason=pass-approved] .bella-aria-action{background:var(--chv-plum,#763654)!important;background:color-mix(in srgb,var(--chv-plum,#763654) 85%,var(--chv-ink,#f6f4f7) 15%)!important;color:#fff!important}
+
+html[data-bella-redesign] #bellaAriaDock .bella-aria-approval-tail{display:block;margin-top:.55em}

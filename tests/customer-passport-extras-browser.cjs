@@ -11,7 +11,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 (async()=>{
  let browser;try{
  browser=await engine.launch(engine===webkit?{headless:true,executablePath:process.env.WEBKIT_PATH||undefined}:{headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox']});
- for(const dogs of [2])for(const width of [320,360,390,430]){
+ for(const dogs of [2])for(const width of (process.env.OWNER_MENU_ONLY?[320,390]:[320,360,390,430])){
  const context=await browser.newContext({viewport:{width,height:844},hasTouch:true,serviceWorkers:'block',...(engine===webkit?{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1'}:{})}),page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(page.url().split('?').at(-1).slice(0,40)+' '+e.message));
  await page.route('**/*',async route=>{
@@ -89,6 +89,11 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    Object.assign(state.data.dogs[0],{birth_date:'2019-11-07',breed:'Irish Wolfhound',weight_kg:25,neutered:true,allergies:null,temperament:'Aktívna a zvedavá.'});
  });
 
+ const openMenuOwner=async()=>{await page.locator('#bookingDockSettingsV485').click();await page.locator('[data-dock-action=passportOwnerDetails]').click();await page.locator('.bella-menu-owner-summary').waitFor();assert.equal(await page.locator('.bella-menu-owner-summary dd').count(),3);assert(await page.locator('.bella-menu-owner-summary>div').evaluateAll(rows=>rows.every(row=>{const title=row.querySelector('dt'),value=row.querySelector('dd');return value.getBoundingClientRect().top-title.getBoundingClientRect().bottom<=5&&Number(getComputedStyle(title).fontWeight)<Number(getComputedStyle(value).fontWeight);})),'owner read labels remain associated and compact');const pencil=page.locator('.bella-menu-owner-edit');assert(await pencil.evaluate(e=>{const b=e.getBoundingClientRect(),i=e.querySelector('svg').getBoundingClientRect();return b.width>=44&&b.height>=44&&i.width<=16&&i.height<=16;}));await pencil.click();await page.locator('#passportOwnerDetails dialog[open]').waitFor();assert.equal(await page.locator('#bookingDockMenuV485[open]').count(),0);assert.equal(await page.locator('dialog[open]').count(),1);};
+ if(process.env.OWNER_MENU_ONLY){
+  const ownerDialog=page.locator('#passportOwnerDetails dialog[open]');await openMenuOwner();assert(await page.locator('#customerPassportPageV500[data-menu-owner-transient]').count());assert.equal(await page.locator('#customerPassportPageV500').evaluate(e=>getComputedStyle(e).visibility),'hidden');await ownerDialog.locator('input[name=full_name]').fill('Synthetic cancelled');await ownerDialog.locator('button[type=button]').first().click();await page.locator('#customerPassportPageV500').waitFor({state:'detached'});assert.equal(await page.evaluate(()=>state.data.profile.full_name),'Testovací majiteľ');
+  await open();await page.locator('.bella-passport-sections button[aria-controls=customerPassportVaccinesV501]').click();await page.evaluate(()=>{window.__originalPassport=document.querySelector('#customerPassportPageV500');});await openMenuOwner();assert(await page.evaluate(()=>window.__originalPassport===document.querySelector('#customerPassportPageV500')));assert.equal(await page.locator('#customerPassportV500').getAttribute('data-passport-active-section-v628'),'customerPassportVaccinesV501');await ownerDialog.locator('input[name=full_name]').fill('Synthetic saved');await ownerDialog.locator('button[type=submit]').click();await ownerDialog.waitFor({state:'detached'});assert(await page.evaluate(()=>window.__originalPassport===document.querySelector('#customerPassportPageV500')&&state.data.profile.full_name==='Synthetic saved'));assert.equal(await page.locator('#customerPassportV500').getAttribute('data-passport-active-section-v628'),'customerPassportVaccinesV501');assert.equal(await page.locator('#bookingDockMenuV485[open]').count(),0);console.log('PASS menu owner editor source preservation',width,engine.name());await context.close();continue;
+ }
  const shot=async label=>{if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-'+width+'-'+label+'.png'});};
  await page.evaluate(()=>{state.data={...state.data};window.__extrasHold=new Promise(resolve=>window.__releaseExtrasHold=resolve);window.customerPreloadPassportExtrasV585(state.data);window.customerPreloadPassportExtrasV585(state.data);});
  await page.waitForFunction(()=>window.__extrasCalls.length===3);
@@ -379,14 +384,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await fields.getByRole('button',{name:'Upraviť údaje psíka'}).click();await page.evaluate(()=>{window.__temperamentMode='current';window.__profileSaveFail=true;window.__holdProfileSave=true;});await dogSave.tap();await page.waitForFunction(()=>typeof window.__releaseProfileSave==='function');assert(await dogSave.getByText('Ukladám údaje…').isVisible());await page.evaluate(()=>{window.__holdProfileSave=false;window.__releaseProfileSave();delete window.__releaseProfileSave;});await page.waitForFunction(()=>!document.querySelector('#passportDogDetails dialog button[type=submit]').disabled);assert(await dogSave.getByText('Uložiť údaje').isVisible());assert.equal(await dogSave.getAttribute('aria-busy'),null);assert(await fields.locator('dialog').isVisible());await page.evaluate(()=>window.__profileSaveFail=false);await dogSave.tap();await fields.locator('dialog').waitFor({state:'detached'});
  await page.evaluate(()=>{window.__temperamentMode='current';delete window.__freshTemperament;window.__profileCalls=[window.__profileCalls[0]];});
  assert(await fields.locator('[data-passport-note-key=allergies] [data-preview-read]').evaluate(n=>n.scrollHeight<=n.clientHeight+1));
- await page.locator('#bookingDockSettingsV485').click();await page.locator('[data-dock-action=passportOwnerDetails]').click();await page.locator('.bella-menu-owner-summary').waitFor();assert.equal(await page.locator('.bella-menu-owner-summary dd').count(),3);await page.locator('.bella-menu-owner-edit').click();await page.locator('#customerPassportPageV500[data-owner-details] #passportOwnerDetails dialog[open]').waitFor();await page.locator('#passportOwnerDetails dialog button[type=button]').first().click();await page.locator('#passportOwnerDetails dialog').waitFor({state:'detached'});
+ await openMenuOwner();await page.locator('#passportOwnerDetails dialog button[type=button]').first().click();await page.locator('#passportOwnerDetails dialog').waitFor({state:'detached'});
  const owner=page.locator('#passportOwnerDetails');
- await shot('owner-read');
- assert(await owner.locator('dl>div').evaluateAll(rows=>rows.every(row=>{
-   const title=row.querySelector('dt'),value=row.querySelector('dd');
-   return value.getBoundingClientRect().top-title.getBoundingClientRect().bottom<=5&&Number(getComputedStyle(title).fontWeight)>Number(getComputedStyle(value).fontWeight);
- })),'consistent owner field spacing and type');
- await owner.locator('[data-passport-action=contact]').tap();
+ await openMenuOwner();
  const dialog=owner.locator('dialog');
  await dialog.waitFor();await shot('owner');
  assert(await dialog.evaluate(d=>d.scrollWidth<=d.clientWidth));
@@ -398,7 +398,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  await dialog.locator('input[name=full_name]').fill('Zmena');
  await page.keyboard.press('Escape');
  assert.equal(await page.evaluate(()=>state.data.profile.full_name),'Testovací majiteľ');
- await owner.locator('[data-passport-action=contact]').tap();
+ await openMenuOwner();
  await dialog.locator('input[name=full_name]').fill('Test Owner');
  await dialog.getByLabel('Krajina predvoľby').selectOption('+44');
  await dialog.locator('input[name=phone]').fill('20 7946 0958');

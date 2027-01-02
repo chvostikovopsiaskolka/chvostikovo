@@ -38,7 +38,7 @@ jobs:
           QA_RUNTIME_NODE_MODULES: ${{ runner.temp }}/qa-parser/node_modules
         run: |-
           node scripts/qa-baseline-check.mjs
-          node --test scripts/qa-impact-core.test.mjs scripts/qa-impact-ci.test.mjs scripts/qa-source-graph.test.mjs scripts/qa-test-sync.test.mjs
+          node --test scripts/qa-impact-core.test.mjs scripts/qa-impact-ci.test.mjs scripts/qa-source-graph.test.mjs scripts/qa-test-sync.test.mjs scripts/qa-workflow-inventory.test.mjs
       - name: Preserve candidate assertions (qa.testSync)
         if: github.event_name == 'pull_request'
         env:
@@ -557,7 +557,7 @@ jobs:
       fail-fast: false
       matrix:
         lane: [other, webkit]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     env:
       LIBGL_ALWAYS_SOFTWARE: "1"
       QA_ENGINE_LANE: ${{ matrix.lane }}
@@ -568,6 +568,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Verify pinned browser runner host
+        run: node scripts/qa-workflow-inventory.mjs --verify-browser-host .github/workflows/admin-stability.yml customer-browser-lanes
       - name: Reuse pinned QA parser
         uses: actions/cache@v4
         id: qa-parser-cache
@@ -604,6 +606,8 @@ jobs:
             npm install --prefix "$RUNNER_TEMP/chvo-v3-browser" --no-save --no-package-lock playwright@1.62.1 pngjs@7.0.0 @electric-sql/pglite@0.5.10 --no-audit --no-fund
           fi
           echo "CODEX_PRIMARY_RUNTIME_NODE_MODULES=$RUNNER_TEMP/chvo-v3-browser/node_modules" >> "$GITHUB_ENV"
+      - name: Verify installed browser runtime pin
+        run: node scripts/qa-workflow-inventory.mjs --verify-browser-install .github/workflows/admin-stability.yml customer-browser-lanes "$RUNNER_TEMP/chvo-v3-browser/node_modules"
       - name: Reuse pinned Playwright browsers
         uses: actions/cache@v4
         with:
@@ -754,6 +758,22 @@ jobs:
           qa_lane webkit 75 env V3_ENGINE=webkit node tests/customer-prevention-v2-browser.cjs
           qa_lane other 76 node tests/customer-photo-lifecycle-v610-browser.cjs
           qa_lane webkit 77 env V3_ENGINE=webkit node tests/customer-photo-lifecycle-v610-browser.cjs
+          qa_lane other 78 env TERMS_DARK_ONLY=1 node tests/customer-release-onboarding-v1-canonical-browser.cjs
+          qa_lane webkit 79 env V3_ENGINE=webkit TERMS_DARK_ONLY=1 node tests/customer-release-onboarding-v1-canonical-browser.cjs
+          qa_lane other 80 node tests/customer-pass-track-v635-browser.cjs
+          qa_lane webkit 81 env V3_ENGINE=webkit node tests/customer-pass-track-v635-browser.cjs
+          qa_lane other 82 node tests/customer-dark-interior-surface-v635-browser.cjs
+          qa_lane webkit 83 env V3_ENGINE=webkit node tests/customer-dark-interior-surface-v635-browser.cjs
+          qa_lane other 84 env PREVENTION_PHOTO_ONLY=1 node tests/customer-prevention-v2-browser.cjs
+          qa_lane webkit 85 env V3_ENGINE=webkit PREVENTION_PHOTO_ONLY=1 node tests/customer-prevention-v2-browser.cjs
+          qa_lane other 86 env OWNER_MENU_ONLY=1 node tests/customer-passport-extras-browser.cjs
+          qa_lane webkit 87 env V3_ENGINE=webkit OWNER_MENU_ONLY=1 node tests/customer-passport-extras-browser.cjs
+          qa_lane other 88 node tests/customer-release-preview-v635-browser.cjs
+          qa_lane webkit 89 env V3_ENGINE=webkit node tests/customer-release-preview-v635-browser.cjs
+          qa_lane other 90 node tests/customer-pass-approved-aria-v635-browser.cjs
+          qa_lane webkit 91 env V3_ENGINE=webkit node tests/customer-pass-approved-aria-v635-browser.cjs
+          qa_lane other 92 env RENEWAL_NOTICE_ONLY=1 node tests/customer-calendar-sheet-v600-browser.cjs
+          qa_lane webkit 93 env V3_ENGINE=webkit RENEWAL_NOTICE_ONLY=1 node tests/customer-calendar-sheet-v600-browser.cjs
       - name: Run only proven affected product regressions
         if: steps.impact.outputs.scope == 'scoped' && matrix.lane == 'other'
         env:
@@ -802,7 +822,7 @@ jobs:
   liquid-v3-browser:
     needs: customer-browser-lanes
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Require both browser lanes to succeed
         env:
@@ -814,6 +834,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Verify pinned browser runner host
+        run: node scripts/qa-workflow-inventory.mjs --verify-browser-host .github/workflows/admin-stability.yml liquid-v3-browser
       - name: Reuse pinned QA parser
         uses: actions/cache@v4
         id: qa-parser-cache
@@ -835,6 +857,8 @@ jobs:
             npm install --prefix "$RUNNER_TEMP/chvo-v3-browser" --no-save --no-package-lock playwright@1.62.1 pngjs@7.0.0 @electric-sql/pglite@0.5.10 --no-audit --no-fund
           fi
           echo "CODEX_PRIMARY_RUNTIME_NODE_MODULES=$RUNNER_TEMP/chvo-v3-browser/node_modules" >> "$GITHUB_ENV"
+      - name: Verify installed browser runtime pin
+        run: node scripts/qa-workflow-inventory.mjs --verify-browser-install .github/workflows/admin-stability.yml liquid-v3-browser "$RUNNER_TEMP/chvo-v3-browser/node_modules"
       - uses: actions/download-artifact@v4
         with:
           pattern: customer-browser-lane-*
@@ -854,7 +878,7 @@ jobs:
           cmp "$a/key" "$b/key"
           scope="$(cat "$a/scope")"
           if [[ "$scope" == full ]]; then
-            diff -u <(seq 1 77) <(cat "$a/passed" "$b/passed" | sort -n)
+            diff -u <(seq 1 93) <(cat "$a/passed" "$b/passed" | sort -n)
           elif [[ "$scope" == scoped ]]; then
             cmp "$a/plan.json" "$b/plan.json"
             test -f "$a/previous.json"
