@@ -318,3 +318,11 @@ dialog[data-passport-chip-review][data-vaccine-camera][data-full-page] [data-chi
   }
   dialog[data-passport-chip-review][data-vaccine-camera][data-full-page][open] > [data-chip-review-controls]{position:relative;inset:auto;margin-top:0}
 }
+/* Completed and reminder dates share one value-column center. Keep the due row and actions full width. */
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary>.prevention-v2-pair:nth-child(-n+2){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,110px);align-items:baseline}
+#passportPreventionDialog[data-prevention-v2] .prevention-v2-summary>.prevention-v2-pair:nth-child(-n+2)>strong{justify-self:center;text-align:center;max-width:100%;overflow-wrap:anywhere}
+@supports(grid-template-columns:subgrid){
+ #passportPreventionDialog[data-prevention-v2] .prevention-v2-summary{grid-template-columns:minmax(0,1fr) max-content;column-gap:10px}
+ #passportPreventionDialog[data-prevention-v2] .prevention-v2-summary>*{grid-column:1/-1}
+ #passportPreventionDialog[data-prevention-v2] .prevention-v2-summary>.prevention-v2-pair:nth-child(-n+2){grid-template-columns:subgrid}
+}

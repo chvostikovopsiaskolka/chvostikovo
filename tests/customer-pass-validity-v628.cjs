@@ -3,7 +3,7 @@ const app=fs.readFileSync('app.js','utf8'), locale=fs.readFileSync('customer-loc
 const slice=(a,b)=>{const first=app.indexOf(a),last=app.indexOf(b,first+1);assert(first>=0&&last>first);return app.slice(first,last)};
 let today='2027-01-01',dogs=[{id:1,name:'Test dog',default_entry_type:'pass'},{id:2,name:'Second dog',default_entry_type:'pass'}],pass={id:5,dog_id:1,dog_ids:[1,2],is_shared:true,status:'active',used_entries:0,total_entries:10,purchased_on:'2027-01-01',valid_from:null,valid_until:null,no_expiry:false};
 const data={dogs,passes:[pass],reservations:[{id:10,dog_id:1,status:'booked',pass_id:5,reservation_date:'2027-01-04'}],pass_requests:[],requests:[]},root={dataset:{},innerHTML:''},body={textContent:''},modal={querySelector:()=>body,remove:()=>{},toggleAttribute:()=>{},classList:{remove:()=>{}}};
-const w={state:{data},bratislavaToday:()=>today,selectedDog:()=>dogs[0],$:id=>id==='passSummary'?root:modal,skDate:x=>x,pickerDogsV254:()=>dogs,futureItems:()=>[],esc:x=>String(x),window:{},ensurePassInterestConfirmation:()=>{}};
+const messages=[];const w={document:{documentElement:{lang:'sk'}},toast:msg=>messages.push(msg),state:{data},bratislavaToday:()=>today,selectedDog:()=>dogs[0],$:id=>id==='passSummary'?root:modal,skDate:x=>x,pickerDogsV254:()=>dogs,futureItems:()=>[],esc:x=>String(x),window:{},ensurePassInterestConfirmation:()=>{}};
 vm.createContext(w);vm.runInContext(slice('function passAllowsDogV244(','function renderPassSummary(){'),w);vm.runInContext(slice('function selectedPassBadgesV462(','function selectedDayShortV499('),w);vm.runInContext(slice('function showPassInterestConfirmation(','function openSharedPassRequestV260('),w);
 const expire=(start,total,purchase,expected)=>assert.equal(w.passProjectedExpiryV628(start,total,purchase),expected);
 expire('2027-01-04',10,'2027-01-01','2027-02-08');expire('2027-01-04',10,'2026-12-31','2027-03-04');expire('2027-01-04',20,'2027-01-01','2027-03-04');expire('2027-01-04',10,null,'2027-03-04');expire('2026-12-31',10,'2026-12-31','2027-02-28');expire('2027-03-25',10,'2027-01-01','2027-04-29');
@@ -34,6 +34,6 @@ pass.purchased_on='2027-01-01';pass.total_entries=20;assert(badgeFor('2027-02-09
 pass.total_entries=10;pass.no_expiry=true;assert(badgeFor('2027-02-09').every(x=>x.passId===5));pass.no_expiry=false;
 pass.valid_until='2027-03-15';pass.valid_from='2027-01-04';assert(badgeFor('2027-02-09').every(x=>x.passId===5));
 for(const [date,total,shared,period] of [['2027-01-01',10,false,'5 týždňov'],['2027-01-01',10,true,'5 týždňov'],['2027-01-01',20,false,'2 mesiace'],['2027-01-01',20,true,'2 mesiace'],['2026-12-31',10,false,'2 mesiace'],['2026-12-31',10,true,'2 mesiace']]){
- today=date;w.showPassInterestConfirmation(shared?[1,2]:[1],total);assert(body.textContent.includes(period+' od prvého použitia'));assert(body.textContent.includes('0/'+total));assert(locale.includes(JSON.stringify(body.textContent)),'missing exact English runtime dictionary key');
+ today=date;w.showPassInterestConfirmation(shared?[1,2]:[1],total);assert.equal(messages.at(-1),'Záujem o permanentku sme prijali.');assert.equal(body.textContent,'');
 }
-console.log('PASS actual customer pass summary, planned/queued/legacy and unknown/new contract, recorded date, no-expiry, read-only shared badge day35/day36, readiness SK/EN mappings');
+w.document.documentElement.lang='en';w.showPassInterestConfirmation();assert.equal(messages.at(-1),'We received your interest in a pass.');console.log('PASS actual pass validity rules and truthful pending interest SK/EN toast');

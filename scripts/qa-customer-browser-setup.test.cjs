@@ -74,10 +74,17 @@ test('existing workflow invokes setup on both lanes and retains every original p
   assert.match(workflow, /qa_lane other 46 node tests\/customer-liquid-v3-browser\.cjs/);
   assert.match(workflow, /qa_lane other 59 node tests\/customer-login-cutout-preview\.cjs/);
   const ordinals = [...workflow.matchAll(/^\s*qa_lane (other|webkit) (\d+) (.+)$/gm)];
-  assert.deepEqual(ordinals.map(x => Number(x[2])).sort((a,b)=>a-b), Array.from({length:77},(_,i)=>i+1));
+  assert.deepEqual(ordinals.map(x => Number(x[2])).sort((a,b)=>a-b), Array.from({length:93},(_,i)=>i+1));
+  // New V635 paired focused cases extend, never replace, the original 77 lanes.
+  const appended=ordinals.filter(x=>Number(x[2])>=78);
+  assert.deepEqual(appended.map(x=>Number(x[2])),Array.from({length:16},(_,i)=>i+78));
+  for(let i=0;i<appended.length;i+=2){
+    assert.equal(appended[i][1],'other');assert.equal(appended[i+1][1],'webkit');
+    assert.equal(appended[i+1][3].replace('V3_ENGINE=webkit ',''),appended[i][3].startsWith('env ')?appended[i][3]:'env '+appended[i][3]);
+  }
   assert(ordinals.filter(x=>x[1]==='webkit').every(x=>x[3].includes('V3_ENGINE=webkit ')));
   assert.match(workflow, /if: steps.impact.outputs.scope == 'scoped' && matrix.lane == 'other'/);
   assert.match(workflow, /Require both browser lanes to succeed/);
-  assert.match(workflow, /diff -u <\(seq 1 77\)/);
+  assert.match(workflow, /diff -u <\(seq 1 93\)/);
   assert.doesNotMatch(workflow, /install --with-deps chromium webkit/);
 });

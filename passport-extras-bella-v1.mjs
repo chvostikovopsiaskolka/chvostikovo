@@ -330,6 +330,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
   const focusV2=()=>dialogTitle.focus({preventScroll:true});
   const muted=(text)=>el('p',text,{class:'prevention-v2-muted'});
   const statusText=()=>el('p','',{role:'status','aria-live':'polite',class:'prevention-v2-status'});
+  const photoSpinner=()=>el('span',null,{class:'passport-save-inline-spinner prevention-photo-spinner','aria-hidden':'true'});
   const primary=(text,fn)=>{const b=button(text,fn);b.className='prevention-v2-primary';return b;};
   const quiet=(text,fn)=>{const b=button(text,fn);b.className='prevention-v2-text';return b;};
   const pair=(title,value)=>{const d=el('div',null,{class:'prevention-v2-pair'});d.append(el('span',title),el('strong',value));return d;};
@@ -342,7 +343,7 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
   function privatePhoto(row, target, auto=false, photoTarget=target){
     const note=statusText();const load=quiet(l('Zobraziť fotku','View photo'),async()=>{
       if(!valid()||!dialog.open||!load.isConnected||load.disabled)return;
-      const generation=v2Generation;load.disabled=true;note.textContent=l('Načítavam…','Loading…');
+      const generation=v2Generation;load.disabled=true;load.setAttribute('aria-busy','true');load.setAttribute('aria-label',l('Načítavam fotografiu','Loading photo'));load.replaceChildren(photoSpinner());note.classList.add('design-sr-only');note.textContent=l('Načítavam fotografiu','Loading photo');
       try{const result=await request({action:'get_passport_prevention_photo_v2',dog_id:dogId,entry_id:row.entry_id});
         if(!valid()||!dialog.open||generation!==v2Generation||!load.isConnected)return;
         const image=result?.data?.image_data;
@@ -356,9 +357,9 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
           photo.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();photo.click();}};
         }
         if(photoTarget===target)load.replaceWith(photo);else{load.remove();note.before(photo);}note.textContent='';
-      }catch{if(valid()&&generation===v2Generation&&load.isConnected){note.textContent=error;load.disabled=false;}}
+      }catch{if(valid()&&generation===v2Generation&&load.isConnected){note.classList.remove('design-sr-only');note.textContent=error;load.disabled=false;load.removeAttribute('aria-busy');load.removeAttribute('aria-label');load.textContent=l('Zobraziť fotku','View photo');}}
     });
-    target.append(load);photoTarget.append(note);
+    load.classList.add('prevention-v2-photo-load');target.append(load);photoTarget.append(note);
     if(auto)target.addEventListener('toggle',()=>{if(target.open&&load.isConnected&&!load.disabled)load.click();});
   }
   function showV2Record(id,row){
@@ -426,18 +427,19 @@ export function mountPassportExtras({ root, dogId, request, isCurrent, scan, pre
     const info=muted(l('Fotografia nie je povinná.','Photo is optional.'));
     const proof=el('div',null,{class:'proof-choice'}),preview=el('img',null,{class:'passport-vaccine-proof',alt:l('Vybraná fotografia','Selected photo'),hidden:''});
     const note=statusText();
-    const remove=button('×',()=>{d.file=null;d.image=null;d.existingImage=null;d.photoMode='remove';picker.value='';preview.hidden=true;preview.removeAttribute('src');choices.hidden=false;info.textContent=l('Fotografia nie je povinná.','Photo is optional.');remove.hidden=true;note.textContent='';picker.focus({preventScroll:true});});
-    remove.className='bella-replace';remove.setAttribute('aria-label',l('Odstrániť fotografiu','Remove photo'));remove.hidden=true;proof.append(preview,remove);
-    function showPreview(image){if(!image)return;preview.src=image;preview.hidden=false;remove.hidden=false;choices.hidden=true;info.textContent=l('Fotografia je pripravená.','Photo is ready.');}
+    const remove=button('×',()=>{d.file=null;d.image=null;d.existingImage=null;d.photoMode='remove';picker.value='';preview.hidden=true;preview.removeAttribute('src');choices.hidden=false;info.hidden=false;info.textContent=l('Fotografia nie je povinná.','Photo is optional.');remove.hidden=true;note.textContent='';picker.focus({preventScroll:true});});
+    remove.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';remove.className='bella-replace';remove.setAttribute('aria-label',l('Odstrániť fotografiu','Remove photo'));remove.hidden=true;proof.append(preview,remove);
+    function showPreview(image){if(!image)return;preview.src=image;preview.hidden=false;remove.hidden=false;choices.hidden=true;info.hidden=true;}
     if(d.image)showPreview(d.image);
     else if(d.row?.has_photo&&d.photoMode==='keep'){
       if(d.existingImage)showPreview(d.existingImage);
-      else {const generation=v2Generation;note.textContent=l('Načítavam fotografiu…','Loading photo…');
+      else {const generation=v2Generation,spinner=photoSpinner();proof.dataset.photoLoading='';proof.setAttribute('aria-busy','true');proof.append(spinner);choices.hidden=true;info.hidden=true;note.classList.add('design-sr-only');note.textContent=l('Načítavam fotografiu','Loading photo');
+        const finishLoading=()=>{spinner.remove();proof.removeAttribute('data-photo-loading');proof.removeAttribute('aria-busy');note.classList.remove('design-sr-only');};
         request({action:'get_passport_prevention_photo_v2',dog_id:dogId,entry_id:d.row.entry_id}).then(result=>{
           if(!valid()||!dialog.open||generation!==v2Generation||d.photoMode!=='keep')return;
           const photo=result?.data?.image_data;if(typeof photo!=='string'||!/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(photo))throw Error('Missing photo');
-          d.existingImage=photo;showPreview(photo);note.textContent='';
-        }).catch(()=>{if(valid()&&dialog.open&&generation===v2Generation&&d.photoMode==='keep'){note.textContent=l('Fotografiu sa nepodarilo načítať. Uložená fotografia zostane zachovaná.','Could not load photo. The existing photo is retained.');}});
+          d.existingImage=photo;finishLoading();showPreview(photo);note.textContent='';
+        }).catch(()=>{if(valid()&&dialog.open&&generation===v2Generation&&d.photoMode==='keep'){finishLoading();choices.hidden=false;info.hidden=false;note.textContent=l('Fotografiu sa nepodarilo načítať. Uložená fotografia zostane zachovaná.','Could not load photo. The existing photo is retained.');}});
       }
     }
     picker.addEventListener('change',async()=>{const file=picker.files?.[0];if(!file)return;

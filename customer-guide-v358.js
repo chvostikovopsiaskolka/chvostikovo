@@ -5,7 +5,10 @@
   let tour=null,offerTimer=null,epoch=0,writing=null;
   const pending=new Map();
   const account=()=>state.session?.user?.id||'';
-  const pickerOpen=()=>!!$('bookingPickerV37')&&!$('bookingPickerV37').classList.contains('hidden');
+  const tr=(sk,en)=>document.documentElement.lang==='en'?en:sk;
+  const TOTAL=5;
+  const pickerOpen=()=>{const p=$('bookingPickerV37');return !!p&&!p.classList.contains('hidden')&&!p.hasAttribute('data-bellin-inline');};
+  const activeSelection=()=>!!document.querySelector('#bookingSelectionTrayV498:not([hidden])');
   const key=id=>'chvo-guide-v358:'+id;
   function saved(id){try{return localStorage.getItem(key(id))}catch(_){return null}}
   function remember(id,result){try{localStorage.setItem(key(id),result)}catch(_){}pending.set(id,result);}
@@ -38,11 +41,11 @@
     root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','guideTitleV358');
     root.innerHTML='<div class="guide-spot" aria-hidden="true"></div><section class="guide-card"><div class="guide-top"><span id="guideProgressV358"></span><button id="guideSkipV358" type="button">Preskočiť</button></div><h2 id="guideTitleV358"></h2><p id="guideTextV358"></p><div class="guide-actions"><button id="guideBackV358" class="btn secondary" type="button">Späť</button><button id="guideNextV358" class="btn" type="button">Pokračovať</button></div></section>';
     document.body.append(root);
-    $('guideSkipV358').onclick=()=>finish('skipped');
+    $('guideSkipV358').onclick=()=>{if(tour?.release){abort();$('logoutBtn')?.click();}else finish('skipped');};
     $('guideBackV358').onclick=()=>{if(tour?.step>0)void step(tour.step-1);};
-    $('guideNextV358').onclick=()=>{if(!tour)return;if(tour.step===-1){void record('started');void step(0);}else if(tour.step<5)void step(tour.step+1);else finish('completed');};
+    $('guideNextV358').onclick=()=>{if(!tour)return;if(tour.step===-1){if(!tour.release)void record('started');void step(0);}else if(tour.step<TOTAL-1)void step(tour.step+1);else finish('completed');};
     root.addEventListener('keydown',e=>{
-      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();finish('skipped');}
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!tour?.release)finish('skipped');}
       if(e.key!=='Tab')return;
       const nodes=[...root.querySelectorAll('button')].filter(b=>!b.hidden&&!b.disabled);
       if(!nodes.length)return;
@@ -51,27 +54,31 @@
     });
     return root;
   }
-  function navigation(tab){
-    window.closeBookingPickerV305?.();switchTab(tab);
+  function closeGuidePassport(){
+    const page=tour?.ownedPassport;if(page&&page.isConnected&&page===$('customerPassportPageV500')&&account()===tour.id)page.querySelector('#customerPassportBackV500')?.click();
+    if(tour)tour.ownedPassport=null;
   }
-  function cleanDemo(){ $('guideDemoReservationV358')?.remove();$('guidePickerPreviewV360')?.remove();document.querySelectorAll('[data-guide-stashed-v360]').forEach(n=>n.removeAttribute('data-guide-stashed-v360')); }
+  function navigation(tab){
+    closeGuidePassport();window.closeBookingPickerV305?.();switchTab(tab);
+  }
+  function cleanDemo(){ $('guideDemoReservationV358')?.remove();$('guideDemoGradebookV358')?.remove();$('guidePickerPreviewV360')?.remove();document.querySelectorAll('[data-guide-stashed-v360]').forEach(n=>n.removeAttribute('data-guide-stashed-v360')); }
   function sample(){
     // v428: teach customers to edit in Overview; the booking calendar has no reservation list.
     const markup=window.customerGuidePreviewV360?.(),host=$('designNearest');if(!markup||!host)return null;
     const frame=document.createElement('div');frame.id='guideDemoReservationV358';frame.inert=true;
-    frame.innerHTML='<p class="guide-demo-label">Ukážka rezervácie</p>'
+    frame.innerHTML='<p class="guide-demo-label">'+tr('Ukážka rezervácie','Booking example')+'</p>'
       +'<article class="design-visit-card"><div class="design-nearest-head">'
-      +'<strong>📅 Plánovaná návšteva</strong><button type="button" class="design-visit-edit">✎ Upraviť</button>'
+      +'<strong>📅 '+tr('Plánovaná návšteva','Planned visit')+'</strong><button type="button" class="design-visit-edit">✎ '+tr('Upraviť','Edit')+'</button>'
       +'<span class="design-approved" aria-label="Schválená">✓</span></div>'
-      +'<div class="design-visit-entries"><div>🎟️ Plánovaný vstup</div></div>'
-      +'<button type="button" class="design-friends-button">Zobraziť kamošov v škôlke</button></article>';
+      +'<div class="design-visit-entries"><div>🎟️ '+tr('Plánovaný vstup','Planned entry')+'</div></div>'
+      +'<button type="button" class="design-friends-button">'+tr('Zobraziť spolužiakov','View classmates')+'</button></article>';
     host.append(frame);return frame;
   }
   function calendarSample(){
     const markup=window.customerGuidePreviewV360?.(),picker=$('bookingPickerV37');if(!markup||!picker)return null;
     picker.querySelector('.booking-picker-card-v37')?.setAttribute('data-guide-stashed-v360','');
     const frame=document.createElement('section');frame.id='guidePickerPreviewV360';frame.className='booking-picker-card-v37 guide-picker-preview-v360';frame.inert=true;
-    frame.innerHTML='<div class="booking-picker-days-v37 guide-preview-calendar">'+markup.calendar+'</div><div class="booking-picker-taxi-title-v37">Vybraté dni ↓</div><div class="booking-picker-taxi-by-day-v91 design-selected-days">'+markup.selected+'</div><button type="button" class="btn full booking-picker-submit-v37">Rezervovať 2 dni</button>';
+    frame.innerHTML='<div class="booking-picker-days-v37 guide-preview-calendar">'+markup.calendar+'</div><div class="booking-picker-taxi-title-v37">'+tr('Vybraté dni','Selected days')+'</div><div class="booking-picker-taxi-by-day-v91 design-selected-days">'+markup.selected+'</div><button type="button" class="btn full booking-picker-submit-v37">'+tr('Potiahnutím potvrdiť 2 dni','Slide to book 2 days')+'</button>';
     // Capacity and weekday labels come from the shared day renderer; no synthetic booking handlers.
     picker.append(frame);return frame;
   }
@@ -98,65 +105,85 @@
     else if(top-12-cardHeight>=10)card.style.top=(top-12-cardHeight)+'px';
     else{card.style.top=Math.max(10,height-cardHeight-10)+'px';spot.style.height=Math.max(28,Math.min(bottom-top,height-cardHeight-top-22))+'px';}
   }
+  function gradebookSample(){
+    const host=$('bellaOverviewGradeV589')||$('bookingDogProfile');if(!host?.parentElement)return null;
+    const frame=document.createElement('article');frame.id='guideDemoGradebookV358';frame.className='overview-care-card gradebook-card-v1';frame.inert=true;
+    const title=document.createElement('strong');title.textContent=tr('Ukážkový deň v žiackej knižke','Example day in the report card');
+    const item=document.createElement('p');item.textContent=tr('Občianska náuka · Včelička za správanie v kolektíve','Civics · Bee for behaviour in the group');
+    frame.append(title,item);host.after(frame);return frame;
+  }
   async function step(index){
     if(!tour||account()!==tour.id)return abort();
-    const current=++epoch;tour.step=index;cleanDemo();shell().classList.toggle('guide-calendar-step',index===4);
+    const current=++epoch;tour.step=index;cleanDemo();shell().classList.toggle('guide-calendar-step',index===1);
     shell().querySelector('.guide-top').append($('guideSkipV358'));
-    const titles=['Váš psík v Prehľade','Permanentka a vaše rezervácie','Prihlásiť psíka','Vaše rezervácie','Výber dní a taxi','Môj psík a Nastavenia'];
+    const titles=[tr('Váš psík a permanentka','Your dog and pass'),tr('Rezervácie','Bookings'),tr('Vaše rezervácie','Your bookings'),tr('Preukaz psíka','Dog record'),tr('Žiacka knižka','Report card')];
     const texts=[
-      'Ťuknutím na profil otvoríte údaje a fotografiu psíka. Očkovania rozkliknete šípkou ↗ a uvidíte ich platnosť. Pri grafe nájdete počet návštev. Upozornenia na očkovanie posielame 7 dní vopred, ak ich máte zapnuté.',
-      'Pri permanentke vidíte použité vstupy a dátum Využiť do. Pod ňou sú vaše rezervácie, možnosť Upraviť a pripomienka termínu rezervovania. Oznamy a Správy nájdete v aplikácii.',
-      'V Prehľade otvorte Moje rezervácie. Ťuknite na Prihlásiť psíka, alebo na Pridať rezerváciu +, ak už rezerváciu máte. Zelené a žlté dni ukazujú voľné miesta. Posunutím doľava otvoríte ďalší dostupný mesiac.',
-      'V Prehľade vidíte rezervácie a stav schválenia. Cez Upraviť môžete podľa dostupnosti zmeniť odvoz alebo návštevu zrušiť. Ak chcete iný termín, sprievodca zrušením vás potom presunie rovno do kalendára.',
-      'Ukážka: voľné miesta vidíte pod dátumom. Vybraté dni a taxi sú pod kalendárom. Rezerváciu odošlete tlačidlom Rezervovať.',
-      'V Môj psík nájdete údaje, viditeľnosť mena a fotky aj očkovania. Na lište sú aj Správy a E-shop. V Nastaveniach nájdete kontakty, súkromie, podmienky škôlky, upozornenia a jazyk. Tam si môžete znova spustiť aj Sprievodcu appkou.'
+      tr('Na prehľade vidíte psíka, počet využitých vstupov v labkách a dátum Využiť do. Ak máte dvoch psíkov, vyberiete ich pri rezervácii.','See your dog, used visits as paws and the expiry date on Overview. With two dogs, choose who to book.'),
+      tr('Vyberte jeden alebo viac dní, prípadne taxi. Rezerváciu potvrďte potiahnutím. Ak už máte schválený termín a kalendár zmizne, otvorte ho cez Pridať rezerváciu.','Choose one or more days and taxi if needed. Slide to confirm. If the calendar is hidden after approval, open it with Add booking.'),
+      tr('V karte rezervácie vidíte stav, spolužiakov, možnosť upraviť taxi a zrušiť návštevu.','Your booking card shows its status, classmates, taxi changes and cancellation.'),
+      tr('Očkovanie aktualizujete z karty v Prehľade alebo v Preukaze. V Preukaze doplníte prevenciu a veterinára; pri konci platnosti môžete zavolať a zapísať termín.','Update vaccinations from Overview or the dog record. Add prevention and your vet; call and record an appointment when vaccination expiry approaches.'),
+      tr('Po návšteve si pozrite, ako sa psíkovi darilo. Toto je len ukážkový deň. Sprievodcu môžete znova otvoriť v Menu.','After a visit, see how your dog did. This is only an example day. Reopen the guide from Menu.')
     ];
     const next=$('guideNextV358');next.disabled=true;
-    if(index===4){navigation('booking');if((state.data?.dogs||[]).every(d=>window.customerVaccinationsCompleteV96?.(d)))window.openBookingPickerV37?.();}
-    else navigation('booking');
+    navigation('booking');
+    const addTarget=index===1&&$('bookingOverviewActionV485')?.classList.contains('booking-overview-add')?$('bookingOverviewActionV485'):null;
+    if(index===1&&!addTarget&&(state.data?.dogs||[]).every(d=>window.customerVaccinationsCompleteV96?.(d)))window.openBookingPickerV37?.();
+    if(index===3&&window.customerBellinBookingPreview?.()===true&&!$('customerPassportPageV500')){
+      $('bookingDockDogV485')?.click();tour.ownedPassport=$('customerPassportPageV500');
+    }
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     if(!tour||current!==epoch)return;
     if(index===0)tour.targets=[$('bookingDogProfile')];
-    if(index===1)tour.targets=[$('designTicket'),$('designNearest')];
-    if(index===2)tour.targets=[$('bookingOverviewActionV485')||$('navBookAddV220')];
-    if(index===3){const existing=$('designNearest')?.querySelector('.design-visit-card:not(.design-visit-empty)');tour.targets=[existing||sample()];}
-    if(index===4)tour.targets=[calendarSample()];
-    if(index===5)tour.targets=[document.querySelector('.bottom-nav')];
+    if(index===1)tour.targets=[addTarget||calendarSample()||$('bookingOverviewActionV485')||$('navBookAddV220')];
+    if(index===2){const existing=$('designNearest')?.querySelector('.design-visit-card:not(.design-visit-empty)');tour.targets=[existing||sample()];}
+    if(index===3)tour.targets=[tour.ownedPassport?.querySelector('.bella-passport-sections')||$('bookingDockDogV485')||$('navDog')||document.querySelector('.bottom-nav')];
+    if(index===4)tour.targets=[gradebookSample()||$('navGradebook')||document.querySelector('.bottom-nav')];
     const target=tour.targets.find(Boolean);
-    if(index!==4&&index!==5&&target)target.scrollIntoView({block:'start',behavior:'instant'});
-    $('guideTitleV358').textContent=titles[index];$('guideTextV358').textContent=texts[index]+(index===0&&state.data?.passport_vet_appointment_pilot===true?' Ak sa blíži koniec platnosti očkovania, môžete zavolať svojmu veterinárovi a zapísať dohodnutý termín.':'');
-    $('guideProgressV358').textContent=(index+1)+' z 6';$('guideBackV358').hidden=index===0;
-    next.textContent=index===5?'Dokončiť':'Pokračovať';next.disabled=false;position();next.focus({preventScroll:true});
-  }
-  function begin(manual=false){
+    if((index!==1||addTarget)&&index!==3&&target)target.scrollIntoView({block:'start',behavior:'instant'});
+    $('guideTitleV358').textContent=titles[index];$('guideTextV358').textContent=texts[index];
+    $('guideProgressV358').textContent=(index+1)+tr(' z ',' of ')+TOTAL;$('guideBackV358').hidden=index===0;
+    next.textContent=index===TOTAL-1?tr('Dokončiť','Finish'):tr('Pokračovať','Continue');next.disabled=false;position();next.focus({preventScroll:true});
+  }  function begin(manual=false,release=null){
     if(tour||!account()||!state.data?.dogs?.length||otherModal())return;
-    if(!manual&&!ready())return;
-    const root=shell();tour={id:account(),step:-1,targets:[],tab:state.activeTab,scroll:window.scrollY,focus:document.activeElement,picker:pickerOpen()};
+    if(!manual&&!ready())return;if(release&&(release.owner!==account()||typeof release.complete!=="function"||typeof release.done!=="function"))return false;
+    const root=shell();tour={id:account(),step:-1,targets:[],tab:state.activeTab,scroll:window.scrollY,focus:document.activeElement,picker:pickerOpen(),release};
     root.classList.remove('hidden','guide-calendar-step');document.documentElement.classList.add('customer-guide-open');
-    $('guideProgressV358').textContent='';$('guideTitleV358').textContent='Sprievodca appkou';
+    $('guideProgressV358').textContent='';$('guideTitleV358').textContent=tr('Sprievodca appkou','App guide');$('guideSkipV358').textContent=tr('Preskočiť','Skip');$('guideBackV358').textContent=tr('Späť','Back');
     root.querySelector('.guide-card').append($('guideSkipV358'));
-    $('guideTextV358').textContent='V šiestich krokoch vám ukážeme Prehľad, rezervácie a novú spodnú lištu. Sprievodcu môžete kedykoľvek preskočiť.';
-    $('guideBackV358').hidden=true;$('guideNextV358').textContent='Spustiť sprievodcu';$('guideNextV358').disabled=false;
-    position();$('guideNextV358').focus({preventScroll:true});
+    $('guideTextV358').textContent=tr('V piatich krátkych krokoch vám ukážeme najdôležitejšie funkcie appky. Sprievodcu môžete kedykoľvek preskočiť.','Five short steps show the key app features. You can skip the guide at any time.');
+    $('guideBackV358').hidden=true;$('guideNextV358').textContent=tr('Spustiť sprievodcu','Start guide');$('guideNextV358').disabled=false;
+    if(release){$('guideTitleV358').textContent=tr('Appka má nový vzhľad','The app has a new look');$('guideTextV358').textContent=tr('V piatich krátkych krokoch vám ukážeme nové funkcie. Potom si prejdete nové podmienky škôlky.','Five short steps show the new features. Then you will review the updated daycare terms.');$('guideSkipV358').textContent=tr('Odhlásiť sa','Sign out');}
+    position();$('guideNextV358').focus({preventScroll:true});return true;
   }
   function abort(){
-    const previous=tour;tour=null;++epoch;cleanDemo();$('customerGuideV358')?.classList.add('hidden');document.documentElement.classList.remove('customer-guide-open');
+    const previous=tour;closeGuidePassport();tour=null;++epoch;cleanDemo();$('customerGuideV358')?.classList.add('hidden');document.documentElement.classList.remove('customer-guide-open');
     if(previous&&account()===previous.id){window.closeBookingPickerV305?.();switchTab(previous.tab);window.scrollTo(0,previous.scroll);if(previous.picker)window.openBookingPickerV37?.();previous.focus?.isConnected&&previous.focus.focus({preventScroll:true});}
   }
-  function finish(result){if(!tour)return;void record(result);abort();}
+  function finish(result){
+    if(!tour)return;
+    if(!tour.release){void record(result);abort();return;}
+    if(result!=='completed'||tour.saving)return;
+    const old=tour,done=old.release.done,next=$('guideNextV358');old.saving=true;next.disabled=true;
+    Promise.resolve().then(()=>old.release.complete()).then(ok=>{
+      if(tour!==old||account()!==old.id)return;
+      if(ok!==true)throw Error('Release receipt not confirmed');abort();done();
+    }).catch(()=>{if(tour===old&&account()===old.id){old.saving=false;next.disabled=false;$('guideTextV358').textContent=tr('Potvrdenie sa nepodarilo uložiť. Skúste znova.','Could not save confirmation. Try again.');next.focus({preventScroll:true});}});
+  }
+  window.customerBeginReleaseGuideV1=release=>begin(true,release);
   function maybeOffer(){
     clearTimeout(offerTimer);
     const id=account(),profile=state.data?.profile;if(!id||!profile||tour)return;
+    const release=window.customerReleaseOnboardingConfigV1;if(release&&((profile.release_guide_version===release.version&&profile.release_guide_document_hash===release.hash&&profile.release_guide_completed_at)||window.customerReleaseGuideConfirmedV1?.(id,release.version,release.hash)===true))return;
     if(saved(id)&&!profile.intro_guide_seen_at){void record(saved(id));return;}
     if(profile.intro_guide_eligible!==true||profile.intro_guide_seen_at||saved(id)||!ready())return;
-    if(state.activeTab!=='booking'||pickerOpen()||!$('loading')?.classList.contains('hidden')||otherModal())return;
+    if(state.activeTab!=='booking'||pickerOpen()||activeSelection()||!$('loading')?.classList.contains('hidden')||otherModal())return;
     begin(false);
   }
   function schedule(){clearTimeout(offerTimer);offerTimer=setTimeout(maybeOffer,350);}
   function mount(){
     const rows=$('menuSettingsGroup')?.querySelector('.customer-menu-rows');if(!rows||$('menuGuideV358'))return;
     const button=document.createElement('button');button.id='menuGuideV358';button.type='button';
-    button.innerHTML='<svg aria-hidden="true"><use href="#ci-book"/></svg><span>Sprievodca appkou</span><b>›</b>';
+    button.innerHTML='<svg aria-hidden="true"><use href="#ci-book"/></svg><span></span><b>›</b>';button.querySelector('span').textContent=tr('Sprievodca appkou','App guide');
     button.onclick=()=>begin(true);rows.insertBefore(button,$('menuLogout'));
   }
   window.customerGuideAbortV358=abort;

@@ -31,20 +31,20 @@ const run=s=>vm.runInContext(s,ctx),tick=()=>new Promise(r=>setTimeout(r,0));
   if(shared){fail=true;await modal.querySelector('#passRenewalRequestV38').onclick();assert(!modal.classList.contains('hidden'));}
   await modal.querySelector('#passRenewalRequestV38').onclick();
   assert(modal.classList.contains('hidden'));assert.equal(run('state.data.pass_requests.length'),1);
-  const confirmation=w.document.getElementById('passInterestConfirmationV44');assert.equal(confirmation.querySelector('select'),null);assert.equal(confirmation.querySelector('h2').textContent,'Permanentka je pripravená');
-  if(shared){assert(calls.every(c=>c.url.endsWith('/portal_request_pass_v244')));assert.deepEqual(calls[0].payload.p_dog_ids,[1,2]);assert.equal(calls[0].payload.p_operation_id,calls[1].payload.p_operation_id);assert.match(confirmation.textContent,/spoločnú/)}
+  const confirmation=w.document.getElementById('passInterestConfirmationV44');assert(!confirmation||confirmation.classList.contains('hidden'));assert.equal(w.document.getElementById('toast').textContent,'Záujem o permanentku sme prijali.');
+  if(shared){assert(calls.every(c=>c.url.endsWith('/portal_request_pass_v244')));assert.deepEqual(calls[0].payload.p_dog_ids,[1,2]);assert.equal(calls[0].payload.p_operation_id,calls[1].payload.p_operation_id);assert.equal(w.document.getElementById('toast').textContent,'Záujem o permanentku sme prijali.')}
   else{assert.equal(calls.length,1);assert(calls[0].url.endsWith('/portal_request_pass'));assert.equal(calls[0].payload.p_dog_id,1)}
-  confirmation.classList.add('hidden');run(`window.showPassRenewalAfterBookingV94(1,'2099-01-05')`);assert(modal.classList.contains('hidden'));
+  confirmation?.classList.add('hidden');run(`window.showPassRenewalAfterBookingV94(1,'2099-01-05')`);assert(modal.classList.contains('hidden'));
  }
  setup(true,true);run(`state.data.requests[0].projected_entry_number=9;window.showPassRenewalAfterBookingV94(1,'2099-01-05')`);assert(w.document.getElementById('passRenewalModalV38').classList.contains('hidden'));
  setup(true,true);let finish;w.fetch=()=>new Promise(r=>finish=r);run(`window.showPassRenewalAfterBookingV94(1,'2099-01-05')`);const sending=w.document.getElementById('passRenewalRequestV38').onclick();run(`state.session.user.id='other';state.data.pass_requests=[]`);finish({ok:true,text:async()=>JSON.stringify({id:22})});await sending;assert.equal(run('state.data.pass_requests.length'),0);
  w.document.getElementById('passRenewalCloseV38').click();setup(false,false);calls=[];w.customerBellinBookingPreview=()=>true;
  run("state.data.passes=[];void window.showPostBookingPassChoicesV281([{dogId:1,date:'2099-01-05',reason:'single',total:10}])");
  const pilotModal=w.document.getElementById('passRenewalModalV38');assert(pilotModal.classList.contains('hidden'));
- for(const [status,used,copy] of [['expired',9,/Platnosť predchádzajúcej permanentky sa skončila/],['used_up',10,/Všetky vstupy z predchádzajúcej permanentky ste využili/]]){
+ for(const [status,used,copy] of [['expired',9,/Platnosť predchádzajúcej permanentky sa skončila/],['used_up',10,/Využili ste všetky vstupy z predchádzajúcej permanentky/]]){
   run(`state.data.passes=[{id:11,dog_id:1,status:'${status}',total_entries:10,used_entries:${used},valid_until:'2026-12-30',no_expiry:false}];void window.showPostBookingPassChoicesV281([{dogId:1,date:'2099-01-05',reason:'single',total:20}])`);
   assert(!pilotModal.classList.contains('hidden'));assert.equal(pilotModal.querySelector('h2').textContent,'Obnova permanentky');assert.match(pilotModal.querySelector('#passRenewalDayV38').textContent,copy);
-  assert.match(pilotModal.querySelector('.bellin-renewal-bubble').textContent,/ďalšiu 10-vstupovú/);assert.match(pilotModal.querySelector('.bellin-renewal-bubble').textContent,/rezervácia zostáva jednorazová/);
+  assert.match(pilotModal.querySelector('.bellin-renewal-bubble').textContent,/obnovu 10-vstupovej/);assert.match(pilotModal.querySelector('.bellin-renewal-bubble').textContent,/Ak vyberiete Neskôr, vybraný termín zostane jednorazovým vstupom/);
   assert.equal(pilotModal.querySelector('#passRenewalLaterV38').textContent,'Neskôr');assert.equal(pilotModal.querySelector('#passRenewalRequestV38').textContent,'Mám záujem');
   pilotModal.querySelector('#passRenewalCloseV38').click();assert(pilotModal.classList.contains('hidden'));await tick();
  }

@@ -1,6 +1,6 @@
 /* Common account screens, not part of Bellin pilot. */
 /* Plus Jakarta Sans variable 2.071, locally hosted. OFL: /bella-passport-jakarta-OFL.txt */
-@font-face{font-family:ChvoAuthJakarta;src:url('/portal-auth-plus-jakarta.woff2?v=v634') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
+@font-face{font-family:ChvoAuthJakarta;src:url('/portal-auth-plus-jakarta.woff2?v=v635') format('woff2');font-style:normal;font-weight:200 800;font-display:swap}
 :root{--auth-plum-v554:#763654;--auth-ink-v554:#48253d;--auth-milk-v554:#fffdf9;--auth-orange-v554:#f97316;--auth-bg-v554:radial-gradient(ellipse at 86% 30%,#f7d8e74d,transparent 58%),linear-gradient(180deg,#e1c9e6 0%,#ebd4eb 24%,#f4e0eb 47%,#fce8df 69%,#f9d1b3 100%);--auth-paw-v554:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36' fill='none' stroke='%23763654' stroke-width='1.25'%3E%3Cellipse cx='5' cy='15' rx='3.6' ry='5' transform='rotate(-24 5 15)'/%3E%3Cellipse cx='12' cy='7' rx='3.7' ry='5.2' transform='rotate(-8 12 7)'/%3E%3Cellipse cx='21' cy='7' rx='3.7' ry='5.2' transform='rotate(8 21 7)'/%3E%3Cellipse cx='28' cy='15' rx='3.6' ry='5' transform='rotate(24 28 15)'/%3E%3Cpath d='M8 25C9 21 12 17 16 17S23 21 25 25C28 32 23 35 19 32Q16 30 13 32C8 35 4 31 8 25Z'/%3E%3C/svg%3E");--auth-paw-orange-v554:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 36' fill='none' stroke='%23ca590c' stroke-width='1.25'%3E%3Cellipse cx='5' cy='15' rx='3.6' ry='5' transform='rotate(-24 5 15)'/%3E%3Cellipse cx='12' cy='7' rx='3.7' ry='5.2' transform='rotate(-8 12 7)'/%3E%3Cellipse cx='21' cy='7' rx='3.7' ry='5.2' transform='rotate(8 21 7)'/%3E%3Cellipse cx='28' cy='15' rx='3.6' ry='5' transform='rotate(24 28 15)'/%3E%3Cpath d='M8 25C9 21 12 17 16 17S23 21 25 25C28 32 23 35 19 32Q16 30 13 32C8 35 4 31 8 25Z'/%3E%3C/svg%3E")}
 html #authView.auth-shell:not(.hidden){box-sizing:border-box;position:relative;isolation:isolate;width:100%;margin:0;justify-content:flex-start;min-height:100svh!important;padding:calc(16px + env(safe-area-inset-top)) 20px calc(17px + env(safe-area-inset-bottom))!important;background:var(--auth-bg-v554)!important;color:var(--auth-ink-v554);font-family:ChvoAuthJakarta,system-ui,sans-serif}
 html #authView.auth-shell::before,.email-confirmation-page::before,.auth-stage-v554::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;opacity:.27;background:var(--auth-paw-v554) 5% 13%/44px 49px,var(--auth-paw-orange-v554) 93% 22%/35px 39px,var(--auth-paw-orange-v554) 9% 62%/40px 45px,var(--auth-paw-v554) 96% 76%/44px 49px,var(--auth-paw-v554) 15% 92%/31px 35px;background-repeat:no-repeat}
@@ -226,3 +226,25 @@ html[data-customer-theme=dark] #authView .auth-card .password-eye-btn{color:var(
 #pushOnboardingModalV75 .legal-body{text-align:left}
 #pushOnboardingModalV75 .legal-body ul{text-align:left;padding-inline-start:20px}
 #pushOnboardingModalV75 #pushOnboardingSkipV75{border:0!important;background:transparent!important;box-shadow:none!important}
+/* Aria onboarding: preserve light artwork, keep these two stages readable in dark mode. */
+#pushOnboardingTitleV75{font-size:clamp(16px,4.4vw,18px)!important;line-height:1.25;margin-inline:0!important;white-space:normal;text-wrap:balance}
+html[data-customer-theme=dark] :is(#pushOnboardingModalV75,#waitingDogAssignmentModalV75).auth-stage-v554:not(.hidden){
+ background:linear-gradient(180deg,var(--chv-page),color-mix(in srgb,var(--chv-card) 85%,var(--auth-plum-v554) 15%))!important
+}
+html[data-customer-theme=dark] :is(#pushOnboardingModalV75,#waitingDogAssignmentModalV75).auth-stage-v554::before{
+ opacity:.28;filter:grayscale(.45) brightness(1.45)
+}
+html[data-customer-theme=dark] #waitingDogAssignmentModalV75.auth-stage-v554::after{content:none}
+html[data-customer-theme=dark] :is(#pushOnboardingModalV75,#waitingDogAssignmentModalV75).auth-stage-v554>.legal-card{
+ background:var(--chv-floating)!important;color:var(--chv-ink)!important;
+ border-color:var(--chv-edge-strong)!important;box-shadow:var(--chv-shadow)!important
+}
+html[data-customer-theme=dark] :is(#pushOnboardingModalV75,#waitingDogAssignmentModalV75) .auth-bubble-v554{color:var(--chv-ink)!important}
+html[data-customer-theme=dark] :is(#pushOnboardingModalV75,#waitingDogAssignmentModalV75) .auth-bubble-v554 path{
+ fill:color-mix(in srgb,var(--auth-plum-v554) 48%,var(--chv-raised));
+ stroke:color-mix(in srgb,var(--chv-brand-action) 40%,var(--chv-edge-strong))
+}
+html[data-customer-theme=dark] #pushOnboardingModalV75 #pushOnboardingSkipV75{
+ color:var(--chv-secondary-text)!important;border:0!important;background:transparent!important;box-shadow:none!important
+}
+html[data-customer-theme=dark] #pushOnboardingModalV75 button:focus-visible{outline-color:var(--chv-focus)!important}
