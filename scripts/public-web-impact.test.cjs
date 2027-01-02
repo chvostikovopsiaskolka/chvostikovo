@@ -534,5 +534,18 @@ test('approved HOME location FAQ relocation preserves old hash and complete real
    assert(original.includes(required));const weakened=sources[runtime].slice(0,start)+original.split(required).join('removed')+sources[runtime].slice(end);
    assert.match(test(weakened).join(' '),/home-faq.location-answer/);
  }
- assert.match(test(sources[runtime],[{path:faq,status:'M'}]).join(' '),/home-faq.location-answer/);
+ const faqOnly=[{path:faq,status:'M'}];
+ // A previously deployed relocation remains valid without unrelated edits.
+ assert.deepEqual(test(sources[runtime],faqOnly),[]);
+ // The initial relocation must still change both matching source paths.
+ const beforeMove={...sources,[runtime]:sources[runtime].slice(0,start)+"const locationFaq=page.locator('#faq button');"+sources[runtime].slice(end)};
+ assert.match(assertionContractIssues({before:{read:p=>beforeMove[p]},after:{read:p=>sources[p]},changes:faqOnly}).join(' '),/home-faq.location-answer/);
+ // Once relocated, editing the FAQ must not remove its actual old-hash destination.
+ const brokenRedirect=sources[faq].replace('window.location.replace(language==="en"?"/en/daycare-facilities/#spaces-arrival-title":"/priestory-skolky/#spaces-arrival-title")','window.location.replace("/")');
+ assert.notEqual(brokenRedirect,sources[faq]);
+ assert.match(assertionContractIssues({before:{read:p=>sources[p]},after:{read:p=>p===faq?brokenRedirect:sources[p]},changes:faqOnly}).join(' '),/home-faq.location-answer/);
+ // Existing relocation must preserve the correct footer-only map, not just mention it.
+ const missingMap=sources[runtime].replace("facilitiesPage.locator('footer [data-daycare-arrival-map]').getAttribute('href')","removedMapProof");
+ assert.notEqual(missingMap,sources[runtime]);
+ assert.match(test(missingMap,faqOnly).join(' '),/home-faq.location-answer/);
 });
