@@ -1979,9 +1979,16 @@ function releasePassportPhotoLayerV605(node){
   const trigger=host.__passportReturn;
   if(host.open)host.close();document.body.append(node);host.remove();
   if(trigger?.isConnected&&!trigger.disabled&&trigger.getClientRects().length){
-    trigger.toggleAttribute('data-photo-pointer-return',host.__passportPointerOrigin===true);
+    trigger.__photoPointerReturnCleanupV634?.();
+    if(host.__passportPointerOrigin){
+      // WebKit can mark a programmatically restored pointer focus as focus-visible.
+      // Suppress only this explicit pointer return, restoring any original inline styles on keyboard interaction or blur.
+      const properties=['outline','box-shadow'],prior=properties.map(key=>[key,trigger.style.getPropertyValue(key),trigger.style.getPropertyPriority(key)]);
+      trigger.setAttribute('data-photo-pointer-return','');for(const key of properties)trigger.style.setProperty(key,'none','important');
+      const reset=()=>{trigger.removeAttribute('data-photo-pointer-return');for(const [key,value,priority] of prior){if(value)trigger.style.setProperty(key,value,priority);else trigger.style.removeProperty(key);}trigger.removeEventListener('keydown',reset,true);trigger.removeEventListener('blur',reset);delete trigger.__photoPointerReturnCleanupV634;};
+      trigger.__photoPointerReturnCleanupV634=reset;trigger.addEventListener('keydown',reset,{once:true,capture:true});trigger.addEventListener('blur',reset,{once:true});
+    }
     trigger.focus({preventScroll:true});
-    if(host.__passportPointerOrigin){const reset=()=>{trigger.removeAttribute('data-photo-pointer-return');trigger.removeEventListener('keydown',reset);trigger.removeEventListener('blur',reset);};trigger.addEventListener('keydown',reset,{once:true});trigger.addEventListener('blur',reset,{once:true});}
   }
 }
 function closePassportPhotoLayersV605(editor){

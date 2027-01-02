@@ -4718,13 +4718,14 @@ function overviewCareSectionsV589(dog){
     if(grade)refreshOverviewDay();
     const days=grade?(Date.parse(today)-Date.parse(grade.dataset.publishedDate))/86400000:NaN;
     if(grade)grade.hidden=!(days>=0&&days<=7);
-    const order=[prompt,nearest,days===0?grade:null,vet,picker,notice,days!==0?grade:null];
+    const unreadNotice=notice?.dataset.bellinUnread==='true'?notice:null;
+    const order=[prompt,nearest,days===0?grade:null,vet,unreadNotice,picker,unreadNotice?null:notice,days!==0?grade:null];
     if(passportDogV500()){
       const vaccines=overviewVaccines();
       if(vaccines){
         const urgent=vaccines.hasAttribute('data-bellin-vaccine-urgent');
         if(urgent&&grade&&!grade.hidden){const old=order.indexOf(grade);if(old>=0)order.splice(old,1);}
-        const index=urgent?order.indexOf(picker):order.length;
+        const index=urgent?order.indexOf(unreadNotice||picker):order.length;
         order.splice(index,0,vaccines,...(urgent&&grade&&!grade.hidden?[grade]:[]));
       }
       order.push(overviewVisitsV610(dog));
