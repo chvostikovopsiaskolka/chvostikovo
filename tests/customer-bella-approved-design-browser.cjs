@@ -50,7 +50,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      const geometry=path.cloneNode(); geometry.style.fill='black';path.parentElement.append(geometry);
      const notchClear=!geometry.isPointInFill(new DOMPoint(localX,y)), bodyIn=geometry.isPointInFill(new DOMPoint(node.clientWidth/2,node.clientHeight/2));geometry.remove();
      return {tone:node.dataset.bellinCutout===tone,side:node.dataset.bellinSide===side,
-       concave:(node.matches('.design-visit-card,.care-card.passport-vaccine,.passport-prevention-cards article')?path.getAttribute('d').includes(' A 17 17 ')&&rect.top<box.top&&(side==='end'?rect.right>box.right:rect.left<box.left):path.getAttribute('d').includes(' C '))&&notchClear,
+       concave:(node.matches('.design-visit-card,.care-card.passport-vaccine,.passport-prevention-cards article')?path.getAttribute('d').includes(' A 15 15 ')&&rect.top<box.top&&(side==='end'?rect.right>box.right:rect.left<box.left):path.getAttribute('d').includes(' C '))&&notchClear,
        body:bodyIn,
        color:liquid?parseFloat(getComputedStyle(path).strokeWidth)<1&&surface.clipPath.startsWith('path(')&&(node.dataset.bellinSection==='calendar'?surface.backgroundColor!=='rgba(0, 0, 0, 0)'&&(surface.backdropFilter||surface.webkitBackdropFilter)==='none':surface.backgroundImage.includes('linear-gradient')):getComputedStyle(path).stroke===(lip?edgeColor:getComputedStyle(symbol).backgroundColor),
        transparent:getComputedStyle(node).backgroundColor==='rgba(0, 0, 0, 0)',
@@ -274,10 +274,10 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
      const prefix=e.querySelector('.design-validity-prefix'),label=getComputedStyle(prefix),paws=e.querySelector('.design-paws');
      const progress=e.querySelector('.design-pass-meter-v452').getBoundingClientRect(),paw=paws.querySelector('svg').getBoundingClientRect();
      const perforation=getComputedStyle(paws,'::before');
-   return badge.backgroundColor==='rgba(0, 0, 0, 0)'&&badge.color!==meter.backgroundColor&&meter.backgroundColor==='rgb(105, 60, 153)'&&
+   return badge.backgroundColor==='rgba(0, 0, 0, 0)'&&badge.color!==meter.backgroundColor&&meter.backgroundColor==='rgb(184, 46, 127)'&&
        prefix.textContent==='Využite do'&&label.color===getComputedStyle(e.querySelector('.validity-left-v503')).color&&label.font===getComputedStyle(e.querySelector('.validity-left-v503')).font&&
        progress.top>=prefix.getBoundingClientRect().bottom-1&&paw.top>progress.bottom&&
-       perforation.height==='1px'&&perforation.backgroundImage==='none'&&perforation.backgroundColor==='rgba(120, 58, 92, 0.18)'&&getComputedStyle(e).maskImage==='none';
+       perforation.content==='none'&&perforation.backgroundImage==='none'&&perforation.backgroundColor==='rgba(120, 58, 92, 0.18)'&&getComputedStyle(e).maskImage==='none';
    }));
  }
  assert.equal(await tr('#customerShopV414').isVisible(),false);
@@ -835,9 +835,9 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  const classmates=tr('#customerDesignModal[data-bella-modal=classmates]');
  await classmates.locator('.design-roster-row img').waitFor();
  await classmates.locator('.design-roster-row .design-photo-ready-v404').first().waitFor();
- const tags=await classmates.locator('.design-roster-row:has(.design-photo-ready-v404)').evaluateAll(rows=>rows.map(row=>{const p=row.querySelector('.design-friend-photo').getBoundingClientRect(),tag=row.querySelector('strong'),n=tag.getBoundingClientRect(),outer=row.getBoundingClientRect(),s=getComputedStyle(tag);return {overlap:n.top<p.bottom&&n.bottom>p.top&&n.right>p.left+p.width/2,rotation:s.transform!=='none',pointer:s.pointerEvents,fit:tag.scrollWidth<=tag.clientWidth+1&&n.left>=outer.left-4&&n.right<=outer.right+4};}));assert(tags.length>0&&tags.every(t=>t.overlap&&t.rotation&&t.pointer==='none'&&t.fit),JSON.stringify(tags));
+ const tags=await classmates.locator('.design-roster-row:has(.design-photo-ready-v404)').evaluateAll(rows=>rows.map(row=>{const p=row.querySelector('.design-friend-photo').getBoundingClientRect(),tag=row.querySelector('strong'),n=tag.getBoundingClientRect(),outer=row.getBoundingClientRect(),s=getComputedStyle(tag);return {overlap:n.top<p.bottom&&n.bottom>p.top&&n.right>p.left+p.width/2,rotation:new DOMMatrix(s.transform).b<0,lower:n.bottom>p.top+p.height/2,pointer:s.pointerEvents,fit:tag.scrollWidth<=tag.clientWidth+1&&n.left>=outer.left-4&&n.right<=outer.right+4};}));assert(tags.length>0&&tags.every(t=>t.overlap&&t.rotation&&t.lower&&t.pointer==='none'&&t.fit),JSON.stringify(tags));
 
- assert.equal(await classmates.getByRole('heading').innerText(),'Spolužiaci v škôlke');
+ assert.equal(await classmates.locator('.classmate-rail').count(),0);assert.equal(await classmates.getByRole('heading').innerText(),'Spolužiaci v škôlke');
  assert.equal(await classmates.locator('.design-roster-row[data-anonymous=true] img').count(),0);
  assert.equal(await classmates.locator('.design-roster-row[data-anonymous=true] .bellin-photo-fallback-mark').textContent(),'🐾');
  assert.equal(await classmates.locator('.design-friend-photo.male').evaluate(e=>getComputedStyle(e).outlineColor),'rgb(103, 153, 207)');
@@ -1917,7 +1917,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
  }),'sex and neutering share the second row, birth and weight fit in equal two-column rows');
  await originalForm.dispose();
  await page.emulateMedia({reducedMotion:'no-preference'});
- const dogWidth=(await tr('#passportDogDetails').boundingBox()).width;await page.locator('#bookingDockSettingsV485').click();await page.locator('[data-dock-action=passportOwnerDetails]').click();await page.locator('#customerPassportPageV500[data-owner-details]').waitFor();assert(Math.abs((await tr('#customerPassportV500 .passport-contact').boundingBox()).width-dogWidth)<1);
+ const dogWidth=(await tr('#passportDogDetails').boundingBox()).width;await page.locator('#bookingDockSettingsV485').click();await page.locator('[data-dock-action=passportOwnerDetails]').click();await page.locator('.bella-menu-owner-summary').waitFor();assert.equal(await page.locator('.bella-menu-owner-summary dd').count(),3);await page.locator('.bella-menu-owner-edit').click();await page.locator('#customerPassportPageV500[data-owner-details] #passportOwnerDetails dialog[open]').waitFor();await page.locator('#passportOwnerDetails dialog button[type=button]').first().click();await page.locator('#passportOwnerDetails dialog').waitFor({state:'detached'});assert(Math.abs((await tr('#customerPassportV500 .passport-contact').boundingBox()).width-dogWidth)<1);
  assert.equal(await tr('#customerPassportV500 .passport-contact h3 svg').count(),1);
  const owner=tr('#passportOwnerDetails');
  await modalProof('preukaz-data');

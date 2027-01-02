@@ -140,16 +140,28 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
    const frame=()=>new Promise(r=>requestAnimationFrame(r)); const rect=e=>e.getBoundingClientRect();
    const snap=()=>{const a=rect(im),b=rect(ticket),c=rect(paws),d=rect(p);
      const last=rect(paws.lastElementChild.querySelector('svg')),clip=getComputedStyle(p).clipPath;
+     const glyphs=[...paws.querySelectorAll('svg')].map(rect);
+     const centerX=(Math.min(...glyphs.map(r=>r.left))+Math.max(...glyphs.map(r=>r.right)))/2;
+     const centerY=(Math.min(...glyphs.map(r=>r.top))+Math.max(...glyphs.map(r=>r.bottom)))/2;
      const right=parseFloat(clip.match(/^inset\([^ ]+ ([\d.]+)px/)?.[1]||0);
      if(paws.children.length!==total||paws.lastElementChild.classList.contains('used')||last.width<1||last.right>d.right-right+1||b.right>d.right-right+1)
        throw Error(JSON.stringify({total,clip,edge:d.right-right,card:b.right,last:last.right,count:paws.children.length}));
-     return {photo:a.width,passWidth:b.width,pawHeight:c.height,within:b.right<=d.right+1&&a.right<=b.left+1&&c.right<=d.right+1,height:s.scrollHeight,pad:getComputedStyle(s).paddingTop}};
+     const meter=ticket.querySelector('.design-pass-meter-v452');
+     return {photo:a.width,passWidth:b.width,pawHeight:c.height,within:b.right<=d.right+1&&a.right<=b.left+1&&c.right<=d.right+1,height:s.scrollHeight,pad:getComputedStyle(s).paddingTop,
+       centerX:centerX-(b.left+b.right)/2,centerY:centerY-(a.top+a.bottom)/2,background:getComputedStyle(ticket).backgroundColor,borderColor:getComputedStyle(ticket).borderColor,
+       headingIcon:getComputedStyle(ticket.querySelector('h2>svg')).display,meterHeight:rect(meter).height,meterDistinct:getComputedStyle(meter).backgroundColor!==getComputedStyle(meter.firstElementChild).backgroundColor}};
    const waitFor=async(predicate,name)=>{const end=performance.now()+1400;while(!predicate()){if(performance.now()>end)throw Error(name);await frame();}};
    s.scrollTop=0;await frame();await frame();await waitFor(()=>!p.hasAttribute('data-bellin-compact'),'active-pass initial expansion');const full=snap();
    s.scrollTop=64;s.dispatchEvent(new Event('scroll'));const expected=Math.min(72,Math.floor(full.photo*.92));await waitFor(()=>p.hasAttribute('data-bellin-compact')&&rect(im).width===expected,'active-pass actual compact geometry');const compact=snap();
    await waitFor(()=>!p.hasAttribute('data-bellin-compact')&&rect(im).width===full.photo,'active-pass idle expansion');const idle=snap();return {full,compact,idle};
  },total);
  assert(compactWithPass.compact.within&&compactWithPass.compact.photo>=60&&compactWithPass.compact.photo<compactWithPass.full.photo&&compactWithPass.compact.pawHeight>=compactWithPass.full.pawHeight*.90&&compactWithPass.compact.height===compactWithPass.full.height&&compactWithPass.compact.pad===compactWithPass.full.pad&&compactWithPass.idle.photo===compactWithPass.full.photo,JSON.stringify(compactWithPass));
+ assert(Math.abs(compactWithPass.compact.centerX)<3&&Math.abs(compactWithPass.compact.centerY)<3,'painted paw glyphs centered on both axes');
+ assert.equal(compactWithPass.compact.background,'rgba(0, 0, 0, 0)');
+ assert.equal(compactWithPass.compact.borderColor,'rgba(0, 0, 0, 0)');
+ for(const state of [compactWithPass.full,compactWithPass.idle]){
+   assert.equal(state.headingIcon,'none');assert(state.meterHeight>=4&&state.meterDistinct,'elapsed validity track separate from visit entries');
+ }
  console.log('PASS compact active-pass measured geometry',engine.name(),width,total,JSON.stringify(compactWithPass));
  if(process.env.PASSPORT_SCREENSHOTS){
    await page.evaluate(()=>{document.getElementById('bellaOverviewScrollV454').scrollTop=12;});
@@ -248,7 +260,7 @@ const syntheticDesign=design.replace(/BELLA_PILOT_ACCOUNT_SHA256_V450='[a-f0-9]{
 
  assert.equal(await tray.evaluate(t=>t.hidden&&!t.hasAttribute('popover')),true);assert.equal(await page.locator('.booking-day-v37.selected').count(),0);assert.equal(await page.locator('#bookingPickerSubmitV37').evaluate(e=>e.hidden&&e.dataset.swipeState!=='success'),true);
  assert.equal(await page.evaluate(()=>window.__fixtureBookingWrites.length),1);assert.equal(await page.locator('#bellinOverviewBook').count(),0);
- const finalOffer=page.locator('#passRenewalModalV38[data-bellin-draft-renewal]');await finalOffer.waitFor();assert.match(await finalOffer.locator('#passRenewalDayV38').innerText(),/Rezerváciou na .* využijete posledný vstup/);assert.match(await finalOffer.locator('.bellin-renewal-bubble').innerText(),/Máte záujem o jej obnovu/);await finalOffer.getByRole('button',{name:'Neskôr'}).click();await finalOffer.waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>state.data.pass_requests.length),0);
+ const finalOffer=page.locator('#passRenewalModalV38[data-bellin-draft-renewal]');await finalOffer.waitFor();assert.match(await finalOffer.locator('#passRenewalDayV38').innerText(),/Rezerváciou na .* využijete posledný vstup/);assert.match(await finalOffer.locator('.bellin-renewal-bubble').innerText(),/Máte záujem o ďalšiu 10-vstupovú permanentku/);await finalOffer.getByRole('button',{name:'Neskôr'}).click();await finalOffer.waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>state.data.pass_requests.length),0);
 
  const add=page.locator('#designNearest .design-visits-title>#bookingOverviewActionV485');await add.waitFor();assert.match(await add.innerText(),/Pridať rezerváciu/);await add.click();await page.waitForFunction(()=>document.activeElement===document.getElementById('bookingPickerDaysV37'));assert.equal(await page.evaluate(()=>window.__fixtureBookingWrites.length),1);
  await day30.tap();await assertVisible('first uncovered date',['2026-12-30']);

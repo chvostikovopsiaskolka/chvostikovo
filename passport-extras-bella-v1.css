@@ -139,7 +139,7 @@ html[data-bella-redesign][data-customer-theme=dark] #passportPreventionDialog[da
   .dog-record-edit .passport-chip-scan-trigger svg{display:block!important;height:20px!important;width:20px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.75}
   .dog-record-edit [data-chip-empty] [data-passport-chip-row] button.passport-chip-scan-trigger:not([hidden]){grid-row:1;min-height:84px!important;max-height:none!important;font-size:16px!important;align-content:center!important}
   .dog-record-edit [data-chip-empty] .passport-chip-scan-trigger small{display:block!important;flex-basis:100%;font-size:12px!important;font-weight:500!important;color:var(--low)!important}
-  .dog-record-edit [data-passport-chip-row] button[data-chip-save]:not([hidden]){grid-column:1/-1;justify-self:center;width:50%!important;min-width:108px!important;min-height:48px!important;border-radius:15px!important;font-size:15px!important;color:white!important;background:var(--accent)!important}
+  .dog-record-edit [data-passport-chip-row] button[data-chip-save]:not([hidden]){grid-column:1/-1;justify-self:center;width:50%!important;min-width:108px!important;min-height:48px!important;border-radius:15px!important;font-size:15px!important;color:white!important;background:var(--accent)!important;margin-block-start:12px!important}
   .dog-record-edit [data-chip-field]{position:relative;min-width:0;align-self:center}
   .dog-record-edit [data-chip-format]:not(:empty){position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#32b16f30;color:var(--good);font:800 14px/1 system-ui;pointer-events:none}
   .dog-record-edit [aria-invalid=true]+[data-chip-format]{background:#dc374620;color:var(--bad)}
@@ -221,7 +221,7 @@ dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-review-a
  width:100%!important;max-width:none!important;min-width:0;min-height:44px;grid-row:1;justify-self:stretch;font-size:clamp(11px,3.3vw,13px);padding:8px 6px;white-space:normal
 }
 dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-review-actions]>button[data-chip-manual-action]:not([hidden]){
- grid-column:1;background:transparent!important;color:#fff!important;border:1px solid #9a8b9b!important;text-decoration:none
+ grid-column:1;background:transparent!important;color:#fff!important;border:0!important;box-shadow:none!important;text-decoration:none
 }
 dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-review-actions]>button:is([data-chip-capture-action],[data-chip-retry-action]):not([hidden]){
  grid-column:2;background:#fff!important;color:#632151!important
@@ -281,3 +281,40 @@ html[data-customer-theme=dark] #passportPreventionDialog[data-prevention-v2] hea
 #passportPreventionDialog[data-prevention-v2] .prevention-v2-history-record{padding:4px 12px}
 #passportPreventionDialog[data-prevention-v2] .prevention-v2-history-record:not([open])>summary{min-height:44px;padding-block:0;box-sizing:border-box}
 #passportPreventionDialog[data-prevention-v2] .prevention-v2-history-record[open]{padding-bottom:10px}
+
+/* Chip only: the camera element never dictates the frame geometry. The first
+   and stopped frames are opaque dark placeholders, not native empty video. */
+dialog[data-passport-chip-review]:not([data-vaccine-camera]) > [data-chip-review-image]{
+  min-width:0;position:relative;overflow:hidden;background:#080808!important;border-color:#39333d!important;isolation:isolate;
+}
+dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-review-image] > video{
+  display:block;position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;object-fit:cover!important;object-position:center!important;background:#080808!important;opacity:0;
+}
+dialog[data-passport-chip-review][data-chip-camera-ready]:not([data-vaccine-camera]) [data-chip-review-image] > video:not([hidden]){opacity:1}
+dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-review-image] > video[hidden]{display:none!important}
+dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-target]{background:transparent!important;min-height:0;max-height:90%;pointer-events:none}
+dialog[data-passport-chip-review]:not([data-vaccine-camera]) [data-chip-target][hidden]{display:none!important}
+/* Full vaccination page: use more of the phone's portrait viewport without
+   cropping any part of the sensor image or accepted full-page photograph. */
+dialog[data-passport-chip-review][data-vaccine-camera][data-full-page][open] > [data-chip-review-image]{
+  min-width:0;background:#080808!important;border-color:#39333d!important;
+}
+dialog[data-passport-chip-review][data-vaccine-camera][data-full-page] [data-chip-review-image] > :is(video,img){
+  object-fit:contain!important;object-position:center;background:#080808!important;
+}
+@media (orientation:portrait) and (min-height:760px){
+  dialog[data-passport-chip-review][data-vaccine-camera][data-full-page][open] > [data-chip-review-image]{
+    left:8px;right:8px;width:auto;height:min(56dvh,500px);max-height:none;
+  }
+}
+@media (orientation:portrait) and (max-height:759px){
+  dialog[data-passport-chip-review][data-vaccine-camera][data-full-page][open] > [data-chip-review-image]{
+    width:calc(100% + 16px);align-self:center;height:clamp(120px,calc(100dvh - 260px),48dvh);max-height:none;
+  }
+}
+@media (orientation:landscape){
+  dialog[data-passport-chip-review][data-vaccine-camera][data-full-page][open] > [data-chip-review-image]{
+    position:relative!important;inset:auto!important;transform:none!important;width:100%;height:clamp(90px,calc(100dvh - 215px),50dvh);margin-block:auto;
+  }
+  dialog[data-passport-chip-review][data-vaccine-camera][data-full-page][open] > [data-chip-review-controls]{position:relative;inset:auto;margin-top:0}
+}

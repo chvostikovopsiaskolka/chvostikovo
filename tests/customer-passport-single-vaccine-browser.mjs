@@ -312,7 +312,7 @@ async function assertL4Pilot(){
     await date.waitFor();await date.fill(renewal);
     assert.deepEqual(await queue(),[],'photo upload alone does not publish an L4 record');
     await dialog.locator('input[type=checkbox]').check();
-    await dialog.getByRole('button',{name:/Potiahnite pre pokračovanie/}).press('Enter');
+    await dialog.getByRole('button',{name:/Potiahnite na aktualizáciu/}).press('Enter');
     await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
     const [draft]=await queue();
     assert.equal(draft.vaccination_type,'lepto_l4');assert.equal(draft.passport_proposed_until,renewal);assert.equal(draft.new_valid_until,null);
@@ -354,7 +354,7 @@ async function assertL4Pilot(){
     await upload.press('Enter');await date.waitFor();
     const secondExpiry='2100-12-31';await date.fill(secondExpiry);
     await dialog.locator('input[type=checkbox]').check();
-    await dialog.getByRole('button',{name:/Potiahnite pre pokračovanie/}).press('Enter');
+    await dialog.getByRole('button',{name:/Potiahnite na aktualizáciu/}).press('Enter');
     await dialog.getByText('Čaká na kontrolu',{exact:false}).waitFor();
     const [secondDraft]=await queue();
     assert.equal(secondDraft.vaccination_type,'lepto_l4');assert.equal(secondDraft.passport_proposed_until,secondExpiry);
@@ -916,7 +916,7 @@ try{
     const close=()=>dialog.getByRole('button',{name:'Zavrieť'}).click();
     const file=dialog.locator('input[type=file]'),date=dialog.locator('input[type=date]');
     const upload=dialog.getByRole('button',{name:/Potiahnite pre nahratie/}),picker=dialog.locator('label.vacc-wizard-add-v470');
-    const save=dialog.getByRole('button',{name:/Potiahnite pre pokračovanie/});
+    const save=dialog.getByRole('button',{name:/Potiahnite na aktualizáciu/});
     async function slide(control){
       await control.scrollIntoViewIfNeeded();
       const b=await control.boundingBox(),y=b.y+b.height/2;
@@ -1019,7 +1019,7 @@ try{
     await camera.click();await shutter.waitFor();
     assert.equal(await lens.getByText(/Vybrať z galérie/).count(),0);
     assert.match(await lens.innerText(),/Odfoťte celú stranu/);
-    const assertVaccineLensLayout=async(centered)=>{const a=await lens.evaluate(d=>{const r=e=>e.getBoundingClientRect(),head=r(d.querySelector('header')),frame=r(d.querySelector('[data-chip-review-image]')),controls=r(d.querySelector('[data-chip-review-controls]')),target=d.querySelector('[data-chip-target]'),image=d.querySelector('[data-chip-review-image] img');return {frameTop:frame.top,frameBottom:frame.bottom,headerBottom:head.bottom,controlsTop:controls.top,controlsBottom:controls.bottom,center:target?(r(target).top+r(target).bottom)/2:null,viewport:innerHeight,fit:image?getComputedStyle(image).objectFit:null,scroll:d.scrollHeight,client:d.clientHeight}});assert(a.frameTop>=a.headerBottom-1&&a.controlsTop>=a.frameBottom-1&&a.controlsBottom<=a.viewport+1&&a.scroll<=a.client+1,JSON.stringify(a));if(centered&&a.viewport>=760)assert(Math.abs(a.center-a.viewport/2)<=1,JSON.stringify(a));if(a.fit)assert.equal(a.fit,'contain');};
+    const assertVaccineLensLayout=async(centered)=>{const a=await lens.evaluate(d=>{const r=e=>e.getBoundingClientRect(),head=r(d.querySelector('header')),frame=r(d.querySelector('[data-chip-review-image]')),controls=r(d.querySelector('[data-chip-review-controls]')),target=d.querySelector('[data-chip-target]'),image=d.querySelector('[data-chip-review-image] img');return {frameWidth:frame.width,frameHeight:frame.height,viewportWidth:innerWidth,frameTop:frame.top,frameBottom:frame.bottom,headerBottom:head.bottom,controlsTop:controls.top,controlsBottom:controls.bottom,center:target?(r(target).top+r(target).bottom)/2:null,viewport:innerHeight,fit:image?getComputedStyle(image).objectFit:null,scroll:d.scrollHeight,client:d.clientHeight}});assert(a.frameTop>=a.headerBottom-1&&a.controlsTop>=a.frameBottom-1&&a.controlsBottom<=a.viewport+1&&a.scroll<=a.client+1,JSON.stringify(a));if(centered&&a.viewport>=760){assert(Math.abs(a.center-a.viewport/2)<=1,JSON.stringify(a));if(a.viewport>a.viewportWidth)assert(a.frameWidth>=a.viewportWidth-16&&a.frameHeight>=.55*a.viewport,JSON.stringify(a));}if(a.fit)assert.equal(a.fit,'contain');};
     await assertVaccineLensLayout(true);
     assert.equal(await lens.locator('video').evaluate(v=>getComputedStyle(v).objectFit),'contain');
     if(process.env.PASSPORT_SCREENSHOTS)await page.screenshot({path:process.env.PASSPORT_SCREENSHOTS+'/'+engine.name()+'-vaccine-camera.png'});
@@ -1172,6 +1172,7 @@ try{
     assert.equal(await dialog.locator('[data-passport-selected-photo]:visible').count(),0);
     assert(await date.evaluate(e=>e.getBoundingClientRect().height>=44&&e.offsetWidth<=e.parentElement.querySelector('button').offsetWidth));
     const reviewed=dialog.getByRole('checkbox',{name:'Skontroloval/a som zadané údaje'});
+    assert(await reviewed.evaluate(e=>{const label=e.closest('label'),cta=label.parentElement.querySelector('button'),a=label.getBoundingClientRect(),b=cta.getBoundingClientRect(),s=getComputedStyle(label);return e.required&&a.height>=44&&Math.abs((a.left+a.right)-(b.left+b.right))<=2&&b.top-a.bottom<=10&&s.justifyContent==='center';}),'required review checkbox stays aligned immediately above swipe action');
     await save.press('Enter');
     assert.deepEqual(await queue(),[],'unchecked confirmation cannot submit a document');
     await reviewed.check();
