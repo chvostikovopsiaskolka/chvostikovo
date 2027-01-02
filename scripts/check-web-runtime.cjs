@@ -1731,15 +1731,8 @@ async function assertFirstVisitJourney(browser, engine) {
         const hours=page.locator('[data-daycare-visit-hours]');
         const retiredHours=await page.locator('[data-single-visit-age],[data-home-opening-hours]').count();
         if(retiredHours)throw Error('Retired age or opening hours inside a price card '+route);
-        if(en){
-          await hours.first().waitFor({state:'visible', timeout:5000}).catch(async cause=>{const state=await page.evaluate(()=>({url:location.href,lang:document.documentElement.lang,hydrated:!!document.querySelector('[data-one-row-dock][data-hydrated="true"]'),pricing:!!document.querySelector('#pricing'),hours:[...document.querySelectorAll('[data-daycare-visit-hours]')].map(e=>({text:e.textContent,display:getComputedStyle(e).display,box:e.getBoundingClientRect().toJSON()}))})).catch(()=>null);throw Error('English pricing hours not visible after returning to main '+JSON.stringify(state),{cause});});
-          const actual=await hours.evaluateAll(elements=>elements.map(el=>{
-            const strong=el.querySelector('strong[data-daycare-hours-highlight]');
-            return {copy:el.innerText.replace(/\s+/gu,' ').trim(),period:strong?.textContent,color:strong&&getComputedStyle(strong).color};
-          }));
-          if(actual.length!==1||actual[0].copy!=='Daycare is open Monday to Friday, 7:00–17:00. Please book your dog’s place in advance.'||
-            actual[0].period!=='Monday to Friday, 7:00–17:00'||actual[0].color!=='rgb(149, 68, 0)')throw Error('English pricing hours changed '+JSON.stringify(actual));
-        }else if(await hours.count())throw Error('SK hours belong in Contact, without duplication in prices '+route);
+        // EN HOME follows the approved shared price section: hours stay in Contact, not prices.
+        if(await hours.count())throw Error('Daycare hours belong in Contact, without duplication in prices '+route);
         const footer=page.locator('footer');
         const footerHours=footer.getByText(en?'Daycare by reservation':'Škôlka na rezerváciu',{exact:true});
         if(await footerHours.count()!==1||!await footer.getByText('7:00 – 17:00',{exact:true}).isVisible())throw Error('Bilingual daycare-by-reservation and opening hours in footer '+route);
@@ -1793,7 +1786,24 @@ async function assertFirstVisitJourney(browser, engine) {
         if(await falco.getByRole('heading',{name:'Máte šteniatko?',exact:true}).count()!==1 || await falco.locator('[data-home-puppy-lead] strong').count()!==2)throw Error('Falco before admission with visible heading and emphasized copy');
       }else if(route==='/psia-skolka-kosice/'){
         if(await dante.count()!==1||(await dante.locator('[data-pricing-dante-copy]').innerText()).replace(/\s+/gu,' ').trim()!=='Koľko stojí deň v škôlke?')throw Error('One shared Dante pricing prompt on '+route);
-      }else if(await dante.count())throw Error('Dante art must not change TEST or English prices');
+      }else if(en){
+        if(await dante.count()!==1)throw Error('One shared Dante portrait at English HOME prices');
+        const image=dante.getByAltText('Dante',{exact:true});
+        await image.scrollIntoViewIfNeeded();
+        await page.waitForFunction(()=>document.querySelector('[data-pricing-dante] img')?.naturalWidth===660&&!!document.querySelector('[data-pricing-dante] [data-dog-speech-outline]'),null,{timeout:10000});
+        const scene=await dante.evaluate(async el=>{
+          const img=el.querySelector('img'),bubble=el.querySelector('.pricing-dante__bubble'),copy=el.querySelector('[data-pricing-dante-copy]');
+          await img.decode();await document.fonts.ready;
+          const a=img.getBoundingClientRect(),b=bubble.getBoundingClientRect();
+          return {asset:img.naturalWidth===660&&img.naturalHeight===880&&Math.abs(a.width/a.height-img.naturalWidth/img.naturalHeight)<.015,
+            contained:a.left>=0&&b.right<=innerWidth+1&&copy.scrollWidth<=copy.clientWidth+1,
+            layer:Number(getComputedStyle(bubble).zIndex)>Number(getComputedStyle(img).zIndex),
+            label:copy.tagName==='H2'&&el.closest('section').getAttribute('aria-labelledby')===copy.id,
+            copy:copy.innerText.trim()==='How much does a day at dog daycare cost?'&&Number(getComputedStyle(copy).fontWeight)>=750,
+            pricing:el.nextElementSibling?.querySelectorAll('[data-home-price-card]').length===2&&!el.querySelector('[data-daycare-visit-hours],[data-pass-attendance]')};
+        });
+        if(!Object.values(scene).every(Boolean))throw Error('English HOME Dante pricing portrait or bubble '+JSON.stringify(scene));
+      }else if(await dante.count())throw Error('Dante art must not change TEST prices');
       if(route==='/'||route==='/psia-skolka-kosice/'){
         await assertDaycarePricingBenefits(dante,route);
       }
@@ -4000,7 +4010,7 @@ async function assertHomeApproachVideo(browser,engine){
       await page.waitForFunction(()=>{const v=document.querySelector('video[data-autoplay-visible]'),r=v.getBoundingClientRect();return v.paused&&Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/r.height>=0.25&&Array.from(v.querySelectorAll('source')).map(s=>s.type).join('|')==='video/mp4; codecs="avc1.640020, mp4a.40.2"|video/webm; codecs="vp9, opus"';});
       await page.emulateMedia({reducedMotion:'no-preference'});
       await page.waitForFunction(()=>{const v=document.querySelector('video[data-autoplay-visible]');return !v.paused&&v.currentTime>0&&v.readyState>=2;},null,{timeout:15000}).catch(async cause=>{const state=await video.evaluate(v=>{const r=v.getBoundingClientRect();return {error:v.error?{code:v.error.code,message:v.error.message}:null,readyState:v.readyState,networkState:v.networkState,paused:v.paused,currentTime:v.currentTime,currentSrc:v.currentSrc,canPlayMp4:v.canPlayType('video/mp4; codecs="avc1.640020, mp4a.40.2"'),canPlayWebm:v.canPlayType('video/webm; codecs="vp9, opus"'),visibleRatio:Math.max(0,Math.min(innerHeight,r.bottom)-Math.max(0,r.top))/r.height,documentHidden:document.hidden,reducedMotion:matchMedia('(prefers-reduced-motion: reduce)').matches,saveData:navigator.connection?.saveData,events:window.__approachVideoEvents};}).catch(()=>null);throw Error('Actual approach video playback failed '+route+' '+JSON.stringify(state),{cause});});
-      const approvedIcons=await page.locator('[data-home-approach-editorial]').evaluate(el=>({head:el.querySelectorAll('[data-home-approach-icon]')[1]?.querySelector('path')?.getAttribute('d')?.startsWith('M7.1 5.3'),runner:(()=>{const svg=document.querySelector('[data-home-benefits-teaser] svg[viewBox="485 570 650 520"]');return svg&&[...svg.querySelectorAll('path')].map(p=>p.getAttribute('d')).join('\n');})(),benefits:getComputedStyle(document.querySelector('[data-home-benefits-teaser]')).backgroundColor}));
+      const approvedIcons=await page.locator('[data-home-approach-editorial]').evaluate(el=>({head:el.querySelectorAll('[data-home-approach-icon]')[1]?.querySelector('path')?.getAttribute('d')?.startsWith('M7.1 5.3'),runner:(()=>{const svg=document.querySelector('[data-home-benefits-teaser] svg[viewBox="485 675 650 330"]');return svg&&[...svg.querySelectorAll('path')].map(p=>p.getAttribute('d')).join('\n');})(),benefits:getComputedStyle(document.querySelector('[data-home-benefits-teaser]')).backgroundColor}));
       if(!approvedIcons.head||!approvedIcons.runner||createHash('sha256').update(approvedIcons.runner).digest('hex')!=='0cd913b7da9b630d0660717c49d6952d3fa491c4e98c844afbe4f9a90eebe3fc'||approvedIcons.benefits!=='rgb(255, 255, 255)')throw Error('Approved home dog-head/exact derived walking dog without motion strokes and white benefit section '+JSON.stringify(approvedIcons));
       const selection=await video.evaluate(v=>({selected:v.currentSrc,mp4:v.canPlayType('video/mp4; codecs="avc1.640020, mp4a.40.2"'),webm:v.canPlayType('video/webm; codecs="vp9, opus"'),sources:Array.from(v.querySelectorAll('source')).map(s=>s.src)}));
       if(!selection.sources.includes(selection.selected)||(!selection.mp4&&selection.webm&&!selection.selected.endsWith('.webm'))||new Set(mediaRequests).size!==1||mediaRequests.some(url=>url!==selection.selected))throw Error('Approach video must request only its one supported selected source '+JSON.stringify({selection,mediaRequests}));
